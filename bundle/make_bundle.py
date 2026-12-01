@@ -261,7 +261,7 @@ def main():
                  "\nGitHub Actions의 'pygaki 앱' 결과물(pygaki-win)을 받아 풀고 --app으로 그 폴더를 주세요.")
 
     renpy_ver = version_of(os.path.join(sdk, "renpy", "vc_version.py"), r"version\s*=\s*u?['\"](\d+\.\d+\.\d+)", os.path.basename(sdk))
-    showpy_ver = version_of(os.path.join(SHOWPY_GAME, "ui_kit", "engine", "ui_kit.rpy"), r'VERSION = "([\d.]+)"')
+    showpy_ver = version_of(os.path.join(SHOWPY_GAME, "ui_kit", "engine", "ui_kit.rpy"), r'VERSION = "([^"]+)"')
     outdir = os.path.abspath(a.out)
     prefix = "pygaki" + ("-" + a.tag if a.tag else "")
     out = os.path.join(outdir, prefix + "-renpy-" + renpy_ver)

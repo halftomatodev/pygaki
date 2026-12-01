@@ -3137,3 +3137,45 @@ gui.rpy에 config.font_replacement_map 한 줄을 적어요. 대본·gui.rpy에 
 gui.rpy에 config.font_name_map 한 줄을 적고, 그 자리 글꼴 값을 묶음 이름(pygaki_text 같은)으로 바꿔요. 대사 줄 글꼴 칸에서도 묶음 이름을 고를 수 있어요.	gui.rpy に config.font_name_map を 1 行書き、その欄のフォントの値をグループ名 (pygaki_text など) に変えます。セリフ行のフォント欄でもグループ名を選べます。	Writes one config.font_name_map line to gui.rpy and changes that font setting to the group name (like pygaki_text). You can also pick the group name in a dialogue line's font field.
 ${sel}에서 대본과 게임 코드에 쓴 글자만 남길까요?\n원본은 ui_kit_backup/fonts/에 남겨 두고 언제든 되돌릴 수 있어요.\n줄인 뒤 대본에 새 글자를 쓰면 게임에서 네모로 나와요. 배포 직전에 쓰세요.	{0} を台本とゲームコードで使った文字だけにしますか?\n元は ui_kit_backup/fonts/ に残すので、いつでも戻せます。\n小さくした後に台本へ新しい文字を書くと、ゲームで四角になります。配布の直前に使ってください。	Keep only the characters used in the script and game code in {0}?\nThe original stays in ui_kit_backup/fonts/ so you can restore it any time.\nNew characters written after shrinking will show as boxes in the game. Use this right before release.
 배포 직전에 쓰세요. 줄인 뒤 대본에 새 글자를 쓰면 게임에서 네모로 나와요(위 [들어 있는 글자]에 알림이 떠요). 다시 줄이면 원본에서 새로 만들어요. TrueType(.ttf) 글꼴만 줄일 수 있고, 영문 자간 조정(kerning)은 빠져요.	配布の直前に使ってください。小さくした後に台本へ新しい文字を書くと、ゲームで四角になります (上の [収録文字] に通知が出ます)。もう一度小さくすると元から作り直します。TrueType (.ttf) フォントだけが対象で、英字のカーニングは外れます。	Use this right before release. New characters written after shrinking show as boxes in the game (a notice appears under [Characters included] above). Shrinking again rebuilds from the original. Only TrueType (.ttf) fonts can be shrunk, and Latin kerning is dropped.
+모노	モノラル	Mono
+스테레오	ステレオ	Stereo
+견본 닫기	見本を閉じる	Close samples
+굽는 중…	作成中…	Rendering…
+크기 견본	サイズ見本	Size samples
+⇤ 여기부터	⇤ ここから	⇤ From here
+여기까지 ⇥	ここまで ⇥	To here ⇥
+(소리 포함)	(音を含む)	(with sound)
+자르기 없애기	切り取りを解除	Clear trim
+처음부터 끝까지	最初から最後まで	Start to end
+${i + 1}장	{0}枚目	Frame {0}
+크기 견본 비교…	サイズ見本を比べる…	Compare size samples…
+· 읽지 못하는 파일	· 読めないファイル	· unreadable file
+자르지 않고 다 써요	切り取らずに全部使います	Uses the whole clip, no trimming
+(예전 것은 ${b})	(以前のものは {0})	(previously {0})
+(예전 것은 ${ob})	(以前のものは {0})	(previously {0})
+견본을 만들지 못했어요:	見本を作れませんでした:	Couldn't make samples:
+창 아이콘 → ${rel}	ウィンドウアイコン → {0}	Window icon → {0}
+${s}×${s}로 보일 때	{0}×{1} で見たとき	Shown at {0}×{1}
+· 약 ${mb(x.est)}	· 約 {0}	· about {0}
+이 앱에서는 소리를 넣지 못해요	このアプリでは音を入れられません	This app can't add sound
+지금 · ${p.cur.info}	現在 · {0}	Now · {0}
+있음 · ${s[0]}×${s[1]}	あり · {0}×{1}	Present · {0}×{1}
+exe 아이콘 → ${EXE_REL}	exe アイコン → {0}	exe icon → {0}
+없음 · 렌파이 기본 아이콘이 들어가요	なし · Ren'Py の標準アイコンが入ります	None · Ren'Py's default icon is used
+없음 · 렌파이가 창 아이콘 없이 켜요	なし · Ren'Py はウィンドウアイコンなしで起動します	None · Ren'Py starts without a window icon
+세 버블 한 번에 열기/닫기 (상자 안에서)	3 つのバブルをまとめて開く/閉じる(ボックス内で)	Open/close all three bubbles (inside a box)
+Enter 끝내기, Esc 취소. 줄바꿈은 \n	Enter で確定、Esc で取り消し。改行は \n	Enter to finish, Esc to cancel. Line break is \n
+${(i / look.fps).toFixed(2)}초	{0}秒	{0}s
+견본 ${prog.done} / ${prog.count}	見本 {0} / {1}	Sample {0} / {1}
+가운데를 원본 크기로 늘여 보여 줘요. 작은 크기일수록 흐려져요	中央を元のサイズに拡大して見せます。小さいサイズほどぼやけます	Shows the center enlarged to the original size. Smaller sizes look blurrier
+원본 영상의 소리를 같이 넣어요. 렌파이에서 영상이 보일 때 같이 나요	元の動画の音も入れます。Ren'Py で動画が見えるときに一緒に鳴ります	Adds the original video's sound. It plays in Ren'Py while the movie is shown
+${src.w}×${src.h}라서 작아요. 256×256 이상이 필요해요	{0}×{1} なので小さすぎます。256×256 以上が必要です	{0}×{1} is too small. 256×256 or larger is needed
+만들 구간: 위 막대로 자리를 고르고 눌러요. 쓰지 않는 앞뒤를 잘라 내요	作る区間: 上のバーで位置を選んで押します。使わない前後を切り取ります	Range to make: pick a spot on the bar above and press. Trims the unused start and end
+options.rpy의 config.window_icon을 "${t.rel}"로	options.rpy の config.window_icon を "{0}" に	Sets config.window_icon in options.rpy to "{0}"
+이 앱에서 소리(Opus)를 만들 수 없어요. [소리 넣기]를 끄고 만들어 주세요	このアプリでは音(Opus)を作れません。[音を入れる]をオフにして作ってください	This app can't make sound (Opus). Turn off [Add sound] and try again
+크기마다 앞 ${CMP_SECS}초를 구워서 화질과 파일 크기를 나란히 보여 줘요	サイズごとに最初の {0} 秒を作って、画質とファイルサイズを並べて見せます	Renders the first {0} s at each size and shows quality and file size side by side
+${x.label}의 가운데를 원본 크기(${op.width}×${op.height})로 늘여 본 모습	{0} の中央を元のサイズ({1}×{2})に拡大した様子	Center of {0} enlarged to the original size ({1}×{2})
+정사각형이 아니에요 (${src.w}×${src.h}). [투명 여백으로 정사각형 만들기]를 켜거나 정사각형 그림을 골라 주세요	正方形ではありません({0}×{1})。[透明な余白で正方形にする]をオンにするか、正方形の画像を選んでください	Not square ({0}×{1}). Turn on [Pad to square with transparency] or choose a square image
+이 .ico에는 256×256 그림이 없어요 (든 크기: ${src.icoSizes!.join(', ')}). 256×256이 든 .ico를 고르거나 PNG 그림을 골라 주세요	この .ico には 256×256 の画像がありません(入っているサイズ: {0})。256×256 入りの .ico か PNG 画像を選んでください	This .ico has no 256×256 image (sizes inside: {0}). Choose an .ico with 256×256 or a PNG image
+왼쪽에 색, 오른쪽에 투명도(흰색이 보이는 곳)를 담은 영상이에요. 세 영상에 같이 써요. 영상 이름이 다 mask_로 시작하면 저절로 켜져요. 투명 webm은 [🎞]로 바꿔요	左に色、右に透明度(白が見える所)を入れた動画です。3 つの動画に共通で使います。動画の名前がすべて mask_ で始まると自動でオンになります。透明 webm は[🎞]で変換します	A movie with color on the left and transparency (white = visible) on the right. Applies to all three movies. Turns on automatically if every movie name starts with mask_. Convert transparent webm with [🎞]
+새 화면 항목	新しい画面項目	New screen item

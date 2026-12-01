@@ -1322,7 +1322,9 @@ F8 경계선 	F8 境界線 	F8 Border
 축약형	簡易	Compact
 대형	大きい	Full
 숨김	非表示	Hidden
-[[{}] {} → {} | Esc 끄기[{0}] {1} → {2} | Esc 閉じる	[{0}] {1} → {2} | Esc Close
+[[{}] {} → {} | Esc 끄기	[{0}] {1} → {2} | Esc 閉じる	[{0}] {1} → {2} | Esc Close
+대본 편집기에서 화면 원고를 내보냈어요. pygaki editor에 저장 안 한 값이 있어서 다시 불러오지 않았어요. 저장하거나 버린 뒤 Shift+R	台本エディタから画面スクリプトが書き出されました。pygaki editor に未保存の値があるので読み込み直していません。保存するか破棄してから Shift+R	The script editor exported screen scripts. pygaki editor has unsaved values, so they weren't reloaded. Save or discard, then press Shift+R
+그림 이름을 적으세요	画像名を入力してください	Enter an image name
  | 앱 없음 (앱에서 이 프로젝트를 열면 이어짐)	 | アプリなし (アプリでこのプロジェクトを開くと接続)	 | No app (open this project in the app to connect)
  | 앱 이어짐	 | アプリと接続中	 | Connected to the app
 앱 없음 (앱에서 이 프로젝트를 열면 이어짐)	アプリなし (アプリでこのプロジェクトを開くと接続)	No app (open this project in the app to connect)

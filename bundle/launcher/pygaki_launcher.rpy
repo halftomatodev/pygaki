@@ -165,11 +165,11 @@ init python:
             return None
 
     def pygaki_version_label(v):
-        """보일 판 이름. 예전 번호 체계(앞자리 2 이상)는 "예전 판" """
+        """보일 판 이름. 예전 번호 체계(앞자리 3 이상, 공개한 것은 3.12~4.19)는 "예전 판" """
         if v is None:
             return T("없음", "なし", "none")
         try:
-            if int(v.split(".")[0]) >= 2:
+            if int(v.split(".")[0]) >= 3:
                 return T("예전 판", "旧バージョン", "older version")
         except Exception:
             pass

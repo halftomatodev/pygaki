@@ -1,7 +1,7 @@
-<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 0f9fb08b4a -->
+<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 07d7782b69 -->
 # pygaki plugin customization guide
 
-2026-11-25 · pygaki v1.9 (changes per version are in `READ_ME_FIRST.md` and `CHANGELOG.md`)
+2026-11-25 · pygaki v2.0-beta1 (changes per version are in `READ_ME_FIRST.md` and `CHANGELOG.md`)
 
 ## How to read this document
 
@@ -868,7 +868,7 @@ e "Shake!" (box="media", media="images/say/boom.png", media_link=True, media_fx=
 
 With the game running from the launcher (developer mode), press **F9** to open the editor (pygaki editor). While it's open, each press of F9 changes the panel Compact → Full → Hidden; Esc closes it. It doesn't open in releases. While the editor is open, clicks and keys don't go to the game.
 
-The editor's text language (한국어, 日本語, English) follows the pygaki app's language (pygaki v1.9). When the app connects it sends its language, and the game remembers the last one it received (`persistent`). If it has never connected to the app, it follows your PC's language (Japanese, English, otherwise Korean). The game screen's text (dialogue, menus, the text you're editing) and saved values don't change. Translations live in `ui_kit/editor/editor_lang.tsv` (Korean, Japanese, English per line); text missing from it shows in Korean.
+The editor's text language (한국어, 日本語, English) follows the pygaki app's language (pygaki v2.0-beta1). When the app connects it sends its language, and the game remembers the last one it received (`persistent`). If it has never connected to the app, it follows your PC's language (Japanese, English, otherwise Korean). The game screen's text (dialogue, menus, the text you're editing) and saved values don't change. Translations live in `ui_kit/editor/editor_lang.tsv` (Korean, Japanese, English per line); text missing from it shows in Korean.
 
 | Tab | Where it opens | What you can change | Ctrl+S saves to |
 | --- | --- | --- | --- |
