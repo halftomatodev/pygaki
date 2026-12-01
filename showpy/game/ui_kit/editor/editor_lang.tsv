@@ -1252,9 +1252,9 @@ HUD 칸	HUD枠	HUD box
 {}을 읽지 못했습니다. 대본 편집기에서 다시 내보내 주세요.	{0}を読めませんでした。台本エディタでもう一度書き出してください。	Couldn't read {0}. Export again from the script editor.
 원고에서 고칠 줄을 찾지 못해 저장하지 않았습니다 ({}). 대본 편집기를 새 판으로 올리고 다시 내보내 주세요.	スクリプトで直す行が見つからず保存しませんでした ({0})。台本エディタを新しい版にして書き出し直してください。	Not saved: couldn't find the lines to change ({0}). Update the script editor and export again.
 대본 편집기에 보낼 기록을 쓰지 못했습니다: {}	台本エディタに送る記録を書けませんでした: {0}	Couldn't write the record for the script editor: {0}
-항목을 끌어 옮기고, HUD 안 빈 곳을 끌면 HUD가 옮겨집니다. 화살표로 1px(Shift 10px), Tab으로 항목 고르기, Backspace로 원래대로.	項目をドラッグで移動、HUD内の空いた所をドラッグするとHUDが移動します。矢印で1px(Shift 10px)、Tabで項目を選択、Backspaceで元に戻す。	Drag items to move them; drag an empty spot inside the HUD to move the HUD. Arrows move 1px (Shift 10px), Tab picks an item, Backspace resets.
+항목을 끌어 옮기고, HUD 안 빈 곳을 끌면 HUD가 옮겨집니다. 화살표로 1px(Shift 10px), Tab으로 항목 고르기, Delete로 지우기(다시 누르면 되살림), Backspace로 원래대로.	項目をドラッグで移動、HUD内の空いた所をドラッグするとHUDが移動します。矢印で1px(Shift 10px)、Tabで項目を選択、Deleteで削除(もう一度押すと復元)、Backspaceで元に戻す。	Drag items to move them; drag an empty spot inside the HUD to move the HUD. Arrows move 1px (Shift 10px), Tab picks an item, Delete removes it (press again to restore), Backspace resets.
 대본 편집기의 [[화면] 탭에서 만든 화면입니다. Ctrl+S로 저장하면 pykaki_screens.rpy를 고치고 대본 편집기에도 받아 적힙니다.	台本エディタの[[画面]タブで作った画面です。Ctrl+Sで保存するとpykaki_screens.rpyを直し、台本エディタにも取り込まれます。	Screens made in the script editor's [[Screens] tab. Ctrl+S updates pykaki_screens.rpy and the script editor picks up the change.
-항목 더하기, 지우기, 버튼이 할 일, 꼴과 막대의 크기는 대본 편집기에서 고칩니다.	項目の追加と削除、ボタンの動作、フラグの形とバーの大きさは台本エディタで編集します。	Adding or removing items, button actions, and widget or bar sizes are edited in the script editor.
+[[더하기]로 글, 글 버튼, 그림, 플래그 꼴을 더하고 Delete로 지웁니다. 버튼이 할 일, 보이는 조건, 꾸미기는 대본 편집기에서 고칩니다.	[[追加]で文字、文字ボタン、画像、フラグの形を追加し、Deleteで削除します。ボタンの動作、表示条件、装飾は台本エディタで編集します。	Use [[Add] to add text, text buttons, images and flag widgets, and Delete to remove them. Button actions, show conditions and styling are edited in the script editor.
 다시 읽기	読み直す	Reload
 붙일 곳	固定位置	Anchor
 가로 {}	幅 {0}	Width {0}
@@ -1363,3 +1363,14 @@ Tab 다음 항목 | Delete 숨기기/보이기 | G 아래 줄로 | Backspace 되
 Delete 보이기	Delete 表示	Delete Show
 Delete 숨기기	Delete 隠す	Delete Hide
 G 아래 줄로	G 下の列へ	G Back to row
+플래그 꼴의 모양은 대본 편집기가 만듭니다. 새 꼴과 꼴 크기는 대본 편집기가 받아 적고 다시 내보내면 게임에 보입니다.	フラグの形の見た目は台本エディタが作ります。新しい形と形の大きさは、台本エディタが取り込んで書き出し直すとゲームに表示されます。	Flag widgets are drawn by the script editor. New widgets and widget sizes show in the game once the script editor picks them up and exports again.
+플래그 꼴의 모양은 대본 편집기가 받아 적고 다시 내보내면 게임에 보입니다(대본 편집기를 켜 두세요).	フラグの形は台本エディタが取り込んで書き出し直すとゲームに表示されます(台本エディタを開いておいてください)。	Flag widgets show in the game once the script editor picks them up and exports again (keep the script editor open).
+항목 크기(# @i:{})	項目の大きさ(# @i:{0})	item size (# @i:{0})
+ (새것)	 (新規)	 (new)
+새 항목은 원래 값이 없습니다. 빼려면 Delete를 누르세요.	新しい項目には元の値がありません。外すにはDeleteを押してください。	New items have no original value. Press Delete to remove it.
+그림 이름(예: bg room)이나 game 폴더 기준 파일 경로(images/x.png)를 적으세요.	画像名(例: bg room)か、gameフォルダ基準のファイルパス(images/x.png)を入力してください。	Enter an image name (e.g. bg room) or a file path relative to the game folder (images/x.png).
+새 그림의 그림 이름이 비어 있어 저장하지 않았습니다. 그림 이름을 적거나 Delete로 빼 주세요.	新しい画像の画像名が空なので保存しませんでした。画像名を入力するか、Deleteで外してください。	Not saved: a new image has no image name. Enter one or remove it with Delete.
+더하기	追加	Add
+꼴의 플래그	形のフラグ	Flag for widget
+플래그 꼴은 플래그가 있어야 더합니다. 대본 편집기를 새 판으로 올리고 다시 내보내면 플래그 목록이 생깁니다.	フラグの形はフラグがあると追加できます。台本エディタを新しい版にして書き出し直すとフラグ一覧ができます。	Flag widgets need a flag. Update the script editor and export again to get the flag list.
+지울 항목	削除する項目	Item to remove

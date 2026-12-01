@@ -102,8 +102,13 @@ export function screensMeta(p: Project): string {
       }),
     };
   });
-  return JSON.stringify({ format: 'pygaki-screens', version: 1, screens }, null, 1) + '\n';
+  // 게임의 [화면] 탭에서 플래그 꼴을 더할 때 고르는 플래그: 이름, 종류, 원고에서 부르는 이름(게임 밖에도 남으면 persistent.), 꼴 처음 크기
+  const flags = p.variables.filter((f) => IDENT.test(f.name)).map((f) => ({ name: f.name, kind: f.kind, ref: flagRef(p, f.name), look: lookSize(p, { id: '', kind: 'look', x: 0, y: 0, flag: f.name }) }));
+  return JSON.stringify({ format: 'pygaki-screens', version: 1, screens, flags }, null, 1) + '\n';
 }
+
+// 게임에서 더할 수 있는 항목 (pygaki editor [화면] 탭). 막대·놓는 곳·끌기는 새로 못 만듦 (FEATURE 29)
+const ADDABLE: ScreenItem['kind'][] = ['text', 'textbutton', 'image', 'look'];
 
 // pygaki editor에서 고친 화면 (LINK.md 3장 screen, screen_item). p를 직접 고친다. 못 찾으면 false
 export function applyScreenOp(p: Project, op: { op: string; screen?: string; item?: string; set?: Record<string, unknown> }): boolean {
@@ -118,11 +123,38 @@ export function applyScreenOp(p: Project, op: { op: string; screen?: string; ite
     for (const k of ['w', 'h'] as const) if (num(set[k]) !== undefined) s[k] = Math.max(20, num(set[k])!);
     return true;
   }
+  const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+  if (op.op === 'screen_item_add') {
+    // 게임에서 더한 항목 (글, 글 버튼, 그림, 플래그 꼴). 같은 id가 있으면 두 번 받은 것
+    const kind = set.kind as ScreenItem['kind'];
+    if (!op.item || !ADDABLE.includes(kind)) return false;
+    if (s.items.some((x) => x.id === op.item)) return true;
+    const it: ScreenItem = { id: op.item, kind, x: num(set.x) ?? 0, y: num(set.y) ?? 0 };
+    if (kind === 'text' || kind === 'textbutton') it.text = str(set.text) ?? '';
+    if (kind === 'image') it.image = str(set.image) ?? '';
+    if (kind === 'look') {
+      if (!str(set.flag)) return false;
+      it.flag = str(set.flag);
+      for (const k of ['w', 'h'] as const) if (num(set[k])) it[k] = Math.max(8, num(set[k])!);
+    }
+    s.items.push(it);
+    return true;
+  }
+  if (op.op === 'screen_item_del') {
+    const i = s.items.findIndex((x) => x.id === op.item);
+    if (i < 0) return true; // 이미 없음
+    s.items.splice(i, 1);
+    // 지운 것을 받던 놓는 곳은 아무거나 받게
+    for (const x of s.items) if (x.accept === op.item) delete x.accept;
+    return true;
+  }
   const it = s.items.find((x) => x.id === op.item);
   if (!it) return false;
   if (num(set.x) !== undefined) it.x = num(set.x)!;
   if (num(set.y) !== undefined) it.y = num(set.y)!;
   if (typeof set.text === 'string' && (it.kind === 'text' || it.kind === 'textbutton' || it.kind === 'drop')) it.text = set.text;
+  // 크기 (막대, 놓는 곳, 음성 빛, 플래그 꼴)
+  if (it.kind === 'bar' || it.kind === 'drop' || it.kind === 'voice' || it.kind === 'look') for (const k of ['w', 'h'] as const) if (num(set[k])) it[k] = Math.max(8, num(set[k])!);
   return true;
 }
 
@@ -543,6 +575,8 @@ function dragCode(p: Project, s: ScreenDef, it: ScreenItem, I0: string): string[
     if (it.kind === 'drop') t.push(`${I1}${I}align (0.5, 0.5)`, `${I1}${I}text_align 0.5`);
     if (it.size) t.push(`${I1}${I}size ${it.size}`);
     if (it.color) t.push(`${I1}${I}color ${py(it.color)}`);
+    // 속성이 없으면 블록 없이 (렌파이는 빈 블록을 "text expects a non-empty block"으로 멈춤)
+    if (t.length === 1) t[0] = t[0].slice(0, -1);
     return t;
   };
   if (it.kind === 'drop') {

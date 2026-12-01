@@ -13,7 +13,7 @@ const numList = (v: unknown, n: number) => (Array.isArray(v) && v.length === n &
 
 export interface InboxOp {
   id: string; // 새 줄 id (insert), 또는 이 기록 자체의 id
-  op: 'insert' | 'replace' | 'remove' | 'say_pos' | 'say_fx' | 'choice_media' | 'screen' | 'screen_item';
+  op: 'insert' | 'replace' | 'remove' | 'say_pos' | 'say_fx' | 'choice_media' | 'screen' | 'screen_item' | 'screen_item_add' | 'screen_item_del';
   code?: string; // 렌파이 명령 한 줄 (insert, replace)
   pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null>>; // say_pos: 대사 위치, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형. null이면 지움
   choice?: string; // choice_media: 선택지 id (# @c:)
@@ -25,8 +25,8 @@ export interface InboxOp {
   sayFx?: Partial<Record<keyof LineFx, string | string[] | null>>; // say_fx: 대사의 화면 효과. null이면 지움
   line?: string; // replace, say_pos, say_fx: 바꿀 줄
   screen?: string; // screen, screen_item: 화면 id (pygaki editor의 [화면] 탭, LINK.md 3장)
-  item?: string; // screen_item: 항목 id
-  set?: Record<string, unknown>; // screen: anchor dx dy w h / screen_item: x y text
+  item?: string; // screen_item, screen_item_add, screen_item_del: 항목 id
+  set?: Record<string, unknown>; // screen: anchor dx dy w h / screen_item: x y text w h / screen_item_add: kind x y text image flag w h
 }
 
 function applySayPos(l: Line, pos: NonNullable<InboxOp['pos']>) {
@@ -185,9 +185,9 @@ export function applyInbox(p: Project, ops: InboxOp[]): { applied: number; moved
   const moved: string[] = [];
   const dropped: string[] = [];
   for (const op of ops) {
-    if (op.op === 'screen' || op.op === 'screen_item') {
+    if (op.op === 'screen' || op.op === 'screen_item' || op.op === 'screen_item_add' || op.op === 'screen_item_del') {
       if (applyScreenOp(p, op)) applied++;
-      else dropped.push(op.op === 'screen' ? '화면 자리' : '화면 항목');
+      else dropped.push(op.op === 'screen' ? '화면 자리' : op.op === 'screen_item_add' ? '새 화면 항목' : '화면 항목');
       continue;
     }
     if (op.op === 'choice_media') {

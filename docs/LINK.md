@@ -171,7 +171,7 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | 값 | 뜻 |
 |---|---|
 | `id` | `insert`면 새 줄의 id (`.rpy`의 `# @l:`과 같음). 이미 있는 id면 다시 넣지 않습니다 |
-| `op` | `insert` 줄 넣기, `replace` 줄 바꾸기, `remove` 줄 지우기(pygaki 플러그인 4.22), `say_pos` 대사 위치, `say_fx` 대사 화면 효과, `choice_media` 선택지 뒤 그림 자리·크기·회전(4.15), `screen` HUD 자리·크기, `screen_item` 화면 항목 자리·글(12장) |
+| `op` | `insert` 줄 넣기, `replace` 줄 바꾸기, `remove` 줄 지우기(pygaki 플러그인 4.22), `say_pos` 대사 위치, `say_fx` 대사 화면 효과, `choice_media` 선택지 뒤 그림 자리·크기·회전(4.15), `screen` HUD 자리·크기, `screen_item` 화면 항목 자리·글·크기, `screen_item_add` 화면 항목 더하기, `screen_item_del` 화면 항목 지우기(12장, 2.0) |
 | `code` | 렌파이 명령 한 줄 |
 | `box` | 줄이 들어갈 상자. 기준 줄이 사라졌을 때 그 상자의 끝에 넣습니다 |
 | `before` `after` `end` | `insert`의 자리. 줄 앞, 줄 뒤, 상자 끝 중 하나 |
@@ -179,8 +179,8 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). `null`이면 지움 |
 | `choice` `media` | `choice_media`: 선택지 id(`# @c:`)와 뒤 그림 값 `x` `y`(옮김, 선택지 가운데 기준) `zoom` `angle`, `link`(숫자 4개) `quad` `text_quad`(숫자 8개). `null`이면 지움. 대본 편집기는 선택지 `media`의 같은 이름에 적고, 뒤 그림이 없는 선택지면 버림 |
 | `sayFx` | `say_fx`의 값. 대본 편집기 `LineFx`와 같은 이름: `fx` `transition`(`none`은 바로) `overlay`(`on` `off`) `warp` `cursor` `exclude`(목록). `null`이면 지움 |
-| `screen` `item` | `screen`, `screen_item`의 화면 id, 항목 id (대본 편집기 `project.screens`의 id) |
-| `set` | `screen`: 고친 것만 `anchor`(`tl` `t` `tr` `l` `c` `r` `bl` `b` `br`) `dx` `dy` `w` `h`. `screen_item`: `x` `y` `text`(글, 글 버튼, 놓는 곳만) |
+| `screen` `item` | `screen`, `screen_item`, `screen_item_add`, `screen_item_del`의 화면 id, 항목 id (대본 편집기 `project.screens`의 id. 더한 항목은 게임이 만든 id) |
+| `set` | `screen`: 고친 것만 `anchor`(`tl` `t` `tr` `l` `c` `r` `bl` `b` `br`) `dx` `dy` `w` `h`. `screen_item`: `x` `y` `text`(글, 글 버튼, 놓는 곳만) `w` `h`(막대, 놓는 곳, 음성 빛, 플래그 꼴. 둘을 같이). `screen_item_add`: `kind`(`text` `textbutton` `image` `look`) `x` `y`, 글 종류는 `text`, 그림은 `image`, 꼴은 `flag` `w` `h`. `screen_item_del`은 `set` 없음 |
 
 `say_pos`, `say_fx`를 받으면 그 대사 줄의 괄호에 같은 값을 내보냅니다. 괄호 순서는 대본 편집기 순서로 정리됩니다. 예전 대본 편집기는 이 기록을 모른 채 지우므로 두 프로그램을 같이 올립니다.
 
@@ -264,6 +264,7 @@ define stage.placed = {
 
 - `line`: 지금 쓰는 줄(`# @l:<줄 id>` 표시 다음의 첫 문장)의 원고 줄 번호. 쓰는 줄이 없으면 고른 상자의 첫 줄. 툴바 [게임 줄 따라가기]를 끄면(`localStorage["pykaki-follow-line"] = "off"`) `null`
 - pygaki 플러그인(개발 모드)은 0.25초마다 `script_flow.rpy`의 고친 시각과 크기를 보고, 같은 값을 두 번 보면 다시 불러옵니다(`renpy.reload_script`, Shift+R과 같음). 첫 줄에 "pygaki가 만든 파일이에요"(예전 판은 "PyKaki가 만든 파일이에요")가 없으면 다시 불러오지 않습니다. pygaki editor에 저장 안 한 값이 있으면 다시 불러오지 않고 알립니다
+- 화면 원고 `pykaki_screens.rpy`만 바뀌어도(대본 편집기가 화면만 고쳐 내보낼 때) 같은 방법으로 다시 불러옵니다(pygaki 2.0. 첫 줄 근처에 "pygaki가 만든 화면이에요"가 있을 때만, 보던 줄로 되돌아감)
 - 다시 불러오기 전에 `line`을 `renpy.session`에 두고, 다시 불러온 뒤 그 줄로 옮깁니다(앱 원고 칸의 줄 누르기와 같은 `goto_line`: 지나온 줄이면 되감기, 아니면 warp). 원고보다 5초 넘게 먼저 쓴 파일은 지난번 것이라 쓰지 않습니다
 - `line`이 `null`이면 게임은 있던 자리에 남습니다. 렌파이는 warp로 들어간 게임을 다시 불러오면 타이틀로 가 버리므로, 그때는 보던 줄의 `# @l:` 표시를 새 원고에서 찾아 그 줄로 되돌립니다(다시 불러온 뒤 10초 안에 타이틀에 닿으면)
 - 배포판에서 빠집니다
@@ -451,6 +452,11 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
 - `pykaki_screens.rpy`의 표시: `screen 이름():  # @s:화면 id`, 항목 첫 줄 끝 `  # @i:항목 id`. 게임은 이 표시로 고칠 줄을 찾습니다. HUD는 화면 다음 `fixed:`의 `xysize` `align` `offset`(없으면 넣고 0이면 지움)과 스크롤 `viewport:`의 `xysize`, 항목은 그 블록의 `pos`(끌기 항목은 `_PkBack(x, y)`도)와 글(`text "…"`, `textbutton "…"`, 놓는 곳 안의 `text "…"`)을 고칩니다. 글은 JSON 글자 그대로(큰따옴표)
 - 저장(Ctrl+S): `pykaki_screens.rpy`를 고치고(앞 것은 `ui_kit_backup/`), `pykaki_screens.json`에도 고친 값을 적고, `showpy_inbox.json`에 `screen`/`screen_item` 기록을 더한 뒤 다시 불러옵니다. 표시를 못 찾으면(예전 대본 편집기로 내보낸 원고) 저장하지 않고 알립니다
 - 대본 편집기는 받아 적은 뒤 같은 값으로 다시 내보내므로 원고가 같아집니다
+- **더하기·지우기·크기** (pygaki 2.0): 맨 위에 `flags`(플래그 목록 `{ "name", "kind", "ref", "look": [w, h] }`. `ref`는 원고에서 부르는 이름(게임 밖에도 남으면 `persistent.이름`), `look`은 꼴 처음 크기)가 더해졌습니다. 없으면(예전 대본 편집기) 게임은 플래그 꼴을 못 더합니다
+  - 지우기(Delete): 항목 블록을 지우고, 그 항목만 들어 있던 `if`/`showif`·`draggroup:` 줄도 지웁니다. 지운 끌기 항목을 받던 놓는 곳은 `_PkDrop(None, …)`(아무거나 받음). 대본 편집기도 항목을 지우고 그 놓는 곳의 `accept`를 지웁니다
+  - 더하기: 글(`text "…":` `pos`), 글 버튼(`textbutton "…":` `pos` `action NullAction()`, 전체 화면이면 `action Return("")`), 그림(`add "이름":` `pos`, 영상이면 `Movie(play=…, loop=True)`), 플래그 꼴을 화면 블록 끝에 씁니다(들여쓰기: 전체 화면 4칸, HUD 8칸, 스크롤 HUD 16칸). 대본 편집기의 처음 꼴과 글자까지 같습니다. 꼴의 모양은 대본 편집기만 만들어서 게임은 `null:` `pos` `xysize`로 자리만 둡니다. 막대·놓는 곳·끌 수 있는 것은 대본 편집기에서도 새로 못 만들어서(`FEATURE` 29) 게임도 못 더합니다
+  - 크기: 막대(블록의 첫 `xysize`), 놓는 곳(`fixed:`의 `xysize`), 음성 빛(`_PkVoiceGlow(w, h,`), 새 꼴 자리(`null:`의 `xysize`)는 원고를 고칩니다. 대본 편집기가 만든 꼴은 크기로 여러 줄이 계산돼 있어 원고는 그대로 두고 json과 기록만 고칩니다
+  - 꼴을 더하거나 크기를 바꾸면, 대본 편집기가 받아 적고 다시 내보낸 `pykaki_screens.rpy`를 게임이 보고 다시 불러옵니다(7장 원고 지켜보기와 같은 방법. 첫 줄 근처에 "pygaki가 만든 화면이에요"가 있을 때만)
 
 ## 13. 음성 빛의 소리 크기 (`game/pykaki_voice_levels.json`, 대본 편집기 `FEATURE` 34)
 

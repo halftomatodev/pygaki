@@ -3,6 +3,7 @@
 ##
 ## 개발 모드에서 게임을 켜 두면, PyKaki가 내보낸 원고(script_flow.rpy)가 바뀔 때
 ## 다시 불러오고, PyKaki가 적어 둔 줄(pykaki_goto.json)로 옮겨 갑니다.
+## 화면 원고(pykaki_screens.rpy)만 바뀌어도 다시 불러옵니다(2.0).
 ## 파일 형식은 pygaki 저장소의 docs/LINK.md 7장에 있습니다. 배포판에는 들어가지 않습니다.
 ##
 ## 예전의 실시간 미리보기([렌파이에서 보기], pykaki_preview.json)는 없앴습니다.
@@ -107,6 +108,56 @@ init -8 python in ui_editor:
             k = _keep_place(old, text)
             if k is not None:
                 store.renpy.session[KEEP_SESSION] = k
+        store.renpy.reload_script()
+
+    ## ── 대본 편집기가 화면 원고(pykaki_screens.rpy)만 다시 쓸 때도 다시 불러오기 (2.0) ──
+    ## [화면] 탭에서 고친 것을 대본 편집기가 받아 적고 다시 내보내면(플래그 꼴 모양 등) 화면 원고만 바뀝니다.
+    PK_SCREENS = "pykaki_screens.rpy"
+    PK_SCREENS_MARK = "pygaki가 만든 화면이에요"
+
+    class _ScreensWatch(store.NoRollback):
+        def __init__(self):
+            self.seen = None
+            self.last = None
+            self.told = None
+
+    screens_watch = _ScreensWatch()
+
+    def screens_poll():
+        """화면 원고가 바뀌었으면 다시 불러옵니다. 0.25초마다 불립니다."""
+        p = os.path.join(store.config.gamedir, PK_SCREENS)
+        try:
+            st = os.stat(p)
+            cur = (st.st_mtime, st.st_size)
+        except Exception:
+            cur = None
+        w = screens_watch
+        if w.seen is None:
+            w.seen = cur or (0, 0)
+            return
+        if cur is None or cur == w.seen:
+            return
+        if w.last != cur:
+            w.last = cur
+            return
+        try:
+            with open(p, "rb") as f:
+                head = f.read(300).decode("utf-8", "ignore")
+        except Exception:
+            return
+        if PK_SCREENS_MARK not in head:
+            w.seen = cur
+            return
+        if _editor_pending():
+            if w.told != cur:
+                w.told = cur
+                store.renpy.notify("대본 편집기에서 화면 원고를 내보냈어요. pygaki editor에 저장 안 한 값이 있어서 다시 불러오지 않았어요. 저장하거나 버린 뒤 Shift+R")
+            return
+        w.seen = cur
+        ## 보던 줄로 되돌아오게 (원고는 그대로라 같은 글에서 찾음)
+        k = _keep_place(script_watch.text, script_watch.text)
+        if k is not None:
+            store.renpy.session[KEEP_SESSION] = k
         store.renpy.reload_script()
 
     GOTO_FILE = "pykaki_goto.json"
@@ -221,4 +272,4 @@ init 990 python in ui_editor:
 
 ## 원고가 바뀌는지 지켜보는 보이지 않는 화면 (개발 모드에서만 띄움)
 screen ui_editor_pk_watch():
-    timer 0.25 repeat True action Function(ui_editor.script_poll, _update_screens=False)
+    timer 0.25 repeat True action [ Function(ui_editor.script_poll, _update_screens=False), Function(ui_editor.screens_poll, _update_screens=False) ]
