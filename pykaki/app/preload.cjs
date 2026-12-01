@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('pygaki', {
   importFile: (token, dir) => ipcRenderer.invoke('pygaki:importFile', token, dir), // 밖에서 고른 파일을 game/<dir>로 복사
   pickMaskSource: () => ipcRenderer.invoke('pygaki:pickMaskSource'), // 투명 영상으로 바꿀 원본 고르기 (여러 장 가능)
   readPicked: (token) => ipcRenderer.invoke('pygaki:readPicked', token), // 위에서 고른 파일 읽기
+  saveFile: (dir, name, kind, data) => ipcRenderer.invoke('pygaki:saveFile', dir, name, kind, data), // 저장 창 (처음 자리 game/<dir>/<name>, 밖으로 내보내도 됨)
+  showFile: (rel) => ipcRenderer.invoke('pygaki:showFile', rel), // 프로젝트 안 파일을 탐색기에서 보이게
+  showSaved: (full) => ipcRenderer.invoke('pygaki:showSaved', full), // saveFile로 저장한 파일을 탐색기에서 보이게
   snapToGame: () => ipcRenderer.invoke('pygaki:snapToGame'), // 앱 창을 게임 창 옆으로
   refocus: () => ipcRenderer.invoke('pygaki:refocus'), // 알림 창(alert, confirm)을 닫은 뒤 글 칸에 커서가 다시 들어가게
 

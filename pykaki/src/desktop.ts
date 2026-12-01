@@ -21,6 +21,10 @@ interface PygakiApi {
   // 투명 영상 만들기 (maskVideo): 원본을 여러 개 고르고(그림 연속), 읽기만 한다
   pickMaskSource?(): Promise<{ name: string; token: string; size: number }[] | null>;
   readPicked?(token: string): Promise<Uint8Array>;
+  // [이미지 편집] 저장: 저장 창을 띄움. 처음 자리는 game/<dir>/<name>, 다른 폴더를 고르면 밖으로 내보내기. 취소면 null
+  saveFile?(dir: string, name: string, kind: 'webm' | 'png', data: Uint8Array): Promise<{ path: string; rel: string | null } | null>;
+  showFile?(rel: string): Promise<void>; // 프로젝트 기준 파일을 탐색기에서 골라 보이게
+  showSaved?(full: string): Promise<void>; // saveFile이 돌려준 경로를 탐색기에서
   snapToGame?(): Promise<'right' | 'left' | 'over' | 'no-game' | 'no-window'>; // 앱 창을 게임 창 옆으로
   refocus?(): Promise<void>; // alert/confirm을 닫은 뒤 창 포커스를 돌려준다
   onChange(fn: (rel: string) => void): () => void;

@@ -1,18 +1,14 @@
-// 아이콘 창 (데스크톱 앱만, Modal Dialog 꼴). 툴바 둘째 줄 [폴더 관리 ▾] 옆 [아이콘]에서 연다.
+// [이미지 편집] ④ 아이콘 (데스크톱 앱만). 예전 툴바 [아이콘] 창을 탭으로 옮긴 것.
 // 렌파이 게임을 배포할 때 쓰는 두 아이콘을 고른다 (계산은 icons/iconFiles.ts):
 // - 창 아이콘: game/gui/window_icon.png (options.rpy config.window_icon이 가리키는 PNG). 게임 창 제목줄·작업 표시줄
 // - exe 아이콘: 프로젝트 폴더의 icon.ico. 렌파이 런처 [배포판 만들기]가 윈도우 exe에 넣음
 // 둘 다 정사각형 256×256 이상 (정사각형이 아니면 투명 여백으로 채울 수 있음). PNG·JPEG·WebP, exe 칸은.ico도 그대로.
 // 칸마다 따로 고르거나 [그림 하나로 둘 다]. [저장]하면 예전 파일을 ui_kit_backup/icons/에 남기고 덮어씀
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { create } from 'zustand';
-import { desktop } from './desktop';
+import { useEffect, useMemo, useState } from 'react';
+import { desktop } from '../desktop';
 import {
   IconError, makeIco, makeWindowPng, pngSize, previewUrl, problem, readSource, windowTarget, icoSizes, type Source,
-} from './icons/iconFiles';
-
-export const useIconsDialog = create<{ open: boolean }>(() => ({ open: false }));
-export const openIconsDialog = () => useIconsDialog.setState({ open: true });
+} from '../icons/iconFiles';
 
 type Slot = 'window' | 'exe';
 const EXE_REL = 'icon.ico';
@@ -50,13 +46,7 @@ async function backup(rel: string): Promise<string | null> {
   return to;
 }
 
-export function IconsDialog() {
-  const open = useIconsDialog((s) => s.open);
-  if (!open || !desktop) return null;
-  return <Dialog />;
-}
-
-function Dialog() {
+export function IconsPane() {
   const [winRel, setWinRel] = useState('gui/window_icon.png');
   const [cur, setCur] = useState<Record<Slot, Current>>({ window: { url: null, info: '읽는 중…' }, exe: { url: null, info: '읽는 중…' } });
   const [pend, setPend] = useState<Partial<Record<Slot, Pending>>>({});
@@ -66,18 +56,6 @@ function Dialog() {
   const [done, setDone] = useState<string[] | null>(null);
   const [drag, setDrag] = useState<Slot | null>(null);
   const [reload, setReload] = useState(0);
-  const opener = useRef(document.activeElement as HTMLElement | null);
-
-  const close = () => {
-    if (busy) return;
-    useIconsDialog.setState({ open: false });
-    setTimeout(() => opener.current?.focus?.());
-  };
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopPropagation(), close());
-    window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
-  });
 
   // 지금 아이콘 읽기
   useEffect(() => {
@@ -206,12 +184,9 @@ function Dialog() {
   });
 
   return (
-    <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="modal icon-dlg" role="dialog" aria-modal="true" aria-label="아이콘">
+      <div className="itl-pane icon-dlg" aria-label="아이콘">
         <div className="mask-head">
           <h3>아이콘</h3>
-          <span className="sp" />
-          <button className="mask-x" title="닫기 (Esc)" disabled={busy} onClick={close}>✕</button>
         </div>
         <p className="mask-lead">게임을 배포할 때 쓰는 아이콘이에요. 둘 다 정사각형 256×256 이상인 PNG, JPEG, WebP 그림을 골라요. 투명한 바탕을 쓰려면 PNG나 WebP로. 크기별 그림은 pygaki가 만들어요.</p>
         <div className="icon-both">
@@ -276,11 +251,9 @@ function Dialog() {
         <div className="mask-foot">
           <button disabled={busy} onClick={() => void desktop!.openFolder('', false)}>프로젝트 폴더 열기</button>
           <span className="sp" />
-          <button disabled={busy} onClick={close}>{done && !ready.length ? '닫기' : '취소'}</button>
           <button className="primary solid" disabled={busy || !ready.length} onClick={() => void save()}>{busy ? '저장하는 중…' : '저장'}</button>
         </div>
       </div>
-    </div>
   );
 }
 

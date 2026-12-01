@@ -8,7 +8,6 @@ import { CORNER_LABEL, cornerOf, flagEffects, flagMarks, setMarkValue, flagUi, i
 import { useGameFolder } from './gameFolder';
 import { desktop } from './desktop';
 import { pickMediaFile } from './MediaField';
-import { openMaskDialog } from './MaskVideoDialog';
 import type { Val } from './trace';
 
 export function FlagLookRow({ f }: { f: Flag }) {
@@ -247,9 +246,6 @@ export function LookPop({ f, anchor, onClose }: { f: Flag; anchor: HTMLElement; 
               {desktop?.pickFile && (
                 <button className="x" title="탐색기에서 그림·영상(PNG, JPG, WebP, WebM 등)을 골라요. 게임 폴더 밖이면 game/images·movies로 복사해요" onClick={() => void pickMediaFile().then((rel) => rel && putPart((x) => void (x.image = rel)))}>📂</button>
               )}
-              {desktop?.pickMaskSource && (
-                <button className="x" title="GIF·투명 webm·PNG 연속 그림을 렌파이가 쓰는 투명 영상으로 바꿔 넣어요 (렌파이는 GIF를 움직이지 못해요)" onClick={() => openMaskDialog((rel) => putPart((x) => void (x.image = rel)))}>🎞</button>
-              )}
               {(s.color || s.image) && <button className="x" title="기본으로" onClick={() => putPart((x) => void (delete x.color, delete x.image))}>↺</button>}
             </div>
           );
@@ -259,7 +255,7 @@ export function LookPop({ f, anchor, onClose }: { f: Flag; anchor: HTMLElement; 
             <option key={n} value={n} />
           ))}
         </datalist>
-        <span className="tip">그림·영상을 넣으면 그 부품을 그것으로 그려요(늘여 맞춤). 영상은 반복·소리 없이 돌고, GIF는 🎞로 투명 영상으로 바꿔 넣어요. "그림만" 부품은 비우면 안 그려요</span>
+        <span className="tip">그림·영상을 넣으면 그 부품을 그것으로 그려요(늘여 맞춤). 영상은 반복·소리 없이 돌고, GIF는 [이미지 편집] 탭의 투명 영상으로 바꿔 넣어요. "그림만" 부품은 비우면 안 그려요</span>
       </div>
     </div>,
     document.body,

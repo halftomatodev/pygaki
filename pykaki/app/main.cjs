@@ -513,6 +513,39 @@ ipcMain.handle('pygaki:pickMaskSource', async (e) => {
     return { name: path.basename(full), token, size: fs.statSync(full).size };
   });
 });
+// [이미지 편집] 탭의 저장: 저장 창을 띄워 사용자가 고른 자리에 쓴다. 처음 자리는 game/<dir>/<name>.
+// 창에서 다른 폴더를 고르면 프로젝트 밖(바탕 화면 등)으로 내보내기. game 안이면 game 기준 경로도 돌려준다
+const SAVE_KINDS = {
+  webm: { name: 'webm 영상', ext: ['webm'] },
+  png: { name: 'PNG 그림', ext: ['png'] },
+};
+const savedPaths = new Set();
+ipcMain.handle('pygaki:saveFile', async (e, dir, name, kind, data) => {
+  const k = SAVE_KINDS[kind];
+  if (!k) throw new Error('모르는 종류예요: ' + kind);
+  const game = path.join(projectOf(e), 'game');
+  const safe = String(name).replace(/[\\/:*?"<>|]/g, '_') || 'untitled.' + k.ext[0];
+  const start = path.join(inside(projectOf(e), path.join('game', String(dir))), safe);
+  const w = windows.get(e.sender.id);
+  const r = await dialog.showSaveDialog(w?.win, { title: k.name + ' 저장', defaultPath: start, filters: [{ name: k.name, extensions: k.ext }] });
+  if (r.canceled || !r.filePath) return null;
+  let full = path.resolve(r.filePath);
+  if (!k.ext.includes(path.extname(full).slice(1).toLowerCase())) full += '.' + k.ext[0];
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, Buffer.from(data));
+  savedPaths.add(full);
+  const rel = full.startsWith(game + path.sep) ? path.relative(game, full).split(path.sep).join('/') : null;
+  return { path: full, rel };
+});
+// 파일 하나를 탐색기에서 골라 보이게 (폴더 관리 탭)
+ipcMain.handle('pygaki:showFile', (e, rel) => {
+  shell.showItemInFolder(inside(projectOf(e), rel));
+});
+// 저장 창으로 내보낸 파일(프로젝트 밖일 수도)을 탐색기에서 보이게. saveFile이 돌려준 경로만
+ipcMain.handle('pygaki:showSaved', (e, full) => {
+  if (savedPaths.has(full)) shell.showItemInFolder(full);
+});
+
 // 고른 파일 읽기 (pickMaskSource, pickFile로 고른 것만)
 ipcMain.handle('pygaki:readPicked', (e, token) => {
   const full = picked.get(token);

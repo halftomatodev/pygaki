@@ -19,6 +19,15 @@ async function until(what, fn, ms = 10000) {
   }
   fail(what);
 }
+// until과 같되 fn이 async (화면을 읽어 봐야 할 때)
+async function untilAsync(what, fn, ms = 10000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await fn()) return;
+    await wait(200);
+  }
+  fail(what);
+}
 
 (async () => {
   const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'pykaki-smoke-'));
@@ -477,6 +486,66 @@ async function until(what, fn, ms = 10000) {
     await page.keyboard.press('Control+z');
     await countIs('Ctrl+Z로 붙인 상자가 안 없어짐', n0);
     console.log('상자 복사, 붙여넣기, 복제: 됨');
+  }
+
+  // [폴더 관리]·[이미지 편집] 탭 (FolderView.tsx, ImageToolsView.tsx): 그림 미리보기, 네 도구가 켜지는지, webm 제작기가 굽는지
+  {
+    const png = (w, h, rgba) => {
+      const crcT = Array.from({ length: 256 }, (_, n) => {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        return c >>> 0;
+      });
+      const crc = (b) => {
+        let c = 0xffffffff;
+        for (const x of b) c = crcT[(c ^ x) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      const chunk = (type, data) => {
+        const len = Buffer.alloc(4);
+        len.writeUInt32BE(data.length);
+        const td = Buffer.concat([Buffer.from(type), data]);
+        const c = Buffer.alloc(4);
+        c.writeUInt32BE(crc(td));
+        return Buffer.concat([len, td, c]);
+      };
+      const ihdr = Buffer.alloc(13);
+      ihdr.writeUInt32BE(w, 0);
+      ihdr.writeUInt32BE(h, 4);
+      ihdr.set([8, 6, 0, 0, 0], 8);
+      const raw = Buffer.alloc((w * 4 + 1) * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(rgba, y * (w * 4 + 1) + 1 + x * 4);
+      return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', require('node:zlib').deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+    };
+    const imgDir = path.join(proj, 'game', 'images');
+    fs.mkdirSync(imgDir, { recursive: true });
+    fs.writeFileSync(path.join(imgDir, 'zz_red.png'), png(64, 48, [220, 40, 40, 255]));
+    const blue = path.join(os.tmpdir(), 'pykaki-smoke-blue.png');
+    fs.writeFileSync(blue, png(64, 48, [40, 40, 220, 128]));
+    await page.locator('.view-tabs [role=tab]', { hasText: '폴더 관리' }).click();
+    await page.locator('.fdv-item', { hasText: '그림' }).first().click();
+    await page.waitForSelector('.fdv-tile:has-text("zz_red.png") img', { timeout: 10000 });
+    await page.locator('.fdv-tile', { hasText: 'zz_red.png' }).click();
+    await page.waitForSelector('.fdv-detail-view img', { timeout: 10000 });
+    await untilAsync('[폴더 관리]에 그림 크기가 안 보임', async () => (await page.locator('.fdv-facts').innerText().catch(() => '')).includes('64×48'));
+    if (await page.locator('.tb-right button', { hasText: /폴더 관리|아이콘/ }).count()) fail('툴바에 예전 [폴더 관리 ▾]·[아이콘] 단추가 남아 있음');
+    console.log('폴더 관리 탭: 됨');
+
+    await page.locator('.view-tabs [role=tab]', { hasText: '이미지 편집' }).click();
+    for (const [nav, head] of [['투명 영상', '투명 영상'], ['아이콘', '아이콘'], ['pixel 제작기', 'pixel 제작기'], ['webm 제작기', 'webm 제작기']]) {
+      await page.locator('.itl-item', { hasText: nav }).click();
+      await page.waitForSelector(`.itl-pane .mask-head h3:text-is("${head}")`, { timeout: 10000 });
+    }
+    if ((await page.evaluate(() => typeof window.pygaki.saveFile)) !== 'function') fail('saveFile이 없음');
+    await page.locator('.wm input[type=file]').setInputFiles([path.join(imgDir, 'zz_red.png'), blue]);
+    await untilAsync('webm 제작기에 그림이 안 들어감', async () => (await page.locator('.wm-th').count()) === 2);
+    await page.locator('.wm button', { hasText: 'WebM 만들기' }).click();
+    const wmMsg = () => page.locator('.wm .mask-alert').innerText().catch(() => '');
+    await untilAsync('webm 제작기가 영상을 다 굽지 못함', async () => /^완료|못/.test(await wmMsg()), 30000);
+    if (!/^완료/.test(await wmMsg())) fail('webm 제작기 오류: ' + (await wmMsg()));
+    if (!(await page.locator('.wm .mask-done canvas').count())) fail('webm 제작기 결과 미리보기가 없음');
+    console.log('이미지 편집 탭:', (await page.locator('.wm .mask-alert').innerText()).slice(0, 60));
+    fs.rmSync(blue, { force: true });
   }
 
   if (errors.length) fail('화면 오류: ' + errors.join(' / '));

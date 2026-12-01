@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { desktop } from './desktop';
 import { shaderEffect } from './fx/textShaders';
 import { TransPicker } from './TransPicker';
-import { openMaskDialog } from './MaskVideoDialog';
 import { scanFolder } from './gameFolder';
 import { effectKnobs, knobNum, knobText, formatImageFx, hasQuad, isMovieFile, parseImageFx, type EffectKnob } from './stage';
 import { useStore } from './store';
@@ -51,11 +50,6 @@ export function MediaField({ value, onChange, placeholder, title }: { value?: st
       {desktop?.pickFile && (
         <button title="탐색기 창에서 그림·영상 파일을 골라요" onClick={() => void pickMediaFile().then((rel) => rel && onChange(rel))}>
           📂
-        </button>
-      )}
-      {desktop?.pickMaskSource && (
-        <button title="투명 영상 만들기: 투명 webm, GIF, PNG 연속 그림, 초록 화면 영상을 렌파이가 쓰는 투명 영상으로 바꿔 이 칸에 넣어요" onClick={() => openMaskDialog((rel) => onChange(rel))}>
-          🎞
         </button>
       )}
       {value && (

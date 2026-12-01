@@ -1680,13 +1680,6 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .fmenu-uses li.w { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
 .fmenu-card .fd-code { max-height: 140px; }
 .fmenu-clip { border-radius: 8px; overflow: hidden; }
-.folder-menu { width: 360px; }
-.folder-menu .fmenu-list { max-height: min(430px, 60vh); overflow: auto; }
-.folder-menu .fmenu-item.missing .fmenu-title { color: var(--muted); }
-.folder-menu .fmenu-item.missing.cur .fmenu-title { color: var(--accent); }
-.folder-use { margin-top: 6px; padding: 7px 8px; border-radius: 8px; background: var(--faint); font-size: 11px; line-height: 1.5; color: var(--muted); }
-.folder-use b { color: var(--text); font-weight: 600; margin-right: 4px; }
-.folder-use code { display: block; margin-top: 3px; font-family: var(--mono); font-size: 10.5px; word-break: break-all; }
 .fmenu-foot { font-size: 10.5px; color: var(--muted); text-align: right; }
 
 /* 플래그 설계 창 (2단계 표): 캔버스 아래쪽에 붙는 시트. 좌우 칸 사이에 맞춤 */
@@ -1968,9 +1961,9 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .tb-extra select, .tb-extra .sf-num { font-size: 11px; }
 .sf-pos.sf-hint { font-family: var(--font); opacity: 0.8; }
 
-/* ── 투명 영상 만들기 창 (MaskVideoDialog, Modal Dialog 꼴) ── */
-.modal.mask-dlg { width: min(860px, 94vw); max-height: 90vh; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-.modal.mask-dlg > * { flex-shrink: 0; }
+/* ── [이미지 편집] 도구 칸의 공통 꼴 (imageTools/*.tsx). 예전 투명 영상 만들기 창에서 옮겨 온 mask-* 이름을 같이 씀 ── */
+.itl-pane { max-width: 980px; display: flex; flex-direction: column; gap: 10px; }
+.itl-pane > * { flex-shrink: 0; }
 .mask-head { display: flex; align-items: center; }
 .mask-head h3 { margin: 0; }
 .mask-head .sp, .mask-foot .sp { flex: 1; }
@@ -2175,8 +2168,7 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .fw-type { cursor: text; font: inherit; font-size: 12px; }
 .fw-type[readonly] { cursor: default; }
 
-/* ── 아이콘 창 (IconsDialog.tsx, Modal Dialog 꼴) ── */
-.modal.icon-dlg { width: min(820px, 94vw); max-height: 90vh; display: flex; flex-direction: column; gap: 10px; }
+/* ── [이미지 편집] ④ 아이콘 (imageTools/IconsPane.tsx) ── */
 .icon-both { display: flex; }
 .icon-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .icon-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--faint); min-width: 0; transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
@@ -2201,3 +2193,73 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .icon-card-foot { display: flex; gap: 8px; margin-top: auto; padding-top: 2px; }
 .icon-done > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .icon-done small { overflow-wrap: anywhere; }
+
+/* ── [폴더 관리] 화면 (FolderView.tsx): 왼쪽 폴더 탭 + 가운데 파일 미리보기 + 오른쪽 파일 카드 ── */
+.fdv-nav { gap: 1px; }
+.fdv-find { margin: 0 0 6px; width: 100%; }
+.fdv-sec { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); padding: 10px 8px 3px; }
+.fdv-item, .itl-item { justify-content: flex-start; }
+.fdv-icon { width: 20px; text-align: center; flex-shrink: 0; }
+.fdv-title { flex: 1; min-width: 0; }
+.fdv-item.missing .fdv-title { color: var(--muted); }
+.fdv-head { font-size: 14px; }
+.fdv-crumbs { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.fdv-crumb { padding: 1px 4px; font-family: inherit; font-size: inherit; color: var(--muted); background: none; border: none; }
+.fdv-crumb.on { color: var(--text); font-weight: 600; }
+.fdv-use { margin: 4px 0 0; }
+.fdv-count { margin: 10px 0 6px; }
+.fdv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.fdv-tile { display: flex; flex-direction: column; gap: 5px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left; min-width: 0; transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
+.fdv-tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.fdv-tile.on { border-color: var(--accent); background: var(--accent-soft); }
+.fdv-tile.quiet { opacity: 0.6; }
+.fdv-thumb { position: relative; align-self: stretch; width: 100%; height: 92px; border-radius: 6px; background: var(--faint); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.fdv-thumb img, .fdv-thumb video { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: auto; }
+.fdv-thumb video.fdv-mask-half { max-width: none; width: 200%; height: 100%; object-fit: cover; object-position: left center; clip-path: inset(0 50% 0 0); transform: translateX(25%); }
+.checker { background: repeating-conic-gradient(color-mix(in srgb, var(--text) 9%, transparent) 0 25%, transparent 0 50%) 0 0 / 14px 14px, var(--panel); }
+.fdv-big-icon { font-size: 30px; opacity: 0.7; }
+.fdv-font { font-size: 26px; color: var(--text); }
+.fdv-play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); cursor: pointer; }
+.fdv-play.on { background: var(--text); }
+.fdv-tag { position: absolute; right: 4px; bottom: 4px; font-size: 9.5px; padding: 0 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); color: #fff; }
+.fdv-name { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fdv-detail-view { min-height: 120px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 8px; background: var(--faint); }
+.fdv-detail-view img, .fdv-detail-view video, .fdv-detail-view canvas { max-width: 100%; max-height: 50vh; }
+.fdv-listen { min-width: 120px; }
+.fdv-font-sample { font-size: 26px; line-height: 1.4; text-align: center; }
+.fdv-font-small { font-size: 15px; }
+.fdv-facts { margin: 8px 0 4px; font-size: 12px; color: var(--muted); }
+.fdv-path { display: block; margin-top: 6px; font-family: var(--mono); font-size: 10.5px; word-break: break-all; color: var(--muted); background: var(--faint); padding: 5px 7px; border-radius: 6px; }
+
+/* ── [이미지 편집] 화면 (ImageToolsView.tsx): 왼쪽 도구 탭 + 오른쪽 도구 칸 ── */
+.itl-main { flex: 1; min-width: 0; overflow: auto; padding: 16px 22px 28px; }
+.itl-pane .mask-foot { padding: 6px 0 0; flex-wrap: wrap; }
+/* ② webm 제작기 · ③ pixel 제작기 */
+.wm-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .wm-body { grid-template-columns: 1fr; } }
+.wm-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wm-stage { display: flex; justify-content: center; align-items: center; min-height: 240px; border-radius: 10px; padding: 8px; border: 1px solid var(--line); }
+.wm-stage canvas { max-width: 100%; max-height: 50vh; image-rendering: pixelated; }
+.wm-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.wm-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; }
+.wm-th { flex: 0 0 auto; width: 100px; border: 2px solid var(--line); border-radius: 8px; padding: 4px; background: var(--panel); text-align: center; cursor: grab; }
+.wm-th.sel { border-color: var(--accent); }
+.wm-th.ov { outline: 2px dashed var(--accent); }
+.wm-th img { width: 100%; height: 60px; object-fit: contain; border-radius: 4px; display: block; background: repeating-conic-gradient(color-mix(in srgb, var(--text) 9%, transparent) 0 25%, transparent 0 50%) 0 0 / 10px 10px; }
+.wm-n { font-size: 11px; color: var(--muted); }
+.wm-r { display: flex; justify-content: space-between; align-items: center; gap: 2px; margin-top: 2px; }
+.wm-r button { padding: 0 4px; font-size: 11px; line-height: 18px; min-height: 0; }
+.wm-r input { width: 40px; padding: 1px 2px; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; border-color: var(--line); background: var(--panel); }
+.wm-r input::-webkit-inner-spin-button, .wm-r input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.wm-drop { border: 2px dashed var(--line); border-radius: 10px; padding: 12px; color: var(--muted); background: none; }
+.wm-drop.on, .wm-drop:hover { border-color: var(--accent); color: var(--text); }
+.wm-sub { margin-left: 22px; }
+.wm-rpy { margin: 6px 0 0; padding: 8px; font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; word-break: break-all; background: var(--faint); border: 1px solid var(--line); border-radius: 8px; user-select: text; }
+.px-screen { background: #8f9a7b; padding: 10px; border-radius: 8px; display: flex; justify-content: center; border: 1px solid var(--line); }
+.px-screen canvas { display: block; image-rendering: pixelated; max-width: 100%; }
+.px-editor { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.px-hx { display: flex; gap: 6px; }
+.px-hx input[type='color'] { width: 40px; height: 32px; padding: 0; flex: none; cursor: pointer; }
+.px-hx input[type='text'] { flex: 1; min-width: 0; font-family: var(--mono); }
+.px-hx input.bad { border-color: var(--danger, #c0392b); }
+.px-editor .grow { flex: 1; }

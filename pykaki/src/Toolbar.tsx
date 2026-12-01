@@ -10,11 +10,9 @@ import { keyOf } from './prefs';
 import { getLang, LANGS, setLang, type Lang } from './i18n';
 import { desktop, isDesktop } from './desktop';
 import { useLive } from './showpyLive';
-import { FolderMenu } from './FolderMenu';
-import { openIconsDialog } from './IconsDialog';
 import { Redo2, Undo2 } from 'lucide-react';
 
-// 화면 바꾸기: 대본 편집 / GUI 편집(데스크톱 앱에서만) / 화면 / 효과 / 셰이더 / 글꼴(앱에서만)
+// 화면 바꾸기: 대본 편집 / GUI 편집(데스크톱 앱에서만) / 화면 / 효과 / 셰이더 / 글꼴·폴더 관리·이미지 편집(앱에서만)
 // fluidkit LiquidTabs: 유리 물방울 막대가 탭 사이를 흘러가고, 꼬리가 늦게 따라와 다시 합쳐진다
 const VIEW_TABS: { id: View; label: string; title: string; app?: boolean }[] = [
   { id: 'script', label: '대본 편집', title: '상자와 선으로 대본을 써요' },
@@ -23,6 +21,8 @@ const VIEW_TABS: { id: View; label: string; title: string; app?: boolean }[] = [
   { id: 'effects', label: '효과', title: '글자 효과와 그림 효과를 보고, 켜고 끄고, 넣고 빼요' },
   { id: 'shaders', label: '셰이더', title: '화면 전체에 씌우는 셰이더와 셰이더가 바뀔 때의 전환을 봐요' },
   { id: 'fonts', label: '글꼴', title: '게임에 글꼴을 넣고, 대사·이름·선택지·메뉴의 기본 글꼴을 정해요', app: true },
+  { id: 'folders', label: '폴더 관리', title: '그림, 영상, 소리, 글꼴처럼 기능마다 쓰는 폴더를 보고, 탐색기 없이 미리 보고 들어 봐요', app: true },
+  { id: 'images', label: '이미지 편집', title: '투명 영상, webm 제작기, pixel 제작기, 아이콘', app: true },
 ];
 type View = ReturnType<typeof useLive.getState>['view'];
 
@@ -168,15 +168,11 @@ export function Toolbar() {
 // 렌파이 프로젝트 폴더를 열고 읽는 단추. 앱은 프로젝트 하나를 연 채라 다시 읽기·폴더 열기·다른 프로젝트
 function FolderButtons() {
   const reread = () => void pullInbox(true).then(() => scanFolder());
-  const [menu, setMenu] = useState<HTMLElement | null>(null);
   if (isDesktop)
     return (
       <>
         <span className="sep" />
         <button onClick={reread} title="프로젝트 폴더의 그림·소리와 게임 안 pygaki editor가 넣은 줄을 다시 읽어요">다시 읽기</button>
-        <button className={menu ? 'on' : ''} onClick={(e) => setMenu(menu ? null : e.currentTarget)} title="그림, 영상, 소리, 효과처럼 기능마다 쓰는 폴더를 탐색기로 열어요">폴더 관리 ▾</button>
-        {menu && <FolderMenu anchor={menu} onClose={() => setMenu(null)} />}
-        <button onClick={openIconsDialog} title="게임 창 아이콘과 윈도우 exe 아이콘 (배포할 때 쓰는 아이콘)">아이콘</button>
         <button onClick={() => void desktop!.choose()} title="다른 렌파이 프로젝트를 새 창으로 열어요">다른 프로젝트</button>
       </>
     );

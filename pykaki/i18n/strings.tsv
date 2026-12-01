@@ -3179,3 +3179,123 @@ ${x.label}의 가운데를 원본 크기(${op.width}×${op.height})로 늘여 �
 이 .ico에는 256×256 그림이 없어요 (든 크기: ${src.icoSizes!.join(', ')}). 256×256이 든 .ico를 고르거나 PNG 그림을 골라 주세요	この .ico には 256×256 の画像がありません(入っているサイズ: {0})。256×256 入りの .ico か PNG 画像を選んでください	This .ico has no 256×256 image (sizes inside: {0}). Choose an .ico with 256×256 or a PNG image
 왼쪽에 색, 오른쪽에 투명도(흰색이 보이는 곳)를 담은 영상이에요. 세 영상에 같이 써요. 영상 이름이 다 mask_로 시작하면 저절로 켜져요. 투명 webm은 [🎞]로 바꿔요	左に色、右に透明度(白が見える所)を入れた動画です。3 つの動画に共通で使います。動画の名前がすべて mask_ で始まると自動でオンになります。透明 webm は[🎞]で変換します	A movie with color on the left and transparency (white = visible) on the right. Applies to all three movies. Turns on automatically if every movie name starts with mask_. Convert transparent webm with [🎞]
 새 화면 항목	新しい画面項目	New screen item
+${W}×${H} PNG 저장…	{0}×{1} PNGを保存…	Save {0}×{1} PNG…
+${k}배 확대 PNG 저장… (${W * k}×${H * k})	{0}倍拡大PNGを保存… ({1}×{2})	Save {0}× PNG… ({1}×{2})
+${r.path}에 내보냈어요	{0}に書き出しました	Exported to {0}
+${r.path}에 내보냈어요.	{0}に書き出しました。	Exported to {0}.
+1사이클 ${cyc}프레임 (${c.toFixed(2)}초)	1サイクル {0}フレーム ({1}秒)	1 cycle: {0} frames ({1}s)
+WebM 만들기	WebMを作る	Make WebM
+game 폴더 밖이라 원고 줄은 없어요. 게임에 쓰려면 game/movies에 저장해요.	gameフォルダーの外なのでスクリプト行はありません。ゲームで使うにはgame/moviesに保存します。	Saved outside the game folder, so there is no script line. Save to game/movies to use it in the game.
+game/${r.rel}에 저장했어요	game/{0}に保存しました	Saved to game/{0}
+game/${r.rel}에 저장했어요.	game/{0}に保存しました。	Saved to game/{0}.
+n회 실행 후 종료	n回再生して終了	Play n times, then stop
+pixel 제작기	pixelメーカー	Pixel maker
+sidemask (왼쪽: 색, 오른쪽: 알파)	sidemask (左: 色、右: アルファ)	sidemask (left: color, right: alpha)
+webm 제작기	webmメーカー	WebM maker
+· 총 ${(c * Math.max(1, times)).toFixed(2)}초	· 合計 {0}秒	· total {0}s
+· 총 ${secs}초	· 合計 {0}秒	· total {0}s
+■ 멈추기	■ 止める	■ Stop
+■ 정지	■ 停止	■ Stop
+▶ 듣기	▶ 聴く	▶ Listen
+▶ 재생	▶ 再生	▶ Play
+가운데에서 파일을 누르면 크게 보고, 소리는 들어 볼 수 있어요.	中央のファイルを押すと大きく表示し、音は試聴できます。	Click a file in the middle to see it larger or listen to sounds.
+가장 밝은 색	いちばん明るい色	Lightest color
+가장 어두운 색	いちばん暗い色	Darkest color
+검정·청록·노랑·흰색	黒・青緑・黄・白	Black, teal, yellow, white
+게임 창 아이콘과 윈도우 exe 아이콘	ゲームウィンドウのアイコンとWindows exeのアイコン	Game window icon and Windows exe icon
+게임 폴더 밖에 있는 자리라서 미리보기는 없어요. [탐색기로 열기]로 열어요.	ゲームフォルダーの外の場所なのでプレビューはありません。[エクスプローラーで開く]で開きます。	This place is outside the game folder, so there is no preview. Use [Open in Explorer].
+게임보이 컬러	ゲームボーイカラー	Game Boy Color
+그림 여러 장을 이어 붙여 움직이는 webm으로	複数の画像をつなげて動くwebmに	Join several images into an animated WebM
+그림 여러 장을 이어 붙여 움직이는 webm을 만들어요. 장마다 몇 프레임 보일지 정하고, sidemask를 켜면 렌파이에서 투명하게 나와요.	複数の画像をつなげて動くwebmを作ります。1枚ごとに何フレーム表示するかを決め、sidemaskをオンにするとRen'Pyで透明に表示されます。	Join several images into an animated WebM. Set how many frames each image shows; turn on sidemask to make it transparent in Ren'Py.
+그림 파일을 골라 주세요 (PNG, JPEG, WebP, GIF 첫 장).	画像ファイルを選んでください (PNG、JPEG、WebP、GIFの最初の1枚)。	Please choose image files (PNG, JPEG, WebP, first frame of GIF).
+그림, 영상, 소리, 글꼴처럼 기능마다 쓰는 폴더를 보고, 탐색기 없이 미리 보고 들어 봐요	画像、動画、音、フォントなど機能ごとのフォルダーを見て、エクスプローラーなしでプレビュー・試聴します	See the folders each feature uses (images, movies, sounds, fonts) and preview or listen without Explorer
+그림·영상을 넣으면 그 부품을 그것으로 그려요(늘여 맞춤). 영상은 반복·소리 없이 돌고, GIF는 [이미지 편집] 탭의 투명 영상으로 바꿔 넣어요. "그림만" 부품은 비우면 안 그려요	画像・動画を入れるとその部品をそれで描きます(引き伸ばし)。動画はループ・音なしで流れ、GIFは[画像編集]タブの透明動画で変換して入れます。「画像のみ」の部品は空なら描きません	An image or movie draws that part (stretched to fit). Movies loop without sound; convert GIFs with Transparent movie in the [Image tools] tab. "Image only" parts are not drawn when empty
+그림을 더해 주세요	画像を追加してください	Add images
+그림을 먼저 더해 주세요.	先に画像を追加してください。	Add images first.
+끄면 투명 없이 검은 바탕으로 만들어요.	オフにすると透明なしの黒い背景で作ります。	When off, it is made on a black background without transparency.
+내 팔레트	マイパレット	My palette
+내보냈어요	書き出しました	Exported
+노랑·갈색	黄・茶	Yellow, brown
+노랑·빨강	黄・赤	Yellow, red
+눌러서 들어가요	押して入ります	Click to open
+다음 그림	次の画像	Next image
+뒤로	後ろへ	Move later
+듣기	聴く	Listen
+디더링	ディザリング	Dithering
+렌파이 Movie(side_mask=True)가 쓰는 꼴. 이름이 mask_로 시작하면 pygaki 플러그인이 저절로 투명하게 보여 줘요	Ren'Py Movie(side_mask=True)が使う形式。名前がmask_で始まるとpygakiプラグインが自動で透明に表示します	The layout used by Ren'Py Movie(side_mask=True). Names starting with mask_ are shown transparent by the pygaki plugin automatically
+렌파이는 투명한 webm을 그대로 못 틀어요. 왼쪽에 색, 오른쪽에 투명도를 담은 영상(sidemask)으로 바꿔서 game/movies 폴더에 mask_로 시작하는 이름으로 저장해요. 이름이 mask_로 시작하면 pygaki 플러그인이 저절로 투명하게 보여 줘요.	Ren'Pyは透明なwebmをそのまま再生できません。左に色、右に透明度を入れた動画(sidemask)に変換し、game/moviesフォルダーにmask_で始まる名前で保存します。名前がmask_で始まるとpygakiプラグインが自動で透明に表示します。	Ren'Py cannot play transparent WebM as is. This converts it to a movie with color on the left and transparency on the right (sidemask) and saves it in game/movies with a name starting with mask_. The pygaki plugin shows such movies transparent automatically.
+루프	ループ	Loop
+만들었어요 (아직 저장 안 함)	作りました (まだ保存していません)	Made (not saved yet)
+모드	モード	Mode
+무작위 색	ランダムな色	Random colors
+무한 루프	無限ループ	Loop forever
+밝은 그린	明るいグリーン	Light green
+밝은 중간색	明るい中間色	Light middle color
+베이어 4×4 (카메라 느낌)	ベイヤー 4×4 (カメラ風)	Bayer 4×4 (camera look)
+베이지·황토	ベージュ・黄土	Beige, ochre
+변환 결과	変換結果	Result
+분홍·적갈색	ピンク・赤茶	Pink, maroon
+빈 폴더예요.	空のフォルダーです。	This folder is empty.
+사용자 지정	ユーザー指定	Custom
+사진 맞춤	写真の合わせ方	Fit
+사진을 160×144 픽셀로 줄이고 게임보이 카메라처럼 디더링해요. 모든 처리는 이 앱 안에서만 해요.	写真を160×144ピクセルに縮小し、ゲームボーイカメラのようにディザリングします。処理はすべてこのアプリの中だけで行います。	Shrinks a photo to 160×144 pixels and dithers it like the Game Boy Camera. Everything is processed inside this app.
+사진을 여기에 놓거나 눌러서 고르기	ここに写真をドロップするか、押して選ぶ	Drop a photo here or click to choose
+사진을 작은 픽셀 그림으로 (게임보이 카메라 꼴)	写真を小さなピクセル画に (ゲームボーイカメラ風)	Turn a photo into a small pixel picture (Game Boy Camera look)
+시간 설정	時間を指定	Set time
+아직 없어요	まだありません	Not yet
+아직 이 폴더가 없어요. [탐색기로 열기]를 누르면 만들고 열어요.	このフォルダーはまだありません。[エクスプローラーで開く]を押すと作って開きます。	This folder does not exist yet. [Open in Explorer] creates and opens it.
+앞으로	前へ	Move earlier
+어두운 중간색	暗い中間色	Dark middle color
+없음 (단계만 나눔)	なし (段階に分けるだけ)	None (levels only)
+여기에 그림을 끌어 놓거나 눌러서 더하기	ここに画像をドロップするか、押して追加	Drop images here or click to add
+연노랑·분홍·연보라	薄黄・ピンク・薄紫	Pale yellow, pink, lavender
+연두·주황	黄緑・オレンジ	Lime, orange
+연두·파랑	黄緑・青	Lime, blue
+연보라·남보라	薄紫・青紫	Lavender, indigo
+완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${mc === 'V_VP9' ? 'VP9' : 'VP8'}, ${OW}×${H}). [저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4})。[保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}). Save it with [Save…].
+왼쪽 색 + 오른쪽 투명도로 된 투명 영상이라 투명하게 합쳐서 보여 줘요.	左が色・右が透明度の透明動画なので、合成して透明に表示します。	This is a transparent movie (color left, transparency right), shown combined with transparency.
+유지 프레임 수	表示フレーム数	Frames to hold
+윤곽 강조	輪郭強調	Sharpen
+이 앱에서는 영상을 만들 수 없어요 (WebCodecs 없음).	このアプリでは動画を作れません (WebCodecsなし)。	This app cannot make movies (no WebCodecs).
+이 크기로는 VP8/VP9 영상을 만들 수 없어요.	このサイズではVP8/VP9動画を作れません。	A VP8/VP9 movie cannot be made at this size.
+이 파일은 그림으로 열 수 없어요.	このファイルは画像として開けません。	This file cannot be opened as an image.
+이 폴더를 탐색기로 열어요 (game 안 폴더가 없으면 만들어요)	このフォルダーをエクスプローラーで開きます (game内のフォルダーがなければ作ります)	Opens this folder in Explorer (creates it if a game folder is missing)
+이미지 편집	画像編集	Image tools
+이미지 편집 도구	画像編集ツール	Image tools
+재생 방식	再生方法	Playback
+저장 창은 game/images에서 열려요. 다른 폴더를 고르면 밖으로 내보내요.	保存ウィンドウはgame/imagesで開きます。別のフォルダーを選ぶと外に書き出します。	The save window opens in game/images. Choose another folder to export elsewhere.
+저장 창이 game/movies에서 열려요. 다른 폴더를 고르면 밖으로 내보내요	保存ウィンドウがgame/moviesで開きます。別のフォルダーを選ぶと外に書き出します	The save window opens in game/movies. Choose another folder to export elsewhere
+저장…	保存…	Save…
+저장을 취소했어요.	保存をキャンセルしました。	Save canceled.
+저장하지 못했어요.	保存できませんでした。	Could not save.
+저장할 이름 (비우면 저절로)	保存する名前 (空なら自動)	Name to save (auto if empty)
+전체 보이게 줄이기 (검은 여백)	全体が見えるように縮小 (黒い余白)	Shrink to fit (black margins)
+전체 보이게 줄이기 (흰 여백)	全体が見えるように縮小 (白い余白)	Shrink to fit (white margins)
+주황·갈색	オレンジ・茶	Orange, brown
+지금 색 저장	今の色を保存	Save current colors
+직접 입력 (저장 안 됨)	直接入力 (保存されません)	Enter directly (not saved)
+청록·파랑	青緑・青	Teal, blue
+출력	出力	Output
+클래식 그린	クラシックグリーン	Classic green
+탐색기를 열고 이 파일을 골라 둬요	エクスプローラーを開いてこのファイルを選んでおきます	Opens Explorer with this file selected
+탐색기에서 보기	エクスプローラーで表示	Show in Explorer
+투명	透明	Transparent
+투명 webm, 움직이는 그림, 초록 화면 영상을 렌파이에서 투명하게 나오는 sidemask 영상으로	透明webm、動く画像、グリーンバック動画を、Ren'Pyで透明に表示されるsidemask動画に	Turn transparent WebM, animated images and green-screen movies into sidemask movies that show transparent in Ren'Py
+투명 영상, webm 제작기, pixel 제작기, 아이콘	透明動画、webmメーカー、pixelメーカー、アイコン	Transparent movie, WebM maker, Pixel maker, Icons
+파일 없이 폴더만 있어요. 눌러서 들어가요.	ファイルはなくフォルダーだけです。押して入ります。	Only folders, no files. Click one to open it.
+파일 이름	ファイル名	File name
+팔레트	パレット	Palette
+팔레트 이름	パレット名	Palette name
+포켓 그레이	ポケットグレー	Pocket gray
+폴더 찾기	フォルダーを探す	Find folder
+폴더를 다시 읽어요	フォルダーを読み直します	Reload the folder
+풀컬러 (15비트)	フルカラー (15ビット)	Full color (15-bit)
+프레임 레이트	フレームレート	Frame rate
+프레임이 너무 많아요 (최대 ${MAX_FRAMES}).	フレームが多すぎます (最大 {0})。	Too many frames (max {0}).
+플로이드-스타인버그	フロイド-スタインバーグ	Floyd–Steinberg
+픽셀 격자선 보기	ピクセルのグリッド線を表示	Show pixel grid
+해상도	解像度	Resolution
+헥스 코드	16進コード	Hex code
+헥스 코드를 넣어요. 위에서 아래로 밝은 색 → 어두운 색이에요.	16進コードを入力します。上から下へ明るい色 → 暗い色です。	Enter hex codes, from lightest (top) to darkest (bottom).
+화면에 꽉 채우기 (가운데 자름)	画面いっぱいに (中央を切り抜き)	Fill the screen (crop the center)
+회	回	times

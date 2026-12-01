@@ -1,21 +1,16 @@
-// 투명 영상 만들기 창 (데스크톱 앱만, Modal Dialog 꼴). 그림/영상 칸의 [🎞]에서 연다.
+// [이미지 편집] ① 투명 영상 (데스크톱 앱만). 예전 "투명 영상 만들기" 창(그림/영상 칸의 [🎞])을 탭으로 옮긴 것.
 // 투명 webm, 움직이는 GIF·WebP·PNG, PNG 연속 그림, 초록 화면 영상을 렌파이가 쓰는
-// "왼쪽 색 + 오른쪽 투명도" webm으로 바꿔 game/movies/mask_이름.webm에 저장한다 (계산은 maskVideo/convert.ts).
+// sidemask("왼쪽 색 + 오른쪽 투명도") webm으로 바꿔 game/movies/mask_이름.webm에 저장한다 (계산은 maskVideo/convert.ts).
 // 빈 상태 → 파일 고르기(또는 끌어 놓기) → 방식·세기·크기 고르며 미리보기 → [만들기] → 진행 막대 → 결과 미리보기
 import { useEffect, useRef, useState } from 'react';
-import { create } from 'zustand';
-import { desktop } from './desktop';
-import { scanFolder } from './gameFolder';
-import { useStore } from './store';
+import { desktop } from '../desktop';
+import { scanFolder } from '../gameFolder';
+import { useStore } from '../store';
 import {
   animType, audioSupported, composeFrame, countAt, cutRange, encodeSupported, isImageName, isVideoName, makeCanvases, makeMaskWebm, MaskError, naturalSort, openSource, outSize,
   type Canvases, type FrameFile, type Look, type Opened, type Source,
-} from './maskVideo/convert';
-import { MaskMovie } from './maskVideo/MaskMovie';
-
-export const useMaskDialog = create<{ open: boolean; onDone?: (rel: string) => void; doneLabel?: string }>(() => ({ open: false }));
-// onDone: 다 만들고 [doneLabel](기본 "이 칸에 넣기")을 누르면 game 기준 경로를 받음
-export const openMaskDialog = (onDone?: (rel: string) => void, doneLabel?: string) => useMaskDialog.setState({ open: true, onDone, doneLabel });
+} from '../maskVideo/convert';
+import { MaskMovie } from '../maskVideo/MaskMovie';
 
 const SIZES: [number, string][] = [[0, '원본 크기'], [1080, '높이 1080'], [720, '높이 720'], [540, '높이 540'], [360, '높이 360']];
 const DEFAULT_LOOK: Look = { mode: 'alpha', key: [0, 200, 60], tol: 0.18, soft: 0.1, despill: true, height: 0, fps: 30, first: 0, last: -1, sound: true };
@@ -64,13 +59,7 @@ async function toSource(files: Picked[]): Promise<Source> {
   return { kind: 'frames', name: sorted[0].name, files: frames };
 }
 
-export function MaskVideoDialog() {
-  const { open, onDone, doneLabel } = useMaskDialog();
-  if (!open) return null;
-  return <Dialog onDone={onDone} doneLabel={doneLabel} />;
-}
-
-function Dialog({ onDone, doneLabel }: { onDone?: (rel: string) => void; doneLabel?: string }) {
+export function MaskPane() {
   const [op, setOp] = useState<Opened | null>(null);
   const [srcInfo, setSrcInfo] = useState('');
   const [kind, setKind] = useState<Source['kind']>('video');
@@ -87,16 +76,11 @@ function Dialog({ onDone, doneLabel }: { onDone?: (rel: string) => void; doneLab
   const preview = useRef<HTMLCanvasElement>(null);
   const strip = useRef<HTMLCanvasElement>(null);
   const cancel = useRef(false);
-  const opener = useRef(document.activeElement as HTMLElement | null);
   const opRef = useRef<Opened | null>(null);
   opRef.current = op;
 
-  const close = () => {
-    if (busy === 'make' || busy === 'cmp') return;
-    useMaskDialog.setState({ open: false, onDone: undefined });
-    setTimeout(() => opener.current?.focus?.());
-  };
-  useEffect(() => () => opRef.current?.close(), []);
+  // 다른 탭으로 가면 굽던 것을 멈추고 원본을 닫음
+  useEffect(() => () => ((cancel.current = true), opRef.current?.close()), []);
   useEffect(() => () => void (result && URL.revokeObjectURL(result.url)), [result]);
   // 견본 영상 주소는 다음 비교나 창을 닫을 때 한꺼번에 풂 (견본이 하나씩 늘 때마다 풀면 앞 견본이 사라짐)
   const sampleUrls = useRef<string[]>([]);
@@ -105,11 +89,6 @@ function Dialog({ onDone, doneLabel }: { onDone?: (rel: string) => void; doneLab
     sampleUrls.current = [];
   };
   useEffect(() => dropSamples, []);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopPropagation(), close());
-    window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
-  });
 
   // 원본 열기
   const load = async (files: Picked[]) => {
@@ -291,14 +270,11 @@ function Dialog({ onDone, doneLabel }: { onDone?: (rel: string) => void; doneLab
   const at = (i: number) => (op?.durationMs || kind === 'frames' ? `${(i / look.fps).toFixed(2)}초` : `${i + 1}장`);
 
   return (
-    <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="modal mask-dlg" role="dialog" aria-modal="true" aria-label="투명 영상 만들기" onDragOver={(e) => (e.preventDefault(), setDrag(true))} onDragLeave={() => setDrag(false)} onDrop={drop}>
+      <div className="itl-pane mask-dlg" aria-label="투명 영상" onDragOver={(e) => (e.preventDefault(), setDrag(true))} onDragLeave={() => setDrag(false)} onDrop={drop}>
         <div className="mask-head">
-          <h3>투명 영상 만들기</h3>
-          <span className="sp" />
-          <button className="mask-x" title="닫기 (Esc)" disabled={busy === 'make'} onClick={close}>✕</button>
+          <h3>투명 영상</h3>
         </div>
-        <p className="mask-lead">렌파이는 투명한 webm을 그대로 못 틀어요. 왼쪽에 색, 오른쪽에 투명도를 담은 영상으로 바꿔서 game/movies 폴더에 mask_로 시작하는 이름으로 저장해요. 이름이 mask_로 시작하면 pygaki 플러그인이 저절로 투명하게 보여 줘요.</p>
+        <p className="mask-lead">렌파이는 투명한 webm을 그대로 못 틀어요. 왼쪽에 색, 오른쪽에 투명도를 담은 영상(sidemask)으로 바꿔서 game/movies 폴더에 mask_로 시작하는 이름으로 저장해요. 이름이 mask_로 시작하면 pygaki 플러그인이 저절로 투명하게 보여 줘요.</p>
 
         {!op ? (
           <button className={'mask-empty' + (drag ? ' drag' : '')} disabled={busy === 'open'} onClick={() => void pick()}>
@@ -485,18 +461,12 @@ function Dialog({ onDone, doneLabel }: { onDone?: (rel: string) => void; doneLab
             </>
           ) : (
             <>
-              {result && <button onClick={() => void desktop?.openFolder('game/movies', true)}>폴더 열기</button>}
+              {result && <button onClick={() => void desktop?.showFile?.('game/' + result.rel)}>탐색기에서 보기</button>}
               <span className="sp" />
-              <button onClick={close}>{result ? '닫기' : '취소'}</button>
-              {result && onDone ? (
-                <button className="primary solid" onClick={() => (onDone(result.rel), close())}>{doneLabel ?? '이 칸에 넣기'}</button>
-              ) : (
-                <button className="primary solid" disabled={!op || !!busy || !name} onClick={() => void make()}>{result ? '다시 만들기' : '만들기'}</button>
-              )}
+              <button className="primary solid" disabled={!op || !!busy || !name} onClick={() => void make()}>{result ? '다시 만들기' : '만들기'}</button>
             </>
           )}
         </div>
       </div>
-    </div>
   );
 }

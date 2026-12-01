@@ -5,8 +5,8 @@ import { Sidebar } from './Sidebar';
 import { Canvas } from './Canvas';
 import { RightPanel } from './Panels';
 import { SettingsModal } from './SettingsModal';
-import { MaskVideoDialog } from './MaskVideoDialog';
-import { IconsDialog } from './IconsDialog';
+import { FolderView } from './FolderView';
+import { ImageToolsView } from './ImageToolsView';
 import { FindPanel } from './FindPanel';
 import { ScreensView } from './ScreensView';
 import { TracePanel } from './TracePanel';
@@ -162,7 +162,7 @@ function SideResizer({ side }: { side: 'left' | 'right' }) {
 }
 
 // 상단 탭 차례 (화면 전환 방향을 정함). Toolbar.tsx VIEW_TABS와 같은 차례
-const VIEW_ORDER = ['script', 'showpy', 'screens', 'effects', 'shaders', 'fonts'];
+const VIEW_ORDER = ['script', 'showpy', 'screens', 'effects', 'shaders', 'fonts', 'folders', 'images'];
 
 export function App() {
   const focus = useStore((s) => s.focusMode);
@@ -213,6 +213,8 @@ export function App() {
         {view === 'effects' && <EffectsView />}
         {view === 'shaders' && <ShadersView />}
         {view === 'fonts' && <FontsView />}
+        {view === 'folders' && <FolderView />}
+        {view === 'images' && <ImageToolsView />}
         {view === 'screens' && <ScreensView />}
       </div>
       {flash && <div className="toast">{flash}</div>}
@@ -229,8 +231,6 @@ export function App() {
       {showFind && view === 'script' && <FindPanel />}
       {showTrace !== null && view === 'script' && <TracePanel />}
       <HelpModal />
-      <MaskVideoDialog />
-      <IconsDialog />
       <HintTip />
       <EditCaret />
     </ReactFlowProvider>
