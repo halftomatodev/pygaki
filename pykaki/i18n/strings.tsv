@@ -3300,3 +3300,20 @@ webm 제작기	webmメーカー	WebM maker
 화면에 꽉 채우기 (가운데 자름)	画面いっぱいに (中央を切り抜き)	Fill the screen (crop the center)
 회	回	times
 글 뒤 그림/영상	文字の後ろの画像/動画	Image/video behind the text
+실행 파일 아이콘	実行ファイルのアイコン	Executable icon
+작업표시줄 아이콘	タスクバーのアイコン	Taskbar icon
+작업표시줄 아이콘 → ${rel}	タスクバーのアイコン → {0}	Taskbar icon → {0}
+작업표시줄 아이콘과 실행 파일 아이콘	タスクバーのアイコンと実行ファイルのアイコン	Taskbar icon and executable icon
+실행 파일 아이콘 → ${EXE_REL}	実行ファイルのアイコン → {0}	Executable icon → {0}
+빨간 동그라미: 게임 창 제목줄과 작업 표시줄	赤い丸:ゲームウィンドウのタイトルバーとタスクバー	Red circles: the game window's title bar and the taskbar
+없음 · 렌파이가 작업표시줄 아이콘 없이 켜요	なし · Ren'Py はタスクバーのアイコンなしで起動します	None · Ren'Py starts without a taskbar icon
+렌파이가 작업표시줄 아이콘 없이 켜요	Ren'Py はタスクバーのアイコンなしで起動します	Ren'Py starts without a taskbar icon
+예: 렌파이 런처(renpy.exe)의 아이콘	例:Ren'Py ランチャー(renpy.exe)のアイコン	Example: the Ren'Py launcher (renpy.exe) icon
+게임 창과 작업 표시줄에 보여요. 게임을 다시 켜면 바뀌어요	ゲームウィンドウとタスクバーに表示されます。ゲームを再起動すると変わります	Shown on the game window and the taskbar. It changes after you restart the game
+탐색기에서 게임 파일에 보여요. 렌파이 런처 [배포판 만들기] 때 들어가요	エクスプローラーでゲームのファイルに表示されます。Ren'Py ランチャーの[配布物をビルド]で入ります	Shown on the game file in File Explorer. It's added by the Ren'Py launcher's [Build Distributions]
+작업표시줄 아이콘은 .ico를 쓸 수 없어서 실행 파일 아이콘 칸에만 넣었어요	タスクバーのアイコンには .ico を使えないため、実行ファイルのアイコン欄にだけ入れました	The taskbar icon can't use .ico, so it was put in the executable icon slot only
+256×256 PNG를 추천해요. 더 큰 정사각형 그림, JPEG, WebP도 돼요	256×256 の PNG がおすすめです。もっと大きい正方形の画像や JPEG、WebP も使えます	A 256×256 PNG is recommended. Larger square images, JPEG and WebP work too
+같은 그림으로 작업표시줄 아이콘과 실행 파일 아이콘을 한꺼번에 (끌어 놓아도 돼요)	同じ画像でタスクバーのアイコンと実行ファイルのアイコンを一度に(ドラッグ&ドロップも可)	Set the taskbar icon and executable icon from the same image at once (drag and drop works too)
+작업표시줄 아이콘은 .ico를 쓸 수 없어요. PNG, JPEG, WebP 그림을 골라 주세요	タスクバーのアイコンには .ico を使えません。PNG、JPEG、WebP の画像を選んでください	The taskbar icon can't use .ico. Choose a PNG, JPEG or WebP image
+256×256 PNG를 추천해요. 16~256 크기를 담은 .ico로 만들어요. 이미 만든 .ico(256 포함)도 그대로 써요	256×256 の PNG がおすすめです。16~256 のサイズを入れた .ico を作ります。作成済みの .ico(256 を含む)もそのまま使えます	A 256×256 PNG is recommended. It's made into an .ico with sizes 16–256. An existing .ico (with 256) is used as is
+게임을 배포할 때 쓰는 아이콘이에요. 256×256 PNG 한 장을 주세요. 바탕을 투명하게 하면 깔끔해요. 크기별 그림은 pygaki가 만들어요.	ゲームを配布するときに使うアイコンです。256×256 の PNG を 1 枚ください。背景を透明にするときれいです。サイズ別の画像は pygaki が作ります。	These are the icons used when you distribute your game. Give one 256×256 PNG. A transparent background looks clean. pygaki makes the other sizes.

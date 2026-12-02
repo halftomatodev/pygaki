@@ -1,11 +1,13 @@
 // [이미지 편집] ④ 아이콘 (데스크톱 앱만). 예전 툴바 [아이콘] 창을 탭으로 옮긴 것.
 // 렌파이 게임을 배포할 때 쓰는 두 아이콘을 고른다 (계산은 icons/iconFiles.ts):
-// - 창 아이콘: game/gui/window_icon.png (options.rpy config.window_icon이 가리키는 PNG). 게임 창 제목줄·작업 표시줄
-// - exe 아이콘: 프로젝트 폴더의 icon.ico. 렌파이 런처 [배포판 만들기]가 윈도우 exe에 넣음
+// - 작업표시줄 아이콘: game/gui/window_icon.png (options.rpy config.window_icon이 가리키는 PNG). 게임 창 제목줄·작업 표시줄
+// - 실행 파일 아이콘: 프로젝트 폴더의 icon.ico. 렌파이 런처 [배포판 만들기]가 윈도우 exe에 넣음
 // 둘 다 정사각형 256×256 이상 (정사각형이 아니면 투명 여백으로 채울 수 있음). PNG·JPEG·WebP, exe 칸은.ico도 그대로.
 // 칸마다 따로 고르거나 [그림 하나로 둘 다]. [저장]하면 예전 파일을 ui_kit_backup/icons/에 남기고 덮어씀
 import { useEffect, useMemo, useState } from 'react';
 import { desktop } from '../desktop';
+import exTaskbar from '../assets/icon_example_taskbar.webp';
+import exExe from '../assets/icon_example_exe.webp';
 import {
   IconError, makeIco, makeWindowPng, pngSize, previewUrl, problem, readSource, windowTarget, icoSizes, type Source,
 } from '../icons/iconFiles';
@@ -73,7 +75,7 @@ export function IconsPane() {
         const s = pngSize(wb);
         next.window = { url: blobUrl(wb, 'image/png'), info: s ? `있음 · ${s[0]}×${s[1]}` : '있음' };
         urls.push(next.window.url!);
-      } else next.window = { url: null, info: '없음 · 렌파이가 창 아이콘 없이 켜요' };
+      } else next.window = { url: null, info: '없음 · 렌파이가 작업표시줄 아이콘 없이 켜요' };
       if (eb) {
         let sizes = '';
         try {
@@ -103,7 +105,7 @@ export function IconsPane() {
       for (const s of slots) {
         if (src.kind === 'ico' && s === 'window') {
           if (slots.length > 1) {
-            ne.window = '창 아이콘은 .ico를 쓸 수 없어서 exe 칸에만 넣었어요';
+            ne.window = '작업표시줄 아이콘은 .ico를 쓸 수 없어서 실행 파일 아이콘 칸에만 넣었어요';
             continue;
           }
         }
@@ -153,7 +155,7 @@ export function IconsPane() {
         const rel = 'game/' + t.rel;
         const b = await backup(rel);
         await desktop!.write(rel, png);
-        out.push(`창 아이콘 → ${rel}` + (b ? ` (예전 것은 ${b})` : ''));
+        out.push(`작업표시줄 아이콘 → ${rel}` + (b ? ` (예전 것은 ${b})` : ''));
         if (t.options !== null) {
           const ob = await backup('game/options.rpy');
           await desktop!.write('game/options.rpy', t.options);
@@ -164,7 +166,7 @@ export function IconsPane() {
         const ico = await makeIco(pend.exe.src);
         const b = await backup(EXE_REL);
         await desktop!.write(EXE_REL, ico);
-        out.push(`exe 아이콘 → ${EXE_REL}` + (b ? ` (예전 것은 ${b})` : ''));
+        out.push(`실행 파일 아이콘 → ${EXE_REL}` + (b ? ` (예전 것은 ${b})` : ''));
       }
       setPend({});
       setDone(out);
@@ -188,9 +190,9 @@ export function IconsPane() {
         <div className="mask-head">
           <h3>아이콘</h3>
         </div>
-        <p className="mask-lead">게임을 배포할 때 쓰는 아이콘이에요. 둘 다 정사각형 256×256 이상인 PNG, JPEG, WebP 그림을 골라요. 투명한 바탕을 쓰려면 PNG나 WebP로. 크기별 그림은 pygaki가 만들어요.</p>
+        <p className="mask-lead">게임을 배포할 때 쓰는 아이콘이에요. 256×256 PNG 한 장을 주세요. 바탕을 투명하게 하면 깔끔해요. 크기별 그림은 pygaki가 만들어요.</p>
         <div className="icon-both">
-          <button disabled={busy} onClick={() => void pick(['window', 'exe'])} onDragOver={(e) => e.preventDefault()} onDrop={drop(['window', 'exe'])} title="같은 그림으로 창 아이콘과 exe 아이콘을 한꺼번에 (끌어 놓아도 돼요)">
+          <button disabled={busy} onClick={() => void pick(['window', 'exe'])} onDragOver={(e) => e.preventDefault()} onDrop={drop(['window', 'exe'])} title="같은 그림으로 작업표시줄 아이콘과 실행 파일 아이콘을 한꺼번에 (끌어 놓아도 돼요)">
             그림 하나로 둘 다 고르기…
           </button>
         </div>
@@ -198,10 +200,12 @@ export function IconsPane() {
         <div className="icon-cards">
           <IconCard
             slot="window"
-            title="창 아이콘"
+            title="작업표시줄 아이콘"
             where={`game/${winRel}`}
-            use="게임 창의 제목줄과 작업 표시줄. 게임을 다시 켜면 바뀌어요"
-            need="PNG, JPEG, WebP. 정사각형 256×256 이상 (1024보다 크면 1024로 줄여 PNG로 저장)"
+            use="게임 창과 작업 표시줄에 보여요. 게임을 다시 켜면 바뀌어요"
+            need="256×256 PNG를 추천해요. 더 큰 정사각형 그림, JPEG, WebP도 돼요"
+            example={exTaskbar}
+            exampleNote="빨간 동그라미: 게임 창 제목줄과 작업 표시줄"
             cur={cur.window}
             pend={pend.window}
             prob={probs.window}
@@ -217,10 +221,12 @@ export function IconsPane() {
           />
           <IconCard
             slot="exe"
-            title="윈도우 exe 아이콘"
+            title="실행 파일 아이콘"
             where={EXE_REL}
-            use="탐색기에서 보이는 게임 exe 파일의 아이콘. 렌파이 런처 [배포판 만들기] 때 exe에 들어가요"
-            need="PNG, JPEG, WebP. 정사각형 256×256 이상 → 16~256 크기를 담은 .ico로. 이미 만든 .ico(256 포함)는 그대로"
+            use="탐색기에서 게임 파일에 보여요. 렌파이 런처 [배포판 만들기] 때 들어가요"
+            need="256×256 PNG를 추천해요. 16~256 크기를 담은 .ico로 만들어요. 이미 만든 .ico(256 포함)도 그대로 써요"
+            example={exExe}
+            exampleNote="예: 렌파이 런처(renpy.exe)의 아이콘"
             cur={cur.exe}
             pend={pend.exe}
             prob={probs.exe}
@@ -263,6 +269,8 @@ function IconCard(p: {
   where: string;
   use: string;
   need: string;
+  example: string;
+  exampleNote: string;
   cur: Current;
   pend?: Pending;
   prob: string | null;
@@ -322,6 +330,10 @@ function IconCard(p: {
         )}
       </div>
       <p className="icon-need">{p.need}</p>
+      <figure className="icon-example">
+        <img src={p.example} alt="" />
+        <figcaption>{p.exampleNote}</figcaption>
+      </figure>
       {src && src.kind !== 'ico' && src.w !== src.h && (
         <label className="mask-check">
           <input type="checkbox" checked={p.pend!.pad} disabled={p.busy} onChange={(e) => p.onPad(e.target.checked)} />

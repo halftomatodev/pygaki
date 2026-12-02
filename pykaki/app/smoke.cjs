@@ -535,6 +535,14 @@ async function untilAsync(what, fn, ms = 10000) {
     for (const [nav, head] of [['투명 영상', '투명 영상'], ['아이콘', '아이콘'], ['pixel 제작기', 'pixel 제작기'], ['webm 제작기', 'webm 제작기']]) {
       await page.locator('.itl-item', { hasText: nav }).click();
       await page.waitForSelector(`.itl-pane .mask-head h3:text-is("${head}")`, { timeout: 10000 });
+      if (nav === '아이콘') {
+        // 새 이름과 예시 그림(빌드에 들어간 WebP)이 그려지는지
+        const t = await page.locator('.icon-card-head b').allInnerTexts();
+        if (t.join('|') !== '작업표시줄 아이콘|실행 파일 아이콘') fail('아이콘 칸 이름이 다름: ' + t.join('|'));
+        await untilAsync('아이콘 예시 그림이 안 그려짐', async () =>
+          (await page.locator('.icon-example img').evaluateAll((a) => a.filter((i) => i.complete && i.naturalWidth > 0).length)) === 2);
+        if (process.env.ZZ_ICON_SHOT) await page.locator('.itl-pane.icon-dlg').screenshot({ path: process.env.ZZ_ICON_SHOT });
+      }
     }
     if ((await page.evaluate(() => typeof window.pygaki.saveFile)) !== 'function') fail('saveFile이 없음');
     await page.locator('.wm input[type=file]').setInputFiles([path.join(imgDir, 'zz_red.png'), blue]);

@@ -77,7 +77,7 @@ function hasAlpha(bmp: ImageBitmap) {
 // 요구 조건에 맞는지. 맞으면 null, 아니면 알릴 글
 export function problem(src: Source, pad: boolean, forWindow: boolean): string | null {
   if (src.kind === 'ico') {
-    if (forWindow) return '창 아이콘은 .ico를 쓸 수 없어요. PNG, JPEG, WebP 그림을 골라 주세요';
+    if (forWindow) return '작업표시줄 아이콘은 .ico를 쓸 수 없어요. PNG, JPEG, WebP 그림을 골라 주세요';
     if (!src.icoSizes!.includes(256)) return `이 .ico에는 256×256 그림이 없어요 (든 크기: ${src.icoSizes!.join(', ')}). 256×256이 든 .ico를 고르거나 PNG 그림을 골라 주세요`;
     return null;
   }
