@@ -229,6 +229,7 @@ function Exits({ b, editing, tb, active, setActive }: { b: BoxNode; editing: boo
               ) : (
                 c.text || <i className="todo">(빈 선택지)</i>
               )}
+              {c.media && <MediaMark files={[['평소', c.media.idle], ['올렸을 때', c.media.hover], ['확정할 때', c.media.select]]} />}
               {c.media?.link && (c.media.idle || c.media.hover || c.media.select) && <LinkMark />}
               {(c.condition || c.actions.length > 0) && <ChoiceFlags cond={c.condition} actions={c.actions} />}
               <Handle type="source" id={'c:' + c.id} position={Position.Right} />
@@ -546,6 +547,17 @@ function LinkMark() {
   );
 }
 
+// 글 뒤에 그림/영상이 깔렸다는 표시 (대사 글 상자, 선택지 뒤 그림). 마우스를 올리면 파일 이름
+function MediaMark({ files }: { files: [string, string | undefined][] }) {
+  const list = files.filter(([, f]) => f).map(([k, f]) => (k ? k + ': ' : '') + f);
+  if (!list.length) return null;
+  return (
+    <span className="media-mark" data-testid="media-mark" title={'글 뒤 그림/영상\n' + list.join('\n')}>
+      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="5.5" cy="6.5" r="1.4" fill="currentColor" /><path d="M2.5 12l3.8-3.6 2.6 2.4 2-1.8 2.6 2.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
+
 // 줄 하나. 볼 때와 고칠 때 같은 자리에 같은 크기로 그린다
 function LineRow({ l, editing, active, cls, grip, onFocus, onKey, onText }: RowProps) {
   const ch = useStore((s) => (l.type === 'say' ? s.project.characters.find((c) => c.id === l.who) : undefined));
@@ -607,6 +619,7 @@ function LineRow({ l, editing, active, cls, grip, onFocus, onKey, onText }: RowP
       {l.type === 'say' && l.attr && <span className="attr">({l.attr})</span>}
       {l.type === 'narration' && l.extend && <span className="who ext" title="앞 대사에 이어서 (렌파이 extend)">↳ 이어서</span>}
       {l.type === 'note' && <span className="mark">#</span>}
+      {isSayLine(l) && l.say?.box === 'media' && <MediaMark files={[['', l.say.media]]} />}
       {isSayLine(l) && l.say?.box === 'media' && l.say.media_link && <LinkMark />}
       {body}
     </div>
