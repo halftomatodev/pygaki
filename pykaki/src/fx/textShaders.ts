@@ -337,15 +337,41 @@ function evalSlow(expr: string, kw: Record<string, UniformValue>) {
   return total;
 }
 
+// ── 한 번에 (cps=0) ── showpy text_effects.rpy _tfx_register_once와 같은 규칙
+// cps=0이면 렌파이가 글자 하나 시간(u_text_slow_duration)을 0으로 줘서 효과가 바로 끝 모습이 된다.
+// 그 시간을 쓰는 효과(@cps)는 "한 번에" 판(이름_atonce)으로 바꿔 그린다: 글자 하나 시간을 ONCE_CPS로 셈하고, 다 같이 움직인다
+export const ONCE_CPS = 30;
+const ONCE_SUFFIX = '_atonce';
+// 렌파이에 원래 있는 효과(dissolve 등)는 플러그인이 한 번에 판을 만들지 않아서 그냥 한 번에 나온다
+const usesSlowDuration = (e: ShaderEffect) => e.showpy && e.cps && e.code.some(([k, v]) => k !== 'variables' && /\bu_text_slow_duration\b/.test(v));
+// 이 효과에 한 번에 판이 있는지 (cps=0에서도 움직이는지)
+export const hasOnce = (name: string) => {
+  const e = shaderEffect(name, true);
+  return !!e && e.kind === 'effect' && usesSlowDuration(e);
+};
+function onceEffect(e: ShaderEffect): ShaderEffect {
+  const code = e.code.map(([k, v]): [string, string] =>
+    k === 'variables'
+      ? [k, v.split('\n').filter((l) => l.trim() !== 'uniform float u_text_slow_duration;').join('\n').replace(/\n*$/, '\n') + '    uniform float u__oncecps;\n']
+      : [k, v.replace(/\bu_text_slow_duration\b/g, '(1.0 / max(u__oncecps, 0.001))')],
+  );
+  const once = { ...e, name: e.name + ONCE_SUFFIX, code, uniforms: [...e.uniforms, ['u__oncecps', String(ONCE_CPS)] as [string, string]] };
+  // 효과 폴더를 다시 읽으면 코드가 바뀔 수 있어서 쓸 때마다 조각을 새로 만든다 (셰이더 캐시는 effectEpoch로 갈림)
+  PARTS.set('textshader.' + once.name, makePart('textshader.' + once.name, code));
+  return once;
+}
+
 // "scatter", "scatter:u__distance=200", "scatter:200", "slidein|shake" → 텍스트 셰이더. 모르는 효과면 null
-// preview: 샘플로 올려 둔 효과(previewPack)도 찾는다
-export function parseTextShader(effect: string, preview = false): TextShader | null {
+// preview: 샘플로 올려 둔 효과(previewPack)도 찾는다. once: 한 번에(cps=0)인 줄 (글자가 하나씩 나올 때 움직이는 효과는 한 번에 판으로)
+export function parseTextShader(effect: string, preview = false, once = false): TextShader | null {
   let rv: TextShader | null = null;
   for (const one of effect.split('|')) {
     const [name0, ...args] = one.split(':');
-    const name = name0.trim();
-    const e = shaderEffect(name, preview);
-    if (!e || e.kind !== 'effect') return null;
+    const e0 = shaderEffect(name0.trim(), preview);
+    if (!e0 || e0.kind !== 'effect') return null;
+    const toOnce = once && usesSlowDuration(e0);
+    const e = toOnce ? onceEffect(e0) : e0;
+    const name = e.name;
     const part = PARTS.get('textshader.' + name)!;
     const prefix = 'u_textshader_' + name.replace(/\./g, '_');
     const orig = new Map(e.uniforms.map(([k, v]) => [prefix + k.slice(2), [k, v] as [string, string]]));
@@ -372,6 +398,11 @@ export function parseTextShader(effect: string, preview = false): TextShader | n
     }
     let extra = e.slow ? evalSlow(e.slow, kw) : 0;
     let extraTime = e.slowtime ? evalSlow(e.slowtime, kw) : 0;
+    // 한 번에 판: 다 나온 뒤 기다릴 글자 수를 ONCE_CPS(u__oncecps)로 나눠 초로 (렌파이 _tfx_once_adjuster)
+    if (toOnce) {
+      extraTime += extra / Math.max(Number(kw['u__oncecps'] ?? ONCE_CPS), 0.001);
+      extra = 0;
+    }
     let redraw = e.redraw === 'always' || (!!e.redraw && Number(kw[e.redraw] ?? 0) > 0);
     const ts: TextShader = { parts: ['textshader.' + name], uniforms, extraSlowDuration: extra, extraSlowTime: extraTime, redraw, outlines: e.outlines };
     if (!rv) rv = ts;

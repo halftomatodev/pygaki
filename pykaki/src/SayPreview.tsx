@@ -156,17 +156,18 @@ const boxColor = (s: SayStyle, base: string) => s.color ?? (s.box === 'bubble' ?
 
 // 등장 효과를 WebGL로 그릴 수 있으면 셰이더를, 아니면 null (CSS 흉내로 그림)
 // 글의 일부에만 건 효과({shader=이름})가 있으면 그 글자들만 그 효과로 그린다. 줄에 효과가 없으면 나머지 글자는 한 글자씩 나오기로
-function useShader(effect: string | undefined, parsed: Tagged) {
+// once: 한 번에(cps=0)인 줄. 글자가 하나씩 나올 때 움직이는 효과는 모든 글자에 같이 건다 (textShaders.ts 한 번에 판)
+function useShader(effect: string | undefined, parsed: Tagged, once = false) {
   const [failed, setFailed] = useState<string | null>(null);
   const tags = useMemo(() => [...new Set(parsed.glyphs.map((g) => g.shader).filter((v): v is string => !!v))].sort().join('\n'), [parsed]);
-  const key = (effect ?? '') + '\n' + tags;
+  const key = (effect ?? '') + '\n' + tags + (once ? '\nonce' : '');
   const fxSeq = useGameFolder((s) => s.fxSeq); // 효과 폴더를 다시 읽으면 태그의 효과도 다시 찾는다
   const { ts, tagTs } = useMemo(() => {
     const none = { ts: null, tagTs: undefined };
     const base = effect || (tags ? 'typewriter' : '');
     if (!base || !webglOk || failed === key) return none;
     try {
-      const ts = parseTextShader(base);
+      const ts = parseTextShader(base, false, once && !!effect);
       if (!ts) return none;
       const tagTs = new Map<string, TextShader>();
       for (const v of tags ? tags.split('\n') : []) {
@@ -208,7 +209,7 @@ function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn
   const text = line.text.trim() ? (project.variables.length ? fillFlags(line.text, testVars(project, vals)) : line.text) : tr('효과 미리보기');
   const parsed = useMemo(() => parseTagged(text, tagsOn, gameFont), [text, tagsOn]);
   const { shown, click, fast, limit, holding } = useReveal(parsed, cps);
-  const { ts, tagTs, onFail } = useShader(line.say?.effect, parsed);
+  const { ts, tagTs, onFail } = useShader(line.say?.effect, parsed, line.say?.cps === 0);
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const style = line.say ?? {};

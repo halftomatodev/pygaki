@@ -53,6 +53,7 @@ export function SayUiCard({ l, b, set, setBox, className }: { l: Line; b: BoxNod
   return (
     <Card id="i-say" title="대사 소리와 속도" className={className} hint="지금 쓰는 대사 한 줄에 걸어요. 정하지 않으면 캐릭터 → 게임 처음 값" topic="대사 소리와 속도">
       {row('cps', '텍스트 속도', auto !== undefined ? `1초에 ${auto}글자 (등장 효과의 기본값)` : '게임 설정', <CpsField v={s.cps} set={(v) => set((x) => putSay(x, 'cps', v), 'saycps' + l.id)} />, auto ?? 30)}
+      {s.cps === 0 && s.effect && <p className="tip">한 번에 나오고, 등장 효과는 모든 글자에 같이 걸려요. 빠르기는 효과의 "걸리는 시간"으로 정해요.</p>}
       {row('sound', '대사 소리', '캐릭터 → 게임 처음 값', <SoundField v={s.sound} set={(v) => set((x) => putSay(x, 'sound', v))} />, '')}
       {!linked && 'sound' in s && <p className="tip warn-text">대사 소리는 pygaki 플러그인 연결을 켜야 내보내요.</p>}
       {sayLines.length > 1 && (

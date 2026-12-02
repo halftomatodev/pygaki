@@ -281,6 +281,8 @@ define stage.placed = {
 
 **렌파이 8.6 값** (세션 130): 계속 움직이는 효과는 시간으로 `u_text_time`(글이 보인 뒤 초, 렌파이 8.6)을 씁니다. 대본 편집기 미리보기는 그 값을 넣고, 플러그인은 렌파이 8.5 이하에서 등록할 때 `u_text_time`을 `u_time`으로 바꿉니다(`_tfx_text_time`). 렌파이 효과 `jitter`의 `u__duration`·`u__individual`(8.6)은 8.5에서 "Unknown uniform"으로 멈추므로 플러그인이 8.5에서 빼고 풀이합니다(`parse_textshader`를 감싼 곳, 대사 괄호·`{shader=}` 태그·`Text(textshader=)` 모두). 대본 편집기는 이 값 칸에 "8.6" 표시(`stage.ts` `R86_KNOBS`, 플러그인 `_JITTER_86`과 같게).
 
+**한 번에 (`cps=0`)**: 대사 괄호의 `cps=0`은 글을 한 번에 다 보입니다. 렌파이는 이때 `u_text_slow_duration`을 0으로 줘서 `@cps` 효과가 바로 끝 모습이 되므로, 플러그인은 그 값을 쓰는 `@cps` 효과마다 "한 번에" 판 `이름_atonce`를 더 등록합니다(`_tfx_register_once`: `u_text_slow_duration` → `1.0 / u__oncecps`, `u__oncecps` 기본 30, 기다릴 시간은 `@slow` 값 ÷ `u__oncecps` 초를 `extra_slow_time`으로). `say_style`은 줄의 `cps`가 0이면 효과 값의 이름을 그 판으로 바꿉니다(`tfx_at_once`, 판이 없는 효과와 렌파이 효과는 그대로). 대본 편집기 미리보기도 같은 규칙입니다(`textShaders.ts` `parseTextShader(…, once)`). 대본 형식은 그대로(`say.cps` 0)라 `FEATURE`는 안 올렸습니다.
+
 적는 법은 파일 맨 위에 있습니다. `@effect 이름 한글이름`, `@cps`, `@slow 식`, `@slowtime 식`(초), `@redraw`, `@outline`, `@set u__이름 값`, `@variables`, `@vertex_N`, `@fragment_N`, `@part`/`@use`, `RAND(n)`. 두 프로그램의 읽는 코드(pygaki 플러그인 `tfx_parse`, 대본 편집기 `parseShaders`)는 같은 규칙이라 표시를 새로 만들면 둘 다 고칩니다.
 
 ### 8-1. 효과 폴더 (`ui_kit/effects/*.glsl`)

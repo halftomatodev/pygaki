@@ -43,7 +43,9 @@
 ##     e "앞 글 {shader=shake}흔들리는 글{/shader} 뒤 글"
 ##   echo처럼 외곽선 겹을 쓰는 효과는 줄 전체(effect=)에만 됩니다.
 ##
-## 글자가 하나씩 나올 때만 움직입니다. 텍스트 속도가 "즉시"면 cps를 적으세요.
+## 글자가 하나씩 나올 때 움직입니다. 텍스트 속도가 "즉시"면 cps를 적으세요.
+## cps=0이면 글이 한 번에 다 나오고, 효과는 모든 글자에 같이 걸립니다 (빠르기는 효과의 걸리는 시간으로).
+##     e "한꺼번에 날아온다!" (cps=0, effect="slidein:u__dir=90")
 ##
 ## 셰이더 코드는 같은 폴더의 text_effects.glsl에 있습니다. 이 파일은 그것을 읽어 등록만 합니다.
 ## PyKaki의 미리보기도 같은 파일로 그려서, 새 효과는 text_effects.glsl에 한 번만 쓰면 됩니다.
@@ -276,6 +278,73 @@ init -10 python in say_style:
                 adjust_function=_tfx_adjuster(e["slow"], e["redraw"], e["slowtime"]), **kw)
             if e["outlines"]:
                 TFX_OUTLINES[e["name"]] = e["outlines"]
+            _tfx_register_once(e, have)
+
+    ## ── 한 번에 (cps=0) ──
+    ## 대사 괄호에 cps=0이면 글이 한 번에 다 나옵니다. 렌파이는 이때 "글자 하나 시간"(u_text_slow_duration)을 0으로 줘서
+    ## 글자가 하나씩 나올 때 움직이는 효과가 바로 끝 모습이 됩니다. 그래서 그런 효과마다 "한 번에" 판을 하나 더 등록해 두고,
+    ## cps=0인 줄은 그 판으로 바꿉니다(say_style.rpy). 그 판은 글자 하나 시간을 ONCE_CPS(1초에 몇 글자)로 셈해서
+    ## 모든 글자가 같이 효과대로 움직입니다. 효과의 걸리는 시간(u__duration)으로 빠르기를 정합니다.
+    ## 대본 편집기 미리보기도 같은 규칙입니다 (pykaki src/fx/textShaders.ts onceName).
+    ONCE_CPS = 30.0
+    ONCE_SUFFIX = "_atonce"
+
+    ## 효과 이름 → 한 번에 판 이름
+    TFX_ONCE = { }
+
+    def _tfx_once_code(code):
+        import re
+        out = [ ]
+        for k, v in code:
+            if k == "variables":
+                v = "\n".join(l for l in v.split("\n") if l.strip() != "uniform float u_text_slow_duration;")
+                v = v.rstrip("\n") + "\n    uniform float u__oncecps;\n"
+            else:
+                v = re.sub(r"\bu_text_slow_duration\b", "(1.0 / max(u__oncecps, 0.001))", v)
+            out.append((k, v))
+        return out
+
+    def _tfx_once_adjuster(slow, redraw, slowtime):
+        def adjust(ts, **kw):
+            cps = max(float(kw.get("u__oncecps", ONCE_CPS)), 0.001)
+            t = _tfx_eval(slow, kw) / cps if slow else 0.0
+            if slowtime:
+                t += _tfx_eval(slowtime, kw)
+            ts.extra_slow_time = t
+            if redraw and redraw != "always" and float(kw.get(redraw, 0.0)) > 0.0:
+                ts.redraw = 0.0
+        return adjust
+
+    def _tfx_register_once(e, have):
+        """글자 하나 시간을 쓰는 효과(@cps)에 한 번에 판을 등록합니다."""
+        if not e["cps"] or not any("u_text_slow_duration" in v for k, v in e["code"] if k != "variables"):
+            return
+        name = e["name"] + ONCE_SUFFIX
+        if name in have or name in store.renpy.config.textshaders:
+            return
+        kw = dict((k, _tfx_text_time(v)) for k, v in _tfx_once_code(e["code"]))
+        kw.update(e["uniforms"])
+        kw["u__oncecps"] = ONCE_CPS
+        if e["redraw"] == "always":
+            kw["redraw"] = 0.0
+        kw.update(_TFX_GLSL)
+        store.renpy.register_textshader(name, include_default=False,
+            adjust_function=_tfx_once_adjuster(e["slow"], e["redraw"], e["slowtime"]), **kw)
+        TFX_ONCE[e["name"]] = name
+        if e["outlines"]:
+            TFX_OUTLINES[name] = e["outlines"]
+
+    def tfx_at_once(ts):
+        """cps=0인 줄의 효과 값을 한 번에 판으로: "slidein:u__dir=90|shake" → "slidein_atonce:u__dir=90|shake".
+        한 번에 판이 없는 효과(계속 움직이는 효과, 렌파이 효과)는 그대로 둡니다."""
+        if not isinstance(ts, str):
+            return ts
+        out = [ ]
+        for one in ts.split("|"):
+            name, sep, rest = one.partition(":")
+            n = name.strip()
+            out.append(TFX_ONCE[n] + sep + rest if n in TFX_ONCE else one)
+        return "|".join(out)
 
     _tfx_register()
 

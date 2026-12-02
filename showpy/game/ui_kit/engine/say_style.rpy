@@ -219,6 +219,11 @@ init -10 python in say_style:
 
         ## 색 잔상(echo)은 외곽선 겹으로 복사본을 그립니다. 외곽선을 따로 적지 않았으면 넣어 줍니다.
         ## (text_effects.glsl의 @outline. text_effects.rpy가 읽어 TFX_OUTLINES에 둠)
+        ## 한 번에(cps=0): 글자가 하나씩 나올 때 움직이는 효과는 한 번에 판으로 바꿔서 모든 글자에 같이 겁니다 (text_effects.rpy tfx_at_once)
+        cps = kwargs.get("what_slow_cps")
+        if isinstance(cps, (int, float)) and not isinstance(cps, bool) and cps == 0 and isinstance(kwargs.get("what_textshader"), str):
+            kwargs["what_textshader"] = tfx_at_once(kwargs["what_textshader"])
+
         ts = kwargs.get("what_textshader")
         if isinstance(ts, str) and ts.split(":")[0] in TFX_OUTLINES and "what_outlines" not in kwargs:
             kwargs["what_outlines"] = list(TFX_OUTLINES[ts.split(":")[0]])
