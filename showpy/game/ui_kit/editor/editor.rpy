@@ -1146,6 +1146,7 @@ init -9 python in ui_editor:
         return int(win_rect()[3] / view_zoom()) - 2 * MARGIN
 
     _zoom_seen = [ None ]
+    _panel_used = [ None ]    # panel_topleft가 자리를 셀 때 쓴 패널 크기
 
     def check_zoom():
         """창 크기를 바꿔 배율이 달라지면 패널을 새로 그립니다. 경계선도 맞춥니다"""
@@ -1153,6 +1154,11 @@ init -9 python in ui_editor:
         z = view_zoom()
         if _zoom_seen[0] != z:
             _zoom_seen[0] = z
+            store.renpy.restart_interaction()
+            return
+        ## 패널 자리를 지난번 크기로 셌는데 그 뒤 패널 크기가 바뀌었으면(내용 폭만큼 그리므로) 다시 셈.
+        ## 안 그러면 처음 짐작한 폭(660)의 자리에 남아 오른쪽 구석에서 떨어져 보임
+        if state.open and _panel_used[0] is not None and panel_size() != _panel_used[0]:
             store.renpy.restart_interaction()
 
     ## 경계선 (4.20. 처음엔 띠를 칠했다가 선으로): 편집 화면을 열었을 때, 게임 화면이 창보다 작아 둘레에 빈 곳이 남으면
@@ -1240,6 +1246,7 @@ init -9 python in ui_editor:
     def panel_topleft():
         """패널 왼쪽 위의 화면 좌표 (크기는 지난번에 그린 크기)."""
         w, h = panel_size()
+        _panel_used[0] = (w, h)
         X, Y, W, H = win_rect()
         state.dodged = False
 
