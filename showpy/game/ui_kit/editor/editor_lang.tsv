@@ -1376,3 +1376,16 @@ G 아래 줄로	G 下の列へ	G Back to row
 꼴의 플래그	形のフラグ	Flag for widget
 플래그 꼴은 플래그가 있어야 더합니다. 대본 편집기를 새 판으로 올리고 다시 내보내면 플래그 목록이 생깁니다.	フラグの形はフラグがあると追加できます。台本エディタを新しい版にして書き出し直すとフラグ一覧ができます。	Flag widgets need a flag. Update the script editor and export again to get the flag list.
 지울 항목	削除する項目	Item to remove
+글 배율, 회전, 네 점 변형을 처음으로 돌렸습니다.	文字の倍率、回転、4点変形を元に戻しました。	Reset the text zoom, rotation and four-corner warp.
+이름은 옮기기만 됩니다. 배율과 회전은 [[고칠 것: 대사]에서.	名前は移動のみです。倍率と回転は [[編集対象: セリフ] で。	The name can only be moved. Zoom and rotation are under [[Edit: Dialogue].
+글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (말풍선·둥근 테두리는 상자 기울기, 그림/영상 상자는 [[고칠 것: 그림]).	テキストボックスを使うセリフです。文字の倍率・回転・4点変形はテキストボックスのないセリフでできます (吹き出し・角丸枠はボックスの傾き、画像/動画ボックスは [[編集対象: 画像])。	This line uses a text box. Text zoom, rotation and four-corner warp work on lines without a text box (bubble/pill: box tilt, image/video box: [[Edit: Image]).
+   배율 {:g}   회전 {:g}도{}	   倍率 {0}   回転 {1}度{2}	   zoom {0}   rotation {1}°{2}
+   네 점 변형	   4点変形	   four-corner warp
+pygaki 원고입니다. 여기서는 위치, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글자 모양, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.	pygaki の原稿です。ここでは位置、文字の倍率・回転・4点変形 (テキストボックスのないセリフ)、画像/動画ボックスの位置、サイズ、回転を直し、文字の見た目、速度、登場エフェクト、ボックスはシナリオエディタで直します。	This is a pygaki script. Here you edit positions, text zoom/rotation/four-corner warp (lines without a text box) and the image/video box position, size and rotation. Text look, speed, text effects and boxes are edited in the script editor.
+마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 대사·그림: 휠, A/D 크기, Q/E 회전 | 대사: 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형	マウス: ドラッグで選んだもの (セリフ/名前/画像) が動く (Shift: 一方向) | セリフ・画像: ホイール、A/D サイズ、Q/E 回転 | セリフ: ピンクのハンドルをドラッグで回転 (Shift: 15 度) | 水色の角の点をドラッグで文字の4点変形	Mouse: drag moves the selection (dialogue/name/image) (Shift: one axis) | Dialogue/image: wheel, A/D size, Q/E rotate | Dialogue: drag the pink handle to rotate (Shift: 15°) | Drag the sky-blue corner dots to warp the text
+마우스: 드래그하면 고르는 것(대사/이름)이 움직임 (Shift: 한 방향) | 휠 글자 크기 | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형	マウス: ドラッグで選んだもの (セリフ/名前) が動く (Shift: 一方向) | ホイールで文字サイズ | ピンクのハンドルをドラッグで回転 (Shift: 15 度) | 水色の角の点をドラッグで文字の4点変形	Mouse: drag moves the selection (dialogue/name) (Shift: one axis) | Wheel: text size | Drag the pink handle to rotate (Shift: 15°) | Drag the sky-blue corner dots to warp the text
+Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | A/D 배율 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Backspace 이 대사 되돌리기	Tab セリフ/名前の切り替え | 矢印キーで移動 (Shift: 10 倍) | S/W 文字サイズ | A/D 倍率 | Q/E 回転 (Shift: 5 度) | R もう一度見る | Backspace このセリフを元に戻す	Tab switch dialogue/name | Arrow keys move (Shift: 10x) | S/W text size | A/D zoom | Q/E rotate (Shift: 5°) | R replay | Backspace revert this line
+글 모양:	文字の形:	Text shape:
+글 처음으로	文字を元に戻す	Reset text
+분홍 손잡이 끌기 회전 · Q/E 조금씩 회전 · A/D(휠) 배율 · 하늘색 점 네 점 변형	ピンクのハンドルで回転 · Q/E 少しずつ回転 · A/D(ホイール) 倍率 · 水色の点で4点変形	Drag pink handle to rotate · Q/E rotate a little · A/D (wheel) zoom · sky-blue dots warp
+분홍 손잡이 끌기 회전 · Q/E 조금씩 회전 · A/D 배율 · 하늘색 점 네 점 변형	ピンクのハンドルで回転 · Q/E 少しずつ回転 · A/D 倍率 · 水色の点で4点変形	Drag pink handle to rotate · Q/E rotate a little · A/D zoom · sky-blue dots warp

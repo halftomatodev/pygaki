@@ -97,6 +97,7 @@ label ward.n1:  # @node:n1 도입
 | `media_quad=(0.1, 0, -0.1, 0, 0, 0, 0, 0)` | `media_quad` (숫자 8개) | 그림 네 모서리 자유변형. 왼위, 오른위, 오른아래, 왼아래 모서리를 (가로, 세로)로 옮긴 양이고 그림 크기(배율을 곱한 크기)에 대한 비율. 원근으로 휨(플러그인 `text_box.rpy` `quad_homography`, 대본 편집기 미리보기 `SayPreview.tsx` `quadMatrix`). 돌리고 놓는 기준은 휘기 전 그림 가운데. 모두 0이면 안 적음. pygaki editor에서 분홍 모서리 점을 끌어 정해서 받아 적음 |
 | `media_text_quad=(…8개)` | `media_text_quad` | 글 네 모서리 자유변형. 값은 `media_quad`와 같고 글 크기에 대한 비율. 묶었으면 그림 쪽 변형 안에서 한 번 더 휨. 하늘색 모서리 점 |
 | `media_fx="vibrate", media_fx_time=0.8, media_fx_values={"amount": 20}` | `media_fx` (`img_fx.use("vibrate", 0.8, amount=20)` 꼴 글) | 글 상자가 나타날 때 효과 폴더의 그림 효과(8장 `@transition`)를 빈 그림에서 글 상자로 돌림. 묶었으면 글도 같이. 시간을 안 적으면 효과 파일의 `@time`. 효과 폴더에 없는 이름이면 효과 없이 나옴(개발 모드에서 한 번 알림). 렌파이 기본 전환(`dissolve` 등)은 못 씀 |
+| `text_zoom=1.4`, `text_angle=-12`, `text_quad=(…8개)` | `text_zoom` `text_angle` `text_quad` | 글 상자가 없는 대사 글의 배율, 회전(도), 네 모서리 자유변형 (`FEATURE` 39, 플러그인 `text_box.rpy` `free_box`). 네 점 변형(값은 `media_text_quad`와 같음) → 배율 → 회전 차례로, 글 가운데가 기준이고 자리와 줄바꿈은 그대로. 1·0·모두 0이면 안 적음. 글 상자(`box`)를 쓰는 줄에서는 대본 편집기가 적지 않고 플러그인도 쓰지 않음. pygaki editor 대사 탭 [고칠 것: 대사]에서 휠·A/D(배율, 원고가 pygaki 원고가 아니면 휠은 글자 크기), Q/E(회전), 하늘색 모서리 점 끌기(네 점)로 정해서 받아 적음. 플러그인이 모르는 판(`def free_box`가 없음)이면 대본 편집기는 적지 않고 알림 |
 | `x=…`, `y=…`, `name_x=…`, `name_y=…` | 위치 | pygaki 플러그인이 정해서 대본 편집기가 받아 적음 (3장) |
 
 상자의 나머지 값(`bubble_color`, `pill_line` 등)은 pygaki 플러그인 원고나 `say_style.box_styles`에서만 고칩니다. 연결을 끈 파일에는 상자와 pygaki 플러그인 효과를 내보내지 않습니다(검사 탭에 경고).
@@ -176,7 +177,7 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | `box` | 줄이 들어갈 상자. 기준 줄이 사라졌을 때 그 상자의 끝에 넣습니다 |
 | `before` `after` `end` | `insert`의 자리. 줄 앞, 줄 뒤, 상자 끝 중 하나 |
 | `line` | `replace`, `remove`, `say_pos`, `say_fx`로 바꾸거나 지울 줄의 id |
-| `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). `null`이면 지움 |
+| `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). 글 상자 없는 글의 `text_zoom` `text_angle`, `text_quad`(숫자 8개, `FEATURE` 39). `null`이면 지움 |
 | `choice` `media` | `choice_media`: 선택지 id(`# @c:`)와 뒤 그림 값 `x` `y`(옮김, 선택지 가운데 기준) `zoom` `angle`, `link`(숫자 4개) `quad` `text_quad`(숫자 8개). `null`이면 지움. 대본 편집기는 선택지 `media`의 같은 이름에 적고, 뒤 그림이 없는 선택지면 버림 |
 | `sayFx` | `say_fx`의 값. 대본 편집기 `LineFx`와 같은 이름: `fx` `transition`(`none`은 바로) `overlay`(`on` `off`) `warp` `cursor` `exclude`(목록). `null`이면 지움 |
 | `screen` `item` | `screen`, `screen_item`, `screen_item_add`, `screen_item_del`의 화면 id, 항목 id (대본 편집기 `project.screens`의 id. 더한 항목은 게임이 만든 id) |

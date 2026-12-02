@@ -1751,7 +1751,7 @@ screen ui_editor_panel():
                     viewport:
                         yadjustment ui_editor.panel_yadj
                         mousewheel False    # 휠은 ui_editor.wheel_catcher가 받습니다
-                        xfill True
+                        xfill False     # 패널 폭은 내용 폭만큼 (True면 늘 xmaximum까지 넓어져서 오른쪽 구석에 둬도 글이 오른쪽 끝에서 떨어져 보임)
                         yfill False     # 렌파이 기본값은 True(남은 높이를 다 채움)라서 꺼야 내용 높이만큼만 그려집니다
                         child_size (None, 10000)    # 안쪽 내용에 넉넉한 높이를 줘야 넘치는 줄까지 다 재서 끝까지 스크롤됩니다
 

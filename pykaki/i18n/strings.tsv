@@ -3333,3 +3333,7 @@ pygaki 플러그인 연결을 켜야 내보내요	pygakiプラグイン連携を
 이 대사 전체가 1초에 몇 글자로 나올지 (0은 한 번에)	このセリフ全体が1秒に何文字表示されるか (0は一度に)	Characters per second for the whole line (0 = all at once)
 글을 고르고 막대를 움직이면 고른 글에만 {cps=N} 태그를 걸어요	文字を選んでスライダーを動かすと、選んだ文字だけに {cps=N} タグを付けます	Select text and move the slider to tag only that text with {cps=N}
 이 대사 전체가 1초에 ${fmt(lineNow)}글자로 나와요${lineNow === 0 ? ' (한 번에)' : ''}. 글을 고르고 움직이면 고른 글에만 {cps=N}을 걸어요. [보통]을 누르면 캐릭터 → 게임 처음 값을 따라요	このセリフ全体が1秒に{0}文字表示されます{1}。文字を選んで動かすと、選んだ文字だけに {cps=N} を付けます。[普通]を押すとキャラクター → ゲーム初期値に従います	The whole line shows {0} chars per second{1}. Select text and move it to apply {cps=N} only to that text. Press [Normal] to follow character → game default
+글 배율·회전은 게임에서	文字の倍率・回転はゲームで	Text zoom/rotation in game
+글 배율·회전·네 점 변형 지우기	文字の倍率・回転・4点変形を消す	Clear text zoom, rotation and four-corner warp
+게임 안 pygaki editor에서 정한 글 배율·회전·네 점 변형이에요. 글 가운데 기준이에요	ゲーム内 pygaki editor で決めた文字の倍率・回転・4点変形です。文字の中心が基準です	Text zoom, rotation and four-corner warp set in the in-game pygaki editor. Centered on the text
+게임의 pygaki 플러그인이 예전 판이라 글 배율·회전·네 점 변형을 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})	ゲームの pygaki プラグインが古い版なので、文字の倍率・回転・4点変形を書き出しませんでした。ランチャーの[プラグインを更新]で更新してください ({0})	The game's pygaki plugin is an old version, so text zoom, rotation and four-corner warp were not exported. Update it with [Update plugin] in the launcher ({0})

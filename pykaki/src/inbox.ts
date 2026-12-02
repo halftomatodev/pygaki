@@ -4,10 +4,10 @@ import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle } from './ty
 import { DEFAULT_FADEOUT, FLASH_CODE } from './stage';
 import { applyScreenOp } from './screens';
 
-const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'media_x', 'media_y', 'media_zoom', 'media_angle'] as const;
+const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'media_x', 'media_y', 'media_zoom', 'media_angle', 'text_zoom', 'text_angle'] as const;
 const CHOICE_MEDIA_KEYS = ['x', 'y', 'zoom', 'angle'] as const;
 // 글 상자 묶기·네 점 변형 (FEATURE 28): 숫자 목록. null이면 지움
-const SAY_LIST_KEYS = ['media_link', 'media_quad', 'media_text_quad'] as const;
+const SAY_LIST_KEYS = ['media_link', 'media_quad', 'media_text_quad', 'text_quad'] as const; // text_quad: 글 상자 없는 글 (FEATURE 39)
 const CHOICE_LIST_KEYS = ['link', 'quad', 'text_quad'] as const;
 const numList = (v: unknown, n: number) => (Array.isArray(v) && v.length === n && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? (v as number[]) : null);
 

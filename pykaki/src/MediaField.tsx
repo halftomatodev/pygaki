@@ -43,6 +43,23 @@ export function MediaPlace({ m, onClear }: { m: { x?: number; y?: number; zoom?:
   );
 }
 
+// 글 상자 없는 글의 크기·회전·네 점 변형 (FEATURE 39): 게임 안 pygaki editor에서 정해서 받아 적은 값을 보여 주고 지우기만
+export function TextShape({ s, onClear }: { s: { text_zoom?: number; text_angle?: number; text_quad?: number[] }; onClear: () => void }) {
+  const parts: string[] = [];
+  if (s.text_zoom !== undefined && s.text_zoom !== 1) parts.push(`${s.text_zoom}배`);
+  if (s.text_angle) parts.push(`${s.text_angle}도`);
+  if (s.text_quad && s.text_quad.some((n) => Math.abs(n) > 1e-4)) parts.push('네 점 변형');
+  if (!parts.length)
+    return <span className="sf-pos sf-hint" title="게임 안 pygaki editor(F9)의 [대사]에서 휠·A/D로 키우고, Q/E로 돌리고, 하늘색 모서리 점을 끌어 휘어요. 저장하면 여기로 받아 적어요">글 배율·회전은 게임에서</span>;
+  return (
+    <span className="sf-pos" title="게임 안 pygaki editor에서 정한 글 배율·회전·네 점 변형이에요. 글 가운데 기준이에요">
+      <span>글</span>
+      {parts.map((t) => <span key={t}>{t}</span>)}
+      <button title="글 배율·회전·네 점 변형 지우기" onClick={onClear}>✕</button>
+    </span>
+  );
+}
+
 export function MediaField({ value, onChange, placeholder, title }: { value?: string; onChange: (v: string | undefined) => void; placeholder: string; title: string }) {
   return (
     <>

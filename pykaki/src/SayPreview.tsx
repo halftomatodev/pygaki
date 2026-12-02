@@ -1,7 +1,7 @@
 // 대사 미리보기: 글자 효과 카드의 미리보기와 [효과] 화면 샘플이 같이 쓴다 (예전 PyKaki 안 플레이 화면에서 남긴 부분)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Line, SayStyle } from './types';
-import { boxTail, isMovieFile, lineCps, mediaMasked } from './stage';
+import { boxTail, hasQuad, isMovieFile, lineCps, mediaMasked, sayHasShape } from './stage';
 import { MaskMovie } from './maskVideo/MaskMovie';
 import { shaderTags } from './tagEdit';
 import { parseTagged, type Tagged } from './textTags';
@@ -103,6 +103,11 @@ const fxClass = (effect: string | undefined, fast: boolean) => 'fx-' + (effect |
 // 글 상자 (showpy text_box.rpy 흉내): 말풍선, 둥근 테두리. 셰이더로 그릴 때는 글자 자리가 어긋나서 기울이지 않는다
 const boxClass = (s: SayStyle) => (s.box ? ` sbox sbox-${s.box} tail-${boxTail(s)}` : '');
 const boxTilt = (s: SayStyle, gl: boolean): React.CSSProperties => (s.box && s.box_rotate && !gl ? { transform: `rotate(${s.box_rotate}deg)` } : {});
+// 글 상자 없는 글의 배율·회전·네 점 변형 (FEATURE 39, 플러그인 text_box.rpy _wrap_free와 같은 차례: 네 점 → 배율 → 회전, 글 가운데 기준)
+const textShape = (s: SayStyle, gl: boolean, size: [number, number]): React.CSSProperties => {
+  if (s.box || gl || !sayHasShape(s)) return {};
+  return { transform: `rotate(${s.text_angle ?? 0}deg) scale(${s.text_zoom ?? 1})` + quadMatrix(s.text_quad, size[0], size[1]) };
+};
 // 그림/영상 상자 (FEATURE 24): 게임 폴더의 파일을 글 뒤에 깐다. 글에 맞춤이면 늘리고, 그림 크기 그대로면 가운데에
 export function useGameFileUrl(path?: string) {
   const [url, setUrl] = useState<string | null>(null);
@@ -213,6 +218,13 @@ function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const style = line.say ?? {};
+  // 글 상자 없는 글의 배율·회전·네 점 변형 (FEATURE 39): 글 크기를 재서 네 점 변형 행렬을 만든다
+  const [tsize, setTsize] = useState<[number, number]>([0, 0]);
+  useLayoutEffect(() => {
+    const t = inner.current;
+    if (!t || !hasQuad(style.text_quad)) return;
+    if (t.offsetWidth !== tsize[0] || t.offsetHeight !== tsize[1]) setTsize([t.offsetWidth, t.offsetHeight]);
+  });
 
   // 칸에 들어가는 가장 큰 글자 크기를 찾는다. 아직 안 나온 글자도 자리를 차지해서 크기가 흔들리지 않는다
   useLayoutEffect(() => {
@@ -241,7 +253,7 @@ function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn
       <div
         ref={inner}
         className={'preview-text ' + (ts ? 'fx-gl' : fxClass(style.effect, fast)) + boxClass(style)}
-        style={{ color: boxColor(style, look.textColor), '--txt': boxColor(style, look.textColor), fontFamily: fontStack(style.font), ...charTime(cps), ...boxTilt(style, !!ts) } as React.CSSProperties}
+        style={{ color: boxColor(style, look.textColor), '--txt': boxColor(style, look.textColor), fontFamily: fontStack(style.font), ...charTime(cps), ...boxTilt(style, !!ts), ...textShape(style, !!ts, tsize) } as React.CSSProperties}
       >
         {style.box === 'media' && <MediaBg path={style.media} fit={style.media_fit} x={style.media_x} y={style.media_y} zoom={style.media_zoom} angle={style.media_angle} mask={style.media_mask} alpha={style.media_alpha} quad={style.media_quad} />}
         <Glyphs parsed={parsed} shown={shown} />

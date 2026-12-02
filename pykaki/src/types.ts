@@ -44,6 +44,10 @@ export interface SayStyle {
   media_quad?: number[]; // 그림 네 모서리 옮김 8개 (왼위, 오른위, 오른아래, 왼아래의 가로, 세로. 그림 크기에 대한 비율)
   media_text_quad?: number[]; // 글 네 모서리 옮김 8개 (글 크기에 대한 비율)
   media_fx?: string; // 나타날 때 그림 효과. 나타나는 방식과 같은 꼴 img_fx.use("vibrate", 0.6, amount=14)
+  // 글 상자 없는 대사 글의 크기·회전·네 점 변형 (FEATURE 39). pygaki editor에서 정해서 받아 적는다. 글 상자를 쓰면 내보내지 않음
+  text_zoom?: number; // 글 크기 배율 (글 가운데 기준, 자리·줄바꿈은 그대로)
+  text_angle?: number; // 글 회전 (도, 글 가운데가 축)
+  text_quad?: number[]; // 글 네 모서리 옮김 8개 (media_text_quad와 같음, 글 크기에 대한 비율)
   name_size?: number;
   name_font?: string;
   name_color?: string;

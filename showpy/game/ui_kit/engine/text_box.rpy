@@ -106,9 +106,17 @@ init -10 python in say_style:
             return store.renpy.displayable(src)
         return src
 
+    ## 글 상자 없는 대사 글의 크기, 회전, 네 점 변형 (대본 편집기 FEATURE 39).
+    ##     e "빙글." (text_zoom=1.4, text_angle=-12, text_quad=(0.1, 0, -0.1, 0, 0, 0, 0, 0))
+    ##   text_zoom   글 크기 배율 (기본 1.0). 글 가운데를 기준으로 커짐 (자리와 줄바꿈은 그대로)
+    ##   text_angle  글 회전 (도). 글 가운데가 축
+    ##   text_quad   글 네 모서리 자유변형. 값은 media_text_quad와 같음 (왼위, 오른위, 오른아래, 왼아래 모서리를 옮긴 비율)
+    ## 글 상자(box)를 쓰는 대사에서는 쓰지 않습니다 (말풍선·둥근 테두리는 box_rotate, 그림/영상 상자는 media_ 값).
+    TEXT_KEYS = ("text_zoom", "text_angle", "text_quad")
+
     ## 대사 괄호에서 상자 값으로 쓰는 이름인지
     def is_box_key(k):
-        return k in ("box", "tail", "media") or k.startswith("box_") or k.startswith("bubble_") or k.startswith("pill_") or k.startswith("media_")
+        return k in ("box", "tail", "media") or k in TEXT_KEYS or k.startswith("box_") or k.startswith("bubble_") or k.startswith("pill_") or k.startswith("media_")
 
     def box_style(kind):
         rv = dict(BOX_DEFAULTS.get(kind, BOX_DEFAULTS["bubble"]))
@@ -135,7 +143,7 @@ init -10 python in say_style:
         """괄호의 상자 값 → TextBox. box가 없거나 None이면 None."""
         kind = args.get("box", None)
         if kind is None or kind is False or kind == "none":
-            return None
+            return free_box(args.get("text_zoom"), args.get("text_angle"), args.get("text_quad"))
         if kind not in BOX_KINDS:
             raise Exception("[say_style] box는 \"bubble\", \"pill\", \"media\"입니다: {!r}".format(kind))
         opts = { }
@@ -172,6 +180,20 @@ init -10 python in say_style:
             if isinstance(src, str) and not is_movie(src) and "." in src.split("/")[-1] and not store.renpy.loadable(src):
                 raise Exception("[say_style] 그림 파일이 없어요: {}".format(src))
         return TextBox(kind, st)
+
+    def free_box(zoom=None, angle=None, quad=None):
+        """글 상자 없는 대사 글의 크기, 회전, 네 점 변형 (text_zoom, text_angle, text_quad). 바뀌는 게 없으면 None."""
+        try:
+            z = 1.0 if zoom is None else float(zoom)
+            a = 0.0 if angle is None else float(angle)
+        except Exception:
+            raise Exception("[say_style] text_zoom, text_angle은 숫자입니다: {!r}, {!r}".format(zoom, angle))
+        if z <= 0:
+            raise Exception("[say_style] text_zoom은 0보다 커야 합니다: {!r}".format(zoom))
+        q = quad_corners(quad)
+        if abs(z - 1.0) < 1e-4 and abs(a) < 0.01 and q is None:
+            return None
+        return TextBox("free", dict(zoom=z, angle=a, text_quad=q))
 
     def _rgba(c):
         if c is None:
@@ -467,6 +489,31 @@ init -10 python in say_style:
             final.subpixel_blit(rr, ((W - rw) / 2.0, (H - rh) / 2.0))
             return final
 
+        def _wrap_free(self, text, rv, st, at):
+            """글 상자 없는 글: 네 점 변형(text_quad) 뒤에 글 가운데를 축으로 키우고(text_zoom) 돌림(text_angle).
+            크기는 글 그대로라 배치와 줄바꿈이 바뀌지 않습니다."""
+            W, H = rv.get_size()
+            o = self.opts
+            zoom = float(o.get("zoom") or 1.0)
+            angle = float(o.get("angle") or 0.0)
+            tq = o.get("text_quad")
+            g, (gx, gy) = rv, (0.0, 0.0)
+            Hq = None
+            if tq:
+                g, (gx, gy) = warp_render(rv, (0.0, 0.0, float(W), float(H)), tq)
+                if g is rv:
+                    tq = None
+                else:
+                    Hq = quad_homography((0.0, 0.0, float(W), float(H)), tq)
+            gr, gp = transform_about(g, (W / 2.0 - gx, H / 2.0 - gy), angle, zoom, st, at)
+            out = store.renpy.Render(W, H)
+            out.subpixel_blit(gr, (W / 2.0 - gp[0], H / 2.0 - gp[1]))
+            if len(GEOM) > 40:
+                GEOM.clear()
+            GEOM[id(text)] = dict(free=True, W=float(W), H=float(H), tq=tq, Hq=Hq, zoom=zoom, angle=angle)
+            mark_geom(out, text, W, H)
+            return out
+
         def with_opts(self, **kw):
             """값 몇 개만 바꾼 새 상자 (pygaki editor에서 끌 때 바로 보여 주려고, 4.15)."""
             o = dict(self.opts)
@@ -480,6 +527,8 @@ init -10 python in say_style:
                 return rv
             if self.kind == "media":
                 return self._wrap_media(text, rv, st, at)
+            if self.kind == "free":
+                return self._wrap_free(text, rv, st, at)
             g = self.geometry(W, H)
             ax, ay, aw, ah = g["area"]
             bx, by, bw, bh = g["rect"]
@@ -878,6 +927,11 @@ init -10 python in say_style:
 
     def geom_text_point(geom, p):
         """글 그림(돌리기 전, 글 왼쪽 위 기준) 위 자리 → 화면에 그려진 자리 (글 기준)."""
+        if geom.get("free"):
+            ## 글 상자 없는 글: p는 네 점 변형(text_quad)을 건 뒤의 자리. text_zoom, text_angle을 글 가운데 기준으로
+            cx, cy = geom["W"] / 2.0, geom["H"] / 2.0
+            vx, vy = _rot((p[0] - cx) * geom["zoom"], (p[1] - cy) * geom["zoom"], geom["angle"])
+            return (cx + vx, cy + vy)
         link = geom["link"]
         if link is None:
             return _geom_final(geom, p)

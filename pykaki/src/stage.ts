@@ -113,6 +113,8 @@ export function mediaGroupArgs(link?: number[], quad?: number[], textQuad?: numb
   }
   return a;
 }
+// 글 상자 없는 글의 배율·회전·네 점 변형 값이 있는지 (FEATURE 39)
+export const sayHasShape = (s?: SayStyle) => !!s && ((s.text_zoom !== undefined && s.text_zoom !== 1) || !!s.text_angle || hasQuad(s.text_quad));
 // 대사·선택지에 묶기·변형·그림 효과 값이 있는지 (예전 플러그인 알림용)
 export const sayHasGroup = (s?: SayStyle) => !!s && s.box === 'media' && !!(s.media_link || hasQuad(s.media_quad) || hasQuad(s.media_text_quad) || s.media_fx);
 
@@ -251,12 +253,13 @@ const NATIVE: Record<keyof SayStyle, string> = {
   box: '', tail: '', box_rotate: '', // 글 상자는 showpy가 있어야 해서 원래 이름이 없다 (내보내지 않음)
   media: '', media_fit: '', media_x: '', media_y: '', media_zoom: '', media_angle: '', media_mask: '', media_alpha: '',
   media_link: '', media_quad: '', media_text_quad: '', media_fx: '',
+  text_zoom: '', text_angle: '', text_quad: '', // 글 크기·회전·네 점 변형도 플러그인이 있어야 함
   name_size: 'who_size', name_font: 'who_font', name_color: 'who_color',
   x: 'what_xpos', y: 'what_ypos', name_x: 'namebox_xpos', name_y: 'namebox_ypos',
 };
 
 // 대사 줄의 괄호 안 값: size=30, cps=20... 위치는 showpy가 뒤에 덧붙이는 순서와 맞춰 맨 뒤에 둔다
-export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup = false): string[] {
+export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup = false, oldText = false): string[] {
   const tagged = tagEffectNames(text).length > 0;
   if (!s0 && !tagged) return [];
   const s: SayStyle = s0 ?? {};
@@ -294,6 +297,11 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
     a.push(`box=${pyStr(s.box)}`);
     if (s.tail) a.push(`tail=${s.tail === 'none' ? 'None' : pyStr(s.tail)}`);
     if (s.box_rotate) a.push(`box_rotate=${s.box_rotate}`);
+  } else if (!native && !oldText && sayHasShape(s)) {
+    // 글 상자 없는 글의 크기·회전·네 점 변형 (FEATURE 39)
+    if (s.text_zoom !== undefined && s.text_zoom !== 1) a.push(`text_zoom=${pyNum(s.text_zoom)}`);
+    if (s.text_angle) a.push(`text_angle=${pyNum(s.text_angle)}`);
+    if (hasQuad(s.text_quad)) a.push(`text_quad=${pyTuple(s.text_quad!)}`);
   }
   num('name_size');
   str('name_font');
