@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Hint } from './Help';
 import { useStore } from './store';
 import * as ops from './ops';
@@ -6,9 +6,8 @@ import type { BoxNode, Choice, ChoiceMedia, ExitType, Line, Project } from './ty
 import { MediaField, MediaGroupFields, MediaPlace } from './MediaField';
 import { uid } from './util';
 import { Card } from './Card';
-import { LineLook, OldAttr, SpeakerSelect, StageFields, useLineDrag, InputFields } from './LineFields';
-import { choiceMaskByName, choiceMovies, isStage } from './stage';
-import { hit } from './prefs';
+import { LineLook } from './LineFields';
+import { choiceMaskByName, choiceMovies } from './stage';
 import { ShaderPanel } from './ShaderPanel';
 import { StageCards } from './StageCards';
 import { branchSummary } from './BranchTree';
@@ -17,9 +16,9 @@ import { syncOuts } from './screens';
 import { useLive } from './showpyLive';
 import { useGameFolder } from './gameFolder';
 import { useScreenSel } from './ScreensView';
-import { CursorCard, SayUiCard } from './UiPanel';
+import { CursorCard } from './UiPanel';
 import { ActionInput, CondInput, firstAction } from './FlagFields';
-import { GameOffTip, GoHere, MoveBtn, PickBand, useSidePop } from './PickPos';
+import { GameOffTip, GoHere, MoveBtn, PickBand } from './PickPos';
 
 const USED_CARD: Partial<Record<Line['type'], string>> = { scene: 'i-bg', show: 'i-pic', hide: 'i-pic', sound: 'i-sound', music: 'i-sound' };
 
@@ -86,36 +85,15 @@ function BoxInspector({ b }: { b: BoxNode }) {
   const update = useStore((s) => s.update);
   const upd: Upd = (fn, key) => update((p) => fn(ops.findBox(p, b.id)!, p), key);
   const g = project.labels.find((l) => l.id === b.group);
-  const drag = useLineDrag((from, to) => upd((x) => ops.moveIn(x.lines, from, to)));
   // 글자 효과 칸: 지금 쓰는 대사 줄, 그 줄이 대사가 아니면 상자의 첫 대사 줄
   const isSay = (l: Line) => l.type === 'say' || l.type === 'narration';
   const activeLine = useStore((s) => s.activeLine);
   const lookLine = b.lines.find((l) => l.id === activeLine && isSay(l)) ?? b.lines.find(isSay);
   // 지금 쓰는 줄과 이어진 카드에 "사용 중" 녹색 톤 (대사를 쓰면 대사·글자 효과, 연출 줄이면 그 종류 카드)
   const act = b.lines.find((l) => l.id === activeLine);
-  const used = new Set<string>(!act ? [] : isSay(act) ? ['i-lines', 'i-look'] : ['i-lines', ...(USED_CARD[act.type] ? [USED_CARD[act.type]!] : [])]);
+  const used = new Set<string>(!act ? [] : isSay(act) ? ['i-look'] : USED_CARD[act.type] ? [USED_CARD[act.type]!] : []);
   const use = (id: string) => (used.has(id) ? 'in-use' : '');
-
-  const addLine = () => {
-    const last = b.lines[b.lines.length - 1];
-    const nl: Line = { id: uid('l'), type: last?.type === 'say' ? 'say' : 'narration', who: last?.type === 'say' ? last.who : undefined, text: '' };
-    upd((x) => void x.lines.push(nl));
-    useStore.setState({ focusLineId: nl.id });
-  };
-
-  const addFlagLine = () => {
-    const nl: Line = { id: uid('l'), type: 'flag', text: firstAction(project.variables) };
-    upd((x) => void x.lines.push(nl));
-  };
-  // 멈춤·흔들기 줄: 지금 쓰는 줄 바로 뒤에 (없으면 상자 끝)
   const huds = (project.screens ?? []).filter((s) => s.kind === 'hud');
-  const addStageLine = (type: 'pause' | 'shake' | 'input') => {
-    const nl: Line = { id: uid('l'), type, text: '' };
-    upd((x) => {
-      const i = x.lines.findIndex((y) => y.id === activeLine);
-      x.lines.splice(i >= 0 ? i + 1 : x.lines.length, 0, nl);
-    });
-  };
 
   return (
     <div className="insp">
@@ -153,24 +131,15 @@ function BoxInspector({ b }: { b: BoxNode }) {
       {lookLine && (
         <Card id="i-look" title="글자 효과" className={'look-panel ' + use('i-look')}>
           <LineLook l={lookLine} set={(fn, key) => upd((x) => fn(x.lines.find((l) => l.id === lookLine.id)!), key)} />
+          {/* 대사 줄의 [위치 옮기기] [렌파이에서 여기로 이동] (예전 대사 카드의 줄마다 단추). 소리·속도는 상자 안 글꼴 버블 */}
+          <div className="row">
+            <MoveBtn where={{ line: lookLine.id }} tab="say" what="대사" />
+            <GoHere where={{ line: lookLine.id }} short />
+          </div>
+          <PickBand where={{ line: lookLine.id }} tab="say" what="대사" />
+          <GameOffTip what="대사" />
         </Card>
       )}
-      {lookLine && (
-        <SayUiCard l={lookLine} b={b} className={use('i-look')} set={(fn, key) => upd((x) => fn(x.lines.find((l) => l.id === lookLine.id)!), key)} setBox={(fn) => upd((x) => fn(x))} />
-      )}
-
-      <Card id="i-lines" title="대사" className={use('i-lines')}>
-      {b.lines.map((l, i) => (l.type === 'hud' ? null : <LineRow key={l.id} l={l} i={i} upd={upd} drag={drag} />))}
-      <div className="row">
-        <button onClick={addLine}>+ 줄 추가</button>
-        <button onClick={addFlagLine} title="이 자리에서 플래그를 바꿔요 (예: met_alice 켜기, love +1)">+ 플래그 바꾸기</button>
-        <button onClick={() => addStageLine('pause')} title="지금 쓰는 줄 뒤에서 잠깐 멈춰요 (초, 또는 클릭할 때까지)">+ 멈춤</button>
-        <button onClick={() => addStageLine('shake')} title="지금 쓰는 줄 뒤에서 화면을 흔들거나 번쩍여요">+ 흔들기</button>
-        <button onClick={() => addStageLine('input')} title="지금 쓰는 줄 뒤에서 플레이어가 플래그 값(이름, 숫자)을 쳐요. 글자 플래그는 대사에서 [이름]으로 보여요">+ 플래그 입력</button>
-        <span className="tip">Ctrl+Enter: 같은 화자로 아래에 새 줄</span>
-      </div>
-      <GameOffTip what="대사" />
-      </Card>
 
       <VoiceCard b={b} upd={upd} />
 
@@ -307,65 +276,6 @@ export function LabelHudPanel() {
           </div>
         )}
       </Card>
-    </div>
-  );
-}
-
-function LineRow({ l, i, upd, drag }: { l: Line; i: number; upd: Upd; drag: ReturnType<typeof useLineDrag> }) {
-  const focusLineId = useStore((s) => s.focusLineId);
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (focusLineId !== l.id) return;
-    ref.current?.focus();
-    ref.current?.scrollIntoView({ block: 'nearest' });
-    useStore.setState({ focusLineId: null });
-  }, [focusLineId, l.id]);
-
-  const set = (fn: (x: Line) => void, key?: string) => upd((x) => fn(x.lines[i]), key);
-  const isSay = l.type === 'say' || l.type === 'narration';
-  const movable = l.type === 'show' || l.type === 'scene'; // 숨기기 줄은 자리가 없어서 뺌
-  const pop = useSidePop();
-  const voiceOn = useStore((s) => !!s.project.settings.voice);
-
-  const onKey = (e: React.KeyboardEvent) => {
-    if (!hit(e, 'newLine')) return;
-    e.preventDefault();
-    const nl: Line = { id: uid('l'), type: l.type === 'say' ? 'say' : 'narration', who: l.type === 'say' ? l.who : undefined, text: '' };
-    upd((x) => void x.lines.splice(i + 1, 0, nl));
-    useStore.setState({ focusLineId: nl.id });
-  };
-
-  const placeholder = l.extend ? '앞 대사에 이어 쓸 글' : ({ narration: '내레이션', say: '대사', command: '렌파이 명령 (예: show alice smile / scene bg room / play music "a.ogg")', note: '작가용 메모 (주석으로 내보내요)' } as Record<string, string>)[l.type];
-
-  return (
-    <div className={'line t-' + l.type + (isStage(l.type) ? ' t-stage' : '') + drag.cls(i)} {...drag.row(i)} ref={pop.ref} {...pop.rowProps}>
-      <pop.Pop>
-        {isSay && <MoveBtn where={{ line: l.id }} tab="say" what="대사" />}
-        {movable && <MoveBtn where={{ line: l.id }} tab="stage" what="이미지/영상" />}
-        <GoHere where={{ line: l.id }} short />
-      </pop.Pop>
-      <div className="line-top">
-        <span className="grip" {...drag.grip(i)}>⠿</span>
-        <SpeakerSelect l={l} set={set} />
-        <button title="줄 삭제" onClick={() => upd((x) => void x.lines.splice(i, 1))}>✕</button>
-        {l.type === 'say' && l.attr && <OldAttr attr={l.attr} clear={() => upd((x) => void delete x.lines[i].attr)} />}
-        {voiceOn && l.type === 'say' && l.vno && <span className="vc-chip" title="음성 번호 (아래 [음성] 카드)">🎙{String(l.vno).padStart(3, '0')}</span>}
-      </div>
-      {/* 연출·플래그 줄은 고르는 칸이라 칸을 감싼 곳에서 Ctrl+Enter를 받음 (글 칸은 자기 onKeyDown) */}
-      <div className="line-body" onKeyDown={isStage(l.type) || l.type === 'flag' || l.type === 'input' ? onKey : undefined}>
-        {isStage(l.type) ? (
-          <StageFields l={l} set={set} />
-        ) : l.type === 'input' ? (
-          <InputFields l={l} set={set} />
-        ) : l.type === 'flag' ? (
-          <ActionInput id={'ed-' + l.id} value={l.text} onChange={(v) => upd((x) => void (x.lines[i].text = v), 'text' + l.id)} />
-        ) : (
-          <textarea id={'ed-' + l.id} ref={ref} rows={1} value={l.text} placeholder={placeholder} data-tags={isSay ? '1' : undefined} onFocus={() => useStore.setState({ activeLine: l.id })} onKeyDown={onKey} onChange={(e) => upd((x) => void (x.lines[i].text = e.target.value), 'text' + l.id)} />
-        )}
-      </div>
-      {isSay && <PickBand where={{ line: l.id }} tab="say" what="대사" />}
-      {movable && <PickBand where={{ line: l.id }} tab="stage" what="그림" />}
     </div>
   );
 }

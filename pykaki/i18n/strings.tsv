@@ -3318,3 +3318,18 @@ webm 제작기	webmメーカー	WebM maker
 256×256 PNG를 추천해요. 16~256 크기를 담은 .ico로 만들어요. 이미 만든 .ico(256 포함)도 그대로 써요	256×256 の PNG がおすすめです。16~256 のサイズを入れた .ico を作ります。作成済みの .ico(256 を含む)もそのまま使えます	A 256×256 PNG is recommended. It's made into an .ico with sizes 16–256. An existing .ico (with 256) is used as is
 게임을 배포할 때 쓰는 아이콘이에요. 256×256 PNG 한 장을 주세요. 바탕을 투명하게 하면 깔끔해요. 크기별 그림은 pygaki가 만들어요.	ゲームを配布するときに使うアイコンです。256×256 の PNG を 1 枚ください。背景を透明にするときれいです。サイズ別の画像は pygaki が作ります。	These are the icons used when you distribute your game. Give one 256×256 PNG. A transparent background looks clean. pygaki makes the other sizes.
 한 번에 나오고, 등장 효과는 모든 글자에 같이 걸려요. 빠르기는 효과의 "걸리는 시간"으로 정해요.	一度に表示され、登場エフェクトは全ての文字に同時にかかります。速さはエフェクトの「かかる時間」で決めます。	Shown all at once; the entrance effect plays on every character together. Set its speed with the effect's "Duration".
+고른 글만	選んだ文字だけ	Selected text only
+(한 번에)	(一度に)	(all at once)
+이 대사 속도	このセリフの速度	Line speed
+이 대사 전체	このセリフ全体	Whole line
+등장 효과의 기본값	登場エフェクトの既定値	Text effect default
+상자의 모든 대사에 (${sayLines.length})	ボックスのすべてのセリフに ({0})	All lines in box ({0})
+이 대사에만 소리를 정해요	このセリフだけに音を決めます	Set a sound for this line only
+캐릭터 → 게임 처음 값을 따라요	キャラクター → ゲーム初期値に従います	Follows character → game default
+이 대사가 나올 때 글자마다 낼 소리	このセリフの表示中、文字ごとに鳴らす音	Sound played per character for this line
+pygaki 플러그인 연결을 켜야 내보내요	pygakiプラグイン連携をオンにすると書き出します	Exported only when the pygaki plugin link is on
+글을 고르지 않으면 막대가 이 대사 전체 속도를 정해요	文字を選ばないと、スライダーはこのセリフ全体の速度を決めます	With no text selected, the slider sets the speed of the whole line
+이 대사의 속도를 빼고 캐릭터 → 게임 처음 값을 따라요	このセリフの速度を外し、キャラクター → ゲーム初期値に従います	Removes this line's speed and follows character → game default
+이 대사 전체가 1초에 몇 글자로 나올지 (0은 한 번에)	このセリフ全体が1秒に何文字表示されるか (0は一度に)	Characters per second for the whole line (0 = all at once)
+글을 고르고 막대를 움직이면 고른 글에만 {cps=N} 태그를 걸어요	文字を選んでスライダーを動かすと、選んだ文字だけに {cps=N} タグを付けます	Select text and move the slider to tag only that text with {cps=N}
+이 대사 전체가 1초에 ${fmt(lineNow)}글자로 나와요${lineNow === 0 ? ' (한 번에)' : ''}. 글을 고르고 움직이면 고른 글에만 {cps=N}을 걸어요. [보통]을 누르면 캐릭터 → 게임 처음 값을 따라요	このセリフ全体が1秒に{0}文字表示されます{1}。文字を選んで動かすと、選んだ文字だけに {cps=N} を付けます。[普通]を押すとキャラクター → ゲーム初期値に従います	The whole line shows {0} chars per second{1}. Select text and move it to apply {cps=N} only to that text. Press [Normal] to follow character → game default

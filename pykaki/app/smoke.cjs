@@ -229,6 +229,18 @@ async function untilAsync(what, fn, ms = 10000) {
     await ta.evaluate((el) => el.setSelectionRange(0, 2));
     const bar = page.locator('.tagbar');
     await bar.waitFor({ timeout: 10000 });
+    // 상자 안 글꼴 버블은 접힌 방울로 시작한다 → 펴고 글 칸으로 돌아온다
+    const pill = page.locator('.tagbar.tb-folded button');
+    if (await pill.count()) {
+      await ta.focus();
+      await page.keyboard.press('Alt+ArrowUp'); // 방울은 늘 꿈틀거려서 click이 안 됨 → 단축키(기본 Alt+↑)
+      await page.locator('.tagbar:not(.tb-folded)').waitFor({ timeout: 10000 });
+    }
+    // 대사 소리·줄 속도 (예전 오른쪽 "대사 소리와 속도" 카드): 글을 고르지 않으면 막대가 줄 전체 속도
+    await ta.evaluate((el) => el.setSelectionRange(1, 1));
+    await bar.locator('input.tb-num[title^="이 대사 전체가 1초에"]').waitFor({ timeout: 10000 });
+    if (!(await bar.locator('.tb-chip:text-is("대사 소리")').count())) fail('글꼴 버블에 대사 소리 줄이 없음');
+    await ta.evaluate((el) => el.setSelectionRange(0, 2));
     // 막대 옆 숫자 칸: 적고 Enter면 태그가 들어가고, 기본값(자간 0)이면 태그를 뺀다
     const num = (title) => bar.locator(`input.tb-num[title^="${title}"]`);
     const putNum = async (title, v) => {

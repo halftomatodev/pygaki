@@ -1,71 +1,17 @@
-// 대본 편집 오른쪽 카드 둘:
-// - 대사 소리와 속도: 지금 쓰는 대사·내레이션 줄 하나에 (SayStyle.sound, cps). 없으면 캐릭터 → 게임 처음 값
+// 대본 편집 오른쪽 카드. 대사 소리와 속도는 상자 안 글꼴 버블(TagBar.tsx)로 옮김
 // - 커서와 클릭 대기(CTC): 상자 하나에 (boxUi.ts). 없으면 게임 처음 값
 // 카드 맨 아래 [⚠ 모든 상자에 적용] [⚠ 전부 삭제]는 셰이더 카드도 같이 쓴다 (AllRow)
 import { useEffect, useState } from 'react';
 import { Card } from './Card';
 import { applyAll, clearAll, dropKey, sceneSupported, uiCount, uiLabel, type UiKey } from './boxUi';
-import { fileUrl, soundUrl, useGameFolder } from './gameFolder';
+import { fileUrl, useGameFolder } from './gameFolder';
 import { useStore } from './store';
-import { lineCps } from './stage';
-import type { BoxNode, Line, Project, SayStyle } from './types';
+import type { BoxNode, Project } from './types';
 
 type Owner = { kind: 'box' | 'label'; id: string };
-type SetLine = (fn: (x: Line) => void, key?: string) => void;
-type SayKey = 'cps' | 'sound';
 
-const isSay = (l: Line) => l.type === 'say' || l.type === 'narration';
 const ownerOf = (p: Project, o: Owner) => (o.kind === 'box' ? p.nodes.find((n) => n.id === o.id) : p.labels.find((g) => g.id === o.id));
 
-function putSay(x: Line, k: SayKey, v: SayStyle[SayKey] | undefined) {
-  const say: SayStyle = { ...(x.say ?? {}) };
-  if (v === undefined) delete say[k];
-  else (say as Record<string, unknown>)[k] = v;
-  if (Object.keys(say).length) x.say = say;
-  else delete x.say;
-}
-
-// 대사 소리와 속도: 줄 하나
-export function SayUiCard({ l, b, set, setBox, className }: { l: Line; b: BoxNode; set: SetLine; setBox: (fn: (b: BoxNode) => void) => void; className?: string }) {
-  const s = l.say ?? {};
-  const linked = useStore((st) => !!st.project.settings.renpyLink);
-  const sayLines = b.lines.filter(isSay);
-  const row = (k: SayKey, label: string, now: string, body: React.ReactNode, first: SayStyle[SayKey]) => (
-    <div className="ui-row">
-      <div className="row">
-        <label>{label}</label>
-        <div className="seg ui-seg">
-          <button className={k in s ? '' : 'on'} onClick={() => k in s && set((x) => putSay(x, k, undefined))}>따름</button>
-          <button className={k in s ? 'on' : ''} onClick={() => !(k in s) && set((x) => putSay(x, k, first))}>이 대사에</button>
-        </div>
-      </div>
-      {k in s ? body : <p className="tip ui-now">지금: {now}</p>}
-    </div>
-  );
-  const auto = lineCps(s, l.text);
-  // 이 줄의 속도와 소리를 이 상자의 다른 대사·내레이션 줄에도 (이 줄에 없는 값은 그 줄들에서도 지움)
-  const toAll = () => {
-    setBox((x) => {
-      for (const y of x.lines) if (isSay(y)) for (const k of ['cps', 'sound'] as SayKey[]) putSay(y, k, s[k]);
-    });
-    useStore.getState().say('이 대사의 속도와 소리를 이 상자의 모든 대사에 걸었어요');
-  };
-  return (
-    <Card id="i-say" title="대사 소리와 속도" className={className} hint="지금 쓰는 대사 한 줄에 걸어요. 정하지 않으면 캐릭터 → 게임 처음 값" topic="대사 소리와 속도">
-      {row('cps', '텍스트 속도', auto !== undefined ? `1초에 ${auto}글자 (등장 효과의 기본값)` : '게임 설정', <CpsField v={s.cps} set={(v) => set((x) => putSay(x, 'cps', v), 'saycps' + l.id)} />, auto ?? 30)}
-      {s.cps === 0 && s.effect && <p className="tip">한 번에 나오고, 등장 효과는 모든 글자에 같이 걸려요. 빠르기는 효과의 "걸리는 시간"으로 정해요.</p>}
-      {row('sound', '대사 소리', '캐릭터 → 게임 처음 값', <SoundField v={s.sound} set={(v) => set((x) => putSay(x, 'sound', v))} />, '')}
-      {!linked && 'sound' in s && <p className="tip warn-text">대사 소리는 pygaki 플러그인 연결을 켜야 내보내요.</p>}
-      {sayLines.length > 1 && (
-        <div className="all-row">
-          <button onClick={toAll} title="이 대사의 속도와 소리를 이 상자의 다른 대사·내레이션 줄에도 똑같이 걸어요 (↶ 되돌리기로 돌아와요)">
-            이 상자의 모든 대사에 ({sayLines.length})
-          </button>
-        </div>
-      )}
-    </Card>
-  );
-}
 
 // 커서와 클릭 대기: 상자 하나
 export function CursorCard({ b }: { b: BoxNode }) {
@@ -99,38 +45,6 @@ export function CursorCard({ b }: { b: BoxNode }) {
       {!linked && b.ui && <p className="tip warn-text">pygaki 플러그인 연결을 켜야 내보내요.</p>}
       <AllRow what="커서와 클릭 대기" keys={['ctc', 'cursor']} so={{ kind: 'box', id: b.id }} />
     </Card>
-  );
-}
-
-function CpsField({ v, set }: { v: number | undefined; set: (v: number) => void }) {
-  const n = v ?? 30;
-  return (
-    <div className="row ui-cps">
-      <input type="range" min={0} max={120} step={1} value={n} onChange={(e) => set(Number(e.target.value))} />
-      <span className="ui-val">{n === 0 ? '한 번에' : `1초에 ${n}글자`}</span>
-    </div>
-  );
-}
-
-function SoundField({ v, set }: { v: string | undefined; set: (v: string) => void }) {
-  const audio = useGameFolder((st) => st.media.audio);
-  const files = audio.map((f) => 'audio/' + f);
-  const listen = async () => {
-    if (!v) return;
-    const url = (await fileUrl(v)) ?? (await soundUrl(v));
-    if (url) new Audio(url).play().catch(() => {});
-  };
-  return (
-    <div className="row">
-      <select value={v ?? ''} onChange={(e) => set(e.target.value)}>
-        <option value="">끔 (소리 없음)</option>
-        {files.map((f) => (
-          <option key={f} value={f}>{f}</option>
-        ))}
-        {v && !files.includes(v) && <option value={v}>{v}</option>}
-      </select>
-      <button disabled={!v} onClick={listen} title="들어 보기">▶</button>
-    </div>
   );
 }
 

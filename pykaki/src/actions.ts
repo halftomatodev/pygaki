@@ -97,6 +97,18 @@ export function editBox(boxId: string, part: string | null) {
   focusField(target === 'title' ? 'in-title-' + boxId : 'in-' + target);
 }
 
+// "그 줄로 가기"(찾기, 글꼴·효과 탭, 음성·연출 카드, 새 상자): 예전에는 오른쪽 대사 카드의 줄로 갔다.
+// 대사 카드를 없앤 뒤로는 그 상자를 화면에 맞추고 상자 안 편집으로 그 줄 글 칸을 연다
+useStore.subscribe((s, prev) => {
+  const id = s.focusLineId;
+  if (!id || id === prev.focusLineId) return;
+  const b = s.project.nodes.find((n) => n.lines.some((l) => l.id === id));
+  useStore.setState({ focusLineId: null });
+  if (!b) return;
+  s.focusNodes([b.id]);
+  setTimeout(() => editBox(b.id, id), 0);
+});
+
 export function addBoxCenter(rf: ReactFlowInstance<any, any>) {
   const el = document.querySelector('.canvas')!.getBoundingClientRect();
   const pos = rf.screenToFlowPosition({ x: el.left + el.width / 2, y: el.top + el.height / 2 });

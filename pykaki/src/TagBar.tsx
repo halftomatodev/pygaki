@@ -3,10 +3,10 @@
 import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { useStore } from './store';
-import type { Flag } from './types';
-import { useGameFolder } from './gameFolder';
+import type { Flag, Line, SayStyle } from './types';
+import { fileUrl, soundUrl, useGameFolder } from './gameFolder';
 import { hit, keyOf } from './prefs';
-import { EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, parseEffect } from './stage';
+import { EFFECTS, lineCps, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, parseEffect } from './stage';
 import { shaderEffect } from './fx/textShaders';
 import { RUBY_NOTE, insertRuby, insertTag, removeTag, retag, rubyAt, setRubyStyle, setTagValue, stepSize, tagsAt, toggleTag, type Edit } from './tagEdit';
 import { TagDemo, type Tip } from './TagDemo';
@@ -274,6 +274,20 @@ const TIPS: Record<string, Tip> = {
 const CPS_STOPS = [3, 5, 7, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150];
 const RUBY_SIZE_DEF = 14;
 const DEMO_BASE = 14; // 견본 글의 보통 속도 (TagDemo DEMO_CPS와 같음)
+// 줄 전체 속도(SayStyle.cps) 막대: 0은 한 번에
+const LINE_STOPS = [0, ...CPS_STOPS];
+
+// 대사 소리와 줄 속도 (SayStyle.sound, cps): 예전 오른쪽 "대사 소리와 속도" 카드를 글꼴 버블로 합침.
+// 글을 고르지 않으면 속도 막대는 줄 전체에, 고르면(또는 {cps} 태그 안이면) 그 글에만 {cps=N}
+type SayKey = 'cps' | 'sound';
+const isSay = (l: Line) => l.type === 'say' || l.type === 'narration';
+function putSay(x: Line, k: SayKey, v: SayStyle[SayKey] | undefined) {
+  const say: SayStyle = { ...(x.say ?? {}) };
+  if (v === undefined) delete say[k];
+  else (say as Record<string, unknown>)[k] = v;
+  if (Object.keys(say).length) x.say = say;
+  else delete x.say;
+}
 
 // ── 태그 상자 ──
 // 묶음마다 카드 한 장. 카드 안 줄마다 소제목 버블(색은 카드마다 다름)
@@ -325,12 +339,23 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const knobRef = useRef(knob); // 놓은 뒤 blur가 또 와도 한 번만 넣게
   knobRef.current = knob;
   const [tip, setTip] = useState<string | null>(null); // 툴팁을 띄운 단추
-  const [liveV, setLiveV] = useState<{ cps?: number; alpha?: number; k?: number; ruby?: number }>({}); // 막대를 끄는 중인 값 (툴팁 견본에 바로)
+  const [liveV, setLiveV] = useState<{ cps?: number; linecps?: number; alpha?: number; k?: number; ruby?: number }>({}); // 막대를 끄는 중인 값 (툴팁 견본에 바로)
   const tipTimer = useRef<ReturnType<typeof setTimeout>>();
   const media = useGameFolder((f) => f.media);
   const linked = useGameFolder((f) => !!f.name);
   useGameFolder((f) => f.fxSeq); // 효과 목록이 바뀌면 다시 그린다
   const el = () => document.getElementById(targetId) as HTMLTextAreaElement | null;
+  // 이 글 칸의 줄 (in-줄id: 상자 안, ed-줄id: 오른쪽 글자 효과 칸)
+  const lineId = targetId.replace(/^(in|ed)-/, '');
+  const sayBox = useStore((s) => s.project.nodes.find((n) => n.lines.some((x) => x.id === lineId)));
+  const sayLine = sayBox?.lines.find((x) => x.id === lineId);
+  const setLine = (fn: (x: Line) => void, key?: string) =>
+    update((p) => {
+      for (const n of p.nodes) {
+        const x = n.lines.find((v) => v.id === lineId);
+        if (x) return void fn(x);
+      }
+    }, key);
 
   // 커서가 움직이면 단추 켜짐을 다시 본다
   useEffect(() => {
@@ -391,6 +416,88 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
       </div>
     </TbCard>
   );
+  // 툴팁: 잠깐 올려 두면 뜨고, 벗어나면 닫는다
+  const tipOn = (key: string) => ({
+    onPointerEnter: () => {
+      clearTimeout(tipTimer.current);
+      tipTimer.current = setTimeout(() => setTip(key), 350);
+    },
+    onPointerLeave: () => {
+      clearTimeout(tipTimer.current);
+      setTip(null);
+    },
+  });
+  const live = (name: 'cps' | 'linecps' | 'alpha' | 'k' | 'ruby') => (v: number | null) => setLiveV((o) => ({ ...o, [name]: v ?? undefined }));
+  // 대사 소리 줄, 줄 전체 속도 줄 (대사·내레이션 줄에서만)
+  const say = sayLine && isSay(sayLine) ? sayLine.say ?? {} : null;
+  const sayLines = sayBox?.lines.filter(isSay) ?? [];
+  const autoCps = say ? lineCps(say, sayLine!.text) : undefined;
+  const listen = async (v: string) => {
+    const url = (await fileUrl(v)) ?? (await soundUrl(v));
+    if (url) new Audio(url).play().catch(() => {});
+  };
+  const audio = media.audio.map((f) => 'audio/' + f);
+  const soundRow = say && (
+    <div className="tb-row">
+      <span className="tb-chip">대사 소리</span>
+      <button className={'tb-btn' + ('sound' in say ? '' : ' on')} title="캐릭터 → 게임 처음 값을 따라요" onClick={() => 'sound' in say && setLine((x) => putSay(x, 'sound', undefined))}>따름</button>
+      <button className={'tb-btn' + ('sound' in say ? ' on' : '')} title="이 대사에만 소리를 정해요" onClick={() => !('sound' in say) && setLine((x) => putSay(x, 'sound', ''))}>이 대사에</button>
+      {'sound' in say ? (
+        <>
+          <select className={'tb-sel' + (say.sound ? ' on' : '')} value={say.sound ?? ''} title="이 대사가 나올 때 글자마다 낼 소리" onChange={(e) => setLine((x) => putSay(x, 'sound', e.target.value))}>
+            <option value="">끔 (소리 없음)</option>
+            {audio.map((f) => <option key={f} value={f}>{f}</option>)}
+            {say.sound && !audio.includes(say.sound) && <option value={say.sound}>{say.sound}</option>}
+          </select>
+          <button className="tb-btn" disabled={!say.sound} title="들어 보기" onClick={() => say.sound && listen(say.sound)}>▶</button>
+        </>
+      ) : (
+        <span className="tb-hint">캐릭터 → 게임 처음 값</span>
+      )}
+      {!linked && 'sound' in say && <span className="tb-hint warn-text">pygaki 플러그인 연결을 켜야 내보내요</span>}
+    </div>
+  );
+  // 이 줄의 속도와 소리를 이 상자의 다른 대사·내레이션 줄에도 (이 줄에 없는 값은 그 줄들에서도 지움)
+  const toAll = () => {
+    if (!say || !sayBox) return;
+    const boxId = sayBox.id;
+    update((p) => {
+      const n = p.nodes.find((x) => x.id === boxId);
+      for (const y of n?.lines ?? []) if (isSay(y)) for (const k of ['cps', 'sound'] as SayKey[]) putSay(y, k, say[k]);
+    });
+    useStore.getState().say('이 대사의 속도와 소리를 이 상자의 모든 대사에 걸었어요');
+  };
+  const allBtn = say && sayLines.length > 1 && (
+    <button className="tb-btn" title="이 대사의 속도와 소리를 이 상자의 다른 대사·내레이션 줄에도 똑같이 걸어요 (↶ 되돌리기로 돌아와요)" onClick={toAll}>
+      {`상자의 모든 대사에 (${sayLines.length})`}
+    </button>
+  );
+  const lineSpeed = say && (
+    <>
+      <span className="tb-slide" {...tipOn('linecps')}>
+        <Slide
+          key="line"
+          cur={say.cps}
+          def={autoCps ?? 30}
+          min={0}
+          max={300}
+          stops={LINE_STOPS}
+          pre="1초에"
+          unit="글자"
+          title="이 대사 전체가 1초에 몇 글자로 나올지 (0은 한 번에)"
+          onLive={live('linecps')}
+          onCommit={(v) => setLine((x) => putSay(x, 'cps', Math.round(v)), 'saycps' + lineId)}
+        />
+      </span>
+      {(liveV.linecps ?? say.cps) === 0 && <span className="tb-hint">한 번에</span>}
+      {'cps' in say ? (
+        <button className="tb-btn" title="이 대사의 속도를 빼고 캐릭터 → 게임 처음 값을 따라요" onClick={() => setLine((x) => putSay(x, 'cps', undefined))}>보통</button>
+      ) : (
+        <span className="tb-hint">{autoCps !== undefined ? '등장 효과의 기본값' : '게임 설정'}</span>
+      )}
+    </>
+  );
+  const onceTip = say && say.cps === 0 && say.effect && <div className="tb-row"><span className="tb-hint">한 번에 나오고, 등장 효과는 모든 글자에 같이 걸려요. 빠르기는 효과의 "걸리는 시간"으로 정해요.</span></div>;
   if (!tagsOn)
     return (
       <div className={cls + (fold ? ' tb-open' : '')} onMouseDown={keep} ref={root}>
@@ -409,6 +516,17 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
             </div>
           </TbCard>
         )}
+        {say && (
+          <TbCard k="speed" hue={150}>
+            {soundRow}
+            <div className="tb-row">
+              <span className="tb-chip">속도</span>
+              {lineSpeed}
+              {allBtn}
+            </div>
+            {onceTip}
+          </TbCard>
+        )}
         {extraCard}
         </GlassOne>
         </Liquid>
@@ -420,17 +538,6 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const at = t ? tagsAt(t.value, t.selectionStart, t.selectionEnd) : new Map<string, string>();
   const color = at.get('color');
   const curSize = at.get('size');
-  // 툴팁: 잠깐 올려 두면 뜨고, 벗어나면 닫는다
-  const tipOn = (key: string) => ({
-    onPointerEnter: () => {
-      clearTimeout(tipTimer.current);
-      tipTimer.current = setTimeout(() => setTip(key), 350);
-    },
-    onPointerLeave: () => {
-      clearTimeout(tipTimer.current);
-      setTip(null);
-    },
-  });
   const tog = (name: string, label: React.ReactNode, title: string) => (
     <button className={'tb-btn tb-' + name + (at.has(name) ? ' on' : '')} title={title} onClick={() => run((x, s, e) => toggleTag(x, s, e, name))}>
       {label}
@@ -494,6 +601,8 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   };
   // 속도 {cps=N}: 1초에 N글자 (대사 칸의 텍스트 속도와 같은 단위). 예전 {cps=*배}는 그 배율을 따로 알려 준다
   const cpsTag = at.get('cps');
+  // 글을 골랐거나 {cps} 태그 안이면 고른 글에만, 아니면 줄 전체 속도
+  const partSpeed = !!t && (t.selectionStart !== t.selectionEnd || cpsTag !== undefined);
   const cpsMul = cpsTag?.startsWith('*') ? cpsTag.slice(1) : undefined;
   const cpsFixed = cpsTag !== undefined && !cpsTag.startsWith('*') && Number(cpsTag) >= 0 ? Number(cpsTag) : undefined;
   const ruby = t ? rubyAt(t.value, t.selectionStart, t.selectionEnd) : null;
@@ -502,13 +611,14 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const alphaV = curAlpha >= 0 && curAlpha <= 1 ? curAlpha : undefined;
   const curK = at.has('k') ? Number(at.get('k')) : NaN;
   const kV = Number.isFinite(curK) ? curK : undefined;
-  const live = (name: 'cps' | 'alpha' | 'k' | 'ruby') => (v: number | null) => setLiveV((o) => ({ ...o, [name]: v ?? undefined }));
   // 막대 툴팁은 지금 값(끄는 중이면 그 값)으로 견본을 돌린다
   const cpsNow = liveV.cps ?? cpsFixed ?? DEMO_BASE;
+  const lineNow = liveV.linecps ?? say?.cps ?? autoCps ?? 30;
   const alphaNow = liveV.alpha ?? alphaV ?? 1;
   const kNow = liveV.k ?? kV ?? 0;
   const slideTips: Record<string, Tip> = {
     cps: { label: '속도', code: `{cps=${fmt(cpsNow)}}`, desc: `고른 글만 1초에 ${fmt(cpsNow)}글자로 나와요. 대사 칸의 텍스트 속도와 같은 단위예요. [보통]을 누르면 태그를 빼요`, demo: `1초에 ${DEMO_BASE}글자로 나오다가 {cps=${cpsNow}}이 부분은 ${fmt(cpsNow)}글자{/cps} 다시 보통` },
+    linecps: { label: '이 대사 속도', code: '', desc: `이 대사 전체가 1초에 ${fmt(lineNow)}글자로 나와요${lineNow === 0 ? ' (한 번에)' : ''}. 글을 고르고 움직이면 고른 글에만 {cps=N}을 걸어요. [보통]을 누르면 캐릭터 → 게임 처음 값을 따라요`, demo: lineNow === 0 ? '{fast}이 대사가 한 번에 나와요' : `{cps=${lineNow}}이 대사가 1초에 ${fmt(lineNow)}글자로 나와요{/cps}` },
     alpha: { label: '투명도', code: `{alpha=${fmt(alphaNow)}}`, desc: '고른 글을 흐리게 해요. 왼쪽으로 갈수록 흐려요. 1에 놓으면 태그를 빼요', demo: `보통 글 {alpha=${alphaNow}}흐리게 한 글{/alpha} 보통 글` },
     k: { label: '자간', code: `{k=${fmt(kNow)}}`, desc: '고른 글의 글자 사이를 그만큼(픽셀) 넓혀요. 음수는 좁게. 0에 놓으면 태그를 빼요', demo: `보통 글 {k=${kNow}}자간을 바꾼 글{/k}` },
   };
@@ -686,10 +796,20 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
         </div>
       </TbCard>
       <TbCard k="speed" hue={150}>
+        {soundRow}
+        {lineSpeed && !partSpeed ? (
+          <div className="tb-row">
+            <span className="tb-chip">속도</span>
+            {lineSpeed}
+            {allBtn}
+            <span className="tb-hint" title="글을 고르고 막대를 움직이면 고른 글에만 {cps=N} 태그를 걸어요">이 대사 전체</span>
+          </div>
+        ) : (
         <div className="tb-row">
           <span className="tb-chip">속도</span>
           <span className="tb-slide" {...tipOn('cps')}>
             <Slide
+              key="part"
               cur={cpsFixed}
               def={20}
               min={1}
@@ -704,7 +824,10 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
           </span>
           {cpsMul !== undefined && <span className="tb-hint" title="예전 배율 태그 {cps=*배}. 막대를 움직이면 1초에 몇 글자로 바뀌어요">보통의 {cpsMul}배</span>}
           {at.has('cps') && <button className="tb-btn" title="속도 태그 빼기" onClick={() => run((x, s, e) => removeTag(x, s, e, 'cps', '속도'))}>보통</button>}
+          {lineSpeed && <span className="tb-hint" title="글을 고르지 않으면 막대가 이 대사 전체 속도를 정해요">고른 글만</span>}
         </div>
+        )}
+        {onceTip}
       </TbCard>
           <TbCard k="insert" hue={188}>
             <div className="tb-row">
@@ -767,7 +890,7 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
         <div className="tb-tip">
           <div className="tb-tip-head">
             <b>{tipInfo.label}</b>
-            <code>{tipInfo.code}</code>
+            {tipInfo.code && <code>{tipInfo.code}</code>}
           </div>
           <div className="tb-tip-desc">{tipInfo.desc}</div>
           {tipInfo.demo && <TagDemo text={tipInfo.demo} next={tipInfo.next} />}
