@@ -58,7 +58,7 @@ function Node({ n }: { n: MirrorNode }) {
       );
     case 't':
       return (
-        <span className="sp-m-t" data-f={n.f} style={n.c ? { color: textColor(n.c) } : undefined}>
+        <span className="sp-m-t" data-f={n.f} style={n.c || n.mw ? { color: n.c ? textColor(n.c) : undefined, minWidth: n.mw ? n.mw * PX : undefined, display: n.mw ? 'inline-block' : undefined, flex: n.mw ? 'none' : undefined } : undefined}>
           {n.t}
         </span>
       );

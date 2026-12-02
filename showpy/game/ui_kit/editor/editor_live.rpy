@@ -473,6 +473,18 @@ init -8 python in ui_editor:
             pass
         return node
 
+    def _fixed_w(d, prop):
+        """스타일의 고정 폭(게임 픽셀 정수). 없거나 비율(0~1 float)이면 0."""
+        try:
+            v = getattr(d.style, prop)
+        except Exception:
+            return 0
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return 0
+        if isinstance(v, float) and v <= 1.0:
+            return 0
+        return int(v) if v >= 8 else 0
+
     def _mirror(d, path, reg, depth=0):
         """위젯 하나를 앱이 그릴 모양으로. 누를 수 있는 것은 reg[자리 번호]에 적어 둡니다."""
         import renpy as _r
@@ -523,6 +535,10 @@ init -8 python in ui_editor:
             c = _color_of(d)
             if c:
                 node["c"] = c
+            ## 줄 이름 칸의 고정 폭(min_width): 앱에서도 같은 폭이라야 막대·버튼이 줄마다 같은 자리에서 시작 (v2.0-beta2)
+            mw = _fixed_w(d, "min_width") or _fixed_w(d, "xsize") or _fixed_w(d, "xminimum")
+            if mw:
+                node["mw"] = mw
             return node
 
         if isinstance(d, disp.behavior.Bar):
@@ -587,6 +603,11 @@ init -8 python in ui_editor:
         if len(out) > 4 and all(n["k"] == "col" for n in out):
             return None
         if len(out) == 1:
+            ## 폭을 정한 칸(fixed xsize 150) 안의 글 하나: 줄 이름 칸이라 그 폭을 글에 (v2.0-beta2)
+            if out[0]["k"] == "t" and "mw" not in out[0] and isinstance(d, disp.layout.MultiBox):
+                w = _fixed_w(d, "xsize") or _fixed_w(d, "xminimum")
+                if w:
+                    out[0] = dict(out[0], mw=w)
             return out[0]
         return dict(k=kind, c=out)
 
