@@ -156,6 +156,10 @@ init -9 python in ui_editor:
         def nudge(self, what, amount):
             pass
 
+        ## Ctrl+] / Ctrl+[ 앞뒤 (front: ]면 True, shift: 맨 앞·맨 뒤)
+        def layer_key(self, front, shift):
+            pass
+
         def select(self, step):
             pass
 
@@ -865,6 +869,10 @@ init -9 python in ui_editor:
             elif ctrl and k == pygame.K_z:
                 if usable:
                     tab.undo()
+            elif ctrl and k in (pygame.K_RIGHTBRACKET, pygame.K_LEFTBRACKET):
+                ## 앞뒤: Ctrl+] 한 칸 앞, Ctrl+[ 한 칸 뒤 (Shift: 맨 앞·맨 뒤). 지금은 [이미지/영상] 탭만
+                if usable:
+                    tab.layer_key(k == pygame.K_RIGHTBRACKET, shift)
             elif ctrl:
                 pass
             elif k == pygame.K_t:

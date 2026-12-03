@@ -94,6 +94,8 @@ $ screen_fx.set_cursor("top")
 
 ```renpy
 show ghost at stage.pos(420, 720)          # 그림의 아래 가운데를 화면 (420, 720)에
+show ghost at stage.pos(420, 720, zoom=1.2, angle=-8)   # 1.2배, 왼쪽으로 8도 (기준점이 축)
+show ghost zorder 2                        # 앞뒤 (클수록 앞)
 show ghost with stage.move("inleft", 0.8)
 hide ghost with stage.ease("outright", 1.2)
 ```
@@ -103,7 +105,8 @@ hide ghost with stage.ease("outright", 1.2)
 | 편집기 탭 | 일반 원고 | pygaki 원고 |
 |---|---|---|
 | 타이틀 메뉴(배경, 제목, 부제 포함), 커서/대사 소리, 화면 효과 값, 타이틀/게임 내 메뉴 셰이더, 타이틀 일렁임 | `*_layout.rpy` | 같음 |
-| 이미지/영상의 위치 | 원고의 그 줄 `at` | `ui_kit/stage_layout.rpy` |
+| 이미지/영상의 위치, 크기, 회전 | 원고의 그 줄 `at` | `ui_kit/stage_layout.rpy` |
+| 이미지/영상의 앞뒤 (`zorder`) | 원고의 그 show 줄 | 원고 + `showpy_inbox.json` (`replace`) |
 | 이미지/영상의 전환, 그림 바꾸기, 줄 넣기, 소리 넣기 | 원고 | 원고 + `showpy_inbox.json` |
 | 대사의 위치(대사, 이름)와 화면 효과 | 원고 | 원고 + `showpy_inbox.json` |
 | 대사 글자 모양, 속도, 등장 효과, 선택지, 화면 효과 줄에 넣기 | 원고 | **저장 안 함.** 대사 탭은 칸을 숨기고, 나머지는 이유를 보여 줌 |
@@ -116,6 +119,8 @@ hide ghost with stage.ease("outright", 1.2)
   - 줄 넣기: 줄이 모두 `show`, `scene`, `hide`, `play`, `stop`이면 `# @l:새id`를 함께 쓰고(예전 형식은 윗줄에, 4.5의 줄 끝 형식은 그 줄 끝에) `insert` 기록을 남깁니다. 앞에 넣을 때는 기준 줄의 표시 위에 넣어서 표시와 줄이 떨어지지 않게 합니다.
   - 대사의 위치와 화면 효과: `SayTab.script_edits`가 `e.pk_pos`, `e.pk_fx`를 붙이면 괄호에 쓴 뒤 `say_pos`, `say_fx` 기록을 남깁니다.
   - 나머지: `e.reason`에 이유를 담아 실패로 돌려줍니다.
+- 앞뒤: `StageTab.move_layer`(패널 레이어 목록, Ctrl+] Ctrl+[)가 화면 그림(`master` 층, 배경 빼고)의 새 차례를 만들고, 되도록 고른 그림 하나만, 사이에 넣을 숫자가 없으면 1부터 다시 매긴 `zorder`를 그 그림을 지금 띄운 show 줄의 편집 `zorder`에 넣습니다(`renpy.change_zorder`로 바로 보임, 다시 보기는 `stage._show`가 편집 값을 씀). 저장은 `rewrite_image`의 `zorder`(behind 지움)로 보통 줄 고치기와 같은 길입니다.
+- 크기·회전: `stage.pos(x, y, zoom=…, angle=…)`(`Transform` `zoom`, `rotate`, `rotate_pad=False`, `transform_anchor=True`). 위치와 같은 식이라 저장도 위치와 같습니다.
 - 위치: `StageTab`이 `pk_pos_edits`를 모아 `layout_file`로 `stage_layout.rpy`를 씁니다. 저장 범위는 `pos_scope` ("box" 이 상자에서만, "all" 어디서나).
 - 지금 상자: `stage._label_reached`가 `config.label_callbacks`에서 label 끝부분을 `stage.cur_box`(세이브에 저장됨)에 넣습니다.
 - 위치 적용: `stage._show`. 원고에 `at`이 없고 ATL이 없고 배경이 아니면 `stage.placed_expr(cur_box, tag)`를 `at_list`로 넣습니다.

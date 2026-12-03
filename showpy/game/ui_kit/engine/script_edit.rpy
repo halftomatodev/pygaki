@@ -419,7 +419,8 @@ init -19 python in script_edit:
     def rewrite_image(line, kind, spec, expect=None):
         """show/hide/scene 줄의 이미지 이름, at 절, with 절을 바꾼 새 줄.
             spec : {"at": [식…] 또는 None(그대로), "with": 식, "" (지우기) 또는 None(그대로),
-                    "name": 새 이미지 이름 글자 (예: "ghost angry") 또는 None(그대로)}
+                    "name": 새 이미지 이름 글자 (예: "ghost angry") 또는 None(그대로),
+                    "zorder": 숫자 또는 None(지우기). 키가 없으면 그대로. 있으면 behind 절은 지움 (show만)}
             expect : 이미지 이름 낱말 튜플 (게임이 읽은 것과 같은지 확인)"""
 
         info = parse_image_line(line, kind)
@@ -452,6 +453,17 @@ init -19 python in script_edit:
         w = spec.get("with")
         if w is not None:
             change("with", ("with " + w.strip()) if w.strip() else "", info.tail, 1)
+
+        ## 앞뒤 (이미지/영상 탭의 레이어 목록): "zorder"가 있으면 숫자로 적고(None이면 지움), behind는 지움
+        if "zorder" in spec:
+            if kind != SHOW:
+                raise LineError("show 줄에만 앞뒤를 적을 수 있습니다.")
+            z = spec.get("zorder")
+            change("behind", "", info.tail, 2)
+            wpos = info.clauses["with"][0] if "with" in info.clauses else info.tail
+            while wpos > 0 and line[wpos - 1] in " \t" and "with" in info.clauses:
+                wpos -= 1
+            change("zorder", ("zorder {}".format(int(z))) if z is not None else "", wpos, 0.5)
 
         nm = spec.get("name")
         if nm is not None:

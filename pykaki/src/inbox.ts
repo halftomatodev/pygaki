@@ -241,7 +241,11 @@ export function applyInbox(p: Project, ops: InboxOp[]): { applied: number; moved
         dropped.push(code);
         continue;
       }
-      at.box.lines[at.i] = codeToLine(code, at.box.lines[at.i].id, p);
+      const old = at.box.lines[at.i];
+      const nl = codeToLine(code, old.id, p);
+      // 원고 다음 줄 pause로 나가는 [클릭 기다리기]는 이 줄의 code에 없으니 그대로 둔다 (FEATURE 41)
+      if (old.wait && nl.type === old.type && (nl.type === 'scene' || nl.type === 'show')) nl.wait = true;
+      at.box.lines[at.i] = nl;
       applied++;
       continue;
     }

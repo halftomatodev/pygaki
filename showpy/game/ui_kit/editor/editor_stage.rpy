@@ -4,11 +4,13 @@
 ## 원고의 show / hide / scene 줄 하나를 골라 위치와 전환 효과를 고칩니다.
 ##   - 화면의 그림·영상을 누르면 그것을 띄운 줄이 골라지고, 끌면 위치가 바뀝니다.
 ##   - 위치 버튼(왼쪽, 가운데 …), 전환 효과(서서히, 이동 …)와 방향·시간
+##   - 크기(A/D, 휠)와 회전(Q/E): at stage.pos(x, y, zoom=…, angle=…)
+##   - 앞뒤(레이어 목록, Ctrl+] Ctrl+[): 그 그림을 띄운 show 줄의 zorder
 ##   - 같은 원고 파일의 show/hide/scene 줄을 줄 번호와 함께 목록으로 보여주고,
 ##     [ ] 키로 앞뒤 줄, 줄 번호 입력, "그 줄로 가기"(렌파이의 줄 이동)
 ##   - R: 지금 장면을 다시 보여주기 (지난 대사 뒤에 실행된 줄의 전환을 미리 봄)
 ##
-## Ctrl+S로 저장하면 원고의 그 줄에서 at 절과 with 절만 바꿉니다.
+## Ctrl+S로 저장하면 원고의 그 줄에서 at 절, with 절, zorder 절만 바꿉니다 (zorder를 적으면 behind는 지움).
 ##     show eileen happy at stage.pos(420, 720) with Dissolve(1.0)
 ## 원본은 프로젝트 폴더의 ui_kit_backup/에 남습니다.
 ################################################################################
@@ -550,6 +552,195 @@ init -8 python in ui_editor:
                 self.live_show()
             store.renpy.restart_interaction()
 
+        ## 크기·회전 (stage.pos의 zoom, angle): A/D·휠 크기, Q/E 회전
+
+        def _pos_full(self):
+            """고른 그림의 (x, y, 크기, 회전). 위치가 stage.pos가 아니면 지금 화면의 기준점에서. 못 구하면 None"""
+            p = self.st().parse_pos_full(self.cur_pos() or "")
+            if p is not None:
+                return p
+            s = self.sel_shown()
+            a = self.anchor_point(s[0], s[1]) if s is not None else None
+            return (a[0], a[1], 1.0, 0.0) if a is not None else None
+
+        def shape(self):
+            """(크기, 회전). 적지 않았으면 (1.0, 0.0)"""
+            p = self.st().parse_pos_full(self.cur_pos() or "")
+            return (p[2], p[3]) if p is not None else (1.0, 0.0)
+
+        def set_shape(self, zoom=None, angle=None):
+            if not self._editable():
+                return
+            if self.kind() == "hide":
+                msg("hide 줄에는 크기·회전이 없습니다.")
+                return
+            if self.sel_is_bg():
+                msg(self.BG_LOCKED)
+                return
+            p = self._pos_full()
+            if p is None:
+                msg("화면에 없는 그림이라 크기·회전을 바꿀 수 없습니다. 위치 버튼을 먼저 쓰세요.")
+                return
+            x, y, z, a = p
+            if zoom is not None:
+                z = round(max(0.05, min(20.0, zoom)), 2)
+            if angle is not None:
+                a = round(angle, 1)
+                while a > 180:
+                    a -= 360
+                while a <= -180:
+                    a += 360
+            self.set_pos(self.st().format_pos(x, y, z, a))
+
+        def nudge(self, what, amount):
+            if self.sel is None:
+                return
+            z, a = self.shape()
+            if what == "zoom":
+                self.set_shape(zoom=z + amount)
+            elif what == "size":
+                self.set_shape(zoom=z + amount * 0.01)
+            elif what == "rotate":
+                self.set_shape(angle=a + amount)
+
+        def wheel(self, sign, shift):
+            self.nudge("zoom", -sign * (0.1 if shift else 0.02))
+
+        def reset_shape(self):
+            p = self.st().parse_pos_full(self.cur_pos() or "")
+            if p is None or (round(p[2], 2) == 1 and not round(p[3], 1)):
+                return
+            self.set_pos(self.st().format_pos(p[0], p[1]))
+            msg("크기와 회전을 처음으로 돌렸습니다.")
+
+        ## 앞뒤 (레이어 목록): 바꾸면 그 그림을 띄운 show 줄의 zorder로 저장
+
+        def layer_rows(self):
+            """앞뒤를 바꿀 수 있는 그림 [(태그, (파일, 줄), 이름, zorder)] (앞 → 뒤). master 층, 배경과 scene 줄 그림 빼고"""
+            try:
+                zl = dict(store.renpy.get_zorder_list("master"))
+            except Exception:
+                zl = { }
+            rv = [ ]
+            for lay, t, key, name in self.shown_list():
+                if lay != "master" or self.st().is_bg(t):
+                    continue
+                s = self.stmt(key)
+                if s is None or s[1] != "show":
+                    continue
+                rv.append((t, key, name, zl.get(t, 0)))
+            rv.reverse()
+            return rv
+
+        def orig_zorder(self, key):
+            """원고 줄의 (zorder 또는 None, behind가 있는지)"""
+            p, _why = self.parsed(key)
+            if p is None:
+                return (None, False)
+            z = None
+            if "zorder" in p.clauses:
+                try:
+                    z = int(p.clauses["zorder"][2])
+                except Exception:
+                    z = None
+            return (z, "behind" in p.clauses)
+
+        def layer_floor(self):
+            """scene 줄로 띄운 그림의 가장 큰 zorder (앞뒤를 바꾸는 그림은 늘 이보다 앞). 없으면 None. 배경(bg)은 이미 맨 뒤라 안 셈"""
+            try:
+                zl = dict(store.renpy.get_zorder_list("master"))
+            except Exception:
+                return None
+            rv = None
+            for lay, t, key, name in self.shown_list():
+                if lay != "master" or self.st().is_bg(t):
+                    continue
+                s = self.stmt(key)
+                if s is not None and s[1] == "scene":
+                    z = zl.get(t, 0)
+                    rv = z if rv is None else max(rv, z)
+            return rv
+
+        def _new_z(self, order, zs, tag, floor=None):
+            """order(뒤 → 앞)대로 보이게 하는 zorder {태그: 값}. 되도록 고른 그림 하나만 바꿈.
+            floor가 있으면 모두 그보다 큰 값 (scene 그림 뒤로 숨지 않게)"""
+            j = order.index(tag)
+            lo = zs[order[j - 1]] if j > 0 else floor
+            hi = zs[order[j + 1]] if j < len(order) - 1 else None
+            z = None
+            if hi is None and lo is not None:
+                z = lo + 1
+            elif lo is None and hi is not None:
+                z = hi - 1
+            elif lo is not None and hi is not None and hi - lo >= 2:
+                z = lo + 1
+            if z is not None and (floor is None or z > floor):
+                return { tag: z }
+            ## 사이에 넣을 숫자가 없으면 1부터(scene 그림이 있으면 그 다음부터) 다시 매김
+            base = 1 if floor is None else floor + 1
+            return { t: base + i for i, t in enumerate(order) }
+
+        def move_layer(self, where):
+            """고른 그림을 앞뒤로. where: 1 한 칸 앞, -1 한 칸 뒤, "front" 맨 앞, "back" 맨 뒤"""
+            s = self.sel_shown()
+            if s is not None and self.st().is_bg(s[1]):
+                msg("배경(bg)은 늘 맨 뒤입니다.")
+                return
+            rows = self.layer_rows()
+            order = [ r[0] for r in reversed(rows) ]     # 뒤 → 앞
+            if s is None or s[0] != "master" or s[1] not in order:
+                msg("앞뒤를 바꿀 그림을 화면에서 고르세요.")
+                return
+            tag = s[1]
+            i = order.index(tag)
+            n = len(order)
+            j = { 1: i + 1, -1: i - 1, "front": n - 1, "back": 0 }[where]
+            j = max(0, min(n - 1, j))
+            if j == i:
+                msg("이미 맨 앞입니다." if where in (1, "front") else "이미 맨 뒤입니다.")
+                return
+            order.insert(j, order.pop(i))
+            keys = dict((r[0], r[1]) for r in rows)
+            zs = dict((r[0], r[3]) for r in rows)
+            new = dict((t, z) for t, z in self._new_z(order, zs, tag, self.layer_floor()).items() if zs.get(t) != z)
+
+            ## 모두 고칠 수 있는 show 줄인지 먼저 봄
+            for t in new:
+                st_ = self.stmt(keys[t])
+                if st_ is None or st_[1] != "show" or self.parsed(keys[t])[0] is None:
+                    msg(esc("{}을(를) 띄운 줄이 show 줄이 아니라서 앞뒤를 적을 수 없습니다.".format(t)))
+                    return
+
+            rt = self.st().rt
+            se = self.se()
+            for t, z in new.items():
+                key = keys[t]
+                if key not in rt.edits:
+                    rt.edits[key] = { }
+                    if se is not None:
+                        se.remember(key[0], key[1])
+                e = rt.edits[key]
+                e["zorder"] = z
+                oz, behind = self.orig_zorder(key)
+                if oz == z and not behind:
+                    e.pop("zorder")
+                    if not e:
+                        rt.edits.pop(key, None)
+                try:
+                    store.renpy.change_zorder("master", t, z)
+                except Exception:
+                    pass
+            self.previewed = True
+            msg("앞뒤를 바꿨습니다. (Ctrl+S로 원고에 저장)")
+            store.renpy.restart_interaction()
+
+        def layer_key(self, front, shift):
+            """Ctrl+] 한 칸 앞, Ctrl+[ 한 칸 뒤, Shift와 같이 맨 앞·맨 뒤"""
+            if shift:
+                self.move_layer("front" if front else "back")
+            else:
+                self.move_layer(1 if front else -1)
+
         ## 이미지 효과 (image_fx): show … at screen_fx.image_fx("hologram")
 
         import re as _re
@@ -680,17 +871,14 @@ init -8 python in ui_editor:
             if self.sel_is_bg():
                 msg(self.BG_LOCKED)
                 return None
-            start = self.anchor_point(lay, t)
-            p = self.st().parse_pos(self.cur_pos() or "")
-            if p is not None:
-                start = p
-            if start is None:
+            p = self._pos_full()
+            if p is None:
                 return None
-            return start
+            return p
 
         def drag_move(self, token, dx, dy):
-            sx, sy = token
-            self.set_pos(self.st().format_pos(sx + dx, sy + dy))
+            sx, sy, z, a = token
+            self.set_pos(self.st().format_pos(sx + dx, sy + dy, z, a))
 
         def move(self, dx, dy):
             if self.sel is None or self.kind() == "hide":
@@ -698,15 +886,11 @@ init -8 python in ui_editor:
             if self.sel_is_bg():
                 msg(self.BG_LOCKED)
                 return
-            st = self.st()
-            p = st.parse_pos(self.cur_pos() or "")
-            if p is None:
-                s = self.sel_shown()
-                p = self.anchor_point(s[0], s[1]) if s is not None else None
+            p = self._pos_full()
             if p is None:
                 msg("화면에 없는 그림이라 방향키로 옮길 수 없습니다. 위치 버튼을 쓰세요.")
                 return
-            self.set_pos(st.format_pos(p[0] + dx, p[1] + dy))
+            self.set_pos(self.st().format_pos(p[0] + dx, p[1] + dy, p[2], p[3]))
 
         def select(self, step):
             """Tab: 화면에 있는 그림을 차례로 고르기 (앞에서부터)"""
@@ -917,6 +1101,8 @@ init -8 python in ui_editor:
                 if s is None:
                     continue
                 args = { "at": e.get("at"), "with": e.get("with"), "name": e.get("name") }
+                if "zorder" in e:
+                    args["zorder"] = e["zorder"]
                 if self.pk(key):
                     args["at"] = None
                     if list(e) == [ "at" ]:
@@ -965,7 +1151,10 @@ init -8 python in ui_editor:
             e = self.st().rt.edits.get(key) or { }
             if s is None or se is None or text is None:
                 return None
-            return se.image_line_text(text, s[1], { "at": e.get("at"), "with": e.get("with"), "name": e.get("name") })
+            spec = { "at": e.get("at"), "with": e.get("with"), "name": e.get("name") }
+            if "zorder" in e:
+                spec["zorder"] = e["zorder"]
+            return se.image_line_text(text, s[1], spec)
 
         def copy_text(self):
             if self.sel is None or not self.edit():
@@ -1038,6 +1227,7 @@ init -8 python in ui_editor:
         def help_lines(self):
             return [
                 "마우스: 그림을 누르면 고르기, 끌면 위치 (Shift: 한 방향) | 방향키 이동 (Shift: 10배)",
+                "A/D·휠 크기 | Q/E 회전 (Shift: 크게) | Ctrl+] / Ctrl+[ 한 칸 앞·뒤 (Shift: 맨 앞·맨 뒤)",
                 "Tab 화면의 그림 차례로 | R 다시 보기 | Backspace 되돌리기",
                 ]
 
@@ -1156,6 +1346,42 @@ screen ui_editor_stage_panel(tab):
                 textbutton "기본" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_pos, None) selected (_p is None)
                 for _n, _l in stage.cfg("positions"):
                     textbutton _l style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_pos, _n) selected (_p == _n)
+
+    if _kind is not None and _kind != "hide" and not tab.sel_is_bg():
+        $ _zm, _an = tab.shape()
+        hbox:
+            spacing 4
+            box_wrap True
+            box_wrap_spacing 4
+            xmaximum ui_editor.W(632)
+            text "크기 {:.0f}%  회전 {:g}°".format(_zm * 100, round(_an, 1)) style "ui_editor_text" yalign 0.5
+            textbutton "작게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", -0.05)
+            textbutton "크게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", 0.05)
+            textbutton "왼쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", -5)
+            textbutton "오른쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", 5)
+            textbutton "처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_shape) sensitive (round(_zm, 2) != 1 or bool(round(_an, 1)))
+
+    $ _rows = tab.layer_rows()
+    if len(_rows) >= 2:
+        hbox:
+            spacing 4
+            box_wrap True
+            box_wrap_spacing 4
+            xmaximum ui_editor.W(632)
+            text "앞뒤 (왼쪽이 앞):" style "ui_editor_text" yalign 0.5
+            for _lt, _lkey, _lname, _lz in _rows:
+                textbutton ui_editor.esc(" ".join(_lname)) style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_sel, _lkey) selected (_lkey == tab.sel)
+        if any(_r[1] == tab.sel for _r in _rows):
+            hbox:
+                spacing 4
+                box_wrap True
+                box_wrap_spacing 4
+                xmaximum ui_editor.W(632)
+                text "고른 그림:" style "ui_editor_text" yalign 0.5
+                textbutton "맨 앞" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.move_layer, "front") sensitive (_rows[0][1] != tab.sel)
+                textbutton "앞으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.move_layer, 1) sensitive (_rows[0][1] != tab.sel)
+                textbutton "뒤로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.move_layer, -1) sensitive (_rows[-1][1] != tab.sel)
+                textbutton "맨 뒤" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.move_layer, "back") sensitive (_rows[-1][1] != tab.sel)
 
     if _kind is not None and _kind != "hide" and not tab.pk() and tab.img_fx_choices():
         $ _fxn = tab.img_fx()

@@ -5,7 +5,7 @@
 ##
 ##   - movies/ 폴더의 영상 자동 등록 (mask_ 로 시작하면 투명 영상)
 ##   - bg 태그는 항상 맨 뒤
-##   - 원고에 적는 도우미:  at stage.pos(x, y)
+##   - 원고에 적는 도우미:  at stage.pos(x, y)  /  stage.pos(x, y, zoom=1.2, angle=10)
 ##                          with stage.move("inleft", 0.8) / stage.ease(…) / stage.zoom("in", 0.8)
 ##   - 편집기 "이미지/영상" 탭이 고친 값을 미리 보여주기 (편집기가 열려 있을 때만)
 ################################################################################
@@ -77,11 +77,20 @@ init -10 python in stage:
 
     ## ── 원고에 적는 도우미 ────────────────────────────────────────────────────
 
-    def pos(x, y, anchor=None):
+    def pos(x, y, anchor=None, zoom=None, angle=None):
         """at stage.pos(x, y): 그림의 기준점(기본: 아래 가운데)을 화면의 (x, y)에 놓습니다.
-        정수는 픽셀, 소수는 화면 비율 (0.5 = 가운데)."""
+        정수는 픽셀, 소수는 화면 비율 (0.5 = 가운데).
+        zoom: 크기 배율, angle: 시계 방향 회전(도). 둘 다 기준점을 축으로 (발이 땅에 붙은 채)."""
         a = anchor if anchor is not None else cfg("anchor")
-        return store.Transform(xpos=x, ypos=y, xanchor=a[0], yanchor=a[1])
+        kw = { }
+        if zoom is not None and zoom != 1:
+            kw["zoom"] = zoom
+        if angle:
+            kw["rotate"] = angle
+            kw["rotate_pad"] = False
+        if kw:
+            kw["transform_anchor"] = True
+        return store.Transform(xpos=x, ypos=y, xanchor=a[0], yanchor=a[1], **kw)
 
     _SIDES = ("left", "right", "top", "bottom")
 
@@ -268,6 +277,14 @@ init -10 python in stage:
             return _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
 
         t = tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0])
+
+        ## 편집기에서 바꾼 앞뒤 (이미지/영상 탭의 레이어 목록). behind는 지움
+        node = current()
+        if isinstance(node, renpy.ast.Show):
+            e = _pending(key_of(node))
+            if e and "zorder" in e:
+                zorder = e["zorder"]
+                behind = [ ]
 
         ## bg는 항상 맨 뒤
         bg = bg_tags()
@@ -598,24 +615,50 @@ init -10 python in stage:
     def join_at(p, rest):
         return ([ p ] if p else [ ]) + list(rest)
 
-    def format_pos(x, y):
-        return "stage.pos({}, {})".format(int(round(x)), int(round(y)))
+    def _g(v):
+        """원고에 쓸 숫자 (12.0이 아니라 12)"""
+        v = round(float(v), 2)
+        return str(int(v)) if v == int(v) else repr(v)
 
-    def parse_pos(expr):
-        """stage.pos(x, y) → (x, y). 아니면 None"""
+    def format_pos(x, y, zoom=None, angle=None):
+        s = "stage.pos({}, {}".format(int(round(x)), int(round(y)))
+        if zoom is not None and round(zoom, 2) != 1:
+            s += ", zoom={}".format(_g(zoom))
+        if angle and round(angle, 1):
+            s += ", angle={}".format(_g(round(angle, 1)))
+        return s + ")"
+
+    _POS_RE = re.compile(r"^stage\.pos\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*((?:,\s*(?:zoom|angle)\s*=\s*-?[0-9.]+\s*)*)\)$")
+
+    def parse_pos_full(expr):
+        """stage.pos(x, y[, zoom=…][, angle=…]) → (x, y, zoom, angle). 아니면 None"""
         if not expr:
             return None
-        m = re.match(r"^stage\.pos\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*\)$", expr.strip())
+        m = _POS_RE.match(expr.strip())
         if not m:
             return None
-        return (float(m.group(1)), float(m.group(2)))
+        kw = dict(re.findall(r"(zoom|angle)\s*=\s*(-?[0-9.]+)", m.group(3)))
+        try:
+            return (float(m.group(1)), float(m.group(2)), float(kw.get("zoom", 1)), float(kw.get("angle", 0)))
+        except ValueError:
+            return None
+
+    def parse_pos(expr):
+        """stage.pos(x, y …) → (x, y). 아니면 None"""
+        p = parse_pos_full(expr)
+        return p[:2] if p is not None else None
 
     def pos_label(expr):
         if not expr:
             return "기본 (적지 않음)"
-        p = parse_pos(expr)
+        p = parse_pos_full(expr)
         if p is not None:
-            return "직접 x {:.0f}, y {:.0f}".format(p[0], p[1])
+            rv = "직접 x {:.0f}, y {:.0f}".format(p[0], p[1])
+            if round(p[2], 2) != 1:
+                rv += ", 크기 {:.0f}%".format(p[2] * 100)
+            if round(p[3], 1):
+                rv += ", 회전 {:g}°".format(round(p[3], 1))
+            return rv
         for n, l in cfg("positions"):
             if n == expr:
                 return l

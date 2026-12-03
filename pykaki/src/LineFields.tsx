@@ -622,7 +622,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
         {/* showpy 연결을 켜면 위치는 렌파이 편집기에서만 정한다. 예전에 적은 값만 지울 수 있게 보여 준다 */}
         {(kind !== 'bg' || l.at) && (!linked || l.at) && pick(POSITIONS, l.at, (x, v) => void (x.at = v || undefined), '위치')}
         {trans}
-        {kind !== 'bg' && <LayerPick l={l} set={set} nd={nd} numIn={numIn} />}
+        <LayerShow l={l} set={set} />
       </>
     );
   else if (l.type === 'hide')
@@ -693,49 +693,23 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   );
 }
 
-// 보이기 줄의 앞뒤: 기본 / 맨 앞(zorder 숫자) / 이 그림 뒤에(behind 태그). 뒤에 둘 태그는 대본의 보이기 줄과 캐릭터에서 고른다
-function LayerPick({ l, set, nd, numIn }: { l: Line; set: SetLine; nd: string; numIn: (k: 'zorder', placeholder: string, title: string, o?: { min?: number; max?: number; step?: number }) => JSX.Element }) {
-  const tags = useStore((s) => {
-    const own = imageName(l).split(' ')[0];
-    const out = new Set<string>(s.project.characters.map((c) => c.id));
-    for (const n of s.project.nodes) for (const y of n.lines) if (y.type === 'show') out.add(imageName(y).split(' ')[0]);
-    out.delete(own);
-    out.delete('');
-    return [...out].sort().join(' ');
-  });
-  const mode = l.behind !== undefined ? 'behind' : l.zorder !== undefined ? 'zorder' : '';
-  const listId = `sug-behind-${l.id}`;
+// 보이기 줄의 앞뒤: 게임 안 pygaki editor의 [이미지/영상] 탭 레이어 목록에서 바꿔 받아 적는다(zorder). 여기서는 보이고 지우기만
+function LayerShow({ l, set }: { l: Line; set: SetLine }) {
+  if (l.zorder === undefined && l.behind === undefined) return null;
+  const label = l.behind !== undefined ? `${l.behind} 뒤에` : String(l.zorder);
   return (
-    <>
-      <select
-        className={nd}
-        title="앞뒤: 다른 그림과 겹칠 때 어느 쪽이 앞인지. 기본은 나중에 보인 그림이 앞"
-        value={mode}
-        onChange={(e) =>
-          set((x) => {
-            delete x.zorder;
-            delete x.behind;
-            if (e.target.value === 'zorder') x.zorder = 10;
-            if (e.target.value === 'behind') x.behind = tags.split(' ')[0] ?? '';
-          })
-        }
-      >
-        <option value="">앞뒤 기본</option>
-        <option value="zorder">맨 앞 (숫자)</option>
-        <option value="behind">이 그림 뒤에</option>
-      </select>
-      {mode === 'zorder' && numIn('zorder', '10', '숫자가 클수록 앞이에요 (기본 그림은 0)', { min: -100, max: 100, step: 1 })}
-      {mode === 'behind' && (
-        <>
-          <input className={nd + ' sf-in short'} list={listId} placeholder="태그 (예: mina)" value={l.behind ?? ''} onChange={(e) => set((x) => void (x.behind = e.target.value.trim()), 'behind' + l.id)} />
-          <datalist id={listId}>
-            {tags.split(' ').filter(Boolean).map((t) => (
-              <option key={t} value={t} />
-            ))}
-          </datalist>
-        </>
-      )}
-    </>
+    <button
+      className="nodrag old-attr"
+      title="앞뒤(숫자가 클수록 앞)는 게임 안 pygaki editor의 [이미지/영상] 탭에서 바꿔요 (Ctrl+] 앞으로, Ctrl+[ 뒤로). 누르면 이 줄에서 빼요 (나중에 보인 그림이 앞)"
+      onClick={() =>
+        set((x) => {
+          delete x.zorder;
+          delete x.behind;
+        })
+      }
+    >
+      앞뒤 {label} ✕
+    </button>
   );
 }
 

@@ -3546,3 +3546,5 @@ audio/voice/{0}{1}(으)로 이름을 바꿨어요	audio/voice/{0}{1}に名前を
 ⏸ 클릭 기다림	⏸ クリック待ち	⏸ Waits for click
 그림을 보인 뒤 클릭할 때까지 멈춰요 (pause)	画像を表示したあと、クリックするまで止まります (pause)	Shows the image, then waits until the player clicks (pause)
 켬: 그림을 보인 뒤 클릭할 때까지 멈춰요 (다음 줄에 pause) / 끔: 그림만 올리고 바로 다음 줄로 (보통은 다음 대사에서 기다려요)	オン: 画像を表示したあと、クリックするまで止まります (次の行に pause) / オフ: 画像を出してすぐ次の行へ (ふつうは次のセリフで待ちます)	On: shows the image, then waits until the player clicks (pause on the next line) / Off: puts up the image and goes straight on (usually the next line of dialogue waits)
+${l.behind} 뒤에	{0}の後ろ	Behind {0}
+앞뒤(숫자가 클수록 앞)는 게임 안 pygaki editor의 [이미지/영상] 탭에서 바꿔요 (Ctrl+] 앞으로, Ctrl+[ 뒤로). 누르면 이 줄에서 빼요 (나중에 보인 그림이 앞)	前後 (数が大きいほど前) はゲーム内 pygaki editor の [画像/動画] タブで変えます (Ctrl+] で前へ、Ctrl+[ で後ろへ)。押すとこの行から外します (後から表示した画像が前)	Order (higher number = in front) is changed in the [Image/Video] tab of the in-game pygaki editor (Ctrl+] forward, Ctrl+[ backward). Click to remove it from this line (the image shown later is in front)

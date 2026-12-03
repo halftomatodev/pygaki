@@ -1396,3 +1396,26 @@ Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크�
 휠/S/W 글자 크기 조절 · A/D 배율 조절과 Q/E 회전은 글 상자 없는 대사에서	ホイール/S/W 文字サイズ調整 · A/D 倍率調整と Q/E 回転は文字ボックスのないセリフで	Wheel/S/W text size · A/D zoom and Q/E rotate work on dialogue without a text box
 휠/S/W 이름 글자 크기 조절	ホイール/S/W 名前の文字サイズ調整	Wheel/S/W name text size
 휠/A/D 그림 크기 조절 · Q/E 회전 · 모서리 점 끌기 네 점 변형	ホイール/A/D 画像サイズ調整 · Q/E 回転 · 角の点をドラッグで4点変形	Wheel/A/D image size · Q/E rotate · drag corner dots to warp
+hide 줄에는 크기·회전이 없습니다.	hide 行にはサイズ・回転がありません。	hide lines have no size or rotation.
+화면에 없는 그림이라 크기·회전을 바꿀 수 없습니다. 위치 버튼을 먼저 쓰세요.	画面にない画像なのでサイズ・回転を変えられません。先に位置ボタンを使ってください。	This image is not on screen, so its size and rotation can't be changed. Use a position button first.
+크기와 회전을 처음으로 돌렸습니다.	サイズと回転を元に戻しました。	Size and rotation reset.
+배경(bg)은 늘 맨 뒤입니다.	背景(bg)は常に最背面です。	The background (bg) is always at the back.
+앞뒤를 바꿀 그림을 화면에서 고르세요.	前後を変える画像を画面で選んでください。	Pick the image to reorder on screen.
+이미 맨 앞입니다.	すでに最前面です。	Already at the front.
+이미 맨 뒤입니다.	すでに最背面です。	Already at the back.
+{}을(를) 띄운 줄이 show 줄이 아니라서 앞뒤를 적을 수 없습니다.	{0} を表示した行が show 行ではないので、前後を書けません。	The line that shows {0} is not a show line, so its order can't be written.
+앞뒤를 바꿨습니다. (Ctrl+S로 원고에 저장)	前後を変えました。(Ctrl+S で原稿に保存)	Order changed. (Ctrl+S saves it to the script)
+A/D·휠 크기 | Q/E 회전 (Shift: 크게) | Ctrl+] / Ctrl+[ 한 칸 앞·뒤 (Shift: 맨 앞·맨 뒤)	A/D・ホイール サイズ | Q/E 回転 (Shift: 大きく) | Ctrl+] / Ctrl+[ 一つ前・後ろ (Shift: 最前面・最背面)	A/D·wheel size | Q/E rotate (Shift: bigger steps) | Ctrl+] / Ctrl+[ one forward/back (Shift: front/back)
+크기 {:.0f}%  회전 {:g}°	サイズ {0}%  回転 {1}°	Size {0}%  Rotation {1}°
+작게	小さく	Smaller
+크게	大きく	Bigger
+왼쪽으로 돌리기	左に回す	Rotate left
+오른쪽으로 돌리기	右に回す	Rotate right
+처음으로	元に戻す	Reset
+앞뒤 (왼쪽이 앞):	前後 (左が前):	Order (left is front):
+고른 그림:	選んだ画像:	Selected image:
+맨 앞	最前面	To front
+앞으로	前へ	Forward
+뒤로	後ろへ	Backward
+맨 뒤	最背面	To back
+show 줄에만 앞뒤를 적을 수 있습니다.	前後は show 行にだけ書けます。	Order can only be written on show lines.

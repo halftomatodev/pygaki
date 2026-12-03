@@ -8,7 +8,8 @@
 |---|---|---|
 | 대사, 선택지, 흐름 | 대본 편집기 | `.flow.json` |
 | 그림, webm 영상, 음악, 효과음 넣기 | 주로 pygaki editor (대본 편집기에서도 칸으로 넣을 수 있음) | `.flow.json` (게임에서 넣으면 대본 편집기가 받아 적음) |
-| 그림 위치 | pygaki editor만 | `game/ui_kit/stage_layout.rpy` |
+| 그림 위치, 크기, 회전 | pygaki editor만 | `game/ui_kit/stage_layout.rpy` |
+| 그림 앞뒤 (`zorder`) | pygaki editor만 ([이미지/영상] 탭 레이어 목록, 대본 편집기는 받아 적어 보여 주고 지우기만) | `.flow.json` (보이기 줄 `zorder`) |
 | 대사 글자 크기, 글꼴, 색, 속도, 등장 효과 | 대본 편집기 | `.flow.json` |
 | 대사와 이름의 위치, 줄마다 바꾸는 화면 효과 | pygaki editor 대사 탭 (대본 편집기는 받아 적어 보여 줌) | `.flow.json` |
 
@@ -199,7 +200,7 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | `$ renpy.music.seek(30.0) if hasattr(renpy.music, "seek") else None` | 음악 자리 옮기기 30초 (대본 `seek`, `FEATURE` 37). 지금 나오는 곡을 다시 틀지 않고 옮김(렌파이 8.6 `renpy.music.seek`). 8.5에는 없어서 아무 일도 안 하게 `hasattr`로 감쌈. `<from>`으로 튼 곡이면 그 시작 자리부터 센 초. 대본 편집기는 `$ renpy.music.seek(초)`만 적힌 줄도 이 줄로 읽음 |
 | `stop music fadeout 1.0` | 음악 멈추기 (`stop music`은 페이드아웃 0초, 다른 초는 그 값) |
 | `play sound "audio/k.wav"`, `play audio "audio/k.wav"`, `stop sound fadeout 0.5` | 효과음 (audio는 겹쳐 나옴), 효과음 멈추기 (`FEATURE` 15) |
-| `show mina smile zorder 10`, `show ghost behind mina` | 보이기, 앞뒤 (`FEATURE` 15, behind는 태그 하나만) |
+| `show mina smile zorder 10`, `show ghost behind mina` | 보이기, 앞뒤 (`FEATURE` 15, behind는 태그 하나만). pygaki editor [이미지/영상] 탭의 레이어 목록·Ctrl+] Ctrl+[로 바꾸면 그 그림을 지금 띄운 show 줄을 `zorder 숫자`로 `replace`하고 behind는 지움(렌파이는 zorder 없는 같은 태그 show에서 앞 값을 이어 씀). 대본 편집기는 `replace`를 받아도 줄의 `wait`는 남김 |
 | `show mina smile` 다음 줄 `pause` | 그림 줄의 [클릭 기다리기] (`FEATURE` 41, 줄 `wait`. `scene`도 같음. 표시 `# @l:`는 그림 줄에, `pause` 줄에는 없음) |
 | `pause`, `pause 1.5`, `with vpunch`, `with hpunch`, `with Fade(0.1, 0.0, 0.5, color="#fff")` | 멈춤, 흔들기 (`FEATURE` 15. 이 줄들은 pygaki 플러그인이 지금 보내지 않지만 대본 편집기는 칸으로 읽음) |
 | `show ghost at stage.pos(1, 2)`, `show a as b` | 직접 명령 |
@@ -211,9 +212,11 @@ pygaki editor가 만듭니다. 대본 편집기는 쓰지 않습니다(예전에
 ```renpy
 define stage.placed = {
     "ghost": "stage.pos(900, 720)",          # 어디서나 ghost는 여기
-    ("n4", "ghost"): "stage.pos(420, 720)",  # 상자 n4에서만 여기
+    ("n4", "ghost"): "stage.pos(420, 720, zoom=1.2, angle=-8)",  # 상자 n4에서만 여기, 1.2배, 왼쪽으로 8도
 }
 ```
+
+`stage.pos(x, y, zoom=…, angle=…)`의 `zoom`(배율, 없으면 1)과 `angle`(시계 방향 도, 없으면 0)은 pygaki editor [이미지/영상] 탭의 A/D·휠, Q/E로 정합니다. 그림의 기준점(기본 아래 가운데)이 축입니다. 대본 편집기가 아닌 원고에서는 같은 식이 그 줄의 `at` 절에 적힙니다. 대본 편집기는 이 파일에서 `x`, `y`만 읽습니다.
 
 정하는 순서: **원고의 `at` → (지금 상자, 태그) → (태그) → 렌파이 기본.** 배경 태그는 옮기지 않습니다.
 
