@@ -6,9 +6,19 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+// 상자 복사 시험은 진짜 시스템 클립보드를 쓴다. 그 사이에 실패해도 사용자가 복사해 둔 것을 되돌리고 끝낸다
+let restoreClip = null;
+let failed = false;
 const fail = (msg) => {
-  console.error('실패: ' + msg);
-  process.exit(1);
+  if (!failed) console.error('실패: ' + msg);
+  failed = true;
+  if (!restoreClip) process.exit(1);
+  const back = restoreClip;
+  restoreClip = null;
+  const done = () => process.exit(1);
+  back().then(done, done);
+  setTimeout(done, 3000);
+  throw new Error('__fail__'); // 되돌리는 동안 시험이 더 나아가지 않게
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(what, fn, ms = 10000) {
@@ -521,6 +531,21 @@ async function untilAsync(what, fn, ms = 10000) {
     const n0 = await boxes();
     await page.locator('.react-flow__pane').click({ position: { x: 5, y: 5 } });
     await page.locator('.react-flow__node-box .box-head').first().click();
+    // 사용자 클립보드(글·HTML·RTF·그림)를 메인 프로세스에 맡겨 두고, 시험이 끝나면 되돌린다
+    await app.evaluate(({ clipboard }) => {
+      globalThis.__zzClip = { text: clipboard.readText(), html: clipboard.readHTML(), rtf: clipboard.readRTF(), image: clipboard.readImage() };
+    });
+    restoreClip = () =>
+      app.evaluate(({ clipboard }) => {
+        const c = globalThis.__zzClip;
+        const d = {};
+        if (c.text) d.text = c.text;
+        if (c.html) d.html = c.html;
+        if (c.rtf) d.rtf = c.rtf;
+        if (!c.image.isEmpty()) d.image = c.image;
+        clipboard.clear();
+        if (Object.keys(d).length) clipboard.write(d);
+      });
     await page.keyboard.press('Control+c');
     const r = await page.locator('.canvas').boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
@@ -531,7 +556,10 @@ async function untilAsync(what, fn, ms = 10000) {
     await page.keyboard.press('Control+z');
     await page.keyboard.press('Control+z');
     await countIs('Ctrl+Z로 붙인 상자가 안 없어짐', n0);
-    console.log('상자 복사, 붙여넣기, 복제: 됨');
+    const back = restoreClip;
+    restoreClip = null;
+    await back();
+    console.log('상자 복사, 붙여넣기, 복제: 됨 (클립보드 되돌림)');
   }
 
   // [폴더 관리]·[이미지 편집] 탭 (FolderView.tsx, ImageToolsView.tsx): 그림 미리보기, 네 도구가 켜지는지, webm 제작기가 굽는지
@@ -622,4 +650,11 @@ async function untilAsync(what, fn, ms = 10000) {
   await app2.close();
   console.log('대본 파일 고르기: 됨');
   console.log('모두 통과');
-})().catch((e) => fail(e.stack || e.message));
+})().catch((e) => {
+  if (e.message === '__fail__') return;
+  try {
+    fail(e.stack || e.message);
+  } catch {
+    // 클립보드를 되돌리는 중: fail이 끝낸다
+  }
+});
