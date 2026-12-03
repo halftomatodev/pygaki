@@ -34,21 +34,25 @@ export interface SayStyle {
   // 그림의 자리·크기·회전은 pygaki editor에서 정해서 받아 적는다. 글 가운데 기준
   media_x?: number; // 옮김 (픽셀)
   media_y?: number;
-  media_zoom?: number; // 배율 (글에 맞춤이면 맞춘 크기에 곱함)
+  media_zoom?: Zoom; // 배율 (글에 맞춤이면 맞춘 크기에 곱함). [가로, 세로]면 따로 (FEATURE 43)
   media_angle?: number; // 그림만 돌리기 (도)
   // 투명 영상 (FEATURE 26): 왼쪽 색 + 오른쪽 투명도 영상인지. 없으면 파일 이름이 mask_로 시작할 때 투명 영상
   media_mask?: boolean;
   media_alpha?: number; // 그림 투명도 0~1 (없으면 1)
   // 글 상자 묶기·네 점 변형·그림 효과 (FEATURE 28). 묶기·변형은 pygaki editor에서 정해서 받아 적는다
-  media_link?: number[]; // 글을 그림에 묶음: 묶을 때의 그림 [크기, 회전, 가로 옮김, 세로 옮김]. 그 뒤로 달라진 만큼 글이 따라감
+  media_link?: number[]; // 글을 그림에 묶음: 묶을 때의 그림 [크기, 회전, 가로 옮김, 세로 옮김] (배율이 가로·세로 따로면 [가로 크기, 세로 크기, 회전, 가로 옮김, 세로 옮김], FEATURE 43). 그 뒤로 달라진 만큼 글이 따라감
   media_quad?: number[]; // 그림 네 모서리 옮김 8개 (왼위, 오른위, 오른아래, 왼아래의 가로, 세로. 그림 크기에 대한 비율)
   media_text_quad?: number[]; // 글 네 모서리 옮김 8개 (글 크기에 대한 비율)
   media_fx?: string; // 나타날 때 그림 효과. 나타나는 방식과 같은 꼴 img_fx.use("vibrate", 0.6, amount=14)
   // 글 상자 없는 대사 글의 크기·회전·네 점 변형 (FEATURE 39). pygaki editor에서 정해서 받아 적는다. 글 상자를 쓰면 내보내지 않음
-  text_zoom?: number; // 글 크기 배율 (글 가운데 기준, 자리·줄바꿈은 그대로)
+  text_zoom?: Zoom; // 글 크기 배율 (글 가운데 기준, 자리·줄바꿈은 그대로). [가로, 세로]면 따로 (FEATURE 43)
   text_angle?: number; // 글 회전 (도, 글 가운데가 축)
   text_quad?: number[]; // 글 네 모서리 옮김 8개 (media_text_quad와 같음, 글 크기에 대한 비율)
   name_size?: number;
+  // 이름 칸(배경째)의 크기·회전·네 점 변형 (FEATURE 43). pygaki editor에서 정해서 받아 적는다. 이름 칸 가운데 기준
+  name_zoom?: Zoom;
+  name_angle?: number; // 도
+  name_quad?: number[]; // 네 모서리 옮김 8개 (이름 칸 크기에 대한 비율)
   name_font?: string;
   name_color?: string;
   // 위치는 showpy 편집기에서 정해서 받아 적는다. 대사창 기준 좌표
@@ -59,6 +63,9 @@ export interface SayStyle {
 }
 
 export type ImageKind = 'char' | 'bg' | 'etc';
+
+// 배율: 숫자 하나, 또는 [가로, 세로] (FEATURE 43, pygaki editor의 노란 변 점으로 한 방향만 늘였을 때)
+export type Zoom = number | number[];
 
 export interface Line {
   id: string;
@@ -122,7 +129,7 @@ export interface ChoiceMedia {
   // 자리·크기·회전은 pygaki editor에서 정해서 받아 적는다. 선택지 가운데 기준, 세 그림에 같이
   x?: number;
   y?: number;
-  zoom?: number; // 배율
+  zoom?: Zoom; // 배율. [가로, 세로]면 따로 (FEATURE 43)
   angle?: number; // 도
   // 묶기·네 점 변형·그림 효과 (FEATURE 28): SayStyle의 media_link, media_quad, media_text_quad, media_fx와 같음
   link?: number[];

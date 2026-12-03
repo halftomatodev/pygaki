@@ -181,17 +181,41 @@ init -10 python in say_style:
                 raise Exception("[say_style] 그림 파일이 없어요: {}".format(src))
         return TextBox(kind, st)
 
-    def free_box(zoom=None, angle=None, quad=None):
-        """글 상자 없는 대사 글의 크기, 회전, 네 점 변형 (text_zoom, text_angle, text_quad). 바뀌는 게 없으면 None."""
+    def zoom_xy(v, name="zoom"):
+        """배율 값 → (가로, 세로). 숫자 하나면 둘 다, (가로, 세로) 두 값이면 따로 (pygaki 2단계, FEATURE 43). None이면 (1, 1)."""
+        if v is None:
+            return (1.0, 1.0)
         try:
-            z = 1.0 if zoom is None else float(zoom)
+            if isinstance(v, (tuple, list)):
+                if len(v) != 2:
+                    raise ValueError
+                zx, zy = float(v[0]), float(v[1])
+            else:
+                zx = zy = float(v)
+        except Exception:
+            raise Exception("[say_style] {}는 숫자 하나나 (가로, 세로) 두 숫자입니다: {!r}".format(name, v))
+        if zx <= 0 or zy <= 0:
+            raise Exception("[say_style] {}는 0보다 커야 합니다: {!r}".format(name, v))
+        return (zx, zy)
+
+    def zoom_value(zx, zy):
+        """(가로, 세로) 배율 → 원고에 적는 값. 같으면 숫자 하나."""
+        zx, zy = round(float(zx), 3), round(float(zy), 3)
+        return zx if abs(zx - zy) < 1e-3 else (zx, zy)
+
+    def zoom_is_one(z):
+        return abs(z[0] - 1.0) < 1e-4 and abs(z[1] - 1.0) < 1e-4
+
+    def free_box(zoom=None, angle=None, quad=None):
+        """글 상자 없는 대사 글의 크기, 회전, 네 점 변형 (text_zoom, text_angle, text_quad). 바뀌는 게 없으면 None.
+        text_zoom은 숫자 하나나 (가로, 세로)."""
+        z = zoom_xy(zoom, "text_zoom")
+        try:
             a = 0.0 if angle is None else float(angle)
         except Exception:
-            raise Exception("[say_style] text_zoom, text_angle은 숫자입니다: {!r}, {!r}".format(zoom, angle))
-        if z <= 0:
-            raise Exception("[say_style] text_zoom은 0보다 커야 합니다: {!r}".format(zoom))
+            raise Exception("[say_style] text_angle은 숫자입니다: {!r}".format(angle))
         q = quad_corners(quad)
-        if abs(z - 1.0) < 1e-4 and abs(a) < 0.01 and q is None:
+        if zoom_is_one(z) and abs(a) < 0.01 and q is None:
             return None
         return TextBox("free", dict(zoom=z, angle=a, text_quad=q))
 
@@ -363,14 +387,14 @@ init -10 python in say_style:
                 store.renpy.redraw(text, 0)
 
             ox, oy = o.get("offset") or (0, 0)
-            zoom = float(o.get("zoom") or 1.0)
+            zx, zy = zoom_xy(o.get("zoom") or 1.0, "media_zoom")
             angle = float(o.get("angle") or 0.0)
             if o.get("fit") == "image":
-                tr = store.Transform(d, zoom=zoom * scale, alpha=alpha)
+                tr = store.Transform(d, xzoom=zx * scale, yzoom=zy * scale, alpha=alpha)
             else:
                 pl, pt, pr, pb = _padding(o.get("padding"))
                 bw, bh = W + float(pl + pr), H + float(pt + pb)
-                tr = store.Transform(d, xysize=(max(1, int(bw * zoom * scale)), max(1, int(bh * zoom * scale))), alpha=alpha)
+                tr = store.Transform(d, xysize=(max(1, int(bw * zx * scale)), max(1, int(bh * zy * scale))), alpha=alpha)
             mr = store.renpy.render(tr, store.config.screen_width * 4, store.config.screen_height * 4, st, at)
             mw, mh = mr.get_size()
             ## 그림 가운데 = 글 가운데 (fit="text"면 padding이 한쪽만 다를 때 그만큼 옮김)
@@ -386,17 +410,17 @@ init -10 python in say_style:
             if tq:
                 tw_r, (tox, toy) = warp_render(rv, (0.0, 0.0, float(W), float(H)), tq)
 
-            link = link_base(o.get("link"))
+            link = link_parts(o.get("link"))
             geom = dict(W=float(W), H=float(H), rot=float(o.get("rotate") or 0), angle=angle,
-                dest=(cx + ox, cy + oy), tq=tq, link=link, size=(float(mw), float(mh)))
+                dest=(cx + ox, cy + oy), tq=tq, link=link, size=(float(mw), float(mh)), zoom=(zx, zy))
             if link is None:
                 ## 그림만 한 장 (글은 따로 그 자리에)
                 g, rect = mr, (0.0, 0.0, float(mw), float(mh))
             else:
                 ## 그림 기준 좌표(돌리기 전)에 글을 놓아 한 장으로. 묶을 때의 값(z0, a0, x0, y0)에서 달라진 만큼만 글이 따라갑니다:
-                ## 글은 그림 쪽에서 보면 -a0만큼 돌아 있고, 크기는 zoom / z0배
-                z0, a0, x0, y0 = link
-                dz = zoom / z0 * scale
+                ## 글은 그림 쪽에서 보면 -a0만큼 돌아 있고, 크기는 zoom / z0배 (가로·세로 따로면 그림 방향으로)
+                z0x, z0y, a0, x0, y0 = link
+                dz = (zx / z0x * scale, zy / z0y * scale)
                 ## 대사의 이름 칸도 글과 같이 판에 넣음 (진짜 이름 칸은 say_style이 화면 밖으로 치움, 세션 120)
                 src, (sx, sy) = tw_r, (tox, toy)
                 nm = name_render(text, W, H, st, at)
@@ -409,9 +433,14 @@ init -10 python in say_style:
                     comb.subpixel_blit(src, (sx - minx, sy - miny))
                     comb.subpixel_blit(nr, (nx - minx, ny - miny))
                     src, (sx, sy) = comb, (minx, miny)
-                tt, tp = transform_about(src, (W / 2.0 - sx, H / 2.0 - sy), -a0, dz, st, at)
-                vx, vy = (W / 2.0 - cx - x0) * dz, (H / 2.0 - cy - y0) * dz
-                vx, vy = _rot(vx, vy, -a0)
+                if abs(dz[0] - dz[1]) < 1e-4:
+                    tt, tp = transform_about(src, (W / 2.0 - sx, H / 2.0 - sy), -a0, dz[0], st, at)
+                else:
+                    ## 먼저 돌리고(그림 방향으로) 그다음 가로·세로를 따로
+                    tt, tp = transform_about(src, (W / 2.0 - sx, H / 2.0 - sy), -a0, 1.0, st, at)
+                    tt, tp = transform_about(tt, tp, 0.0, dz, st, at)
+                vx, vy = _rot(W / 2.0 - cx - x0, H / 2.0 - cy - y0, -a0)
+                vx, vy = vx * dz[0], vy * dz[1]
                 tlx, tly = mw / 2.0 + vx - tp[0], mh / 2.0 + vy - tp[1]
                 ttw, tth = tt.get_size()
                 minx, miny = min(0.0, tlx), min(0.0, tly)
@@ -494,7 +523,7 @@ init -10 python in say_style:
             크기는 글 그대로라 배치와 줄바꿈이 바뀌지 않습니다."""
             W, H = rv.get_size()
             o = self.opts
-            zoom = float(o.get("zoom") or 1.0)
+            zoom = zoom_xy(o.get("zoom") or 1.0, "text_zoom")
             angle = float(o.get("angle") or 0.0)
             tq = o.get("text_quad")
             g, (gx, gy) = rv, (0.0, 0.0)
@@ -519,7 +548,7 @@ init -10 python in say_style:
             0.25 단위로 올려서 끄는 동안 매번 새로 그리지 않게, 최대 4배."""
             if self.kind != "free":
                 return 1.0
-            z = float(self.opts.get("zoom") or 1.0)
+            z = max(zoom_xy(self.opts.get("zoom") or 1.0, "text_zoom"))
             if z <= 1.01:
                 return 1.0
             return min(4.0, math.ceil(z * 4.0 - 1e-6) / 4.0)
@@ -673,7 +702,8 @@ init -10 python in say_style:
     ## ── 묶기, 네 점 변형, 나타날 때 그림 효과  ──
 
     def link_base(v):
-        """media_link 값 → 묶을 때의 그림 값 (zoom, angle, x, y). True면 (1, 0, 0, 0), None/False면 안 묶음."""
+        """media_link 값 → 묶을 때의 그림 값 (zoom, angle, x, y), 배율이 가로·세로 따로였으면 (가로, 세로, angle, x, y).
+        True면 (1, 0, 0, 0), None/False면 안 묶음."""
         if v is None or v is False:
             return None
         if v is True:
@@ -681,8 +711,30 @@ init -10 python in say_style:
         try:
             z, a, x, y = [ float(n) for n in v ]
         except Exception:
-            raise Exception("[say_style] media_link는 True, 또는 묶을 때의 (크기, 회전, 가로 옮김, 세로 옮김)입니다: {!r}".format(v))
+            try:
+                zx, zy, a, x, y = [ float(n) for n in v ]
+            except Exception:
+                raise Exception("[say_style] media_link는 True, 또는 묶을 때의 (크기, 회전, 가로 옮김, 세로 옮김)이나 (가로 크기, 세로 크기, 회전, 가로 옮김, 세로 옮김)입니다: {!r}".format(v))
+            return (max(zx, 0.01), max(zy, 0.01), a, x, y)
         return (max(z, 0.01), a, x, y)
+
+    def link_parts(v):
+        """media_link 값 → (가로 크기, 세로 크기, 회전, 가로 옮김, 세로 옮김). 안 묶음이면 None."""
+        b = link_base(v)
+        if b is None:
+            return None
+        if len(b) == 4:
+            return (b[0], b[0], b[1], b[2], b[3])
+        return tuple(b)
+
+    def link_value(zoom, angle, ox, oy):
+        """묶을 때 적는 media_link 값. 배율이 가로·세로 따로면 숫자 5개 (FEATURE 43)."""
+        zx, zy = zoom_xy(zoom)
+        a = round(float(angle), 1)
+        a = int(a) if a == int(a) else a
+        if abs(zx - zy) < 1e-3:
+            return (round(zx, 3), a, int(ox), int(oy))
+        return (round(zx, 3), round(zy, 3), a, int(ox), int(oy))
 
     def quad_corners(q):
         """media_quad, media_text_quad 값 → 숫자 8개 [왼위 x, y, 오른위 x, y, 오른아래 x, y, 왼아래 x, y].
@@ -711,14 +763,15 @@ init -10 python in say_style:
         return (x * c - y * s, x * s + y * c)
 
     def transform_about(r, pivot, angle, zoom, st, at):
-        """그림 r을 가운데 기준으로 zoom배, angle도 돌림. (새 그림, pivot이 옮겨 간 자리)"""
-        if abs(angle) < 0.01 and abs(zoom - 1.0) < 1e-4:
+        """그림 r을 가운데 기준으로 zoom배(숫자 하나나 (가로, 세로)), 그다음 angle도 돌림. (새 그림, pivot이 옮겨 간 자리)"""
+        zx, zy = zoom if isinstance(zoom, (tuple, list)) else (zoom, zoom)
+        if abs(angle) < 0.01 and abs(zx - 1.0) < 1e-4 and abs(zy - 1.0) < 1e-4:
             return r, pivot
         w, h = r.get_size()
-        tr = store.Transform(_Held(r), rotate=(angle if abs(angle) >= 0.01 else None), zoom=zoom, rotate_pad=False, subpixel=True)
+        tr = store.Transform(_Held(r), rotate=(angle if abs(angle) >= 0.01 else None), xzoom=zx, yzoom=zy, rotate_pad=False, subpixel=True)
         rr = store.renpy.render(tr, w, h, st, at)
         rw, rh = rr.get_size()
-        vx, vy = _rot((pivot[0] - w / 2.0) * zoom, (pivot[1] - h / 2.0) * zoom, angle)
+        vx, vy = _rot((pivot[0] - w / 2.0) * zx, (pivot[1] - h / 2.0) * zy, angle)
         return rr, (rw / 2.0 + vx, rh / 2.0 + vy)
 
     def quad_homography(rect, q):
@@ -940,14 +993,17 @@ init -10 python in say_style:
         if geom.get("free"):
             ## 글 상자 없는 글: p는 네 점 변형(text_quad)을 건 뒤의 자리. text_zoom, text_angle을 글 가운데 기준으로
             cx, cy = geom["W"] / 2.0, geom["H"] / 2.0
-            vx, vy = _rot((p[0] - cx) * geom["zoom"], (p[1] - cy) * geom["zoom"], geom["angle"])
+            zx, zy = geom["zoom"]
+            vx, vy = _rot((p[0] - cx) * zx, (p[1] - cy) * zy, geom["angle"])
             return (cx + vx, cy + vy)
         link = geom["link"]
         if link is None:
             return _geom_final(geom, p)
-        z0, a0, x0, y0 = link
+        a0 = link[2]
         mc, c0, sh, dz = geom["mc"], geom["c0"], geom["shift"], geom["dz"]
-        vx, vy = _rot((p[0] - c0[0]) * dz, (p[1] - c0[1]) * dz, -a0)
+        ## 글은 먼저 -a0만큼 돌고 그다음 그림 방향으로 가로·세로 배율
+        vx, vy = _rot(p[0] - c0[0], p[1] - c0[1], -a0)
+        vx, vy = vx * dz[0], vy * dz[1]
         G = (mc[0] + vx + sh[0], mc[1] + vy + sh[1])
         if geom["Hm"] is not None:
             G = homography_point(geom["Hm"], G[0], G[1])
@@ -1077,3 +1133,54 @@ init -10 python in say_style:
         T.render = render
 
     _install_box_render()
+
+    ## ── 이름 칸의 크기, 회전, 네 점 변형 (name_zoom, name_angle, name_quad, 2단계) ──
+    ## 이름 칸은 렌파이 Window라서, Window를 그릴 때 그게 지금 say 화면의 "namebox"이고
+    ## say_style.state.name_shape가 있으면 다 그린 판을 가운데 기준으로 휘고 키우고 돌립니다.
+    ## 크기는 그대로라 대사창 배치가 바뀌지 않습니다. 이름 값이 없는 줄은 원래대로 그립니다.
+    def name_wrap(win, rv, shape, st, at):
+        W, H = rv.get_size()
+        if W <= 0 or H <= 0:
+            return rv
+        zoom, angle, tq = shape
+        g, (gx, gy) = rv, (0.0, 0.0)
+        Hq = None
+        if tq:
+            g, (gx, gy) = warp_render(rv, (0.0, 0.0, float(W), float(H)), tq)
+            if g is rv:
+                tq = None
+            else:
+                Hq = quad_homography((0.0, 0.0, float(W), float(H)), tq)
+        gr, gp = transform_about(g, (W / 2.0 - gx, H / 2.0 - gy), angle, zoom, st, at)
+        out = store.renpy.Render(W, H)
+        out.subpixel_blit(gr, (W / 2.0 - gp[0], H / 2.0 - gp[1]))
+        if len(GEOM) > 40:
+            GEOM.clear()
+        GEOM[id(win)] = dict(free=True, W=float(W), H=float(H), tq=tq, Hq=Hq, zoom=tuple(zoom), angle=float(angle))
+        mark_geom(out, win, W, H)
+        return out
+
+    def _install_name_render():
+        import renpy.display.layout as _rdl
+        T = _rdl.Window
+        if getattr(T.render, "_ui_kit_name", False):
+            return
+        orig = T.render
+
+        def render(self, width, height, st, at):
+            rv = orig(self, width, height, st, at)
+            shape = getattr(state, "name_shape", None)
+            if shape is None:
+                return rv
+            try:
+                if store.renpy.get_displayable("say", "namebox") is not self:
+                    return rv
+            except Exception:
+                return rv
+            return name_wrap(self, rv, shape, st, at)
+
+        render._ui_kit_name = True
+        render._ui_kit_orig = orig
+        T.render = render
+
+    _install_name_render()

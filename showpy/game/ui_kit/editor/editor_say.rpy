@@ -99,20 +99,30 @@ init -8 python in ui_editor:
         ## 그림/영상 상자의 자리·크기·회전 (4.15). 대본 편집기에는 media_x, media_y, media_zoom, media_angle로
         MEDIA_KEYS = ("media_offset", "media_zoom", "media_angle", "media_link", "media_quad", "media_text_quad")
         ## 대본 편집기에 그대로 넘기는 값 (4.18): 묶기는 [크기, 회전, 가로, 세로], 네 점 변형은 숫자 8개
-        MEDIA_LISTS = ("media_link", "media_quad", "media_text_quad", "text_quad")
+        MEDIA_LISTS = ("media_link", "media_quad", "media_text_quad", "text_quad", "name_quad")
         ## 글 상자 없는 대사 글의 크기, 회전, 네 점 변형 (FEATURE 39, text_box.rpy free_box). 대본 편집기에 그대로 넘김
         TEXT_KEYS = ("text_zoom", "text_angle", "text_quad")
+        ## 이름 칸의 크기, 회전, 네 점 변형 (2단계, FEATURE 43, say_style.name_shape)
+        NAME_KEYS = ("name_zoom", "name_angle", "name_quad")
+        ## 배율 값: 숫자 하나나 (가로, 세로) (2단계, FEATURE 43). 대본 편집기에는 숫자나 [가로, 세로]로
+        ZOOM_KEYS = ("media_zoom", "text_zoom", "name_zoom")
 
         def _pk_media(self, c):
             """괄호 값 → 대본 편집기에 넘길 그림 값. 지운 값은 None."""
             REMOVE = self.ss().REMOVE
             rv = { }
-            for k in self.MEDIA_KEYS + self.TEXT_KEYS:
+            for k in self.MEDIA_KEYS + self.TEXT_KEYS + self.NAME_KEYS:
                 if k not in c:
                     continue
                 v = c[k]
                 gone = isinstance(v, str) and v == REMOVE
-                if k == "media_offset":
+                if k in self.ZOOM_KEYS:
+                    if gone:
+                        rv[k] = None
+                    else:
+                        z = self.ss().zoom_value(*self.ss().zoom_xy(v))
+                        rv[k] = list(z) if isinstance(z, tuple) else z
+                elif k == "media_offset":
                     rv["media_x"] = None if gone else int(v[0])
                     rv["media_y"] = None if gone else int(v[1])
                 elif k in self.MEDIA_LISTS:
@@ -318,7 +328,7 @@ init -8 python in ui_editor:
                 elif wid == "what" and (bg is None or (getattr(bg, "ui_kit_box", False) and bg.kind == "free")) and self.box_kind() is None:
                     ## 바꾼 게 없어도 편집하는 동안은 빈 변형을 깔아서 글 자리(모서리 점)를 받음. 닫으면 원래대로 (restore_screen)
                     ss = self.ss()
-                    base["background"] = ss.free_box(self.text_zoom(), self.text_angle(), self._quad("text_quad")) or ss.TextBox("free", dict(zoom=1.0, angle=0.0, text_quad=None))
+                    base["background"] = ss.free_box(self.text_zoom(), self.text_angle(), self._quad("text_quad")) or ss.TextBox("free", dict(zoom=(1.0, 1.0), angle=0.0, text_quad=None))
                 ## 글을 그림에 묶으면 이름은 그림+글 판 안에 그려지므로 진짜 이름 칸은 화면 밖으로 (세션 120, say_style과 같게)
                 if wid == "namebox":
                     wbg = self._props("what").get("background")
@@ -338,6 +348,16 @@ init -8 python in ui_editor:
             for wid in ("what", "who", "namebox"):
                 if wid in scr.widget_properties or self._props(wid):
                     scr.widget_properties[wid] = self._props(wid)
+            ## 이름 칸 모양은 편집하는 동안 늘 깔아 둠 (바꾼 게 없어도 이름 칸 자리를 받아 손잡이를 그림)
+            if self.line() is not None:
+                self.ss().state.name_shape = (self.name_zoom(), self.name_angle(), self._quad("name_quad"))
+                ## 이름 칸 속성은 그대로라 렌파이가 전에 그린 판을 다시 쓰므로, 다시 그리게 함
+                try:
+                    nb = store.renpy.get_displayable("say", "namebox")
+                    if nb is not None:
+                        store.renpy.display.render.invalidate(nb)
+                except Exception:
+                    pass
             store.renpy.restart_interaction()
 
         def restore_screen(self):
@@ -349,6 +369,14 @@ init -8 python in ui_editor:
                 store.renpy.restart_interaction()
             self.orig_screen = None
             self.orig_props = None
+            ## 이름 칸 모양을 원고에 적힌 값으로 (편집 중 깔아 둔 빈 모양을 거둠)
+            ss = self.ss()
+            last = ss.state.last if ss is not None else None
+            if ss is not None:
+                try:
+                    ss.state.name_shape = ss.name_shape(last.kwargs) if last is not None else None
+                except Exception:
+                    ss.state.name_shape = None
 
         def on_open(self):
             if self.target == "name" and not self.name_ok()[0]:
@@ -510,7 +538,7 @@ init -8 python in ui_editor:
             그림을 고칠 때는 모서리 점(그림, 글)을 모두 감싸는 사각형 (4.18, 끌어 나간 점도 패널에 안 가리게)."""
             if self.line() is None:
                 return None
-            if self.target == "media" or self.free_ok():
+            if self.target in ("media", "name") or self.free_ok():
                 h = self.rot_handle()
                 r = dots_rect(self.corner_dots() + ([ (h[0], h[1], None) ] if h is not None else [ ]))
                 if r is not None:
@@ -543,12 +571,32 @@ init -8 python in ui_editor:
             except Exception:
                 return (0, 0)
 
-        def media_zoom(self):
-            has, v = self._line_value("media_zoom")
+        def _zxy(self, k):
+            """배율 값 (가로, 세로). 없으면 (1, 1)"""
+            has, v = self._line_value(k)
             try:
-                return float(v) if has and v is not None else 1.0
+                return self.ss().zoom_xy(v if has else None)
             except Exception:
-                return 1.0
+                return (1.0, 1.0)
+
+        def _set_zxy(self, k, zx, zy):
+            zx = max(0.05, min(20.0, zx))
+            zy = max(0.05, min(20.0, zy))
+            self._set_media(k, self.ss().zoom_value(zx, zy), 1.0)
+
+        def _scale_zxy(self, k, amount):
+            """A/D·휠: 가로세로 비율은 그대로 두고 큰 쪽이 amount만큼 커지게"""
+            zx, zy = self._zxy(k)
+            m = max(zx, zy)
+            f = max(0.05, m + amount) / m
+            self._set_zxy(k, zx * f, zy * f)
+
+        def zoom_label(self, k):
+            zx, zy = self._zxy(k)
+            return "{:g}".format(round(zx, 3)) if abs(zx - zy) < 1e-3 else "{:g}×{:g}".format(round(zx, 3), round(zy, 3))
+
+        def media_zoom(self):
+            return self._zxy("media_zoom")
 
         def media_angle(self):
             has, v = self._line_value("media_angle")
@@ -565,7 +613,7 @@ init -8 python in ui_editor:
             self._set_media("media_offset", (int(round(x)), int(round(y))), (0, 0))
 
         def set_media_zoom(self, z):
-            self._set_media("media_zoom", round(max(0.05, min(20.0, z)), 2), 1.0)
+            self._set_zxy("media_zoom", z, z)
 
         def set_media_angle(self, a):
             a = round(a, 1)
@@ -604,8 +652,7 @@ init -8 python in ui_editor:
                 msg("묶음을 풀었습니다. 글은 제자리로 돌아갑니다.")
             else:
                 ox, oy = self.media_offset()
-                a = self.media_angle()
-                self._set_or_default("media_link", (round(self.media_zoom(), 3), int(a) if a == int(a) else a, ox, oy))
+                self._set_or_default("media_link", self.ss().link_value(self.media_zoom(), self.media_angle(), ox, oy))
                 msg("글을 그림에 묶었습니다. 이제 그림의 크기, 회전, 옮김, 네 점 변형을 글도 같이 받습니다.")
             self.refresh()
 
@@ -634,11 +681,7 @@ init -8 python in ui_editor:
             return self.target == "what" and self.line() is not None and self.box_kind() is None
 
         def text_zoom(self):
-            has, v = self._line_value("text_zoom")
-            try:
-                return float(v) if has and v is not None else 1.0
-            except Exception:
-                return 1.0
+            return self._zxy("text_zoom")
 
         def text_angle(self):
             has, v = self._line_value("text_angle")
@@ -648,7 +691,7 @@ init -8 python in ui_editor:
                 return 0.0
 
         def set_text_zoom(self, z):
-            self._set_media("text_zoom", round(max(0.05, min(20.0, z)), 2), 1.0)
+            self._set_zxy("text_zoom", z, z)
 
         def set_text_angle(self, a):
             a = round(a, 1)
@@ -662,7 +705,7 @@ init -8 python in ui_editor:
 
         def text_shaped(self):
             """글 크기·회전·네 점 변형 중 하나라도 바꿨는지."""
-            return abs(self.text_zoom() - 1.0) > 1e-4 or abs(self.text_angle()) > 0.01 or self._quad("text_quad") is not None
+            return not self.ss().zoom_is_one(self.text_zoom()) or abs(self.text_angle()) > 0.01 or self._quad("text_quad") is not None
 
         def reset_text(self):
             self._undo_break()
@@ -670,6 +713,42 @@ init -8 python in ui_editor:
                 self._set_or_default(k, None)
             self.refresh()
             msg("글 배율, 회전, 네 점 변형을 처음으로 돌렸습니다.")
+
+        ## ── 이름 칸의 크기, 회전, 네 점 변형 (2단계, FEATURE 43): name_zoom, name_angle, name_quad ──
+
+        def name_linked(self):
+            """글을 그림에 묶은 그림 상자 줄이면 이름은 그림 판 안에 그려져서 따로 못 고침"""
+            return self.box_kind() == "media" and self.media_link() is not None
+
+        def name_zoom(self):
+            return self._zxy("name_zoom")
+
+        def name_angle(self):
+            has, v = self._line_value("name_angle")
+            try:
+                return float(v) if has and v is not None else 0.0
+            except Exception:
+                return 0.0
+
+        def set_name_angle(self, a):
+            a = round(a, 1)
+            while a > 180:
+                a -= 360
+            while a <= -180:
+                a += 360
+            if a == int(a):
+                a = int(a)
+            self._set_media("name_angle", a, 0)
+
+        def name_shaped(self):
+            return not self.ss().zoom_is_one(self.name_zoom()) or abs(self.name_angle()) > 0.01 or self._quad("name_quad") is not None
+
+        def reset_name(self):
+            self._undo_break()
+            for k in self.NAME_KEYS:
+                self._set_or_default(k, None)
+            self.refresh()
+            msg("이름 배율, 회전, 네 점 변형을 처음으로 돌렸습니다.")
 
         def _check_target_media(self):
             ok, why = self.media_ok()
@@ -698,65 +777,123 @@ init -8 python in ui_editor:
                 return None, None
             return geom, (org[0] + x, org[1] + y)
 
-        def corner_dots(self):
-            """모서리 점 [(화면 x, y, 색)]. 그림은 분홍, 글은 하늘색."""
-            if self.free_ok():
-                ## 글 상자 없는 글: 하늘색 글 모서리만 (FEATURE 39). 편집하는 동안은 _props가 빈 변형이라도 깔아 두어 자리가 있음
+        def _name_geom(self):
+            """마지막으로 그린 이름 칸 자리 (say_style.name_wrap)와 화면 왼쪽 위. 없으면 (None, None)"""
+            if not self.name_ok()[0] or self.name_linked():
+                return None, None
+            try:
+                nb = store.renpy.get_displayable("say", "namebox")
+            except Exception:
+                nb = None
+            geom = self.ss().GEOM.get(id(nb)) if nb is not None else None
+            o = self.ss().screen_origin(nb) if geom is not None else None
+            if geom is None or o is None:
+                return None, None
+            return geom, o
+
+        def _frame(self):
+            """고른 것의 틀 (editor.rpy frame_*: 가운데 x, y, 가로 배율, 세로 배율, 회전, 너비, 높이, 0.5, 0.5, 0, 네 점 변형).
+            변 점·회전 손잡이를 그릴 수 없으면 None"""
+            if self.line() is None:
+                return None
+            if self.target == "name":
+                geom, o = self._name_geom()
+                if geom is None:
+                    return None
+            elif self.target == "media":
+                if not self.media_ok()[0]:
+                    return None
+                geom, o = self._geom()
+                if geom is None or geom.get("free") or "zoom" not in geom:
+                    return None
+                ## 그림: 가운데 = 놓을 자리(dest)를 상자 기울기까지 돌린 자리, 회전 = 그림 회전 + 상자 기울기
+                zx, zy = geom["zoom"]
+                mw, mh = geom["rect"][2], geom["rect"][3]
+                c = self.ss()._geom_final(geom, geom["dest"])
+                return (float(o[0] + c[0]), float(o[1] + c[1]), float(zx), float(zy), float(geom["angle"] + geom["rot"]),
+                    float(mw / zx), float(mh / zy), 0.5, 0.5, 0.0, geom["mq"])
+            elif self.free_ok():
                 geom, o = self._geom()
                 if geom is None or not geom.get("free"):
-                    return [ ]
-                return [ (o[0] + p[0], o[1] + p[1], "#3bd6ff") for p in self.ss().geom_text_corners(geom) ]
-            if self.target != "media" or not self.media_ok()[0]:
-                return [ ]
-            geom, o = self._geom()
-            if geom is None:
-                return [ ]
+                    return None
+            else:
+                return None
+            zx, zy = geom["zoom"]
+            return (float(o[0] + geom["W"] / 2.0), float(o[1] + geom["H"] / 2.0), float(zx), float(zy), float(geom["angle"]),
+                geom["W"], geom["H"], 0.5, 0.5, 0.0, geom["tq"])
+
+        def corner_dots(self):
+            """손잡이 점 [(화면 x, y, 색)]. 변 가운데 노란 점 = 크기, 모서리 점 = 네 점 변형 (그림은 분홍, 글·이름은 하늘색)."""
+            rv = [ ]
+            f = self._frame()
+            if f is not None:
+                rv += [ (x, y, HANDLE_SIZE_COLOR) for x, y, _i in frame_edges(f) ]
             ss = self.ss()
-            rv = [ (o[0] + p[0], o[1] + p[1], "#ff3b8d") for p in ss.geom_media_corners(geom) ]
+            if self.target == "name":
+                geom, o = self._name_geom()
+                if geom is not None:
+                    rv += [ (o[0] + p[0], o[1] + p[1], "#3bd6ff") for p in ss.geom_text_corners(geom) ]
+                return rv
+            if self.free_ok():
+                ## 글 상자 없는 글: 하늘색 글 모서리 (FEATURE 39). 편집하는 동안은 _props가 빈 변형이라도 깔아 두어 자리가 있음
+                geom, o = self._geom()
+                if geom is None or not geom.get("free"):
+                    return rv
+                return rv + [ (o[0] + p[0], o[1] + p[1], "#3bd6ff") for p in ss.geom_text_corners(geom) ]
+            if self.target != "media" or not self.media_ok()[0]:
+                return rv
+            geom, o = self._geom()
+            if geom is None or geom.get("free"):
+                return rv
+            rv += [ (o[0] + p[0], o[1] + p[1], "#ff3b8d") for p in ss.geom_media_corners(geom) ]
             rv += [ (o[0] + p[0], o[1] + p[1], "#3bd6ff") for p in ss.geom_text_corners(geom) ]
             return rv
 
-        ## ── 회전 손잡이: 글 상자 없는 글 위의 분홍 네모를 끌면 글 가운데를 축으로 돌아감 (타이틀 탭과 같은 꼴) ──
+        ## ── 회전 손잡이 (공통 손잡이, editor.rpy frame_*): 고른 것 위로 튀어나온 분홍 네모를 끌면 가운데를 축으로 돎 ──
 
-        ROT_RADIUS = 60
-        ROT_GRAB = 14
+        ROT_GRAB = HANDLE_ROT_GRAB
 
         def rot_center(self):
-            """글이 도는 가운데 (화면 x, y)와 그려진 글 높이. 없으면 None."""
-            if not self.free_ok():
-                return None
-            geom, o = self._geom()
-            if geom is None or not geom.get("free"):
-                return None
-            return (o[0] + geom["W"] / 2.0, o[1] + geom["H"] / 2.0, geom["H"] * geom["zoom"])
-
-        def rot_radius(self, c=None):
-            c = c or self.rot_center()
-            return c[2] / 2.0 + px(self.ROT_RADIUS * 0.6)
+            """회전 축 (화면 x, y). 없으면 None."""
+            f = self._frame()
+            return (f[0], f[1]) if f is not None else None
 
         def rot_handle(self):
-            """회전 손잡이 자리 (x, y). 글 가운데에서 회전 방향으로 위쪽. 없으면 None."""
-            c = self.rot_center()
-            if c is None:
-                return None
-            rr = self.rot_radius(c)
-            r = math.radians(self.text_angle())
-            return (c[0] + rr * math.sin(r), c[1] - rr * math.cos(r))
+            """회전 손잡이 자리 (x, y). 없으면 None."""
+            f = self._frame()
+            return frame_rot_handle(f) if f is not None else None
 
         def _rot_move(self):
-            c = self.rot_center()
-            if c is None:
+            f = self._frame()
+            if f is None:
                 return
-            mx, my = game_mouse()
-            if abs(mx - c[0]) + abs(my - c[1]) < 4:
+            deg = frame_rot_angle(f, game_mouse())
+            if deg is None:
                 return
-            deg = math.degrees(math.atan2(mx - c[0], -(my - c[1])))
-            try:
-                import pygame_sdl2 as pygame
-                snap = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
-            except Exception:
-                snap = False
-            self.set_text_angle(round(deg / 15.0) * 15.0 if snap else deg)
+            if self.target == "name":
+                self.set_name_angle(deg)
+            elif self.target == "media":
+                geom, _o = self._geom()
+                self.set_media_angle(deg - (geom["rot"] if geom is not None else 0.0))
+            else:
+                self.set_text_angle(deg)
+
+        def _edge_move(self, token):
+            """변 가운데 점 끌기: 그 방향 배율. 반대쪽 변이 제자리에 있도록 자리도 같이 (Ctrl 비율 유지, Shift 5%씩)"""
+            _e, target, side, f0, m0, start, rot = token
+            snap, keep = mods_now()
+            cx, cy, zx, zy = frame_edge_resize(f0, side, m0, game_mouse(), keep=keep, snap=snap)
+            dx, dy = cx - f0[0], cy - f0[1]
+            if target == "media":
+                self._set_zxy("media_zoom", zx, zy)
+                ## 옮김 값은 상자 기울기 전 방향
+                r = math.radians(-rot)
+                c, s = math.cos(r), math.sin(r)
+                self.set_media_offset(start[0] + dx * c - dy * s, start[1] + dx * s + dy * c)
+                return
+            self._set_zxy("name_zoom" if target == "name" else "text_zoom", zx, zy)
+            keys = (self.KEYS["name"] if target == "name" else self.KEYS["what"])
+            self._set(**{ keys["x"] : int(round(start[0] + dx)), keys["y"] : int(round(start[1] + dy)) })
 
         def _set_quad_corner(self, k, i, qx, qy):
             q = list(self._quad(k) or [ 0.0 ] * 8)
@@ -794,21 +931,35 @@ init -8 python in ui_editor:
         def _drag_begin(self, x, y):
             if not self._check_target():
                 return None
+            ## 집는 차례: 회전 손잡이 → 변 가운데 점 → 모서리 점 → 고른 것 옮기기
+            f = self._frame()
+            if f is not None:
+                h = frame_rot_handle(f)
+                if abs(x - h[0]) <= px(self.ROT_GRAB) and abs(y - h[1]) <= px(self.ROT_GRAB):
+                    return ("rot",)
+                side = frame_edge_at(f, x, y)
+                if side is not None:
+                    if self.target == "media":
+                        geom, _o = self._geom()
+                        return ("edge", "media", side, f, (x, y), self.media_offset(), geom["rot"] if geom is not None else 0.0)
+                    return ("edge", self.target, side, f, (x, y), self._start(), 0.0)
             if self.target == "media":
                 ## 모서리 점 위면 그 모서리만 (네 점 변형, 4.18)
                 geom, o = self._geom()
-                if geom is not None:
+                if geom is not None and not geom.get("free"):
                     ss = self.ss()
                     for k, pts in (("media_text_quad", ss.geom_text_corners(geom)), ("media_quad", ss.geom_media_corners(geom))):
                         for i, p in enumerate(pts):
                             if abs(o[0] + p[0] - x) <= px(10) and abs(o[1] + p[1] - y) <= px(10):
                                 return ("corner", k, i, p)
                 return ("media",) + self.media_offset()
-            if self.free_ok():
-                ## 글 상자 없는 글: 회전 손잡이 위면 돌리기
-                h = self.rot_handle()
-                if h is not None and abs(x - h[0]) <= px(self.ROT_GRAB) and abs(y - h[1]) <= px(self.ROT_GRAB):
-                    return ("rot",)
+            if self.target == "name":
+                geom, o = self._name_geom()
+                if geom is not None:
+                    for i, p in enumerate(self.ss().geom_text_corners(geom)):
+                        if abs(o[0] + p[0] - x) <= px(10) and abs(o[1] + p[1] - y) <= px(10):
+                            return ("corner", "name_quad", i, p)
+            elif self.free_ok():
                 ## 하늘색 모서리 점 위면 그 모서리만 (text_quad, FEATURE 39)
                 geom, o = self._geom()
                 if geom is not None and geom.get("free"):
@@ -821,14 +972,17 @@ init -8 python in ui_editor:
             if token[0] == "rot":
                 self._rot_move()
                 return
+            if token[0] == "edge":
+                self._edge_move(token)
+                return
             if token[0] == "corner":
                 _c, k, i, p = token
-                geom, o = self._geom()
+                geom, o = self._name_geom() if k == "name_quad" else self._geom()
                 if geom is None:
                     return
                 ss = self.ss()
                 P = (p[0] + dx, p[1] + dy)
-                qx, qy = ss.geom_text_q(geom, P, i) if k in ("media_text_quad", "text_quad") else ss.geom_media_q(geom, P, i)
+                qx, qy = ss.geom_text_q(geom, P, i) if k in ("media_text_quad", "text_quad", "name_quad") else ss.geom_media_q(geom, P, i)
                 self._set_quad_corner(k, i, qx, qy)
                 return
             if token[0] == "media":
@@ -854,16 +1008,22 @@ init -8 python in ui_editor:
                 if what == "rotate":
                     self.set_media_angle(self.media_angle() + amount)
                 elif what == "zoom":
-                    self.set_media_zoom(self.media_zoom() + amount)
+                    self._scale_zxy("media_zoom", amount)
                 elif what == "size":
-                    self.set_media_zoom(self.media_zoom() + amount * 0.01)
+                    self._scale_zxy("media_zoom", amount * 0.01)
                 return
             if what in ("rotate", "zoom"):
-                ## 글 상자 없는 글: Q/E 회전, A/D 크기 배율 (FEATURE 39). 휠·S/W는 아래 글자 크기
+                ## Q/E 회전, A/D 배율. 휠·S/W는 아래 글자 크기
                 if not self._check_target():
                     return
                 if self.target == "name":
-                    msg("이름은 옮기기만 됩니다. 배율과 회전은 [[고칠 것: 대사]에서.")
+                    if self.name_linked():
+                        msg("글을 그림에 묶은 줄이라 이름은 그림과 같이 움직입니다. 묶음을 풀면 이름 배율·회전을 따로 고칩니다.")
+                        return
+                    if what == "rotate":
+                        self.set_name_angle(self.name_angle() + amount)
+                    else:
+                        self._scale_zxy("name_zoom", amount)
                     return
                 if self.box_kind() is not None:
                     msg("글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (말풍선·둥근 테두리는 상자 기울기, 그림/영상 상자는 [[고칠 것: 그림]).")
@@ -871,7 +1031,7 @@ init -8 python in ui_editor:
                 if what == "rotate":
                     self.set_text_angle(self.text_angle() + amount)
                 else:
-                    self.set_text_zoom(self.text_zoom() + amount)
+                    self._scale_zxy("text_zoom", amount)
                 return
             if what != "size" or not self._check_target():
                 return
@@ -1207,7 +1367,7 @@ init -8 python in ui_editor:
         UNDO_MAX = 100
         UNDO_GAP = 0.6
         ## 이 값만 바뀌었으면 화면만 다시 그림 (그 밖은 그 줄을 다시 보여 줌)
-        UNDO_LIGHT = ("x", "y", "name_x", "name_y", "size", "font", "color", "name_size", "name_font", "name_color") + MEDIA_KEYS + TEXT_KEYS
+        UNDO_LIGHT = ("x", "y", "name_x", "name_y", "size", "font", "color", "name_size", "name_font", "name_color") + MEDIA_KEYS + TEXT_KEYS + NAME_KEYS
 
         def _undo_push(self, key):
             import time
@@ -1377,18 +1537,21 @@ init -8 python in ui_editor:
             where = ", 화면 기준 {:.0f}, {:.0f}".format(org[0] + x, org[1] + y) if org is not None else ""
             if self.target == "media":
                 ox, oy = self.media_offset()
-                rv.append("그림 옮김 x {:+d}   y {:+d}   (글 가운데 기준)   크기 {:g}배   회전 {:g}도   {}".format(ox, oy, self.media_zoom(), self.media_angle(),
+                rv.append("그림 옮김 x {:+d}   y {:+d}   (글 가운데 기준)   크기 {}배   회전 {:g}도   {}".format(ox, oy, self.zoom_label("media_zoom"), self.media_angle(),
                     "글 묶음" if self.media_link() is not None else "글 따로"))
             else:
                 what = "이름 상자" if self.target == "name" else "대사"
                 rv.append("{} x {:.0f}   y {:.0f}   (대사 창 기준{})   크기 {}".format(
                     what, x, y, where, self.cur(self.k("size")) or "-"))
                 if self.free_ok():
-                    rv[-1] += "   배율 {:g}   회전 {:g}도{}".format(self.text_zoom(), self.text_angle(),
+                    rv[-1] += "   배율 {}   회전 {:g}도{}".format(self.zoom_label("text_zoom"), self.text_angle(),
                         "   네 점 변형" if self._quad("text_quad") is not None else "")
+                elif self.target == "name" and not self.name_linked():
+                    rv[-1] += "   배율 {}   회전 {:g}도{}".format(self.zoom_label("name_zoom"), self.name_angle(),
+                        "   네 점 변형" if self._quad("name_quad") is not None else "")
 
             if self.pk():
-                rv.append("pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글꼴·색, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.")
+                rv.append("pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 이름의 배율·회전·네 점 변형, 그림/영상 상자의 자리, 크기, 회전을 고치고, 글꼴·색, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.")
             else:
                 rv.append("속도 {}   효과 {}   상자 {}".format(self.speed_label(), self.effect_label(),
                     dict(self.BOXES).get(self.box_kind(), "없음")))
@@ -1418,11 +1581,13 @@ init -8 python in ui_editor:
         def shape_keys_line(self):
             """패널(축약형·대형)에 늘 보이는 크기·배율 단축키 한 줄. 고칠 것(대사/이름/그림)에 맞춤."""
             if self.target == "media":
-                return "휠/A/D 그림 크기 조절 · Q/E 회전 · 모서리 점 끌기 네 점 변형"
+                return "휠/A/D 그림 크기 조절 · 노란 점 끌기 가로·세로 크기 (Ctrl 비율 유지) · Q/E·분홍 손잡이 회전 · 모서리 점 끌기 네 점 변형"
             if self.target == "name":
-                return "휠/S/W 이름 글자 크기 조절"
+                if self.name_linked():
+                    return "휠/S/W 이름 글자 크기 조절 (글을 그림에 묶은 줄이라 이름 배율·회전은 그림을 따름)"
+                return "휠/S/W 이름 글자 크기 조절 · A/D 배율 · 노란 점 끌기 가로·세로 크기 (Ctrl 비율 유지) · Q/E·분홍 손잡이 회전 · 하늘색 점 네 점 변형"
             if self.free_ok():
-                return "휠/S/W 글자 크기 조절 · A/D 배율 조절 · Q/E 회전 · 분홍 손잡이 끌기 회전 · 하늘색 점 네 점 변형"
+                return "휠/S/W 글자 크기 조절 · A/D 배율 조절 · 노란 점 끌기 가로·세로 크기 (Ctrl 비율 유지) · Q/E·분홍 손잡이 회전 · 하늘색 점 네 점 변형"
             return "휠/S/W 글자 크기 조절 · A/D 배율 조절과 Q/E 회전은 글 상자 없는 대사에서"
 
         place_screen = "ui_editor_say_place"
@@ -1436,16 +1601,16 @@ init -8 python in ui_editor:
         def help_lines(self):
             if self.pk():
                 return [
-                    "마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 대사: 휠·S/W 글자 크기, A/D 배율, Q/E 회전, 분홍 손잡이를 끌면 회전 (Shift: 15도), 하늘색 모서리 점을 끌면 네 점 변형 | 그림: 휠·A/D 크기",
+                    "마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 노란 변 점을 끌면 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 모서리 점을 끌면 네 점 변형 | 휠·S/W 글자 크기, A/D 배율, Q/E 회전 (그림은 휠·A/D 크기)",
                     "Tab 대사/이름/그림 바꾸기 | 방향키 이동 (Shift: 10배) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기 | Backspace 이 대사 되돌리기",
                     ]
             if self.target == "media":
                 return [
-                    "마우스: 드래그하면 그림이 움직임 (Shift: 한 방향) | 모서리 점: 분홍 그림, 하늘색 글을 끌면 네 점 변형 | 휠 크기 (Shift: 크게)",
+                    "마우스: 드래그하면 그림이 움직임 (Shift: 한 방향) | 노란 변 점: 그 방향 크기 (Ctrl: 비율 유지) | 분홍 손잡이: 회전 | 모서리 점: 분홍 그림, 하늘색 글을 끌면 네 점 변형 | 휠 크기 (Shift: 크게)",
                     "Tab 대사/이름/그림 바꾸기 | 방향키 이동 | A/D 크기 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기",
                     ]
             return [
-                "마우스: 드래그하면 고르는 것(대사/이름)이 움직임 (Shift: 한 방향) | 휠 글자 크기 | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형",
+                "마우스: 드래그하면 고르는 것(대사/이름)이 움직임 (Shift: 한 방향) | 휠 글자 크기 | 노란 변 점을 끌면 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 네 점 변형",
                 "Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | A/D 배율 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기 | Backspace 이 대사 되돌리기",
                 ]
 
@@ -1470,9 +1635,10 @@ init -8 python in ui_editor:
     register(SayTab())
 
     def is_corner_token(token):
-        """끌기 토큰이 모서리 점·변 점·회전 손잡이 끌기인지 (대사 탭 ("corner", …)·("rot",), 이미지·타이틀 ("edge", …), 선택지 탭 (번호, ("corner", …)))."""
+        """끌기 토큰이 모서리 점·변 점·회전 손잡이 끌기인지 (대사 탭 ("corner", …)·("rot",)·("edge", …), 이미지·타이틀 ("edge", …),
+        선택지 탭 (번호, ("corner" / "rot" / "edge" / "medge" / "mrot", …)))."""
         try:
-            return token[0] in ("corner", "rot", "edge") or token[1][0] == "corner"
+            return token[0] in ("corner", "rot", "edge") or token[1][0] in ("corner", "rot", "edge", "medge", "mrot")
         except Exception:
             return False
 
@@ -1512,7 +1678,7 @@ init -8 python in ui_editor:
             def square(x, y, size, col):
                 r = store.renpy.render(store.Solid(col), size, size, st, at)
                 rv.blit(r, (x - size / 2.0, y - size / 2.0))
-            ## 회전 손잡이 (글 가운데 → 분홍 네모, 타이틀 탭과 같은 꼴). 모서리 점보다 밑에
+            ## 회전 손잡이 (축 → 분홍 네모, 공통 손잡이). 모서리 점보다 밑에
             h = tab.rot_handle() if hasattr(tab, "rot_handle") else None
             if h is not None:
                 c = tab.rot_center()
@@ -1565,6 +1731,12 @@ screen ui_editor_say_panel(tab):
             text "글 모양:" style "ui_editor_text" yalign 0.5
             textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()
             textbutton "글 처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_text) sensitive tab.text_shaped()
+    if tab.target == "name" and tab.name_ok()[0] and not tab.name_linked():
+        hbox:
+            spacing 4
+            text "이름 모양:" style "ui_editor_text" yalign 0.5
+            textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()
+            textbutton "이름 처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_name) sensitive tab.name_shaped()
     if tab.line() is not None:
         text tab.shape_keys_line() style "ui_editor_text" size ui_editor.T(12) color "#7fe3ff" xmaximum ui_editor.W(632)
 
@@ -1614,6 +1786,11 @@ screen ui_editor_say_panel(tab):
 
 ## 짧은 판 패널(앱이 붙어 있을 때 게임 창)의 글 모양 단추: 되돌리기와 처음으로
 screen ui_editor_say_place(tab):
+    if tab.target == "name" and tab.name_ok()[0] and not tab.name_linked():
+        hbox:
+            spacing 4
+            textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()
+            textbutton "이름 처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_name) sensitive tab.name_shaped()
     if tab.free_ok():
         hbox:
             spacing 4

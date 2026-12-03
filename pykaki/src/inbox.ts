@@ -1,23 +1,36 @@
 // showpy가 남긴 그림/영상/소리 줄을 대본에 받아 적는다. 문서: 저장소 맨 위 docs/LINK.md
 //.rpy를 되읽지 않는다. showpy_inbox.json에 적힌 줄만 받는다. 대사 글자와 선택지는 받지 않고, 대사는 위치(그림/영상 상자의 자리·크기·회전 포함)만, 선택지는 뒤 그림의 자리·크기·회전만 받는다.
-import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle } from './types';
+import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle, Zoom } from './types';
 import { DEFAULT_FADEOUT, FLASH_CODE, WAIT_TYPES } from './stage';
 import { applyScreenOp } from './screens';
 
-const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'size', 'name_size', 'media_x', 'media_y', 'media_zoom', 'media_angle', 'text_zoom', 'text_angle'] as const;
-const CHOICE_MEDIA_KEYS = ['x', 'y', 'zoom', 'angle'] as const;
+const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'size', 'name_size', 'media_x', 'media_y', 'media_angle', 'text_angle', 'name_angle'] as const;
+// 배율 (FEATURE 43): 숫자 하나나 [가로, 세로]. null이면 지움
+const SAY_ZOOM_KEYS = ['media_zoom', 'text_zoom', 'name_zoom'] as const;
+const CHOICE_MEDIA_KEYS = ['x', 'y', 'angle'] as const;
 // 글 상자 묶기·네 점 변형 (FEATURE 28): 숫자 목록. null이면 지움
-const SAY_LIST_KEYS = ['media_link', 'media_quad', 'media_text_quad', 'text_quad'] as const; // text_quad: 글 상자 없는 글 (FEATURE 39)
+const SAY_LIST_KEYS = ['media_link', 'media_quad', 'media_text_quad', 'text_quad', 'name_quad'] as const; // text_quad: 글 상자 없는 글 (FEATURE 39), name_quad: 이름 칸 (FEATURE 43)
 const CHOICE_LIST_KEYS = ['link', 'quad', 'text_quad'] as const;
-const numList = (v: unknown, n: number) => (Array.isArray(v) && v.length === n && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? (v as number[]) : null);
+const numList = (v: unknown, n: number | number[]) =>
+  Array.isArray(v) && (Array.isArray(n) ? n.includes(v.length) : v.length === n) && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? (v as number[]) : null;
+// 묶기는 숫자 4개, 배율이 가로·세로 따로면 5개 (FEATURE 43)
+const LINK_LEN = [4, 5];
+// 배율 값 → 대본 값. 1이면 지움(undefined)
+const zoomIn = (v: unknown): Zoom | undefined => {
+  if (typeof v === 'number' && Number.isFinite(v) && v > 0) return v === 1 ? undefined : v;
+  const l = numList(v, 2);
+  if (!l || l[0] <= 0 || l[1] <= 0) return undefined;
+  if (Math.abs(l[0] - l[1]) < 1e-3) return l[0] === 1 ? undefined : l[0];
+  return l;
+};
 
 export interface InboxOp {
   id: string; // 새 줄 id (insert), 또는 이 기록 자체의 id
   op: 'insert' | 'replace' | 'remove' | 'say_pos' | 'say_fx' | 'choice_media' | 'screen' | 'screen_item' | 'screen_item_add' | 'screen_item_del';
   code?: string; // 렌파이 명령 한 줄 (insert, replace)
-  pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null>>; // say_pos: 대사 위치·글자 크기, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형. null이면 지움
+  pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_ZOOM_KEYS)[number], number | number[] | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null>>; // say_pos: 대사 위치·글자 크기, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형, 글·이름 칸 모양. null이면 지움
   choice?: string; // choice_media: 선택지 id (# @c:)
-  media?: Partial<Record<(typeof CHOICE_MEDIA_KEYS)[number], number | null> & Record<(typeof CHOICE_LIST_KEYS)[number], number[] | null>>; // choice_media: 뒤 그림 자리·크기·회전·묶기·네 점 변형. null이면 지움
+  media?: Partial<Record<(typeof CHOICE_MEDIA_KEYS)[number], number | null> & { zoom: number | number[] | null } & Record<(typeof CHOICE_LIST_KEYS)[number], number[] | null>>; // choice_media: 뒤 그림 자리·크기(숫자나 [가로, 세로])·회전·묶기·네 점 변형. null이면 지움
   box?: string; // 그 줄이 있던 상자. 기준 줄이 사라졌을 때 쓴다
   before?: string; // 이 줄 앞에
   after?: string; // 이 줄 뒤에
@@ -36,9 +49,15 @@ function applySayPos(l: Line, pos: NonNullable<InboxOp['pos']>) {
     if (typeof v === 'number') say[k] = v;
     else if (v === null) delete say[k];
   }
+  for (const k of SAY_ZOOM_KEYS) {
+    if (!(k in pos)) continue;
+    const z = zoomIn(pos[k]);
+    if (z === undefined) delete say[k];
+    else say[k] = z;
+  }
   for (const k of SAY_LIST_KEYS) {
     if (!(k in pos)) continue;
-    const v = numList(pos[k], k === 'media_link' ? 4 : 8);
+    const v = numList(pos[k], k === 'media_link' ? LINK_LEN : 8);
     if (v) say[k] = v;
     else delete say[k];
   }
@@ -200,12 +219,17 @@ export function applyInbox(p: Project, ops: InboxOp[]): { applied: number; moved
       const m: ChoiceMedia = { ...c.media };
       for (const k of CHOICE_MEDIA_KEYS) {
         const v = op.media[k];
-        if (typeof v === 'number' && !(k === 'zoom' && v === 1) && !(k !== 'zoom' && v === 0)) m[k] = v;
+        if (typeof v === 'number' && v !== 0) m[k] = v;
         else if (v !== undefined) delete m[k];
+      }
+      if ('zoom' in op.media) {
+        const z = zoomIn(op.media.zoom);
+        if (z === undefined) delete m.zoom;
+        else m.zoom = z;
       }
       for (const k of CHOICE_LIST_KEYS) {
         if (!(k in op.media)) continue;
-        const v = numList(op.media[k], k === 'link' ? 4 : 8);
+        const v = numList(op.media[k], k === 'link' ? LINK_LEN : 8);
         if (v) m[k] = v;
         else delete m[k];
       }

@@ -6,7 +6,8 @@ import { desktop } from './desktop';
 import { shaderEffect } from './fx/textShaders';
 import { TransPicker } from './TransPicker';
 import { scanFolder } from './gameFolder';
-import { effectKnobs, knobNum, knobText, formatImageFx, hasQuad, isMovieFile, parseImageFx, type EffectKnob } from './stage';
+import { effectKnobs, knobNum, knobText, formatImageFx, hasQuad, isMovieFile, linkFrom, parseImageFx, zoomIsOne, zoomLabel, type EffectKnob } from './stage';
+import type { Zoom } from './types';
 import { useStore } from './store';
 
 export async function pickMediaFile(): Promise<string | null> {
@@ -27,11 +28,11 @@ export async function pickMediaFile(): Promise<string | null> {
 }
 
 // pygaki editor에서 정한 그림의 자리·크기·회전. 보여 주고 지우기만 한다
-export function MediaPlace({ m, onClear }: { m: { x?: number; y?: number; zoom?: number; angle?: number }; onClear: () => void }) {
+export function MediaPlace({ m, onClear }: { m: { x?: number; y?: number; zoom?: Zoom; angle?: number }; onClear: () => void }) {
   // 화면 글 사전이 글 조각마다 바꾸므로 조각을 따로 둔다
   const parts: string[] = [];
   if (m.x || m.y) parts.push(`옮김 ${m.x ?? 0}, ${m.y ?? 0}`);
-  if (m.zoom && m.zoom !== 1) parts.push(`${m.zoom}배`);
+  if (!zoomIsOne(m.zoom)) parts.push(zoomLabel(m.zoom));
   if (m.angle) parts.push(`${m.angle}도`);
   if (!parts.length)
     return <span className="sf-pos sf-hint" title="게임 안 pygaki editor(F9)에서 그림을 끌어 옮기고, 휠로 키우고, Q/E로 돌려요. 저장하면 여기로 받아 적어요">자리·크기는 게임에서</span>;
@@ -45,9 +46,9 @@ export function MediaPlace({ m, onClear }: { m: { x?: number; y?: number; zoom?:
 }
 
 // 글 상자 없는 글의 크기·회전·네 점 변형 (FEATURE 39): 게임 안 pygaki editor에서 정해서 받아 적은 값을 보여 주고 지우기만
-export function TextShape({ s, onClear }: { s: { text_zoom?: number; text_angle?: number; text_quad?: number[] }; onClear: () => void }) {
+export function TextShape({ s, onClear }: { s: { text_zoom?: Zoom; text_angle?: number; text_quad?: number[] }; onClear: () => void }) {
   const parts: string[] = [];
-  if (s.text_zoom !== undefined && s.text_zoom !== 1) parts.push(`${s.text_zoom}배`);
+  if (!zoomIsOne(s.text_zoom)) parts.push(zoomLabel(s.text_zoom));
   if (s.text_angle) parts.push(`${s.text_angle}도`);
   if (s.text_quad && s.text_quad.some((n) => Math.abs(n) > 1e-4)) parts.push('네 점 변형');
   if (!parts.length)
@@ -57,6 +58,22 @@ export function TextShape({ s, onClear }: { s: { text_zoom?: number; text_angle?
       <span>글</span>
       {parts.map((t) => <span key={t}>{t}</span>)}
       <button title="글 배율·회전·네 점 변형 지우기" onClick={onClear}>✕</button>
+    </span>
+  );
+}
+
+// 이름 칸의 크기·회전·네 점 변형 (FEATURE 43): 게임 안 pygaki editor에서 정해서 받아 적은 값을 보여 주고 지우기만. 값이 없으면 안 보임
+export function NameShape({ s, onClear }: { s: { name_zoom?: Zoom; name_angle?: number; name_quad?: number[] }; onClear: () => void }) {
+  const parts: string[] = [];
+  if (!zoomIsOne(s.name_zoom)) parts.push(zoomLabel(s.name_zoom));
+  if (s.name_angle) parts.push(`${s.name_angle}도`);
+  if (s.name_quad && s.name_quad.some((n) => Math.abs(n) > 1e-4)) parts.push('네 점 변형');
+  if (!parts.length) return null;
+  return (
+    <span className="sf-pos" title="게임 안 pygaki editor의 [이름]에서 정한 이름 칸 배율·회전·네 점 변형이에요. 이름 칸 가운데 기준이에요">
+      <span>이름</span>
+      {parts.map((t) => <span key={t}>{t}</span>)}
+      <button title="이름 배율·회전·네 점 변형 지우기" onClick={onClear}>✕</button>
     </span>
   );
 }
@@ -83,7 +100,7 @@ export function MediaField({ value, onChange, placeholder, title }: { value?: st
 // 🔗 단추로 글을 그림에 묶고(묶을 때의 그림 크기·회전·옮김을 적어 둠), 네 점 변형은 pygaki editor에서 정해 받아 적은 것을 보여 주고 지우기만,
 // 그림 효과는 나타나는 방식과 같은 고르기 창(렌파이 기본 전환은 빼고)과 [세부 값] 막대
 export interface MediaGroup { link?: number[]; quad?: number[]; text_quad?: number[]; fx?: string }
-export function MediaGroupFields({ g, place, onChange, old }: { g: MediaGroup; place: { x?: number; y?: number; zoom?: number; angle?: number }; onChange: (fn: (g: MediaGroup) => void, key?: string) => void; old?: boolean }) {
+export function MediaGroupFields({ g, place, onChange, old }: { g: MediaGroup; place: { x?: number; y?: number; zoom?: Zoom; angle?: number }; onChange: (fn: (g: MediaGroup) => void, key?: string) => void; old?: boolean }) {
   const [open, setOpen] = useState(false);
   const linked = !!g.link;
   const warped = hasQuad(g.quad) || hasQuad(g.text_quad);
@@ -116,7 +133,7 @@ export function MediaGroupFields({ g, place, onChange, old }: { g: MediaGroup; p
             : '글을 그림에 묶어요. 지금 그림 값을 기준으로, 그 뒤로 바꾼 크기, 회전, 옮김, 네 점 변형, 그림 효과를 글도 같이 받아요'}
           onClick={() => onChange((m) => {
             if (m.link) delete m.link;
-            else m.link = [place.zoom ?? 1, place.angle ?? 0, place.x ?? 0, place.y ?? 0];
+            else m.link = linkFrom(place.zoom, place.angle ?? 0, place.x ?? 0, place.y ?? 0);
           })}
         >
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden><path d="M6.6 9.4a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.4 6.6a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>

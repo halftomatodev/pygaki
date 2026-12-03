@@ -12,7 +12,7 @@ import { TransPicker } from './TransPicker';
 import { ImagePicker } from './ImagePicker';
 import { FxPicker } from './FxPicker';
 import { TagBar, useTagTarget } from './TagBar';
-import { MediaField, MediaGroupFields, MediaPlace, TextShape } from './MediaField';
+import { MediaField, MediaGroupFields, MediaPlace, NameShape, TextShape } from './MediaField';
 import { uid } from './util';
 import { freeFlagName } from './flagRecipes';
 import { canInput, flagUi, uiMax, uiMin } from './flagUi';
@@ -296,6 +296,12 @@ export function BoxFields({ l, set }: { l: Line; set: SetLine }) {
             else delete x.say;
           })} />
         )}
+        <NameShape s={s} onClear={() => set((x) => {
+          const say: SayStyle = { ...(x.say ?? {}) };
+          for (const k of ['name_zoom', 'name_angle', 'name_quad'] as const) delete say[k];
+          if (Object.keys(say).length) x.say = say;
+          else delete x.say;
+        })} />
       </div>
       {s.box === 'media' && (
         <div className="sf-row media-row">

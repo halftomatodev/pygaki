@@ -71,6 +71,7 @@ init -10 python in say_style:
             self.editing = False
             self.line_edits = { }       # (파일, 줄) -> {짧은 이름: 값}  원고에 아직 안 쓴 값
             self.saved = { }            # (파일, 줄) -> {짧은 이름: 값}  원고에 썼지만 다시 불러오기 전인 값
+            self.name_shape = None      # 지금 대사 이름 칸의 (배율 (가로, 세로), 회전, 네 점 변형). text_box.rpy가 이름 칸을 그릴 때 씀
 
     state = _State()
 
@@ -208,6 +209,10 @@ init -10 python in say_style:
                         kwargs[k] = v
                 info.injected = True
 
+        ## 이름 칸 크기·회전·네 점 변형(name_zoom, name_angle, name_quad)도 렌파이 속성이 아니라서 꺼냅니다 (text_box.rpy name_wrap)
+        name_args = { k : kwargs.pop(k) for k in NAME_SHAPE_KEYS if k in kwargs }
+        state.name_shape = name_shape(name_args, keep=state.editing) if is_on() else None
+
         ## 글 상자 값(box, tail, bubble_..., pill_...)은 렌파이 속성이 아니라서 먼저 꺼냅니다 (text_box.rpy)
         box_args, kwargs = split_box_args(kwargs)
 
@@ -270,6 +275,23 @@ init -10 python in say_style:
             return _previous(orig_who, *args, **kwargs)
 
         return args, kwargs
+
+    ## 이름 칸의 크기(가로, 세로 따로도), 회전, 네 점 변형 (pygaki 2단계, 대본 편집기 FEATURE 43)
+    ##     e "안녕." (name_zoom=(1.4, 1.0), name_angle=-8, name_quad=(0.1, 0, 0, 0, 0, 0, 0, 0))
+    ## 이름 칸(배경 그림째) 가운데가 축. 네 점 변형 → 배율 → 회전 차례. 자리와 대사창 배치는 그대로
+    NAME_SHAPE_KEYS = ("name_zoom", "name_angle", "name_quad")
+
+    def name_shape(args, keep=False):
+        """괄호 값 → (배율 (가로, 세로), 회전, 네 점 변형). 바뀌는 게 없으면 None (keep이면 그래도 돌려줌: 편집 중 자리 받기)."""
+        z = zoom_xy(args.get("name_zoom"), "name_zoom")
+        try:
+            a = float(args.get("name_angle") or 0.0)
+        except Exception:
+            raise Exception("[say_style] name_angle은 숫자입니다: {!r}".format(args.get("name_angle")))
+        q = quad_corners(args.get("name_quad"))
+        if not keep and zoom_is_one(z) and abs(a) < 0.01 and q is None:
+            return None
+        return (z, a, q)
 
     def apply_layout():
         """편집기가 저장한 캐릭터 기본값(say_style_layout.rpy)을 캐릭터에 적용."""

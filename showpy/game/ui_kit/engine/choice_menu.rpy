@@ -42,8 +42,8 @@ init -10 python in cmenu:
     ## 엔진이 직접 처리하는 값. 나머지는 글자 스타일 속성으로 넘깁니다.
     RESERVED = {
         "x", "y", "xalign", "yalign", "anchor",
-        "rotate", "skew", "zoom", "alpha",
-        "hover_rotate", "hover_skew", "hover_zoom", "hover_alpha", "hover_offset",
+        "rotate", "skew", "zoom", "alpha", "xzoom", "yzoom",
+        "hover_rotate", "hover_skew", "hover_zoom", "hover_alpha", "hover_offset", "hover_xzoom", "hover_yzoom",
         "width", "text_xalign", "delay", "appear",
         "hover_movie", "hover_movie_size", "hover_movie_side_mask", "hover_movie_zoom",
         "hover_movie_offset", "hover_movie_loop",
@@ -65,8 +65,8 @@ init -10 python in cmenu:
     REMOVE = "__ui_kit_remove__"
 
     ## 편집기가 다루는 값 (저장·복사할 때 이 순서로 적습니다).
-    EDIT_KEYS = ("x", "y", "rotate", "skew", "zoom", "size", "font", "color",
-                 "hover_offset", "hover_rotate", "hover_skew", "hover_zoom", "hover_size",
+    EDIT_KEYS = ("x", "y", "rotate", "skew", "zoom", "xzoom", "yzoom", "size", "font", "color",
+                 "hover_offset", "hover_rotate", "hover_skew", "hover_zoom", "hover_xzoom", "hover_yzoom", "hover_size",
                  "hover_font", "hover_color")
 
     def cfg(name):
@@ -137,7 +137,7 @@ init -10 python in cmenu:
         if not src:
             return None
         fit = d.get("media_fit", "text")
-        zoom = float(d.get("media_zoom", 1.0) or 1.0)
+        zoom = store.say_style.zoom_xy(d.get("media_zoom", 1.0) or 1.0, "media_zoom")
         ox, oy = d.get("media_offset", (0, 0))
         angle = float(d.get("media_angle", 0.0) or 0.0)
         mask = d.get("media_mask", None)  # 안 적으면 파일마다 이름으로 (mask_, 4.16)
@@ -147,7 +147,7 @@ init -10 python in cmenu:
         def make():
             m = store.say_style.media_displayable(src, mask, loop)
             if fit == "image":
-                return Fixed(Transform(m, align=(0.5, 0.5), xoffset=ox, yoffset=oy, zoom=zoom, rotate=angle or None, subpixel=True))
+                return Fixed(Transform(m, align=(0.5, 0.5), xoffset=ox, yoffset=oy, xzoom=zoom[0], yzoom=zoom[1], rotate=angle or None, subpixel=True))
             if fit != "text":
                 _err(src, "media_fit은 \"text\"나 \"image\"입니다: {!r}".format(fit))
             return _Fill(m, ox, oy, zoom, angle)
@@ -159,7 +159,7 @@ init -10 python in cmenu:
         src = d.get(key, None)
         if not src:
             return None
-        opts = dict(src=src, fit=d.get("media_fit", "text"), zoom=float(d.get("media_zoom", 1.0) or 1.0),
+        opts = dict(src=src, fit=d.get("media_fit", "text"), zoom=d.get("media_zoom", 1.0) or 1.0,
             offset=tuple(d.get("media_offset", (0, 0))), angle=float(d.get("media_angle", 0.0) or 0.0),
             mask=d.get("media_mask", None), loop=bool(d.get("media_loop", True)),
             padding=d.get("media_padding", (36, 14)),
@@ -177,7 +177,7 @@ init -10 python in cmenu:
 
     class _Fill(store.renpy.Displayable):
         """받은 자리(버튼 크기)에 맞춰 늘려 그림. 버튼 background로 씀."""
-        def __init__(self, child, ox=0, oy=0, zoom=1.0, angle=0.0, **kw):
+        def __init__(self, child, ox=0, oy=0, zoom=(1.0, 1.0), angle=0.0, **kw):
             super(_Fill, self).__init__(**kw)
             self.child = child
             self.ox, self.oy = ox, oy
@@ -185,7 +185,8 @@ init -10 python in cmenu:
 
         def render(self, width, height, st, at):
             w, h = int(width), int(height)
-            zw, zh = max(1, int(w * self.zoom)), max(1, int(h * self.zoom))
+            zx, zy = self.zoom if isinstance(self.zoom, (tuple, list)) else (self.zoom, self.zoom)
+            zw, zh = max(1, int(w * zx)), max(1, int(h * zy))
             t = store.Transform(self.child, xysize=(zw, zh))
             if abs(self.angle) >= 0.01:
                 t = store.Transform(t, rotate=self.angle, subpixel=True)
@@ -313,9 +314,15 @@ init -10 python in cmenu:
         c.h_zoom = float(d.get("hover_zoom", c.zoom))
         c.h_alpha = float(d.get("hover_alpha", c.alpha))
         c.h_dx, c.h_dy = d.get("hover_offset", (0, 0))
+        ## 가로·세로만 늘이는 배율 (zoom에 곱함, 2단계: pygaki editor 선택지 탭의 노란 변 점)
+        c.xzoom = float(d.get("xzoom", 1.0))
+        c.yzoom = float(d.get("yzoom", 1.0))
+        c.h_xzoom = float(d.get("hover_xzoom", c.xzoom))
+        c.h_yzoom = float(d.get("hover_yzoom", c.yzoom))
 
         if preview:
             c.rotate, c.skew, c.zoom, c.alpha = c.h_rotate, c.h_skew, c.h_zoom, c.h_alpha
+            c.xzoom, c.yzoom = c.h_xzoom, c.h_yzoom
 
         c.delay = d.get("delay", None)
         c.appear = d.get("appear", cfg("appear"))
@@ -481,7 +488,8 @@ init -10 python in cmenu:
     def shape_args(c):
         return (c.rotate, c.skew, c.zoom, c.alpha,
                 c.h_rotate, c.h_skew, c.h_zoom, c.h_alpha, c.h_dx, c.h_dy,
-                cfg("hover_time"), warper(cfg("hover_warper")), c.idle_dx, c.idle_dy)
+                cfg("hover_time"), warper(cfg("hover_warper")), c.idle_dx, c.idle_dy,
+                c.xzoom, c.yzoom, c.h_xzoom, c.h_yzoom)
 
 
 ## ── 애니메이션 ───────────────────────────────────────────────────────────────
@@ -511,14 +519,14 @@ transform cmenu_appear_slide(d, t, ox, oy):
     easeout t alpha 1.0 xoffset 0 yoffset 0
 
 ## 선택지 모양 + 마우스를 올렸을 때 변화
-transform cmenu_shape(r, s, z, a, hr, hs, hz, ha, hx, hy, t, w, ix=0, iy=0):
+transform cmenu_shape(r, s, z, a, hr, hs, hz, ha, hx, hy, t, w, ix=0, iy=0, xz=1.0, yz=1.0, hxz=1.0, hyz=1.0):
     matrixanchor (0.5, 0.5)
-    matrixtransform ui_kit.ShapeMatrix(r, s, z)
+    matrixtransform ui_kit.ShapeMatrixXY(r, s, z, xz, yz)
     alpha a
     on idle, insensitive, selected_idle:
-        warp w t matrixtransform ui_kit.ShapeMatrix(r, s, z) xoffset ix yoffset iy alpha a
+        warp w t matrixtransform ui_kit.ShapeMatrixXY(r, s, z, xz, yz) xoffset ix yoffset iy alpha a
     on hover, selected_hover:
-        warp w t matrixtransform ui_kit.ShapeMatrix(hr, hs, hz) xoffset hx yoffset hy alpha ha
+        warp w t matrixtransform ui_kit.ShapeMatrixXY(hr, hs, hz, hxz, hyz) xoffset hx yoffset hy alpha ha
 
 
 ## ── 스크린 ───────────────────────────────────────────────────────────────────

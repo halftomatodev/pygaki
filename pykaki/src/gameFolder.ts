@@ -71,6 +71,7 @@ interface F {
   mediaGroup: boolean | null; // 글 상자 묶기·네 점 변형·그림 효과를 아는지 (text_box.rpy의 def link_base). 모르면 null
   waitEnd: boolean | null; // "다 틀고 나서"(stage.wait_end, FEATURE 42)를 아는지 (stage.rpy의 def wait_end). 모르면 null
   textShape: boolean | null; // 글 상자 없는 글의 크기·회전·네 점 변형(text_zoom 등)을 아는지 (text_box.rpy의 def free_box). 모르면 null
+  shapeXY: boolean | null; // 가로·세로 따로인 배율과 이름 칸 모양(FEATURE 43)을 아는지 (text_box.rpy의 def name_wrap). 모르면 null
   sceneUi: boolean | null; // custom_ui.scene이 있는지. 플러그인이 없거나 폴더를 안 열었으면 null
   imageBook: ImageBook | null; // 그림 이름 검사에 쓰는 그림 목록 (FEATURE 15). 폴더를 안 열었으면 null
   fxSeq: number; // 효과 목록이 바뀔 때마다 오른다 (목록을 쓰는 화면이 다시 그리게)
@@ -94,6 +95,7 @@ export const useGameFolder = create<F>((set) => ({
   mediaBox: null,
   mediaGroup: null,
   textShape: null,
+  shapeXY: null,
   waitEnd: null,
   sceneUi: null,
   imageBook: null,
@@ -361,12 +363,13 @@ export async function scanFolder() {
   const mediaBox = tbText === null ? null : /BOX_KINDS\s*=\s*\([^)]*"media"/.test(tbText);
   const mediaGroup = tbText === null ? null : /^\s*def link_base\(/m.test(tbText);
   const textShape = tbText === null ? null : /^\s*def free_box\(/m.test(tbText);
+  const shapeXY = tbText === null ? null : /^\s*def name_wrap\(/m.test(tbText);
   const stText = engine ? await readText(engine, 'stage.rpy') : null;
   const waitEnd = stText === null ? null : /^\s*def wait_end\(/m.test(stText);
   const g = useGameFolder.getState();
   if (fxErrors.length && JSON.stringify(fxErrors) !== JSON.stringify(g.fxErrors))
     useStore.getState().say('효과 폴더에서 못 읽은 파일: ' + fxErrors.map(([f, why]) => `${f} (${why})`).join(' / '));
-  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, waitEnd, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
+  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, waitEnd, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
   setTimeout(() => oldUrls.forEach((u) => URL.revokeObjectURL(u)), 5000);
 }
 

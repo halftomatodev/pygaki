@@ -1180,10 +1180,28 @@ init -9 python in ui_editor:
         ox, oy = frame_local(f, (u - f[7]) * f[5], (v - f[8]) * f[6], zx, zy)
         return (f[0] + ox, f[1] + oy)
 
+    def frame_quad(f):
+        """틀에 네 점 변형(f[10], 숫자 8개: 왼위, 오른위, 오른아래, 왼아래 모서리를 옮긴 비율)이 있으면 그 값, 없으면 None"""
+        q = f[10] if len(f) > 10 else None
+        return q if q else None
+
+    def frame_corner_uv(f):
+        """네 모서리의 개체 안 자리 (u, v). 네 점 변형이 있으면 옮긴 자리"""
+        q = frame_quad(f) or (0.0, ) * 8
+        return [ (u + q[i * 2], v + q[i * 2 + 1]) for i, (u, v) in enumerate(((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))) ]
+
+    def frame_edge_uv(f, side):
+        """변 side 가운데의 개체 안 자리. 네 점 변형이 있으면 옮긴 두 모서리의 가운데 (2단계, 변형 뒤 모서리 사이에 점)"""
+        if frame_quad(f) is None:
+            return _EDGE_UV[side]
+        c = frame_corner_uv(f)
+        a, b = c[side], c[(side + 1) % 4]
+        return ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+
     def frame_edges(f):
         """변 가운데 점 [(x, y, 변 번호)]. 너무 작아 겹치는 점은 뺌 (왼쪽·위만 남김)"""
         rv = [ ]
-        pts = [ frame_pt(f, u, v) for u, v in _EDGE_UV ]
+        pts = [ frame_pt(f, *frame_edge_uv(f, i)) for i in range(4) ]
         for i, p in enumerate(pts):
             o = pts[(i + 2) % 4]
             if i < 2 and math.hypot(p[0] - o[0], p[1] - o[1]) < px(14):
@@ -1202,8 +1220,12 @@ init -9 python in ui_editor:
     def frame_edge_resize(f, side, m0, m, keep=False, snap=False, minz=0.05):
         """변 side를 m0에서 m으로 끈 뒤 (x, y, zx, zy). 반대쪽 변 가운데는 제자리.
         keep: 가로세로 비율 유지 (Ctrl). snap: 배율을 5%씩 (Shift)"""
-        ug, vg = _EDGE_UV[side]
-        uo, vo = _EDGE_UV[(side + 2) % 4]
+        ug, vg = frame_edge_uv(f, side)
+        uo, vo = frame_edge_uv(f, (side + 2) % 4)
+        if abs(ug - uo) < 0.05 and side in (1, 3):
+            ug, uo = _EDGE_UV[side][0], _EDGE_UV[(side + 2) % 4][0]
+        if abs(vg - vo) < 0.05 and side in (0, 2):
+            vg, vo = _EDGE_UV[side][1], _EDGE_UV[(side + 2) % 4][1]
         r = math.radians(f[4])
         c, s = math.cos(r), math.sin(r)
         dx, dy = m[0] - m0[0], m[1] - m0[1]
@@ -1231,7 +1253,8 @@ init -9 python in ui_editor:
         """회전 손잡이의 기준점에서 떨어진 자리 (화면 방향, 회전 포함). 개체 위쪽 가운데보다 조금 위.
         화면을 꽉 채운 개체처럼 그 자리가 화면 밖이면 같은 방향으로 기준점 쪽에 당겨 화면 안에 둠"""
         gap = HANDLE_ROT_GAP if gap is None else gap
-        tx, ty = frame_local(f, (0.5 - f[7]) * f[5], (0.0 - f[8]) * f[6])
+        tu, tv = frame_edge_uv(f, 0)
+        tx, ty = frame_local(f, (tu - f[7]) * f[5], (tv - f[8]) * f[6])
         ## 위쪽 가운데에서 회전 방향 '위'로 gap만큼 더
         r = math.radians(f[4])
         lx, ly = tx + px(gap) * math.sin(r), ty - px(gap) * math.cos(r)

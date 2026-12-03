@@ -1,7 +1,8 @@
 // 대사 미리보기: 글자 효과 카드의 미리보기와 [효과] 화면 샘플이 같이 쓴다 (예전 PyKaki 안 플레이 화면에서 남긴 부분)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Line, SayStyle } from './types';
-import { boxTail, hasQuad, isMovieFile, lineCps, mediaMasked, sayHasShape } from './stage';
+import { boxTail, hasQuad, isMovieFile, lineCps, mediaMasked, sayHasShape, zoomXY } from './stage';
+import type { Zoom } from './types';
 import { MaskMovie } from './maskVideo/MaskMovie';
 import { shaderTags } from './tagEdit';
 import { parseTagged, type Tagged } from './textTags';
@@ -106,7 +107,7 @@ const boxTilt = (s: SayStyle, gl: boolean): React.CSSProperties => (s.box && s.b
 // 글 상자 없는 글의 배율·회전·네 점 변형 (FEATURE 39, 플러그인 text_box.rpy _wrap_free와 같은 차례: 네 점 → 배율 → 회전, 글 가운데 기준)
 const textShape = (s: SayStyle, gl: boolean, size: [number, number]): React.CSSProperties => {
   if (s.box || gl || !sayHasShape(s)) return {};
-  return { transform: `rotate(${s.text_angle ?? 0}deg) scale(${s.text_zoom ?? 1})` + quadMatrix(s.text_quad, size[0], size[1]) };
+  return { transform: `rotate(${s.text_angle ?? 0}deg) scale(${zoomXY(s.text_zoom).join(', ')})` + quadMatrix(s.text_quad, size[0], size[1]) };
 };
 // 그림/영상 상자 (FEATURE 24): 게임 폴더의 파일을 글 뒤에 깐다. 글에 맞춤이면 늘리고, 그림 크기 그대로면 가운데에
 export function useGameFileUrl(path?: string) {
@@ -140,7 +141,7 @@ export function quadMatrix(q: number[] | undefined, w: number, h: number): strin
   return ` matrix3d(${[H[0][0], H[1][0], 0, H[2][0], H[0][1], H[1][1], 0, H[2][1], 0, 0, 1, 0, H[0][2], H[1][2], 0, H[2][2]].join(',')})`;
 }
 
-export function MediaBg({ path, fit, x, y, zoom, angle, mask, alpha, quad }: { path?: string; fit?: 'image'; x?: number; y?: number; zoom?: number; angle?: number; mask?: boolean; alpha?: number; quad?: number[] }) {
+export function MediaBg({ path, fit, x, y, zoom, angle, mask, alpha, quad }: { path?: string; fit?: 'image'; x?: number; y?: number; zoom?: Zoom; angle?: number; mask?: boolean; alpha?: number; quad?: number[] }) {
   const url = useGameFileUrl(path);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const measure = (el: HTMLElement | null) => {
@@ -150,7 +151,7 @@ export function MediaBg({ path, fit, x, y, zoom, angle, mask, alpha, quad }: { p
   };
   if (!url) return null;
   const cls = 'media-bg' + (fit === 'image' ? ' natural' : '');
-  const move = `translate(${x ?? 0}px, ${y ?? 0}px) rotate(${angle ?? 0}deg) scale(${zoom ?? 1})` + quadMatrix(quad, size[0], size[1]);
+  const move = `translate(${x ?? 0}px, ${y ?? 0}px) rotate(${angle ?? 0}deg) scale(${zoomXY(zoom).join(', ')})` + quadMatrix(quad, size[0], size[1]);
   const style = { transform: fit === 'image' ? `translate(-50%, -50%) ${move}` : move, opacity: alpha ?? 1 };
   // 투명 영상(왼쪽 색 + 오른쪽 투명도)은 두 쪽을 합쳐서 보여 준다
   if (mediaMasked(path, mask)) return <MaskMovie src={url} className={cls} style={style} />;

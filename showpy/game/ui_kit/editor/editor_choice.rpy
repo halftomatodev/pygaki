@@ -114,10 +114,15 @@ init -8 python in ui_editor:
                 return (0, 0)
 
         def media_zoom(self, c):
+            """뒤 그림 배율 (가로, 세로)"""
             try:
-                return float(self._media_val(c, "media_zoom", 1.0))
+                return store.say_style.zoom_xy(self._media_val(c, "media_zoom", 1.0))
             except Exception:
-                return 1.0
+                return (1.0, 1.0)
+
+        def zoom_label(self, c):
+            zx, zy = self.media_zoom(c)
+            return "{:g}".format(round(zx, 3)) if abs(zx - zy) < 1e-3 else "{:g}×{:g}".format(round(zx, 3), round(zy, 3))
 
         def media_angle(self, c):
             try:
@@ -141,8 +146,17 @@ init -8 python in ui_editor:
         def set_media_offset(self, c, x, y):
             self._put_media(c, "media_offset", (int(round(x)), int(round(y))), (0, 0))
 
-        def set_media_zoom(self, c, z):
-            self._put_media(c, "media_zoom", round(max(0.05, min(20.0, z)), 2), 1.0)
+        def set_media_zoom(self, c, zx, zy=None):
+            zy = zx if zy is None else zy
+            v = store.say_style.zoom_value(max(0.05, min(20.0, zx)), max(0.05, min(20.0, zy)))
+            self._put_media(c, "media_zoom", v, 1.0)
+
+        def scale_media_zoom(self, c, amount):
+            """A/D·휠: 가로세로 비율은 그대로, 큰 쪽이 amount만큼"""
+            zx, zy = self.media_zoom(c)
+            m = max(zx, zy)
+            f = max(0.05, m + amount) / m
+            self.set_media_zoom(c, zx * f, zy * f)
 
         def set_media_angle(self, c, a):
             a = round(a, 1)
@@ -184,8 +198,7 @@ init -8 python in ui_editor:
                 msg("묶음을 풀었습니다. 글은 제자리로 돌아갑니다.")
             else:
                 ox, oy = self.media_offset(c)
-                a = self.media_angle(c)
-                self._set(c, media_link=(round(self.media_zoom(c), 3), int(a) if a == int(a) else a, ox, oy))
+                self._set(c, media_link=store.say_style.link_value(self.media_zoom(c), self.media_angle(c), ox, oy))
                 msg("글을 뒤 그림에 묶었습니다. 이제 그림의 크기, 회전, 옮김, 네 점 변형을 글도 같이 받습니다.")
 
         def _quad(self, c, k):
@@ -239,11 +252,11 @@ init -8 python in ui_editor:
                     return None, None
                 pl_, pt, pr, pb = ss._padding(self._media_val(c, "media_padding", (36, 14)))
                 W, H = max(1.0, float(tw)), max(1.0, float(th))
-                z = self.media_zoom(c)
-                mw, mh = (W + pl_ + pr) * z, (H + pt + pb) * z
+                zx, zy = self.media_zoom(c)
+                mw, mh = (W + pl_ + pr) * zx, (H + pt + pb) * zy
                 ox, oy = self.media_offset(c)
                 geom = dict(W=W, H=H, rot=0.0, angle=self.media_angle(c), dest=(W / 2.0 + (pr - pl_) / 2.0 + ox, H / 2.0 + (pb - pt) / 2.0 + oy),
-                    tq=None, link=None, size=(mw, mh), rect=(0.0, 0.0, mw, mh), mq=None, Hm=None, g=(0.0, 0.0), pv=(mw / 2.0, mh / 2.0))
+                    tq=None, link=None, size=(mw, mh), rect=(0.0, 0.0, mw, mh), mq=None, Hm=None, g=(0.0, 0.0), pv=(mw / 2.0, mh / 2.0), zoom=(zx, zy))
             ## 글 왼쪽 위 (모양을 걸기 전): 글은 버튼 가운데
             pl["o"] = (center[0] - geom["W"] / 2.0, center[1] - geom["H"] / 2.0)
             return geom, pl
@@ -260,12 +273,15 @@ init -8 python in ui_editor:
                 pass
             if hov:
                 r, sk, z, dx, dy = c.h_rotate, c.h_skew, c.h_zoom, c.h_dx, c.h_dy
+                X, Y = z * c.h_xzoom, z * c.h_yzoom
             else:
                 r, sk, z, dx, dy = c.rotate, c.skew, c.zoom, c.idle_dx, c.idle_dy
+                X, Y = z * c.xzoom, z * c.yzoom
             a = math.radians(r)
             cs, sn = math.cos(a), math.sin(a)
             t = math.tan(math.radians(max(-80.0, min(80.0, sk))))
-            M = (z * cs, z * (-cs * t - sn), z * sn, z * (cs - sn * t))
+            ## ui_kit.shape_matrix와 같음: 기울기 → 가로·세로 배율 → 회전
+            M = (X * cs, -X * cs * t - Y * sn, X * sn, Y * cs - X * sn * t)
             det = M[0] * M[3] - M[1] * M[2]
             if abs(det) < 1e-9:
                 M, det = (1.0, 0.0, 0.0, 1.0), 1.0
@@ -284,17 +300,195 @@ init -8 python in ui_editor:
             Mi = pl["Mi"]
             return (Mi[0] * dx + Mi[1] * dy, Mi[2] * dx + Mi[3] * dy)
 
+        ## ── 손잡이 (공통 손잡이, 2단계): 변 가운데 노란 점 = 그 방향 크기 (반대쪽 변 제자리, Ctrl 비율 유지, Shift 5%씩),
+        ## 위로 튀어나온 분홍 네모 = 회전 (Shift 15도씩). [고칠 것: 선택지]면 버튼 전체, [뒤 그림]이면 그림만.
+        ## 그리기와 집기는 CornerDots (editor_say.rpy)
+
+        ROT_GRAB = HANDLE_ROT_GRAB
+
+        def _btn_size(self, c):
+            """선택지 버튼의 모양(회전·배율) 걸기 전 크기. 모르면 None"""
+            try:
+                btn = store.renpy.get_displayable("choice", "cmenu_btn_%d" % c.number)
+                w, h = store.renpy.render(btn, store.config.screen_width, store.config.screen_height, 0, 0).get_size()
+            except Exception:
+                return None
+            return (float(w), float(h)) if w >= 1 and h >= 1 else None
+
+        def _btn_frame(self, c):
+            """선택지 버튼의 틀 (가운데 x, y, 가로 배율, 세로 배율, 회전, 너비, 높이, 0.5, 0.5, 기울기). 없으면 None"""
+            r = self.rects().get(c.number)
+            wh = self._btn_size(c)
+            if r is None or wh is None:
+                return None
+            if self._hovered(c):
+                rr, sk, z, xz, yz = c.h_rotate, c.h_skew, c.h_zoom, c.h_xzoom, c.h_yzoom
+            else:
+                rr, sk, z, xz, yz = c.rotate, c.skew, c.zoom, c.xzoom, c.yzoom
+            return (float(r[0] + r[2] / 2.0), float(r[1] + r[3] / 2.0), float(z * xz), float(z * yz), float(rr), wh[0], wh[1], 0.5, 0.5, float(sk))
+
+        def _hovered(self, c):
+            try:
+                import renpy.display.focus as _f
+                return (getattr(_f.get_focused(), "id", None) or "") == "cmenu_btn_%d" % c.number
+            except Exception:
+                return False
+
+        def _media_frame(self, c):
+            """뒤 그림의 글 기준 틀 (그림 가운데, 가로·세로 배율, 회전, 배율 전 크기, 네 점 변형)과 버튼 모양 pl. 없으면 (None, None)"""
+            geom, pl = self._geom(c)
+            if geom is None or "zoom" not in geom:
+                return None, None
+            zx, zy = geom["zoom"]
+            ctr = store.say_style._geom_final(geom, geom["dest"])
+            mw, mh = geom["rect"][2], geom["rect"][3]
+            f = (float(ctr[0]), float(ctr[1]), float(zx), float(zy), float(geom["angle"] + geom["rot"]),
+                float(mw / zx), float(mh / zy), 0.5, 0.5, 0.0, geom["mq"])
+            return f, pl
+
+        def _media_handles(self, c):
+            """뒤 그림의 (변 점 [(화면 x, y, 변 번호)], 회전 손잡이 화면 자리, 축 화면 자리). 없으면 None"""
+            f, pl = self._media_frame(c)
+            if f is None:
+                return None
+            ## 글 기준 틀 위의 자리를 버튼 모양까지 걸어 화면으로 (변형 뒤 모서리 사이 가운데)
+            def scr(p):
+                x, y = self._scr(pl, p)
+                return (float(x), float(y))
+            edges = [ scr(frame_pt(f, *frame_edge_uv(f, i))) + (i,) for i in range(4) ]
+            tu, tv = frame_edge_uv(f, 0)
+            top = scr(frame_pt(f, tu, tv))
+            ctr = scr((f[0], f[1]))
+            ## 손잡이는 화면에서 위쪽 가운데 바깥으로 HANDLE_ROT_GAP만큼
+            vx, vy = top[0] - ctr[0], top[1] - ctr[1]
+            L = math.hypot(vx, vy) or 1.0
+            gap = px(HANDLE_ROT_GAP)
+            h = (top[0] + vx / L * gap, top[1] + vy / L * gap)
+            return edges, h, ctr
+
         def corner_dots(self):
             c = self._choice()
-            if c is None or not self._media_part(c):
+            if c is None:
                 return [ ]
+            if not self._media_part(c):
+                f = self._btn_frame(c)
+                if f is None:
+                    return [ ]
+                return [ (x, y, HANDLE_SIZE_COLOR) for x, y, _i in frame_edges(f) ]
             geom, pl = self._geom(c)
             if geom is None:
                 return [ ]
             ss = store.say_style
-            rv = [ self._scr(pl, p) + ("#ff3b8d",) for p in ss.geom_media_corners(geom) ]
+            rv = [ ]
+            mh = self._media_handles(c)
+            if mh is not None:
+                rv += [ (x, y, HANDLE_SIZE_COLOR) for x, y, _i in mh[0] ]
+            rv += [ self._scr(pl, p) + ("#ff3b8d",) for p in ss.geom_media_corners(geom) ]
             rv += [ self._scr(pl, p) + ("#3bd6ff",) for p in ss.geom_text_corners(geom) ]
             return rv
+
+        def rot_center(self):
+            c = self._choice()
+            if c is None:
+                return None
+            if self._media_part(c):
+                mh = self._media_handles(c)
+                return mh[2] if mh is not None else None
+            f = self._btn_frame(c)
+            return (f[0], f[1]) if f is not None else None
+
+        def rot_handle(self):
+            c = self._choice()
+            if c is None:
+                return None
+            if self._media_part(c):
+                mh = self._media_handles(c)
+                return mh[1] if mh is not None else None
+            f = self._btn_frame(c)
+            return frame_rot_handle(f) if f is not None else None
+
+        def _handle_at(self, c, x, y):
+            """(x, y)가 고른 선택지의 회전 손잡이·변 점 위면 끌기 토큰. 아니면 None"""
+            g = px(HANDLE_ROT_GRAB)
+            if self._media_part(c):
+                mh = self._media_handles(c)
+                if mh is None:
+                    return None
+                edges, h, ctr = mh
+                if abs(x - h[0]) <= g and abs(y - h[1]) <= g:
+                    return (c.number, ("mrot", ctr, math.atan2(x - ctr[0], -(y - ctr[1])), self.media_angle(c)))
+                for ex, ey, i in edges:
+                    if abs(ex - x) <= px(10) and abs(ey - y) <= px(10):
+                        f, pl = self._media_frame(c)
+                        geom, _pl = self._geom(c)
+                        return (c.number, ("medge", i, f, pl, self.media_offset(c), geom["rot"]))
+                return None
+            f = self._btn_frame(c)
+            if f is None:
+                return None
+            h = frame_rot_handle(f)
+            if abs(x - h[0]) <= g and abs(y - h[1]) <= g:
+                return (c.number, ("rot",))
+            side = frame_edge_at(f, x, y)
+            if side is not None:
+                st = self._start(c)
+                if st is None:
+                    return None
+                return (c.number, ("edge", side, f, (x, y), st, float(self._cur(c, "zoom", 1.0) or 1.0)))
+            return None
+
+        def _rot_move(self, c):
+            f = self._btn_frame(c)
+            if f is None:
+                return
+            deg = frame_rot_angle(f, game_mouse())
+            if deg is not None:
+                self._set(c, **{ self._key("rotate") : deg })
+
+        def _edge_move(self, c, t):
+            _e, side, f0, m0, st, z0 = t
+            snap, keep = mods_now()
+            cx, cy, zx, zy = frame_edge_resize(f0, side, m0, game_mouse(), keep=keep, snap=snap, minz=0.1)
+            if abs(zx - zy) < 0.005:
+                kw = { "zoom": round(zx, 3), "xzoom": 1.0, "yzoom": 1.0 }
+            else:
+                kw = { "zoom": round(z0, 3), "xzoom": round(zx / z0, 3), "yzoom": round(zy / z0, 3) }
+            REMOVE = self.cm().REMOVE
+            e = self._edits_for(c)
+            for k, v in kw.items():
+                if v == 1.0 and not self._hover():
+                    if k in c.own_keys or k in self.cm().state.saved.get(self.menu_key() + (c.number,), { }):
+                        e[k] = REMOVE
+                    else:
+                        e.pop(k, None)
+                else:
+                    e[self._key(k)] = v
+            ## 반대쪽 변이 제자리에 있도록 위치도 (가운데가 옮겨 간 만큼)
+            kind, sx, sy = st
+            self._apply(c, kind, sx + cx - f0[0], sy + cy - f0[1])
+
+        def _medge_move(self, c, t, dx, dy):
+            """뒤 그림 변 점 끌기: 버튼 모양을 거꾸로 풀어 글 기준으로 끈 만큼 → 그 방향 배율과 옮김"""
+            _e, side, f0, pl, start, rot = t
+            snap, keep = mods_now()
+            ux, uy = self._unscr(pl, dx, dy)
+            m0 = frame_pt(f0, *frame_edge_uv(f0, side))
+            cx, cy, zx, zy = frame_edge_resize(f0, side, m0, (m0[0] + ux, m0[1] + uy), keep=keep, snap=snap)
+            self.set_media_zoom(c, zx, zy)
+            ddx, ddy = cx - f0[0], cy - f0[1]
+            r = math.radians(-rot)
+            cs, sn = math.cos(r), math.sin(r)
+            self.set_media_offset(c, start[0] + ddx * cs - ddy * sn, start[1] + ddx * sn + ddy * cs)
+
+        def _mrot_move(self, c, t):
+            _r, ctr, a0, deg0 = t
+            mx, my = game_mouse()
+            if abs(mx - ctr[0]) + abs(my - ctr[1]) < 4:
+                return
+            deg = deg0 + math.degrees(math.atan2(mx - ctr[0], -(my - ctr[1])) - a0)
+            if mods_now()[0]:
+                deg = round(deg / 15.0) * 15.0
+            self.set_media_angle(c, deg)
 
         def _set_quad_corner(self, c, k, i, qx, qy):
             q = list(self._quad(c, k) or [ 0.0 ] * 8)
@@ -479,8 +673,12 @@ init -8 python in ui_editor:
             self._sync_preview()
 
         def drag_begin(self, x, y):
-            ## 고른 선택지의 뒤 그림 모서리 점은 버튼 밖에 있어도 먼저 집음 (4.18)
+            ## 고른 선택지의 회전 손잡이·변 점(2단계)과 뒤 그림 모서리 점(4.18)은 버튼 밖에 있어도 먼저 집음
             c = self._choice()
+            if c is not None:
+                tok = self._handle_at(c, x, y)
+                if tok is not None:
+                    return tok
             if c is not None and self._media_part(c):
                 geom, pl = self._geom(c)
                 if geom is not None:
@@ -517,6 +715,18 @@ init -8 python in ui_editor:
 
         def drag_move(self, token, dx, dy):
             number, t = token
+            if t[0] in ("rot", "edge", "medge", "mrot"):
+                for c in self.choices():
+                    if c.number == number:
+                        if t[0] == "rot":
+                            self._rot_move(c)
+                        elif t[0] == "edge":
+                            self._edge_move(c, t)
+                        elif t[0] == "medge":
+                            self._medge_move(c, t, dx, dy)
+                        else:
+                            self._mrot_move(c, t)
+                return
             if t[0] == "corner":
                 _c, k, i, p, pl = t
                 for c in self.choices():
@@ -582,9 +792,9 @@ init -8 python in ui_editor:
                 if what == "rotate":
                     self.set_media_angle(c, self.media_angle(c) + amount)
                 elif what == "zoom":
-                    self.set_media_zoom(c, self.media_zoom(c) + amount)
+                    self.scale_media_zoom(c, amount)
                 elif what == "size":
-                    self.set_media_zoom(c, self.media_zoom(c) + amount * 0.01)
+                    self.scale_media_zoom(c, amount * 0.01)
                 return
             if what == "rotate":
                 self._set(c, **{ self._key("rotate") : round(float(self._cur(c, "rotate", 0.0)) + amount, 2) })
@@ -719,6 +929,12 @@ init -8 python in ui_editor:
                     rv["y"] = None if gone else int(v[1])
                 elif k == "media_link":
                     rv["link"] = None if gone or v is None or v is False else [ round(float(n), 3) for n in store.say_style.link_base(v) ]
+                elif k == "media_zoom":
+                    if gone:
+                        rv["zoom"] = None
+                    else:
+                        z = store.say_style.zoom_value(*store.say_style.zoom_xy(v))
+                        rv["zoom"] = list(z) if isinstance(z, tuple) else z
                 elif k in ("media_quad", "media_text_quad"):
                     q = None if gone else store.say_style.quad_corners(v)
                     rv[k[6:]] = [ round(n, 4) for n in q ] if q else None
@@ -788,8 +1004,8 @@ init -8 python in ui_editor:
 
             rv.append("선택지 {}/{}  \"{}\"".format(self.sel + 1, n, c.caption))    # 파일·줄 번호는 안 보임 (pygaki v1.9)
             if self._hover():
-                rv.append("이동 ({}, {})   회전 {:.1f}   기울기 {:.1f}   확대 {:.2f}   크기 {}".format(
-                    c.h_dx, c.h_dy, c.h_rotate, c.h_skew, c.h_zoom,
+                rv.append("이동 ({}, {})   회전 {:.1f}   기울기 {:.1f}   확대 {}   크기 {}".format(
+                    c.h_dx, c.h_dy, c.h_rotate, c.h_skew, self._zl(c.h_zoom, c.h_xzoom, c.h_yzoom),
                     c.values.get("hover_size", c.values.get("size", "-"))))
             else:
                 if c.free:
@@ -797,11 +1013,11 @@ init -8 python in ui_editor:
                     where = "x {:.0f}   y {:.0f}".format(x, y)
                 else:
                     where = "세로 목록 (끌면 자유 배치)"
-                rv.append("{}   회전 {:.1f}   기울기 {:.1f}   확대 {:.2f}   크기 {}".format(
-                    where, c.rotate, c.skew, c.zoom, c.values.get("size", "-")))
+                rv.append("{}   회전 {:.1f}   기울기 {:.1f}   확대 {}   크기 {}".format(
+                    where, c.rotate, c.skew, self._zl(c.zoom, c.xzoom, c.yzoom), c.values.get("size", "-")))
             if self._media_part(c):
                 ox, oy = self.media_offset(c)
-                rv.append("뒤 그림 옮김 x {:+d}   y {:+d}   (선택지 가운데 기준)   크기 {:g}배   회전 {:g}도   {}".format(ox, oy, self.media_zoom(c), self.media_angle(c),
+                rv.append("뒤 그림 옮김 x {:+d}   y {:+d}   (선택지 가운데 기준)   크기 {}배   회전 {:g}도   {}".format(ox, oy, self.zoom_label(c), self.media_angle(c),
                     "글 묶음" if self.media_link(c) is not None else "글 따로"))
             rv.append("괄호: " + self.line_text(c))
 
@@ -814,14 +1030,19 @@ init -8 python in ui_editor:
                 rv.append("변경 없음")
             return rv
 
+        def _zl(self, z, xz, yz):
+            if abs(xz - 1.0) < 1e-3 and abs(yz - 1.0) < 1e-3:
+                return "{:.2f}".format(z)
+            return "{:.2f}×{:.2f}".format(z * xz, z * yz)
+
         def help_lines(self):
             if self.part == "media":
                 return [
-                    "뒤 그림: 드래그 이동 (Shift: 한 방향) | 휠 크기 (Shift: 크게)",
+                    "뒤 그림: 드래그 이동 (Shift: 한 방향) | 노란 변 점: 그 방향 크기 (Ctrl: 비율 유지) | 분홍 손잡이: 회전 | 모서리 점: 네 점 변형 | 휠 크기 (Shift: 크게)",
                     "방향키 이동 (Shift: 10배) | Q/E 회전 | A/D 크기 | Tab 다음 선택지 | Backspace 이 선택지 되돌리기",
                     ]
             return [
-                "마우스: 드래그 이동 (Shift: 한 방향) | 휠 회전 | Shift+휠 글자 크기",
+                "마우스: 드래그 이동 (Shift: 한 방향) | 노란 변 점: 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이: 회전 (Shift: 15도) | 휠 회전 | Shift+휠 글자 크기",
                 "방향키 이동 (Shift: 10배) | Q/E 회전 | Z/C 기울기 | A/D 확대 | S/W 글자 크기",
                 "Tab 다음 선택지 | 1/2 평소/올렸을 때 | H 미리보기 | Backspace 이 선택지 되돌리기",
                 ]

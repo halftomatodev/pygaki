@@ -1,5 +1,5 @@
 // 연출 줄(scene/show/hide/music/sound): 칸에 적은 값 → 렌파이 명령 한 줄
-import type { Line, LineFx, LineType, SayStyle, ScreenDef, ShakeKind } from './types';
+import type { Line, LineFx, LineType, SayStyle, ScreenDef, ShakeKind, Zoom } from './types';
 import { IMAGE_FX, RENPY_SHADERS, SHOWPY_SHADERS, shaderEffect } from './fx/textShaders';
 import { shaderTags } from './tagEdit';
 
@@ -87,11 +87,31 @@ export const FX_CURSOR: [string, string][] = [['', '커서 그대로'], ['effect
 
 const warpVal = (v: string) => (v === 'default' ? '"default"' : v);
 
+// 배율 (FEATURE 43): 숫자 하나나 [가로, 세로]. 플러그인 text_box.rpy zoom_xy와 같음
+export const zoomXY = (z?: Zoom): [number, number] =>
+  Array.isArray(z) ? (z.length === 2 && z.every((n) => typeof n === 'number' && n > 0) ? [z[0], z[1]] : [1, 1]) : typeof z === 'number' && z > 0 ? [z, z] : [1, 1];
+export const zoomIsOne = (z?: Zoom) => zoomXY(z).every((n) => Math.abs(n - 1) < 1e-4);
+// 원고에 적는 배율. 가로·세로가 다르면 (가로, 세로). old: 그 값을 모르는 예전 플러그인이면 둘의 가운데 하나만
+export function pyZoom(z: Zoom | undefined, old = false): string {
+  const [x, y] = zoomXY(z);
+  if (Math.abs(x - y) < 1e-3) return pyNum(x);
+  return old ? pyNum((x + y) / 2) : `(${pyNum(x)}, ${pyNum(y)})`;
+}
+export const zoomLabel = (z?: Zoom) => {
+  const [x, y] = zoomXY(z);
+  return Math.abs(x - y) < 1e-3 ? `${pyNum(x)}배` : `가로 ${pyNum(x)}배 세로 ${pyNum(y)}배`;
+};
+// 글 묶기 값: 묶을 때의 그림 배율이 가로·세로 따로면 숫자 5개
+export const linkFrom = (zoom: Zoom | undefined, angle = 0, x = 0, y = 0) => {
+  const [zx, zy] = zoomXY(zoom);
+  return Math.abs(zx - zy) < 1e-3 ? [zx, angle, x, y] : [zx, zy, angle, x, y];
+};
+
 // 그림/영상의 자리·크기·회전 (pygaki editor에서 받아 적은 값). 대사와 선택지가 같이 씀
-export function mediaPlace(x?: number, y?: number, zoom?: number, angle?: number): string[] {
+export function mediaPlace(x?: number, y?: number, zoom?: Zoom, angle?: number, oldXY = false): string[] {
   const a: string[] = [];
   if (x || y) a.push(`media_offset=(${x ?? 0}, ${y ?? 0})`);
-  if (zoom && zoom !== 1) a.push(`media_zoom=${zoom}`);
+  if (!zoomIsOne(zoom)) a.push(`media_zoom=${pyZoom(zoom, oldXY)}`);
   if (angle) a.push(`media_angle=${angle}`);
   return a;
 }
@@ -100,9 +120,11 @@ export function mediaPlace(x?: number, y?: number, zoom?: number, angle?: number
 const pyNum = (n: number) => String(Math.round(n * 10000) / 10000);
 const pyTuple = (a: number[]) => `(${a.map(pyNum).join(', ')})`;
 export const hasQuad = (q?: number[]) => !!q && q.length === 8 && q.some((n) => Math.abs(n) > 1e-4);
-export function mediaGroupArgs(link?: number[], quad?: number[], textQuad?: number[], fx?: string): string[] {
+export function mediaGroupArgs(link?: number[], quad?: number[], textQuad?: number[], fx?: string, oldXY = false): string[] {
   const a: string[] = [];
   if (link && link.length === 4) a.push(`media_link=${pyTuple(link)}`);
+  // 가로·세로 따로 묶은 값 (FEATURE 43). 예전 플러그인은 숫자 4개만 알아서 배율 둘의 가운데로
+  else if (link && link.length === 5) a.push(`media_link=${pyTuple(oldXY ? [(link[0] + link[1]) / 2, link[2], link[3], link[4]] : link)}`);
   if (hasQuad(quad)) a.push(`media_quad=${pyTuple(quad!)}`);
   if (hasQuad(textQuad)) a.push(`media_text_quad=${pyTuple(textQuad!)}`);
   const u = parseImageFx(fx);
@@ -114,7 +136,11 @@ export function mediaGroupArgs(link?: number[], quad?: number[], textQuad?: numb
   return a;
 }
 // 글 상자 없는 글의 배율·회전·네 점 변형 값이 있는지 (FEATURE 39)
-export const sayHasShape = (s?: SayStyle) => !!s && ((s.text_zoom !== undefined && s.text_zoom !== 1) || !!s.text_angle || hasQuad(s.text_quad));
+export const sayHasShape = (s?: SayStyle) => !!s && (!zoomIsOne(s.text_zoom) || !!s.text_angle || hasQuad(s.text_quad));
+// 이름 칸의 배율·회전·네 점 변형 값이 있는지 (FEATURE 43)
+export const sayHasNameShape = (s?: SayStyle) => !!s && (!zoomIsOne(s.name_zoom) || !!s.name_angle || hasQuad(s.name_quad));
+// 가로·세로 따로인 배율이 있는지 (FEATURE 43, 예전 플러그인 알림용)
+export const sayHasXY = (s?: SayStyle) => !!s && [s.text_zoom, s.media_zoom, s.name_zoom].some((z) => Array.isArray(z) && Math.abs(zoomXY(z)[0] - zoomXY(z)[1]) >= 1e-3) || (s?.media_link?.length === 5);
 // 대사·선택지에 묶기·변형·그림 효과 값이 있는지 (예전 플러그인 알림용)
 export const sayHasGroup = (s?: SayStyle) => !!s && s.box === 'media' && !!(s.media_link || hasQuad(s.media_quad) || hasQuad(s.media_text_quad) || s.media_fx);
 
@@ -256,12 +282,14 @@ const NATIVE: Record<keyof SayStyle, string> = {
   media: '', media_fit: '', media_x: '', media_y: '', media_zoom: '', media_angle: '', media_mask: '', media_alpha: '',
   media_link: '', media_quad: '', media_text_quad: '', media_fx: '',
   text_zoom: '', text_angle: '', text_quad: '', // 글 크기·회전·네 점 변형도 플러그인이 있어야 함
+  name_zoom: '', name_angle: '', name_quad: '', // 이름 칸 크기·회전·네 점 변형도 (FEATURE 43)
   name_size: 'who_size', name_font: 'who_font', name_color: 'who_color',
   x: 'what_xpos', y: 'what_ypos', name_x: 'namebox_xpos', name_y: 'namebox_ypos',
 };
 
 // 대사 줄의 괄호 안 값: size=30, cps=20... 위치는 showpy가 뒤에 덧붙이는 순서와 맞춰 맨 뒤에 둔다
-export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup = false, oldText = false): string[] {
+// oldXY: 가로·세로 따로인 배율과 이름 칸 모양(FEATURE 43)을 모르는 예전 플러그인. 배율은 하나로, 이름 모양은 적지 않음
+export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup = false, oldText = false, oldXY = false): string[] {
   const tagged = tagEffectNames(text).length > 0;
   if (!s0 && !tagged) return [];
   const s: SayStyle = s0 ?? {};
@@ -285,14 +313,14 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
     if (s.media) {
       a.push(`box="media"`, `media=${pyStr(s.media)}`);
       if (s.media_fit === 'image') a.push(`media_fit="image"`);
-      a.push(...mediaPlace(s.media_x, s.media_y, s.media_zoom, s.media_angle));
+      a.push(...mediaPlace(s.media_x, s.media_y, s.media_zoom, s.media_angle, oldXY));
       // 투명 영상 (FEATURE 26): 예전 플러그인(4.14~4.15)도 알게 늘 적는다. 그림이면 적지 않음
       if (isMovieFile(s.media)) {
         if (mediaMasked(s.media, s.media_mask)) a.push('media_mask=True');
         else if (isMaskName(s.media)) a.push('media_mask=False');
       }
       if (s.media_alpha !== undefined && s.media_alpha < 1) a.push(`media_alpha=${s.media_alpha}`);
-      if (!oldGroup) a.push(...mediaGroupArgs(s.media_link, s.media_quad, s.media_text_quad, s.media_fx));
+      if (!oldGroup) a.push(...mediaGroupArgs(s.media_link, s.media_quad, s.media_text_quad, s.media_fx, oldXY));
       if (s.box_rotate) a.push(`box_rotate=${s.box_rotate}`);
     }
   } else if (!native && s.box) {
@@ -301,11 +329,17 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
     if (s.box_rotate) a.push(`box_rotate=${s.box_rotate}`);
   } else if (!native && !oldText && sayHasShape(s)) {
     // 글 상자 없는 글의 크기·회전·네 점 변형 (FEATURE 39)
-    if (s.text_zoom !== undefined && s.text_zoom !== 1) a.push(`text_zoom=${pyNum(s.text_zoom)}`);
+    if (!zoomIsOne(s.text_zoom)) a.push(`text_zoom=${pyZoom(s.text_zoom, oldXY)}`);
     if (s.text_angle) a.push(`text_angle=${pyNum(s.text_angle)}`);
     if (hasQuad(s.text_quad)) a.push(`text_quad=${pyTuple(s.text_quad!)}`);
   }
   num('name_size');
+  // 이름 칸 크기·회전·네 점 변형 (FEATURE 43). 예전 플러그인은 모르는 값이라 적지 않음
+  if (!native && !oldXY && sayHasNameShape(s)) {
+    if (!zoomIsOne(s.name_zoom)) a.push(`name_zoom=${pyZoom(s.name_zoom)}`);
+    if (s.name_angle) a.push(`name_angle=${pyNum(s.name_angle)}`);
+    if (hasQuad(s.name_quad)) a.push(`name_quad=${pyTuple(s.name_quad!)}`);
+  }
   str('name_font');
   str('name_color');
   num('x');
