@@ -2383,3 +2383,41 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .vp-btns button { flex: 1; }
 .vp-pp { font-weight: 700; }
 .vp-sub { font-family: inherit; }
+.vp-text { font-size: 14px; line-height: 1.5; padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); max-height: 160px; overflow: auto; overflow-wrap: anywhere; }
+
+/* [더빙] 화면 (DubView.tsx): 왼쪽 고르기, 가운데 대사 표, 오른쪽 듣기 칸(.vp-play) */
+.sp-view.dub { outline: none; }
+.dub-empty { align-items: center; justify-content: center; }
+.dub-intro { max-width: 520px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; line-height: 1.6; }
+.dub-side { width: 220px; }
+.dub-head { margin: 12px 10px 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.dub-nav { font-size: 13px; }
+.dub-count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.dub-count.full { color: var(--accent); }
+.dub-main { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.dub-bar { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.dub-bar .tip { font-size: 12px; }
+.dub-search { flex: 0 1 260px; min-width: 140px; }
+.dub-table { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px 12px; }
+.dub-none { padding: 16px 8px; }
+.dub-row { display: grid; grid-template-columns: 30px 44px 88px minmax(0, 1fr) minmax(90px, 190px) 74px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; cursor: default; font-size: 13px; }
+.dub-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.dub-row.cur { background: var(--accent-soft); }
+.dub-row.live { box-shadow: inset 3px 0 0 var(--accent); }
+.dub-headrow { padding: 6px 12px 2px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); border-radius: 0; }
+.dub-headrow:hover { background: none; }
+.dub-file { grid-template-columns: 22px 30px minmax(0, 1fr) auto; }
+.dub-play { padding: 2px 0; width: 28px; font-size: 11px; }
+.dub-no { font-variant-numeric: tabular-nums; color: var(--muted); }
+.dub-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.dub-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dub-row.cur .dub-text { white-space: normal; }
+.dub-fname { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.dub-state { font-size: 11px; white-space: nowrap; color: var(--muted); }
+.dub-state.auto, .dub-state.chosen { color: var(--accent); }
+.dub-state.missing { color: #b45309; }
+.dub-acts { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.dub-rule { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.dub .vp-play { overflow: auto; }
+.dub-acts > button, .dub-acts > select { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; text-align: left; }
+.dub-acts > button:disabled { opacity: 0.5; }

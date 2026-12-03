@@ -60,6 +60,31 @@ export function voiceFile(l: Line, label: string, index: Map<string, string>): {
   return { file: f ?? null, auto: true };
 }
 
+// [번호 다시 매기기]를 하면 이름대로 이어진 파일 이름도 새 번호로 바꿔야 끊어지지 않는다 ([더빙] 탭).
+// 바꿀 파일 (audio 기준 경로, 전 → 뒤). 같은 폴더·확장자 그대로 이름만 새 규칙 이름으로
+export function renumberRenames(p: Project, index: Map<string, string>): [string, string][] {
+  const before = new Map<string, string>(); // 줄 id → 지금 이어진 파일
+  for (const { label, box } of voiceOrder(p))
+    for (const l of box.lines) {
+      if (!isVoiced(l) || l.voice !== undefined) continue;
+      const f = index.get(voiceName(l, label));
+      if (f) before.set(l.id, f);
+    }
+  const next = structuredClone(p);
+  assignVoiceNos(next, true);
+  const out: [string, string][] = [];
+  for (const { label, box } of voiceOrder(next))
+    for (const l of box.lines) {
+      const f = before.get(l.id);
+      if (!f) continue;
+      const dir = f.split('/').slice(0, -1).join('/');
+      const ext = f.match(SND)![0];
+      const to = `${dir}/${voiceName(l, label)}${ext}`;
+      if (to !== f) out.push([f, to]);
+    }
+  return out;
+}
+
 // 원고 줄: 파일은 audio 기준 경로 (예: voice/mina_ward_012.ogg)
 export const voiceCode = (file: string) => 'voice ' + JSON.stringify(file.startsWith('audio/') ? file : 'audio/' + file);
 

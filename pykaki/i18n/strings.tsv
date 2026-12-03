@@ -3465,3 +3465,80 @@ audio/voice 폴더에 소리가 없어요. [voice 폴더만]을 끄면 다른 �
 대사·내레이션마다 음성 파일을 이어요. 켜면 대사마다 번호를 매기고, game/audio/voice에 이름대로 넣은 파일이 저절로 이어져요	セリフ・ナレーションごとにボイスファイルをつなぎます。オンにするとセリフごとに番号を付け、game/audio/voiceに名前どおり入れたファイルが自動でつながります	Links a voice file to each line and narration. When on, lines are numbered and files named accordingly in game/audio/voice link automatically
 이름 규칙 캐릭터_label_번호 (내레이션은 narrator_label_번호). audio/voice 폴더에 이 이름으로 넣으면 저절로 이어져요	名前の規則 キャラクター_label_番号 (ナレーションは narrator_label_番号)。audio/voiceフォルダにこの名前で入れると自動でつながります	Naming rule character_label_number (narration narrator_label_number). Put a file with this name in audio/voice and it links automatically
 파일 이름 규칙: 캐릭터_label_번호 (예: mina_ward_012.ogg, 내레이션은 narrator_ward_013.ogg). game/audio/voice에 넣으면 저절로 이어져요. 번호는 한 번 매기면 줄을 넣거나 옮겨도 그대로예요	ファイル名の規則: キャラクター_label_番号 (例: mina_ward_012.ogg、ナレーションは narrator_ward_013.ogg)。game/audio/voiceに入れると自動でつながります。番号は一度付けると行を足したり動かしたりしても変わりません	File naming rule: character_label_number (e.g. mina_ward_012.ogg, narration narrator_ward_013.ogg). Put files in game/audio/voice and they link automatically. Numbers stay the same once assigned, even if lines are added or moved
+번호	番号	No.
+상태	状態	Status
+전체	すべて	All
+화자	話者	Speaker
+■ 멈춤	■ 停止	■ Stop
+🗑 고른 {0}개 지우기	🗑 選んだ{0}個を削除	🗑 Delete {0} selected
+규칙 이름	規則の名前	Rule name
+대사 찾기	セリフを検索	Search dialogue
+듣기·멈춤	再生・停止	Play/Stop
+번호 없음	番号なし	No number
+▶ 이어 듣기	▶ 連続再生	▶ Play all
+대본에서 보기	台本で見る	Show in script
+대사를 골라요	セリフを選んでください	Pick a line
+안 쓰는 파일	使っていないファイル	Unused files
+음성 없음으로	ボイスなしにする	Set to no voice
+파일을 골라요	ファイルを選んでください	Pick a file
+📂 파일 넣기	📂 ファイルを入れる	📂 Add file
+📂 폴더 열기	📂 フォルダを開く	📂 Open folder
+🗑 휴지통으로	🗑 ごみ箱へ	🗑 Move to trash
+음성 다시 쓰기	ボイスを再び使う	Use voice again
+파일 없는 것만	ファイルなしのみ	Missing only
+· 직접 고른 파일	· 直接選んだファイル	· Picked file
+직접 고른 파일	直接選んだファイル	Picked file
+번호를 다시 매겼어요	番号を振り直しました	Renumbered
+안 쓰는 파일로 잇기	使っていないファイルでつなぐ	Link an unused file
+안 쓰는 파일로 잇기…	使っていないファイルでつなぐ…	Link an unused file…
+이 파일을 지울까요?	このファイルを削除しますか?	Delete this file?
+이름 규칙으로 바꾸기	名前の規則に変える	Rename to rule
+🎙 더빙 탭에서 보기	🎙 吹き替えタブで見る	🎙 Open in Dubbing tab
+대본에 대사가 없어요.	台本にセリフがありません。	The script has no dialogue.
+보이는 대사가 없어요.	表示するセリフがありません。	No lines to show.
+캐릭터_label_번호	キャラ_label_番号	character_label_number
+안 쓰는 파일이 없어요.	使っていないファイルはありません。	No unused files.
+파일을 바꾸지 못했어요:	ファイルを変更できませんでした:	Couldn't change the file:
+이 대사 하나만 듣기·멈춤	このセリフだけ再生・停止	Play/stop this line only
+이 대사는 음성 없이 나가요	このセリフはボイスなしで出ます	This line plays without voice
+이 파일을 휴지통으로 보내요	このファイルをごみ箱に移します	Moves this file to the trash
+이름을 바꿀 파일은 없어요.	名前を変えるファイルはありません。	No files to rename.
+이어 듣기를 끝까지 들었어요	連続再生が最後まで終わりました	Finished playing all
+직접 고른 파일은 그대로예요.	直接選んだファイルはそのままです。	Picked files stay as they are.
+이 대사에는 아직 번호가 없어요	このセリフにはまだ番号がありません	This line has no number yet
+찾기 (대사 글, 이름, 파일)	検索(セリフ、名前、ファイル)	Search (text, name, file)
+다시 이름 규칙으로 음성을 이어요	再び名前の規則でボイスをつなぎます	Link voice by the naming rule again
+대사에 파일을 직접 골라 넣었어요	セリフにファイルを直接選んで入れました	A file was picked for this line
+이미 이 대사에 이어진 파일이에요	すでにこのセリフにつながったファイルです	This file is already linked to this line
+음성 파일이 아직 없는 대사만 보여요	ボイスファイルがまだないセリフだけ表示します	Show only lines without a voice file
+이 목록에는 들을 음성 파일이 없어요	この一覧には再生するボイスファイルがありません	No voice files to play in this list
+이름 규칙에 맞는 파일이 아직 없어요	名前の規則に合うファイルがまだありません	No file matches the naming rule yet
+두 번 누르면 대본에서 이 대사로 가요	ダブルクリックで台本のこのセリフへ移動します	Double-click to go to this line in the script
+이어 듣기 멈춤 (Space, Esc)	連続再生を停止 (Space, Esc)	Stop playing all (Space, Esc)
+가운데 표에서 대사를 고르면 여기서 들어요.	中央の表でセリフを選ぶとここで再生できます。	Pick a line in the middle table to listen here.
+… {0}개 더	… ほか{0}個	… {0} more
+음성 번호를 label마다 1부터 다시 매길까요?	ボイス番号をlabelごとに1から振り直しますか?	Renumber voices from 1 in each label?
+{0}개를 휴지통으로 보냈어요	{0}個をごみ箱に移しました	Moved {0} to the trash
+가운데 목록에서 파일을 고르면 들어 볼 수 있어요.	中央の一覧でファイルを選ぶと再生できます。	Pick a file in the middle list to listen.
+안 쓰는 파일을 이 대사의 규칙 이름으로 바꿔서 이어요	使っていないファイルをこのセリフの規則の名前に変えてつなぎます	Renames an unused file to this line's rule name and links it
+안 쓰는 파일 {0}개를 지울까요?	使っていないファイル{0}個を削除しますか?	Delete {0} unused files?
+직접 고른 파일 이름을 규칙 이름으로 바꾸고 이름대로 이어요	直接選んだファイルを規則の名前に変えて、名前でつなぎます	Renames the picked file to the rule name and links it by name
+고른 대사부터 보이는 차례대로, 파일 있는 대사를 이어서 들어요	選んだセリフから表示順に、ファイルのあるセリフを続けて再生します	Plays lines with files in order, starting from the selected line
+번호를 다시 매기고 파일 {0}개 이름을 바꿨어요	番号を振り直し、ファイル{0}個の名前を変えました	Renumbered and renamed {0} files
+game/audio/voice 폴더를 탐색기로 열어요 (없으면 만들어요)	game/audio/voiceフォルダをエクスプローラーで開きます(なければ作ります)	Opens game/audio/voice in Explorer (creates it if missing)
+이 대사({0})에 이어진 파일을 지울까요?	このセリフ({0})につながったファイルを削除しますか?	Delete the file linked to this line ({0})?
+이름 규칙(캐릭터_label_번호)으로 voice 폴더의 파일이 이어졌어요	名前の規則(キャラ_label_番号)でvoiceフォルダのファイルがつながりました	Linked to a voice folder file by the naming rule (character_label_number)
+탐색기에서 소리 파일을 골라 이 대사의 규칙 이름으로 voice 폴더에 넣어요	エクスプローラーで音声ファイルを選び、このセリフの規則の名前でvoiceフォルダに入れます	Pick a sound file in Explorer and put it in the voice folder under this line's rule name
+대본 전체 음성을 label·캐릭터별로 보고 듣고, voice 폴더 파일을 관리해요	台本全体のボイスをlabel・キャラ別に見て聞き、voiceフォルダのファイルを管理します	View and listen to all voices by label or character, and manage voice folder files
+label마다 1부터 번호를 다시 매기고, 이름대로 이어진 파일 이름도 같이 바꿔요	labelごとに1から番号を振り直し、名前でつながったファイルの名前も一緒に変えます	Renumbers from 1 in each label and renames linked files to match
+{0}\n\n{1}\n\n윈도우 휴지통으로 보내요. 휴지통에서 되살릴 수 있어요.	{0}\n\n{1}\n\nWindowsのごみ箱に移します。ごみ箱から元に戻せます。	{0}\n\n{1}\n\nMoves to the Windows Recycle Bin. You can restore it from there.
+렌파이 프로젝트를 연결하면 game/audio/voice 폴더의 음성을 여기서 보고 들어요.	Ren'Pyプロジェクトをつなぐと、game/audio/voiceフォルダのボイスをここで見て聞けます。	Connect a Ren'Py project to view and listen to game/audio/voice here.
+↑↓ 대사 고르기 · Space 듣기/멈춤 · ▶ 하나만 듣기 · 두 번 누르기 대본에서 보기	↑↓ セリフを選ぶ · Space 再生/停止 · ▶ 1つだけ再生 · ダブルクリックで台本で見る	↑↓ pick a line · Space play/stop · ▶ play one · double-click to show in script
+대사·내레이션마다 음성 파일을 이어요. 켜면 대사마다 label 안 번호가 붙고, 파일 이름이	セリフ・ナレーションごとにボイスファイルをつなぎます。オンにするとセリフごとにlabel内の番号が付き、ファイル名が	Links a voice file to each dialogue and narration line. When on, each line gets a number within its label, and if a file is named
+(예: mina_ward_012.ogg, 내레이션은 narrator_ward_013.ogg)면 game/audio/voice에 넣기만 해도 저절로 이어져요.	(例: mina_ward_012.ogg、ナレーションはnarrator_ward_013.ogg)なら、game/audio/voiceに入れるだけで自動でつながります。	(e.g. mina_ward_012.ogg, narration narrator_ward_013.ogg), just putting it in game/audio/voice links it automatically.
+audio/voice/{0}{1}(으)로 이름을 바꿨어요	audio/voice/{0}{1}に名前を変えました	Renamed to audio/voice/{0}{1}
+규칙 이름 자리에 이미 {0} 파일이 있어요. 그 파일을 먼저 지우거나 이름을 바꿔 주세요.	規則の名前にはすでに{0}ファイルがあります。先にそのファイルを削除するか名前を変えてください。	{0} already uses the rule name. Delete or rename that file first.
+대사 음성을 label·캐릭터별로 보고, 하나씩 또는 이어서 들으며 맞는지 확인하고, voice 폴더 파일을 넣고 지워요	セリフのボイスをlabel・キャラ別に見て、1つずつまたは続けて聞いて確かめ、voiceフォルダのファイルを入れたり消したりします	View dialogue voices by label or character, check them one by one or in a row, and add or delete voice folder files
+이 대사에는 이미 {0} 파일이 이어져 있어요.\n그 파일을 휴지통으로 보내고 {1}(으)로 바꿀까요?	このセリフにはすでに{0}ファイルがつながっています。\nそのファイルをごみ箱に移して{1}に替えますか?	{0} is already linked to this line.\nMove it to the trash and replace it with {1}?
+{0} 이름의 파일이 아직 없어요. [파일 넣기]로 넣거나, audio/voice 폴더에 그 이름으로 넣으면 저절로 이어져요.	{0}という名前のファイルはまだありません。[ファイルを入れる]で入れるか、audio/voiceフォルダにその名前で入れると自動でつながります。	No file named {0} yet. Use [Add file], or put a file with that name in audio/voice and it links automatically.
+이어진 파일 {0}개의 이름도 새 번호로 같이 바꿔요:\n{1}{2}	つながったファイル{0}個の名前も新しい番号に変えます:\n{1}{2}	Also renames {0} linked files to the new numbers:\n{1}{2}

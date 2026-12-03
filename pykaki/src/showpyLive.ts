@@ -120,7 +120,7 @@ export interface GameState {
 export interface SplashPages { pages: { id: string; title: string; new: boolean; keys?: boolean }[]; cur: string | null }
 
 interface S {
-  view: 'script' | 'showpy' | 'effects' | 'shaders' | 'screens' | 'fonts' | 'folders' | 'images'; // 대본 편집 / GUI 편집 / 효과 / 셰이더 / 화면 만들기 / 글꼴 / 폴더 관리 / 이미지 편집
+  view: 'script' | 'showpy' | 'effects' | 'shaders' | 'screens' | 'fonts' | 'folders' | 'images' | 'dub'; // 대본 편집 / GUI 편집 / 효과 / 셰이더 / 화면 만들기 / 글꼴 / 폴더 관리 / 이미지 편집 / 더빙
   gamePanel: GameView; // 게임 창 pygaki editor 패널: 축약형 / 대형 / 숨김 (앱이 기억함, F9로 돎)
   on: boolean; // 게임과 붙어 있음
   reloading: boolean; // 게임이 원고를 다시 읽는 중이라 잠깐 끊김 (게임 수정 중)

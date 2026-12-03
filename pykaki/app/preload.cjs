@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('pygaki', {
   runGame: (always) => ipcRenderer.invoke('pygaki:runGame', !!always), // 렌파이에서 실행
   pickFile: (kind) => ipcRenderer.invoke('pygaki:pickFile', kind), // 탐색기로 그림·영상('image'), 소리('sound'), 글꼴('font'), 아이콘('icon') 고르기
   importFile: (token, dir) => ipcRenderer.invoke('pygaki:importFile', token, dir), // 밖에서 고른 파일을 game/<dir>로 복사
+  voiceTrash: (rels) => ipcRenderer.invoke('pygaki:voiceTrash', rels), // game/audio/voice 소리 파일만 휴지통으로
+  voiceRename: (pairs) => ipcRenderer.invoke('pygaki:voiceRename', pairs), // game/audio/voice 안 이름 바꾸기 [[전, 뒤], …]
+  voicePut: (src, rel) => ipcRenderer.invoke('pygaki:voicePut', src, rel), // { token } 또는 { rel }(game 기준)을 game/audio/voice/…로 복사
   pickMaskSource: () => ipcRenderer.invoke('pygaki:pickMaskSource'), // 투명 영상으로 바꿀 원본 고르기 (여러 장 가능)
   readPicked: (token) => ipcRenderer.invoke('pygaki:readPicked', token), // 위에서 고른 파일 읽기
   saveFile: (dir, name, kind, data) => ipcRenderer.invoke('pygaki:saveFile', dir, name, kind, data), // 저장 창 (처음 자리 game/<dir>/<name>, 밖으로 내보내도 됨)

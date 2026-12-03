@@ -7,6 +7,7 @@ import { RightPanel } from './Panels';
 import { SettingsModal } from './SettingsModal';
 import { FolderView } from './FolderView';
 import { ImageToolsView } from './ImageToolsView';
+import { DubView } from './DubView';
 import { FindPanel } from './FindPanel';
 import { ScreensView } from './ScreensView';
 import { TracePanel } from './TracePanel';
@@ -162,7 +163,7 @@ function SideResizer({ side }: { side: 'left' | 'right' }) {
 }
 
 // 상단 탭 차례 (화면 전환 방향을 정함). Toolbar.tsx VIEW_TABS와 같은 차례
-const VIEW_ORDER = ['script', 'showpy', 'screens', 'effects', 'shaders', 'fonts', 'folders', 'images'];
+const VIEW_ORDER = ['script', 'showpy', 'screens', 'effects', 'shaders', 'fonts', 'folders', 'images', 'dub'];
 
 export function App() {
   const focus = useStore((s) => s.focusMode);
@@ -220,6 +221,7 @@ export function App() {
         {view === 'fonts' && <FontsView />}
         {view === 'folders' && <FolderView />}
         {view === 'images' && <ImageToolsView />}
+        {view === 'dub' && <DubView />}
         {view === 'screens' && <ScreensView />}
       </div>
       {flash && <div className="toast">{flash}</div>}

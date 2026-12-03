@@ -7,6 +7,8 @@ import { soundUrl, useGameFolder } from './gameFolder';
 import type { BoxNode, Line } from './types';
 import { assignVoiceNos, isVoiced, voiceFile, voiceIndex, voiceName, voiceOrder } from './voice';
 import type { Upd } from './Inspector';
+import { isDesktop } from './desktop';
+import { useLive } from './showpyLive';
 
 let playing: HTMLAudioElement | null = null;
 const listen = async (file: string) => {
@@ -57,6 +59,13 @@ export function VoiceCard({ b }: { b: BoxNode; upd?: Upd }) {
       topic="음성"
     >
       <p className="tip">대사마다 음성 파일 고르기는 상자 안 글꼴 버블의 [더빙] 줄에서 해요 (줄을 누르면 그 대사로 가요).</p>
+      {isDesktop && (
+        <div className="row">
+          <button onClick={() => useLive.setState({ view: 'dub' })} title="대본 전체 음성을 label·캐릭터별로 보고 듣고, voice 폴더 파일을 관리해요">
+            🎙 더빙 탭에서 보기
+          </button>
+        </div>
+      )}
       {!rows.length && <p className="tip">이 상자에는 대사가 없어요.</p>}
       {rows.map(([l, i]) => {
         const name = voiceName(l, label);

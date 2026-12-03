@@ -307,6 +307,65 @@ ipcMain.handle('pygaki:remove', (e, rel) => {
   }
 });
 
+// [더빙] 탭: game/audio/voice 안의 소리 파일만 다룬다 (휴지통으로 보내기, 이름 바꾸기, 넣기).
+// 다른 폴더의 파일은 건드리지 않는다. 지우기는 영구 삭제가 아니라 윈도우 휴지통으로
+const VOICE_FILE = /^game\/audio\/voice\/(?:[^/]+\/)*[^/]+\.(ogg|opus|mp3|wav|flac)$/i;
+const voicePath = (project, rel) => {
+  const full = inside(project, rel);
+  const where = path.relative(project, full).split(path.sep).join('/');
+  if (!VOICE_FILE.test(where)) throw new Error('voice 폴더의 소리 파일만 다룰 수 있어요: ' + rel);
+  return full;
+};
+ipcMain.handle('pygaki:voiceTrash', async (e, rels) => {
+  const project = projectOf(e);
+  const fulls = (Array.isArray(rels) ? rels : [rels]).map((r) => voicePath(project, r));
+  let n = 0;
+  for (const full of fulls) {
+    if (!fs.existsSync(full)) continue;
+    await shell.trashItem(full);
+    n++;
+  }
+  return n;
+});
+// 이름 바꾸기 여러 개를 한꺼번에: 번호를 다시 매기면 a→b, b→c처럼 서로 겹칠 수 있어서 먼저 임시 이름으로 옮긴 뒤 새 이름으로.
+// 새 이름에 바꾸지 않는 다른 파일이 있으면 아무것도 안 바꾸고 멈춘다
+ipcMain.handle('pygaki:voiceRename', (e, pairs) => {
+  const project = projectOf(e);
+  const list = pairs.map(([a, b]) => [voicePath(project, a), voicePath(project, b)]);
+  const froms = new Set(list.map(([a]) => a.toLowerCase()));
+  for (const [a, b] of list) {
+    if (!fs.existsSync(a)) throw new Error('파일이 없어요: ' + path.basename(a));
+    if (fs.existsSync(b) && !froms.has(b.toLowerCase())) throw new Error('같은 이름의 파일이 이미 있어요: ' + path.basename(b));
+  }
+  const tag = '.pygaki-ren-' + Date.now().toString(36);
+  const moved = [];
+  for (const [a, b] of list) {
+    fs.renameSync(a, a + tag);
+    moved.push([a + tag, b]);
+  }
+  for (const [t, b] of moved) {
+    fs.mkdirSync(path.dirname(b), { recursive: true });
+    fs.renameSync(t, b);
+  }
+  return list.length;
+});
+// 소리 파일을 game/audio/voice/<name>으로 복사해 넣는다. 원본은 pickFile로 고른 밖의 파일(token)이나 game 안 파일(rel, game 기준)
+ipcMain.handle('pygaki:voicePut', (e, src, rel) => {
+  const project = projectOf(e);
+  const dest = voicePath(project, rel);
+  if (fs.existsSync(dest)) throw new Error('같은 이름의 파일이 이미 있어요: ' + path.basename(dest));
+  let from;
+  if (src?.token) {
+    from = picked.get(src.token);
+    if (!from) throw new Error('고른 파일을 찾지 못했어요');
+    picked.delete(src.token);
+  } else from = inside(project, path.join('game', src?.rel ?? ''));
+  if (!fs.existsSync(from)) throw new Error('원본 파일이 없어요');
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(from, dest);
+  return true;
+});
+
 ipcMain.handle('pygaki:liveSend', (e, msg) => {
   const l = windows.get(e.sender.id)?.live;
   if (!l || !l.ready) return false;

@@ -192,9 +192,13 @@ function Row({ k, cur, on, label, sub, onChoose, onPick }: { k: string; cur: str
 }
 
 // 오른쪽 듣기 칸: 소리 모양(파형), 재생·멈춤, 누른 곳부터 듣기
-type Player = { play(file: string | null): void; toggle(file: string | null): void };
+// [더빙] 탭(DubView.tsx)도 같이 쓴다: onPick이 없으면 [넣기] 단추를 안 보이고, onEnded·onPlaying으로 이어 듣기
+export type Player = { play(file: string | null): void; toggle(file: string | null): void; stop(): void };
 const peaksCache = new Map<string, { peaks: number[]; dur: number }>();
-const Player = forwardRef<Player, { file: string | null; title: string; picked: boolean; onPick(): void }>(function Player({ file, title, picked, onPick }, ref) {
+export const Player = forwardRef<
+  Player,
+  { file: string | null; title: string; sub?: string; picked?: boolean; onPick?(): void; onEnded?(): void; onPlaying?(file: string | null): void; empty?: string; children?: React.ReactNode }
+>(function Player({ file, title, sub, picked, onPick, onEnded, onPlaying, empty, children }, ref) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const loaded = useRef<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -203,6 +207,11 @@ const Player = forwardRef<Player, { file: string | null; title: string; picked: 
   const [peaks, setPeaks] = useState<number[] | null>(null);
   const [missing, setMissing] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const ended = useRef(onEnded);
+  ended.current = onEnded;
+  const told = useRef(onPlaying);
+  told.current = onPlaying;
+  useEffect(() => told.current?.(playing ? loaded.current : null), [playing]);
 
   const stop = () => {
     audio.current?.pause();
@@ -217,7 +226,7 @@ const Player = forwardRef<Player, { file: string | null; title: string; picked: 
     const a = new Audio(url);
     a.ontimeupdate = () => setPos(a.currentTime);
     a.onloadedmetadata = () => setDur(a.duration || 0);
-    a.onended = () => (setPlaying(false), setPos(0));
+    a.onended = () => (setPlaying(false), setPos(0), ended.current?.());
     a.onpause = () => setPlaying(false);
     a.onplay = () => setPlaying(true);
     audio.current = a;
@@ -231,6 +240,7 @@ const Player = forwardRef<Player, { file: string | null; title: string; picked: 
       if (playing && loaded.current === f) return stop();
       void load(f).then((a) => a?.play().catch(() => {}));
     },
+    stop,
   }));
   useEffect(() => () => audio.current?.pause(), []);
 
@@ -313,6 +323,7 @@ const Player = forwardRef<Player, { file: string | null; title: string; picked: 
   return (
     <div className="vp-play">
       <div className="vp-title">{title}</div>
+      {sub && <div className="vp-text">{sub}</div>}
       <code className="vp-path">{file ? 'audio/' + file : ' '}</code>
       <canvas ref={canvas} className={'vp-wave' + (file ? '' : ' off')} onClick={seek} title={file ? '누른 곳부터 들어요' : ''} />
       <div className="vp-time">
@@ -322,12 +333,15 @@ const Player = forwardRef<Player, { file: string | null; title: string; picked: 
         <button type="button" className="vp-pp" disabled={!file || missing} onClick={() => file && (playing ? stop() : void load(file).then((a) => a?.play().catch(() => {})))} title="듣기·멈춤 (Space)">
           {playing ? '❚❚ 멈춤' : '▶ 듣기'}
         </button>
-        <button type="button" className="primary" onClick={onPick} title="이 대사에 넣어요 (Enter)">
-          {picked ? '그대로 두기' : '넣기'}
-        </button>
+        {onPick && (
+          <button type="button" className="primary" onClick={onPick} title="이 대사에 넣어요 (Enter)">
+            {picked ? '그대로 두기' : '넣기'}
+          </button>
+        )}
       </div>
       {missing && <p className="tip warn-text">파일을 못 찾았어요.</p>}
-      {!file && <p className="tip">{title === '음성 없음' ? '이 대사는 음성 없이 나가요.' : '이름 규칙에 맞는 파일이 아직 없어요. audio/voice 폴더에 그 이름으로 넣으면 저절로 이어져요.'}</p>}
+      {!file && <p className="tip">{empty ?? (title === '음성 없음' ? '이 대사는 음성 없이 나가요.' : '이름 규칙에 맞는 파일이 아직 없어요. audio/voice 폴더에 그 이름으로 넣으면 저절로 이어져요.')}</p>}
+      {children}
     </div>
   );
 });
