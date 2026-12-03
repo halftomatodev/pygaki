@@ -405,16 +405,20 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
       // 그림 전환으로 셰이더를 바꾸면: 상자 첫머리의 그림 줄(배경, 보이기, 숨기기)을 전환 없이 그리고 나서
       // with screen_fx.pending_with(원래 전환)으로 앞 상자 마지막 화면 → 이 화면을 잇는다 (셰이더가 그대로면 원래 전환이 돈다)
       let first = 0;
+      let waitFirst = false; // 첫머리 그림 줄의 클릭 기다리기는 전환 뒤에
       if (enterSh?.img) {
         let fallback = '';
         while (first < b.lines.length && ['note', 'scene', 'show', 'hide'].includes(b.lines[first].type)) {
-          const l = b.lines[first++];
+          const l0 = b.lines[first++];
+          if (l0.wait) waitFirst = true;
+          const l = l0.wait ? { ...l0, wait: undefined } : l0;
           if (l.type !== 'note' && l.trans) {
             if (!fallback) fallback = l.trans;
             lineOut({ ...l, trans: undefined });
           } else lineOut(l);
         }
         body.push(`with screen_fx.pending_with(${fallback})`);
+        if (waitFirst) body.push('pause');
       }
       b.lines.slice(first).forEach(lineOut);
 
@@ -424,6 +428,14 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
       const endAt = body.length;
       if (e.type === 'next') {
         if (!e.target) W.push({ level: 'warn', msg: `다음 흐름이 연결되지 않았어요 (${b.title || b.id})`, nodeId: b.id });
+        // 대본 끝(연결 안 됨)에서 마지막 대사 뒤에 그림을 보이면, 기다릴 문장이 없어 그림이 보이자마자 타이틀로 돌아간다 (2026-12-03 사용자).
+        // 그 그림을 볼 수 있게 return 앞에 pause (클릭하면 끝)
+        if (!e.target) {
+          const wait = ['say', 'narration', 'pause', 'input', 'command'];
+          let k = b.lines.length - 1;
+          while (k >= 0 && !wait.includes(b.lines[k].type) && !b.lines[k].wait) k--;
+          if (b.lines.slice(k + 1).some((l) => l.type === 'scene' || l.type === 'show')) body.push('pause  # 마지막 그림을 보여 주려고 (클릭하면 끝)');
+        }
         body.push(...flow(e.target));
       } else if (e.type === 'menu') {
         if (!e.choices.length) {

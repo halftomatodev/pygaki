@@ -346,6 +346,9 @@ input.box-title.ed { flex: 1; min-width: 0; }
 /* 쓰는 대사 줄의 완료/취소 버블 (DoneBubble.tsx, 세션 90): 세션 91부터 대사를 가리지 않게 상자 바깥 오른쪽(.side-r 자리, 글 줄에는 .side-r 없음)에
    줄 높이에 맞춰 위아래로 쌓고 작게 */
 .done-bubble { position: absolute; left: calc(100% + 12px); z-index: 6; pointer-events: none; transition: top 0.22s ease; }
+/* 오른쪽 칸(.side-r, 230px)이 있는 줄은 그 칸 바깥에 (2026-12-03 사용자: 칸에 가려 Ctrl+Enter로만 다음 줄을 쓸 수 있었음) */
+.pl-wait { margin-left: 6px; padding: 0 5px; border-radius: 999px; font-size: 10px; color: var(--muted); background: color-mix(in srgb, var(--text) 6%, transparent); white-space: nowrap; }
+.done-bubble.far { left: calc(100% + 14px + 230px + 8px); }
 .db-liquid { display: flex; gap: 3px; }
 .db-btn { pointer-events: auto; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; color: #6b7280; background: transparent; }
 .db-btn:hover { color: #374151; background: rgba(0, 0, 0, 0.06); }

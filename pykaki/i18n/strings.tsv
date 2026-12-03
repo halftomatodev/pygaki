@@ -3542,3 +3542,7 @@ audio/voice/{0}{1}(으)로 이름을 바꿨어요	audio/voice/{0}{1}に名前を
 이 대사에는 이미 {0} 파일이 이어져 있어요.\n그 파일을 휴지통으로 보내고 {1}(으)로 바꿀까요?	このセリフにはすでに{0}ファイルがつながっています。\nそのファイルをごみ箱に移して{1}に替えますか?	{0} is already linked to this line.\nMove it to the trash and replace it with {1}?
 {0} 이름의 파일이 아직 없어요. [파일 넣기]로 넣거나, audio/voice 폴더에 그 이름으로 넣으면 저절로 이어져요.	{0}という名前のファイルはまだありません。[ファイルを入れる]で入れるか、audio/voiceフォルダにその名前で入れると自動でつながります。	No file named {0} yet. Use [Add file], or put a file with that name in audio/voice and it links automatically.
 이어진 파일 {0}개의 이름도 새 번호로 같이 바꿔요:\n{1}{2}	つながったファイル{0}個の名前も新しい番号に変えます:\n{1}{2}	Also renames {0} linked files to the new numbers:\n{1}{2}
+클릭 기다리기	クリックを待つ	Wait for click
+⏸ 클릭 기다림	⏸ クリック待ち	⏸ Waits for click
+그림을 보인 뒤 클릭할 때까지 멈춰요 (pause)	画像を表示したあと、クリックするまで止まります (pause)	Shows the image, then waits until the player clicks (pause)
+켬: 그림을 보인 뒤 클릭할 때까지 멈춰요 (다음 줄에 pause) / 끔: 그림만 올리고 바로 다음 줄로 (보통은 다음 대사에서 기다려요)	オン: 画像を表示したあと、クリックするまで止まります (次の行に pause) / オフ: 画像を出してすぐ次の行へ (ふつうは次のセリフで待ちます)	On: shows the image, then waits until the player clicks (pause on the next line) / Off: puts up the image and goes straight on (usually the next line of dialogue waits)

@@ -470,7 +470,10 @@ function Lines({ b, editing, active, setActive }: { b: BoxNode; editing: boolean
             />
           </div>
           <TypeMenuFor l={al} set={setLine(ai)} where="box" anchor={chip} />
-          {TEXT_LINE.has(al.type) && <DoneBubble key={al.id} top={top} onDone={() => addAfter(ai, al)} onCancel={() => useStore.setState({ inlineEdit: null })} />}
+          {/* 오른쪽 칸이 있는 줄(연출·입력·플래그)은 그 칸 바깥 오른쪽에 (칸에 가려 안 보이던 것, 2026-12-03 사용자) */}
+          {(TEXT_LINE.has(al.type) || isStage(al.type) || al.type === 'input' || al.type === 'flag') && (
+            <DoneBubble key={al.id} top={top} far={!TEXT_LINE.has(al.type)} onDone={() => addAfter(ai, al)} onCancel={() => useStore.setState({ inlineEdit: null })} />
+          )}
           {isStage(al.type) && (
             <div className="side side-r nodrag" style={{ top }} onKeyDown={onSideKey}>
               <StageFields l={al} nd="nodrag" set={setLine(ai)} />
@@ -597,7 +600,8 @@ function LineRow({ l, editing, active, cls, grip, onFocus, onKey, onText }: RowP
     const { code, problem } = stageCode(l, screens);
     body = (
       <span className="pl-text">
-        {STAGE_ICON[l.type]} {code ? <code>{code}</code> : <i className="todo">({problem})</i>}
+        {STAGE_ICON[l.type]} {code ? <code>{code.split('\n')[0]}</code> : <i className="todo">({problem})</i>}
+        {code && l.wait && <span className="pl-wait" title="그림을 보인 뒤 클릭할 때까지 멈춰요 (pause)">⏸ 클릭 기다림</span>}
       </span>
     );
   } else if (editing)

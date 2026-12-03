@@ -406,14 +406,15 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
   switch (l.type) {
     case 'scene': {
       const n = words(l.image);
-      return { code: `scene${n ? ' bg ' + n : ''}${w}`, problem: null };
+      return { code: `scene${n ? ' bg ' + n : ''}${w}` + (l.wait ? '\npause' : ''), problem: null };
     }
     case 'show': {
       const n = imageName(l);
       if (!n) return need(l.kind === 'char' || !l.kind ? '보일 캐릭터를 골라 주세요' : '보일 이미지 이름을 적어 주세요');
       const z = l.zorder !== undefined ? ` zorder ${l.zorder}` : '';
       const bh = l.behind?.trim() ? ` behind ${l.behind.trim()}` : '';
-      return { code: `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}${w}`, problem: null };
+      // 클릭 기다리기 (FEATURE 41): 다음 줄에 pause. show는 기다리지 않고 바로 다음 문장으로 가서
+      return { code: `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}${w}` + (l.wait ? '\npause' : ''), problem: null };
     }
     case 'hide': {
       const k = l.kind ?? 'char';

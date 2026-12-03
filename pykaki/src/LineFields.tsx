@@ -544,6 +544,10 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
           다른 그림 지우기
         </label>
       )}
+      <label className="ip-clear" title="켬: 그림을 보인 뒤 클릭할 때까지 멈춰요 (다음 줄에 pause) / 끔: 그림만 올리고 바로 다음 줄로 (보통은 다음 대사에서 기다려요)">
+        <input type="checkbox" className={nd} checked={!!l.wait} onChange={(e) => set((x) => void (e.target.checked ? (x.wait = true) : delete x.wait))} />
+        클릭 기다리기
+      </label>
       {pickOpen && <ImagePicker value={imgName} onPick={(v) => set((x) => putLineImage(x, v, charIds))} onClose={() => (setPickOpen(false), firstId && setTimeout(() => document.getElementById(firstId)?.focus(), 0))} />}
     </>
   );

@@ -11,7 +11,7 @@ import { DRIFT_TR, useDrift } from './LineChip';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function DoneBubble({ top, onDone, onCancel }: { top: number; onDone: () => void; onCancel: () => void }) {
+export function DoneBubble({ top, far, onDone, onCancel }: { top: number; far?: boolean; onDone: () => void; onCancel: () => void }) {
   const [out, setOut] = useState(reduced());
   const [settled, setSettled] = useState(false); // 튀어나온 뒤에 일렁이기 시작
   const [a, b] = useDrift(2, 5);
@@ -27,7 +27,7 @@ export function DoneBubble({ top, onDone, onCancel }: { top: number; onDone: () 
   const pos = (d: { x: number; y: number }, dx: number) => (!out ? { x: dx, y: 0, scale: 0.3 } : settled ? { x: d.x, y: d.y, scale: 1 } : { x: 0, y: 0, scale: 1 });
   const pa = pos(a, -18), pb = pos(b, -40);
   return (
-    <div className="done-bubble nodrag nopan" style={{ top }} onDoubleClick={(e) => e.stopPropagation()}>
+    <div className={'done-bubble nodrag nopan' + (far ? ' far' : '')} style={{ top }} onDoubleClick={(e) => e.stopPropagation()}>
       <Liquid className="db-liquid" blur={4} contrast={18} fill="#e5e7eb" shadow="0 2px 6px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6)">
         <Liquid.Item {...pa} transition={settled ? DRIFT_TR : 'bouncy'}>
           <button type="button" className="db-btn tip" data-tip={`완료 · ${keyOf('newLine')}`} aria-label="완료" onMouseDown={keep} onClick={onDone}>
