@@ -10,6 +10,7 @@ import { useGameFolder } from './gameFolder';
 import { LinePreview } from './SayPreview';
 import { TransPicker } from './TransPicker';
 import { ImagePicker } from './ImagePicker';
+import { FxPicker } from './FxPicker';
 import { TagBar, useTagTarget } from './TagBar';
 import { MediaField, MediaGroupFields, MediaPlace, TextShape } from './MediaField';
 import { uid } from './util';
@@ -82,6 +83,7 @@ export function SayFields({ l, set }: { l: Line; set: SetLine }) {
   // 등장 효과 1번, 2번: 두 효과가 같이 돈다 ("앞|뒤", 렌파이 텍스트 셰이더 문법). 값은 "이름:u__값=…"
   const parts = parseEffect(s.effect);
   const [openKnobs, setOpenKnobs] = useState<Record<number, boolean>>({});
+  const [picking, setPicking] = useState<number | null>(null); // 효과 고르기 창 (FxPicker.tsx)
   const putParts = (next: EffectPart[], mergeKey?: string) => put('effect', formatEffect(next), mergeKey);
   const pickFx = (i: number, name: string) => {
     const next = parts.slice(0, 2);
@@ -107,13 +109,25 @@ export function SayFields({ l, set }: { l: Line; set: SetLine }) {
       <div className="fx-slot" key={i}>
         <div className="fx-head">
           <span className="fx-no">{`${i + 1}번`}</span>
-          <select title={i ? '2번 효과: 1번과 같이 돌아요 (렌파이 effect="앞|뒤")' : '등장 효과'} value={p?.name ?? ''} onChange={(e) => pickFx(i, e.target.value)}>
-            <option value="">{i ? '없음 (겹치지 않음)' : '효과 없음'}</option>
-            {EFFECTS.filter(([k]) => k && k !== other).map(([k, t]) => (
-              <option key={k} value={k}>{t}</option>
-            ))}
-            {p && !EFFECTS.some(([k]) => k === p.name) && <option value={p.name}>{p.name}</option>}
-          </select>
+          <button
+            type="button"
+            className={'fx-pick' + (p ? ' on' : '')}
+            title={(i ? '2번 효과: 1번과 같이 돌아요 (렌파이 effect="앞|뒤")' : '등장 효과') + ' · 누르면 샘플을 보며 골라요'}
+            onClick={() => setPicking(i)}
+          >
+            <span className="fx-pick-name">{p ? EFFECTS.find(([k]) => k === p.name)?.[1] ?? p.name : i ? '없음 (겹치지 않음)' : '효과 없음'}</span>
+            <span className="fx-pick-more">▦ 고르기</span>
+          </button>
+          {picking === i && (
+            <FxPicker
+              value={p?.name ?? ''}
+              exclude={other}
+              noneLabel={i ? '없음 (겹치지 않음)' : '효과 없음'}
+              title={i ? '2번 효과 고르기' : '등장 효과 고르기'}
+              onPick={(n) => n !== (p?.name ?? '') && pickFx(i, n)}
+              onClose={() => setPicking(null)}
+            />
+          )}
           {p && knobs.length > 0 && (
             <button className={'fx-more' + (openKnobs[i] ? ' on' : '')} title="이 효과의 세부 값을 막대로 고쳐요" onClick={() => setOpenKnobs((o) => ({ ...o, [i]: !o[i] }))}>
               세부 값{changed ? ` (${changed})` : ''}

@@ -1,12 +1,15 @@
 // 음성 (FEATURE 16): 대사 줄마다 음성 파일. 설정에서 켜면(settings.voice) 캐릭터 대사마다 label 안 번호(vno)를 한 번 매겨 저장하고,
-// 이름 규칙 "캐릭터_label_번호"(예: mina_ward_012)로 game/audio/voice의 파일을 저절로 잇는다. 직접 고른 파일(line.voice)이 먼저.
+// 이름 규칙 "캐릭터_label_번호"(예: mina_ward_012, 내레이션은 narrator_ward_013)로 game/audio/voice의 파일을 저절로 잇는다. 직접 고른 파일(line.voice)이 먼저.
 // 원고에는 대사 바로 앞에 voice "audio/voice/mina_ward_012.ogg"
 import type { BoxNode, Line, Project } from './types';
 import { orderGroup } from './exportRpy';
 import { addFixup } from './store';
 
 export const VOICE_DIR = 'voice/'; // audio 폴더 안
-export const isVoiced = (l: Line) => l.type === 'say' && !!l.who;
+// 음성을 넣는 줄: 캐릭터 대사와 내레이션(앞 대사에 덧붙이기 포함) 모두 (FEATURE 40, 예전에는 캐릭터 대사만)
+export const isVoiced = (l: Line) => l.type === 'say' || l.type === 'narration';
+// 화자 없는 줄(내레이션)의 이름 규칙 앞머리: narrator_label_번호
+export const NARRATOR = 'narrator';
 const pad = (n: number) => String(n).padStart(3, '0');
 const SND = /\.(ogg|opus|mp3|wav|flac)$/i;
 
@@ -41,7 +44,7 @@ export function assignVoiceNos(p: Project, renumber = false) {
   }
 }
 
-export const voiceName = (l: Line, label: string) => (l.who && l.vno ? `${l.who}_${label}_${pad(l.vno)}`.toLowerCase() : '');
+export const voiceName = (l: Line, label: string) => (isVoiced(l) && l.vno ? `${(l.type === 'say' && l.who) || NARRATOR}_${label}_${pad(l.vno)}`.toLowerCase() : '');
 
 // 연결한 game/audio의 음성 파일 (audio 기준 경로) → 이름(확장자 뺀 파일 이름, 소문자) 표
 export function voiceIndex(audio: string[]) {

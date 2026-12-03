@@ -26,7 +26,7 @@ const PLACES: Place[] = [
   { sec: '그림과 소리', id: 'images', icon: '🖼', title: '그림', rel: 'game/images', use: '배경(bg), 캐릭터, 기타 그림. 대사·선택지 뒤 그림' },
   { sec: '그림과 소리', id: 'movies', icon: '🎞', title: '영상', rel: 'game/movies', use: '대사·선택지 뒤 영상(webm). 밖에서 고른 영상을 여기로 복사' },
   { sec: '그림과 소리', id: 'audio', icon: '🎵', title: '음악, 효과음', rel: 'game/audio', use: '음악·효과음 줄, 대사 소리' },
-  { sec: '그림과 소리', id: 'voice', icon: '🎙', title: '음성', rel: 'game/audio/voice', use: '대사 음성 (이름 규칙: 캐릭터_label_번호)' },
+  { sec: '그림과 소리', id: 'voice', icon: '🎙', title: '음성', rel: 'game/audio/voice', use: '대사 음성 (이름 규칙: 캐릭터_label_번호, 내레이션은 narrator_label_번호)' },
   { sec: '꾸미기', id: 'fonts', icon: '🔤', title: '글꼴', rel: 'game/fonts', use: '대사·이름·선택지 글꼴' },
   { sec: '꾸미기', id: 'gui', icon: '🧩', title: 'UI 그림 (gui)', rel: 'game/gui', use: '대사창(textbox.png), 이름 칸, 버튼 그림' },
   { sec: '꾸미기', id: 'cursor', icon: '🖱', title: '커서 그림', rel: 'game/gui/cursor', use: '상자의 커서 (폴더 하나가 커서 하나)' },

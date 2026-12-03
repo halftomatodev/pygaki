@@ -1,0 +1,160 @@
+// 글자 효과 카드의 등장 효과 고르기 창 (2026-12-03 사용자). 예전 드롭다운(이름만 길게)을 바꾼 것.
+// 그림 고르기 창(ImagePicker.tsx)과 같은 틀에 [효과] 탭 갤러리의 샘플(TextStill·TextLive)을 2열·3열 격자로 보여 준다.
+// 카드에 마우스를 올리면 움직이고(되풀이), ↻로 처음부터 다시. 한 번 누르면 고르고, 두 번 누르기·Enter·[넣기]로 넣는다
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { EFFECTS, RENPY_EFFECTS } from './stage';
+import { shaderEffect } from './fx/textShaders';
+import { TextLive, TextPhotographer, TextStill } from './FxGallery';
+import { useGameFolder } from './gameFolder';
+import { tr } from './i18n';
+
+const COLS_KEY = 'pygaki.fxPickerCols';
+const SAMPLE = '안녕, 반가워!';
+
+export function FxPicker({ value, exclude, noneLabel, title, onPick, onClose }: {
+  value: string; // 지금 효과 이름 ('' = 없음)
+  exclude?: string; // 같이 도는 다른 칸의 효과 (고를 수 없게)
+  noneLabel: string;
+  title: string;
+  onPick(name: string): void;
+  onClose(): void;
+}) {
+  useGameFolder((f) => f.fxSeq); // 효과 폴더를 다시 읽으면 목록도
+  const look = useGameFolder((s) => s.look);
+  const [cols, setCols] = useState<2 | 3>(() => (localStorage.getItem(COLS_KEY) === '2' ? 2 : 3));
+  const [q, setQ] = useState('');
+  const [cur, setCur] = useState(value);
+  const [hover, setHover] = useState<string | null>(null);
+  const [round, setRound] = useState<Record<string, number>>({});
+  const search = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => search.current?.focus(), []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLS_KEY, String(cols));
+    } catch {
+      /* 이번 창에서만 */
+    }
+  }, [cols]);
+
+  const items = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const list = EFFECTS.filter(([k]) => k && k !== exclude).filter(([k, t]) => words.every((w) => (k + ' ' + t).toLowerCase().includes(w)));
+    // 지금 든 효과가 목록에 없으면(끈 효과 등) 그대로 보인다
+    if (value && !EFFECTS.some(([k]) => k === value)) list.unshift([value, value]);
+    return [['', noneLabel] as [string, string], ...list];
+  }, [q, exclude, value, noneLabel, EFFECTS.length]);
+  useLayoutEffect(() => {
+    body.current?.querySelector(`[data-name="${CSS.escape(cur || '-')}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [cur, cols]);
+
+  const pick = (n: string) => {
+    onPick(n);
+    onClose();
+  };
+  const replay = (n: string) => setRound((r) => ({ ...r, [n]: (r[n] ?? 0) + 1 }));
+  const onKey = (e: React.KeyboardEvent) => {
+    e.stopPropagation(); // 창은 body에 그리지만 React 이벤트는 줄·상자로 올라간다
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      return onClose();
+    }
+    if (e.nativeEvent.isComposing) return;
+    const i = Math.max(0, items.findIndex(([k]) => k === cur));
+    const step: Record<string, number> = { ArrowDown: cols, ArrowUp: -cols, ArrowRight: 1, ArrowLeft: -1 };
+    if (e.key in step) {
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && q && (e.target as HTMLElement).tagName === 'INPUT') return;
+      e.preventDefault();
+      const n = items[Math.max(0, Math.min(items.length - 1, i + step[e.key]))][0];
+      setCur(n);
+      replay(n);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      pick(cur);
+    }
+  };
+  const ratio = `${look.width} / ${look.height}`;
+  const curLabel = items.find(([k]) => k === cur)?.[1] ?? cur;
+
+  return createPortal(
+    <div
+      className="modal-bg ip-bg"
+      onMouseDown={(e) => (e.stopPropagation(), e.target === e.currentTarget && onClose())}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <div className="modal ip-modal fp-modal nodrag" role="dialog" aria-label={title} onKeyDown={onKey}>
+        <div className="ip-bar">
+          <h3>{title}</h3>
+          <input ref={search} className="ip-search" value={q} placeholder="찾기 (이름)" onChange={(e) => setQ(e.target.value)} aria-label="효과 찾기" />
+          <span className="ip-seg" role="group" aria-label="칸 수">
+            {([2, 3] as const).map((n) => (
+              <button key={n} type="button" className={cols === n ? 'on' : ''} aria-pressed={cols === n} onClick={() => setCols(n)} title={n === 2 ? '크게 (한 줄에 둘)' : '한 줄에 셋'}>
+                {n === 2 ? '▦ 크게' : '▦ 작게'}
+              </button>
+            ))}
+          </span>
+          <button type="button" className="ip-x" onClick={onClose} title="닫기 (Esc)" aria-label="닫기">
+            ✕
+          </button>
+        </div>
+        <div ref={body} className="ip-body">
+          <div className="fp-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} role="listbox" aria-label="등장 효과">
+            {items.map(([k, label]) => {
+              const live = hover === k || (cur === k && (round[k] ?? 0) > 0);
+              return (
+                <div
+                  key={k || '-'}
+                  role="option"
+                  data-name={k || '-'}
+                  aria-selected={k === cur}
+                  className={'gal-card fp-card' + (k === cur ? ' on' : '') + (k === value ? ' now' : '')}
+                  onMouseEnter={() => setHover(k)}
+                  onMouseLeave={() => setHover((h) => (h === k ? null : h))}
+                  onClick={() => (setCur(k), replay(k))}
+                  onDoubleClick={() => pick(k)}
+                >
+                  <div className="gal-pic" style={{ aspectRatio: ratio }}>
+                    {!k ? (
+                      <div className="gal-text fp-plain" style={{ color: look.textColor }}>{tr(SAMPLE)}</div>
+                    ) : live ? (
+                      <TextLive key={round[k] ?? 0} spec={k} name={k} text={tr(SAMPLE)} />
+                    ) : (
+                      <TextStill spec={k} name={k} text={tr(SAMPLE)} />
+                    )}
+                    {k && (
+                      <button type="button" className="fp-replay" title="처음부터 다시 보기" onClick={(e) => (e.stopPropagation(), setCur(k), replay(k))}>
+                        ↻
+                      </button>
+                    )}
+                  </div>
+                  <div className="gal-meta">
+                    <div className="gal-line">
+                      <span className="fxv-label">{label}</span>
+                      <span className="grow" />
+                      {k === value && <span className="sp-badge fp-now">지금</span>}
+                      {k && RENPY_EFFECTS.includes(k) && <span className="sp-badge" title="렌파이에 들어 있는 효과 (pygaki 플러그인 없이도 돌아요)">렌파이</span>}
+                    </div>
+                    {k && <div className="gal-line"><span className="fxv-name">{k}</span>{shaderEffect(k)?.outlines.length ? <span className="tb-hint" title="외곽선 겹을 써요">외곽선</span> : null}</div>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {items.length === 1 && <p className="tip ip-empty">찾는 효과가 없어요.</p>}
+        </div>
+        <div className="fp-foot">
+          <span className="ip-help">↑↓←→ 고르기 · 올리면 움직임 · 누르면 다시 보기 · 두 번 누르기·Enter 넣기 · Esc 닫기</span>
+          <span className="grow" />
+          <button type="button" className="primary" onClick={() => pick(cur)}>
+            {cur === value ? '그대로 두기' : `"${curLabel}" 넣기`}
+          </button>
+        </div>
+        <TextPhotographer />
+      </div>
+    </div>,
+    document.body,
+  );
+}

@@ -2344,3 +2344,42 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .ip-tag { font-style: normal; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .ip-help { padding: 6px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .modal-bg.ip-bg { z-index: 500; }
+
+/* 글자 효과 카드의 효과 고르기 단추와 창 (FxPicker.tsx, 2026-12-03). 그림 고르기 창(.ip-*) 틀에 [효과] 탭 갤러리 카드(.gal-card) */
+.fx-head .fx-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.fx-pick.on { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.fx-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.fx-pick-more { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.fx-pick:hover .fx-pick-more { color: var(--accent); }
+.modal.fp-modal { width: min(1040px, 94vw); height: min(760px, 90vh); }
+.fp-grid { display: grid; gap: 12px; padding-top: 10px; }
+.fp-card { position: relative; }
+.fp-card.on { background: var(--accent-soft); }
+.fp-card .gal-pic .gal-text { font-size: 18px; }
+.fp-card .gal-pic .gal-textlive, .fp-card .gal-pic .fxv-stage { position: absolute; inset: 0; }
+.fp-plain { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 8%; }
+.fp-replay { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; opacity: 0; transition: opacity var(--dur-hover) var(--ease); }
+.fp-card:hover .fp-replay, .fp-card.on .fp-replay { opacity: 1; }
+.fp-replay:hover { background: rgba(255, 255, 255, 0.3); }
+.fp-now { background: var(--accent); color: var(--panel); }
+.fp-foot { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-top: 1px solid var(--line); }
+.fp-foot .ip-help { border: 0; padding: 0; flex: 1; }
+
+/* 글꼴 버블의 더빙 고르기 창 (VoicePicker.tsx, 2026-12-03). 왼쪽 목록 + 오른쪽 듣기 칸 */
+.modal.vp-modal { width: min(940px, 94vw); }
+.vp-main { flex: 1; min-height: 0; display: flex; }
+.vp-list { flex: 1; display: flex; flex-direction: column; gap: 2px; padding-top: 8px; }
+.vp-row { flex-direction: row; align-items: center; padding: 5px 8px; border-color: transparent; border-radius: 8px; flex: none; }
+.vp-row .ip-label { flex: 0 1 220px; }
+.vp-ico { width: 18px; text-align: center; color: var(--muted); flex: none; }
+.vp-row.cur .vp-ico { color: var(--accent); }
+.vp-play { width: 300px; flex: none; border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--faint); }
+.vp-title { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.vp-path { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; min-height: 1.3em; }
+.vp-wave { width: 100%; height: 88px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; }
+.vp-wave.off { cursor: default; opacity: 0.5; }
+.vp-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.vp-btns { display: flex; gap: 6px; }
+.vp-btns button { flex: 1; }
+.vp-pp { font-weight: 700; }
+.vp-sub { font-family: inherit; }

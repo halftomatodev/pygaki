@@ -14,6 +14,8 @@ import { TagDemo, type Tip } from './TagDemo';
 import { Liquid } from 'liquid-gooey';
 import { GLASS_GOO, GlassOne, NO_ARC, arcRow, useArc, useReveal, type Arc } from './GooGlass';
 import { GooPill } from './GooPill';
+import { VoicePicker } from './VoicePicker';
+import { isVoiced, NARRATOR, voiceFile, voiceIndex, voiceName } from './voice';
 
 // 지금 태그를 넣을 글 칸(textarea id). 태그 상자 안으로 포커스가 옮겨 가도 그대로 둔다
 export const useTagTarget = create<{ id: string | null }>(() => ({ id: null }));
@@ -22,7 +24,7 @@ if (typeof document !== 'undefined') {
     const t = e.target as HTMLElement;
     if (t instanceof HTMLTextAreaElement && t.dataset.tags) useTagTarget.setState({ id: t.id });
     // 대사·흐름 버블의 키 칸으로 커서가 가도 글꼴 버블은 그대로 둔다 (세션 94, 세 버블을 같이 열기)
-    else if (!t.closest?.('.tagbar, .lt-menu, .side-flow')) useTagTarget.setState({ id: null });
+    else if (!t.closest?.('.tagbar, .lt-menu, .side-flow, .ip-bg')) useTagTarget.setState({ id: null });
   });
   document.addEventListener('focusout', (e) => {
     const to = (e as FocusEvent).relatedTarget as HTMLElement | null;
@@ -343,6 +345,9 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const [liveV, setLiveV] = useState<{ cps?: number; linecps?: number; alpha?: number; k?: number; ruby?: number }>({}); // 막대를 끄는 중인 값 (툴팁 견본에 바로)
   const tipTimer = useRef<ReturnType<typeof setTimeout>>();
   const media = useGameFolder((f) => f.media);
+  const labels = useStore((s) => s.project.labels);
+  const voiceOn = useStore((s) => !!s.project.settings.voice);
+  const [voicePick, setVoicePick] = useState(false); // 더빙 고르기 창
   const linked = useGameFolder((f) => !!f.name);
   useGameFolder((f) => f.fxSeq); // 효과 목록이 바뀌면 다시 그린다
   const el = () => document.getElementById(targetId) as HTMLTextAreaElement | null;
@@ -438,9 +443,58 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
     if (url) new Audio(url).play().catch(() => {});
   };
   const audio = media.audio.map((f) => 'audio/' + f);
-  const soundRow = say && (
+  // 더빙 (음성, FEATURE 16): 예전 오른쪽 [음성] 카드의 줄마다 고르기를 글꼴 버블로 옮김 (2026-12-03).
+  // 캐릭터 대사·내레이션 모두(FEATURE 40). 처음 고르면 음성 쓰기(settings.voice)를 켠다
+  const voiced = !!sayLine && isVoiced(sayLine);
+  const vLabel = sayBox ? labels.find((g) => g.id === sayBox.group)?.name ?? '' : '';
+  const vIndex = voiceIndex(media.audio);
+  const vName = voiced && voiceOn ? voiceName(sayLine!, vLabel) : '';
+  const vFile = voiced ? voiceFile(sayLine!, vLabel, vIndex) : { file: null, auto: true };
+  const putVoice = (v: string | undefined) => {
+    update((p) => {
+      if (!p.settings.voice) p.settings.voice = true;
+      for (const n of p.nodes) {
+        const x = n.lines.find((y) => y.id === lineId);
+        if (!x) continue;
+        if (v === undefined) delete x.voice;
+        else x.voice = v;
+      }
+    });
+    if (!voiceOn) useStore.getState().say('음성 쓰기를 켰어요 (대본 전체). 끄기는 오른쪽 [음성] 카드에서');
+  };
+  const dubRow = say && (
     <div className="tb-row">
-      <span className="tb-chip">대사 소리</span>
+      <span className="tb-chip">더빙</span>
+      {voiced && (
+        <>
+          <button className={'tb-btn vp-open' + (vFile.file ? ' on' : '')} title="음성 파일을 골라요 (듣기 칸이 있는 창)" onClick={() => setVoicePick(true)}>
+            🎙 {sayLine!.voice === '' ? '음성 없음' : vFile.file ? vFile.file.split('/').pop() : voiceOn ? '음성 고르기' : '음성 넣기'}
+          </button>
+          {vFile.file && (
+            <button className="tb-btn" title="들어 보기" onClick={() => void listen(vFile.file!)}>▶</button>
+          )}
+          {voiceOn && sayLine!.voice === undefined && <span className="tb-hint" title="이름 규칙 캐릭터_label_번호 (내레이션은 narrator_label_번호). audio/voice 폴더에 이 이름으로 넣으면 저절로 이어져요">{vFile.file ? '이름대로 ✓' : vName ? `이름대로: ${vName}` : ''}</span>}
+          {sayLine!.voice !== undefined && (
+            <button className="tb-btn" title="고른 파일을 빼고 이름 규칙(캐릭터_label_번호, 내레이션은 narrator_label_번호)으로 이어요" onClick={() => putVoice(undefined)}>이름대로</button>
+          )}
+        </>
+      )}
+      {voicePick && voiced && (
+        <VoicePicker
+          value={sayLine!.voice}
+          autoName={voiceName(sayLine!, vLabel)}
+          autoFile={voiceIndex(media.audio).get(voiceName(sayLine!, vLabel)) ?? null}
+          who={sayLine!.type === 'say' ? sayLine!.who : NARRATOR}
+          onPick={putVoice}
+          onClose={() => (setVoicePick(false), setTimeout(() => el()?.focus(), 0))}
+        />
+      )}
+    </div>
+  );
+  const soundRow = say && (
+    <>
+    <div className="tb-row">
+      <span className="tb-chip">대사 효과음</span>
       <button className={'tb-btn' + ('sound' in say ? '' : ' on')} title="모든 대사가 같이 쓰는 소리를 따라요 (캐릭터 → 게임 처음 값)" onClick={() => 'sound' in say && setLine((x) => putSay(x, 'sound', undefined))}>모든 대사</button>
       <button className={'tb-btn' + ('sound' in say ? ' on' : '')} title="이 대사에만 소리를 정해요" onClick={() => !('sound' in say) && setLine((x) => putSay(x, 'sound', ''))}>이 대사만</button>
       {'sound' in say ? (
@@ -457,6 +511,8 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
       )}
       {!linked && 'sound' in say && <span className="tb-hint warn-text">pygaki 플러그인 연결을 켜야 내보내요</span>}
     </div>
+    {dubRow}
+    </>
   );
   // 이 줄의 속도와 소리를 이 상자의 다른 대사·내레이션 줄에도 (이 줄에 없는 값은 그 줄들에서도 지움)
   const toAll = () => {

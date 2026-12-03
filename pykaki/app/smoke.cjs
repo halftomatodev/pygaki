@@ -239,7 +239,9 @@ async function untilAsync(what, fn, ms = 10000) {
     // 대사 소리·줄 속도 (예전 오른쪽 "대사 소리와 속도" 카드): 글을 고르지 않으면 막대가 줄 전체 속도
     await ta.evaluate((el) => el.setSelectionRange(1, 1));
     await bar.locator('input.tb-num[title^="이 대사 전체가 1초에"]').waitFor({ timeout: 10000 });
-    if (!(await bar.locator('.tb-chip:text-is("대사 소리")').count())) fail('글꼴 버블에 대사 소리 줄이 없음');
+    if (!(await bar.locator('.tb-chip:text-is("대사 효과음")').count())) fail('글꼴 버블에 대사 효과음 줄이 없음');
+    // 더빙 줄 (2026-12-03, 예전 오른쪽 [음성] 카드의 줄마다 고르기): 캐릭터 대사면 [🎙] 단추, 아니면 안내
+    if (!(await bar.locator('.tb-chip:text-is("더빙")').count())) fail('글꼴 버블에 더빙 줄이 없음');
     await ta.evaluate((el) => el.setSelectionRange(0, 2));
     // 막대 옆 숫자 칸: 적고 Enter면 태그가 들어가고, 기본값(자간 0)이면 태그를 뺀다
     const num = (title) => bar.locator(`input.tb-num[title^="${title}"]`);
@@ -488,6 +490,17 @@ async function untilAsync(what, fn, ms = 10000) {
     if (await page.locator('.insp .sc-pickfile').count()) fail('오른쪽 칸에 예전 그림·소리 카드가 남아 있음');
     await page.locator('.react-flow__pane').click({ position: { x: 5, y: 5 } });
     await page.keyboard.press('Control+z');
+  }
+  // 글자 효과 카드의 효과 고르기 창(FxPicker, 2026-12-03): [▦ 고르기] → 샘플 카드 격자. Esc로 닫음
+  {
+    await page.locator('.react-flow__node-box').first().click();
+    const open = page.locator('.insp .fx-pick').first();
+    await open.waitFor({ timeout: 5000 }).catch(() => fail('글자 효과 카드에 [▦ 고르기]가 없음'));
+    await open.click();
+    await page.locator('.fp-modal .fp-card').nth(5).waitFor({ timeout: 5000 }).catch(() => fail('효과 고르기 창에 샘플 카드가 없음'));
+    await page.keyboard.press('Escape');
+    await page.locator('.fp-modal').waitFor({ state: 'detached', timeout: 5000 }).catch(() => fail('효과 고르기 창이 Esc로 안 닫힘'));
+    console.log('효과 고르기 창: 됨');
   }
   console.log('파일 고르기 단추: 됨,', imp.slice(0, 30));
   console.log('showpy 연결: 됨, 받은 명령', got.length);

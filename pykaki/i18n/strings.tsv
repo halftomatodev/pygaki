@@ -3406,3 +3406,62 @@ images 폴더에 bg로 시작하는 그림이 없어요 (예: "bg room.png").	im
 렌파이 그림 이름. bg로 시작하면 배경, 캐릭터 이름(id)으로 시작하면 그 캐릭터와 표정, 나머지는 기타 그림	Ren'Py の画像名。bg で始まれば背景、キャラクター名 (id) で始まればそのキャラクターと表情、それ以外はその他の画像	Ren'Py image name. Starting with bg means a background, starting with a character name (id) means that character and expression, anything else is an other image
 켬: 화면의 그림(캐릭터 등)을 모두 지우고 배경을 깔아요 (scene) / 끔: 다른 그림은 두고 배경만 바꿔요 (show)	オン: 画面の画像 (キャラクターなど) をすべて消して背景を敷きます (scene) / オフ: 他の画像は残して背景だけ変えます (show)	On: clears all images on screen (characters etc.) and lays down the background (scene) / Off: keeps other images and changes only the background (show)
 ${it.name}: 처음 한 번 틀고 그 뒤로 ${it.name}_loop를 반복해요 (렌파이 8.6부터. 8.5에서는 ${it.name}만 반복)	{0}: 最初に一度再生し、その後は {1}_loop を繰り返します (Ren'Py 8.6 から。8.5 では {2} だけ繰り返し)	{0}: plays once, then loops {1}_loop (Ren'Py 8.6+. On 8.5 only {2} loops)
+더빙	ボイス	Voice-over
+▦ 작게	▦ 小さく	▦ Small
+▦ 크게	▦ 大きく	▦ Large
+▦ 고르기	▦ 選ぶ	▦ Pick
+❚❚ 멈춤	❚❚ 停止	❚❚ Stop
+음성 넣기	ボイスを入れる	Add voice
+음성 찾기	ボイスを検索	Search voices
+음성 파일	ボイスファイル	Voice files
+효과 찾기	エフェクトを検索	Search effects
+그대로 두기	そのまま	Keep
+대사 효과음	セリフ効果音	Dialogue blip
+더빙 고르기	ボイスを選ぶ	Pick voice-over
+모든 캐릭터	すべてのキャラクター	All characters
+음성 고르기	ボイスを選ぶ	Pick voice
+이름대로 ✓	名前どおり ✓	By name ✓
+한 줄에 셋	1行に3つ	Three per row
+(파일 없음)	(ファイルなし)	(no files)
+이름대로 잇기	名前どおりにつなぐ	Link by name
+2번 효과 고르기	2番のエフェクトを選ぶ	Pick effect 2
+등장 효과 고르기	登場エフェクトを選ぶ	Pick entrance effect
+외곽선 겹을 써요	アウトラインの層を使います	Uses outline layers
+누른 곳부터 들어요	クリックした所から再生します	Plays from where you click
+찾기 (파일 이름)	検索 (ファイル名)	Search (file name)
+처음부터 다시 보기	最初からもう一度見る	Replay from the start
+찾는 소리가 없어요.	該当するサウンドがありません。	No matching sounds.
+크게 (한 줄에 둘)	大きく (1行に2つ)	Large (two per row)
+파일을 못 찾았어요.	ファイルが見つかりません。	File not found.
+🎙 voice 폴더만	🎙 voiceフォルダのみ	🎙 voice folder only
+듣기·멈춤 (Space)	再生・停止 (Space)	Play/stop (Space)
+이름대로: {0}	名前どおり: {0}	By name: {0}
+· 누르면 샘플을 보며 골라요	· クリックでサンプルを見ながら選べます	· Click to pick while watching samples
+"{0}" 넣기	「{0}」を入れる	Use "{0}"
+이 대사는 음성 없이 나가요.	このセリフはボイスなしで流れます。	This line plays without voice.
+이 대사에는 음성을 안 틀어요	このセリフではボイスを流しません	No voice for this line
+이 대사에 넣어요 (Enter)	このセリフに入れます (Enter)	Use for this line (Enter)
+음성 파일을 골라요 (듣기 칸이 있는 창)	ボイスファイルを選びます (試聴欄つきの画面)	Pick a voice file (window with a player)
+캐릭터 대사에만 넣어요 (내레이션은 빼요)	キャラクターのセリフにだけ入れます (ナレーションは除く)	Only for character lines (not narration)
+캐릭터 대사에 번호가 매겨지면 이름 규칙으로 이어요	キャラクターのセリフに番号が付くと名前の規則でつなぎます	Links by the naming rule once character lines are numbered
+캐릭터를 고르면 이름이 "캐릭터_"로 시작하는 파일만 보여요	キャラクターを選ぶと「キャラクター_」で始まるファイルだけ表示します	Picking a character shows only files starting with "character_"
+고른 파일을 빼고 이름 규칙(캐릭터_label_번호)으로 이어요	選んだファイルを外して名前の規則 (キャラクター_label_番号) でつなぎます	Drops the picked file and links by the naming rule (character_label_number)
+렌파이에 들어 있는 효과 (pygaki 플러그인 없이도 돌아요)	Ren'Py内蔵のエフェクト (pygakiプラグインなしでも動きます)	Built into Ren'Py (works without the pygaki plugin)
+음성 쓰기를 켰어요 (대본 전체). 끄기는 오른쪽 [음성] 카드에서	ボイスをオンにしました (台本全体)。オフは右の[ボイス]カードで	Voice is on (whole script). Turn it off in the [Voice] card on the right
+프로젝트를 연결하면 game/audio 폴더의 소리가 여기 나와요.	プロジェクトを接続するとgame/audioフォルダのサウンドがここに出ます。	Connect a project to see the sounds in game/audio here.
+audio 폴더에 소리 파일(ogg, mp3, wav…)이 없어요.	audioフォルダにサウンドファイル (ogg, mp3, wav…) がありません。	No sound files (ogg, mp3, wav…) in the audio folder.
+audio/voice 폴더의 소리만 보여요. 끄면 audio 폴더의 모든 소리	audio/voiceフォルダのサウンドだけ表示します。オフでaudioフォルダのすべてのサウンド	Shows only sounds in audio/voice. Off shows every sound in audio
+audio/voice 폴더에 소리가 없어요. [voice 폴더만]을 끄면 다른 소리도 보여요.	audio/voiceフォルダにサウンドがありません。[voiceフォルダのみ]をオフにすると他のサウンドも表示します。	No sounds in audio/voice. Turn off [voice folder only] to see other sounds.
+이름 규칙 캐릭터_label_번호. audio/voice 폴더에 이 이름으로 넣으면 저절로 이어져요	名前の規則 キャラクター_label_番号。audio/voiceフォルダにこの名前で入れると自動でつながります	Naming rule character_label_number. Put a file with this name in audio/voice and it links automatically
+↑↓ 고르기 · 누르면 듣기 · 두 번 누르기·Enter 넣기 · Space 듣기/멈춤 · Esc 닫기	↑↓ 選ぶ · クリックで再生 · ダブルクリック・Enterで入れる · Space 再生/停止 · Esc 閉じる	↑↓ select · click to play · double-click/Enter to use · Space play/stop · Esc close
+↑↓←→ 고르기 · 올리면 움직임 · 누르면 다시 보기 · 두 번 누르기·Enter 넣기 · Esc 닫기	↑↓←→ 選ぶ · 乗せると動く · クリックでもう一度 · ダブルクリック・Enterで入れる · Esc 閉じる	↑↓←→ select · hover to play · click to replay · double-click/Enter to use · Esc close
+대사마다 음성 파일 고르기는 상자 안 글꼴 버블의 [더빙] 줄에서 해요 (줄을 누르면 그 대사로 가요).	セリフごとのボイスファイルは、ボックス内のフォントバブルの[ボイス]行で選びます (行をクリックでそのセリフへ)。	Pick each line's voice file in the [Voice-over] row of the font bubble inside the box (click a row to go to that line).
+이름 규칙에 맞는 파일이 아직 없어요. audio/voice 폴더에 그 이름으로 넣으면 저절로 이어져요.	名前の規則に合うファイルがまだありません。audio/voiceフォルダにその名前で入れると自動でつながります。	No file matches the naming rule yet. Put one with that name in audio/voice and it links automatically.
+이 상자에는 대사가 없어요.	このボックスにはセリフがありません。	This box has no lines.
+내레이션 (narrator_)	ナレーション (narrator_)	Narration (narrator_)
+대사에 번호가 매겨지면 이름 규칙으로 이어요	セリフに番号が付くと名前の規則でつなぎます	Links by the naming rule once lines are numbered
+대사 음성 (이름 규칙: 캐릭터_label_번호, 내레이션은 narrator_label_번호)	セリフのボイス (名前の規則: キャラクター_label_番号、ナレーションは narrator_label_番号)	Line voices (naming rule: character_label_number, narration narrator_label_number)
+고른 파일을 빼고 이름 규칙(캐릭터_label_번호, 내레이션은 narrator_label_번호)으로 이어요	選んだファイルを外して名前の規則 (キャラクター_label_番号、ナレーションは narrator_label_番号) でつなぎます	Drops the picked file and links by the naming rule (character_label_number, narration narrator_label_number)
+대사·내레이션마다 음성 파일을 이어요. 켜면 대사마다 번호를 매기고, game/audio/voice에 이름대로 넣은 파일이 저절로 이어져요	セリフ・ナレーションごとにボイスファイルをつなぎます。オンにするとセリフごとに番号を付け、game/audio/voiceに名前どおり入れたファイルが自動でつながります	Links a voice file to each line and narration. When on, lines are numbered and files named accordingly in game/audio/voice link automatically
+이름 규칙 캐릭터_label_번호 (내레이션은 narrator_label_번호). audio/voice 폴더에 이 이름으로 넣으면 저절로 이어져요	名前の規則 キャラクター_label_番号 (ナレーションは narrator_label_番号)。audio/voiceフォルダにこの名前で入れると自動でつながります	Naming rule character_label_number (narration narrator_label_number). Put a file with this name in audio/voice and it links automatically
+파일 이름 규칙: 캐릭터_label_번호 (예: mina_ward_012.ogg, 내레이션은 narrator_ward_013.ogg). game/audio/voice에 넣으면 저절로 이어져요. 번호는 한 번 매기면 줄을 넣거나 옮겨도 그대로예요	ファイル名の規則: キャラクター_label_番号 (例: mina_ward_012.ogg、ナレーションは narrator_ward_013.ogg)。game/audio/voiceに入れると自動でつながります。番号は一度付けると行を足したり動かしたりしても変わりません	File naming rule: character_label_number (e.g. mina_ward_012.ogg, narration narrator_ward_013.ogg). Put files in game/audio/voice and they link automatically. Numbers stay the same once assigned, even if lines are added or moved
