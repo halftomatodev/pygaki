@@ -3337,3 +3337,72 @@ pygaki 플러그인 연결을 켜야 내보내요	pygakiプラグイン連携を
 글 배율·회전·네 점 변형 지우기	文字の倍率・回転・4点変形を消す	Clear text zoom, rotation and four-corner warp
 게임 안 pygaki editor에서 정한 글 배율·회전·네 점 변형이에요. 글 가운데 기준이에요	ゲーム内 pygaki editor で決めた文字の倍率・回転・4点変形です。文字の中心が基準です	Text zoom, rotation and four-corner warp set in the in-game pygaki editor. Centered on the text
 게임의 pygaki 플러그인이 예전 판이라 글 배율·회전·네 점 변형을 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})	ゲームの pygaki プラグインが古い版なので、文字の倍率・回転・4点変形を書き出しませんでした。ランチャーの[プラグインを更新]で更新してください ({0})	The game's pygaki plugin is an old version, so text zoom, rotation and four-corner warp were not exported. Update it with [Update plugin] in the launcher ({0})
+⚑ 플래그	⚑ フラグ	⚑ Flags
+모든 대사	すべてのセリフ	All dialogue
+이 대사만	このセリフだけ	This line only
+이 상자만	このボックスだけ	This box only
+모든 상자	すべてのボックス	All boxes
+질문 대사	質問セリフ	Question line
+초 보여 줌	秒表示	sec shown
+▣ 화면 부르기	▣ 画面を呼ぶ	▣ Call screen
+🖼 글 뒤 그림	🖼 テキスト背景画像	🖼 Image behind text
+글 뒤 그림·영상	テキスト背景の画像・動画	Image/movie behind text
+이 소리를 넣어요	この音を入れます	Use this sound
+비우면 평소 그대로	空欄なら通常と同じ	Empty: same as normal
+질문 (비우면 없음)	質問 (空欄ならなし)	Question (empty: none)
+정답 ${ci + 1}	正解 {0}	Answer {0}
+이 상자에서만 다른 그림을 써요	このボックスだけ別の画像を使います	Use different images in this box only
+call 회상\njump 다음_상자	call 回想\njump 次のボックス	call flashback\njump next_box
+call screen 상점\nif _return == "buy":\n    jump 산다\nelse:\n    jump 나간다	call screen 店\nif _return == "buy":\n    jump 買う\nelse:\n    jump 出る	call screen shop\nif _return == "buy":\n    jump buy\nelse:\n    jump leave
+모든 상자에 같은 게임 처음 값을 써요	すべてのボックスで同じゲームの初期値を使います	All boxes use the same game default
+바늘을 끌어 방향을 정해요 (Shift: 15도씩)	針をドラッグして方向を決めます (Shift: 15度ずつ)	Drag the needle to set the direction (Shift: 15° steps)
+모든 대사가 같이 쓰는 소리를 따라요 (캐릭터 → 게임 처음 값)	すべてのセリフ共通の音に従います (キャラクター → ゲームの初期値)	Follow the sound shared by all dialogue (character → game default)
+선택지 질문 대사 (선택지 칸에 커서를 두면 상자 오른쪽에서 고쳐요)	選択肢の質問セリフ (選択肢の欄にカーソルを置くとボックスの右側で編集します)	Choice question line (put the cursor in a choice to edit it on the right of the box)
+[화면] 탭에서 만든 화면을 띄우고, 누른 버튼의 값에 따라 갈래가 나뉘어요. 부를 화면은 상자 오른쪽 칸에서 골라요.	[画面] タブで作った画面を表示し、押したボタンの値で分岐します。呼ぶ画面はボックス右側の欄で選びます。	Shows a screen made in the [Screens] tab and branches by the value of the pressed button. Pick the screen in the panel on the right of the box.
+선택지의 처음 위치와 모양이에요. 상자마다 다른 위치는 [대본 편집] 상자 안 선택지 칸 오른쪽의 [위치 옮기기]로 정해요.	選択肢の初期位置と見た目です。ボックスごとの位置は [台本編集] でボックス内の選択肢欄の右にある [位置を移す] で決めます。	Default position and look of choices. Set a per-box position with [Move position] to the right of a choice in the box in [Script].
+예전에 이 대사 줄에 넣은 표정이에요 (${attr}). 표정은 대사 버블의 [보이기] 줄로 넣어요. 누르면 이 줄에서 빼요	以前このセリフ行に入れた表情です ({0})。表情はセリフバブルの [表示] 行で入れます。押すとこの行から外します	Expression added to this line in an older version ({0}). Add expressions with a [Show] line from the dialogue bubble. Click to remove it from this line
+그림을 넣는 것은 [대본 편집] 상자 안 대사 버블의 [배경]·[보이기] 줄에서 해요. 여기서는 게임 화면에서 자리를 끌어 정해요.	画像は [台本編集] のボックス内セリフバブルの [背景]・[表示] 行で入れます。ここではゲーム画面で位置をドラッグして決めます。	Add images with [Background] / [Show] lines from the dialogue bubble in [Script]. Here you drag to set positions on the game screen.
+선택지가 나오는 동안 대사창에 남는 질문이에요 (예: 우산을 빌려줄까?). 렌파이 menu: 바로 아래 대사 줄로 내보내요. 비우면 없어요	選択肢が出ている間、セリフ欄に残る質問です (例: 傘を貸そうか?)。Ren'Py の menu: 直下のセリフ行として書き出します。空欄ならなし	A question that stays in the dialogue window while choices are shown (e.g. Lend the umbrella?). Exported as the dialogue line right under Ren'Py menu:. Empty: none
+[화면] 탭에서 만든 화면을 띄우고, 누른 버튼의 값에 따라 갈래가 나뉘어요. 갈래는 화면의 버튼 값을 따라 저절로 생기고, 갈 곳은 선을 끌어 붙여요	[画面] タブで作った画面を表示し、押したボタンの値で分岐します。分岐は画面のボタンの値から自動ででき、行き先は線をドラッグしてつなぎます	Shows a screen made in the [Screens] tab and branches by the value of the pressed button. Branches follow the screen's button values; drag lines to set where they go
+다른 장면을 불러서 그 장면이 return으로 끝나면 돌아와 다음 상자로 가요. 부를 곳(call)과 돌아온 뒤 갈 곳(복귀 후)은 선을 끌어 붙여요.	別のシーンを呼び、そのシーンが return で終わると戻って次のボックスへ進みます。呼ぶ先 (call) と戻った後の行き先 (復帰後) は線をドラッグしてつなぎます。	Calls another scene and, when it ends with return, comes back and goes on to the next box. Drag lines to set the call target and where to go after returning.
+게임 안 pygaki editor(F9)의 [대사]에서 A/D로 키우고, Q/E로 돌리고, 하늘색 모서리 점을 끌어 휘어요. 저장하면 여기로 받아 적어요	ゲーム内 pygaki editor (F9) の [セリフ] で A/D で拡大、Q/E で回転、水色の角の点をドラッグして変形します。保存するとここに書き取ります	In the in-game pygaki editor (F9) [Dialogue] tab, A/D scales, Q/E rotates, and dragging the light-blue corner dots warps it. Saving writes it back here
+상자를 한 번 클릭하면 여기서 label, HUD, 글자 효과를 고쳐요. 대사·연출·다음 흐름은 상자를 두 번 눌러 상자 안에서. 쓰는 법은 위쪽 [도움말]	ボックスを一度クリックすると、ここで label、HUD、文字効果を編集します。セリフ・演出・次の流れはボックスをダブルクリックしてボックス内で。使い方は上の [ヘルプ]	Click a box once to edit its label, HUD and text effects here. Dialogue, staging and next flow are edited inside the box after a double-click. See [Help] at the top
+플레이어가 고른 문구에 따라 다른 상자로 가요. 선택지 칸에 커서를 두면 상자 오른쪽에서 질문 대사, 보이는 조건, 고르면 바꿀 플래그, 글 뒤 그림을 정해요.	プレイヤーが選んだ文句によって別のボックスへ進みます。選択肢の欄にカーソルを置くと、ボックスの右側で質問セリフ、表示条件、選ぶと変えるフラグ、テキスト背景画像を決めます。	Goes to a different box depending on the choice the player picks. Put the cursor in a choice to set the question line, show condition, flags to change and image behind text on the right of the box.
+배경 그림은 파일 이름이 bg로 시작해야 해요 (예: "bg room.png"). 이 파일의 렌파이 이름은 "${n}"이라 배경으로 쓸 수 없어요. [보이기] 줄로 넣거나 파일 이름을 바꿔 주세요.	背景画像はファイル名が bg で始まる必要があります (例: "bg room.png")。このファイルの Ren'Py 名は "{0}" なので背景に使えません。[表示] 行で入れるか、ファイル名を変えてください。	Background images must have file names starting with bg (e.g. "bg room.png"). This file's Ren'Py name is "{0}", so it can't be a background. Add it with a [Show] line or rename the file.
+시청각	視聴覚	Audio & Visual
+↳ 덧붙임	↳ 追加	↳ Extend
+기타 그림	その他の画像	Other image
+🖼 새 배경	🖼 新しい背景	🖼 New background
+🖼 이미지 넣기	🖼 画像を表示	🖼 Show image
+🙈 이미지 숨기기	🙈 画像を隠す	🙈 Hide image
+↳ 앞 대사에 덧붙이기	↳ 前のセリフに追加	↳ Extend previous line
+새 배경 (화면 비우기)	新しい背景 (画面をクリア)	New background (clear screen)
+배경 바꾸기 (그림 남김)	背景を変える (画像は残す)	Change background (keep images)
+"앞 대사에 덧붙이기" 줄에서는 [지우고 이어서]를 빼고 내보내요 (${b.title || b.id})	「前のセリフに追加」行では[消して続ける]を外して書き出します ({0})	[Clear and continue] is left out on an "Extend previous line" line ({0})
+앞 대사 글을 지우지 않고 그 뒤에 글을 덧붙여요. 화자·표정은 앞 대사 그대로 (렌파이 extend)	前のセリフを消さずに、その後ろに文を追加します。話者・表情は前のセリフのまま (Ren'Py extend)	Adds text after the previous line without clearing it. Speaker and expression stay the same (Ren'Py extend)
+이미지 넣기 줄의 '나타나는 방식'에서 고르면 값 없이 들어가요. 값을 바꾸려면 직접 명령 줄에 이렇게 적어요	画像を表示行の「表示のしかた」で選ぶと値なしで入ります。値を変えるには直接コマンド行にこう書きます	Picking it in a Show image line's "How it appears" adds it without values. To change values, write this in a direct command line
+그림을 넣는 것은 [대본 편집] 상자 안 대사 버블의 [이미지 넣기] 줄에서 해요. 여기서는 게임 화면에서 자리를 끌어 정해요.	画像は[台本編集]のボックス内セリフバブルの[画像を表示]行で入れます。ここではゲーム画面で位置をドラッグして決めます。	Add images with the [Show image] line in the dialogue bubble inside a box in [Script editor]. Here you drag to set their position on the game screen.
+"앞 대사에 덧붙이기" 줄 앞에 이 상자의 대사가 없어서, 앞 상자에서 마지막에 나온 대사에 이어져요 (${b.title || b.id})	「前のセリフに追加」行の前にこのボックスのセリフがないので、前のボックスで最後に出たセリフに続きます ({0})	No dialogue comes before the "Extend previous line" line in this box, so it continues the last line from the previous box ({0})
+새 배경: 화면의 그림을 모두 지우고 배경을 깔아요 (scene) / 캐릭터 / 배경 바꾸기: 다른 그림은 두고 배경만 바꿔요 (show) / 기타 그림	新しい背景: 画面の画像をすべて消して背景を敷きます (scene) / キャラクター / 背景を変える: 他の画像は残して背景だけ変えます (show) / その他の画像	New background: clears all images and lays down a background (scene) / Character / Change background: keeps other images and swaps only the background (show) / Other image
+배경 그림은 파일 이름이 bg로 시작해야 해요 (예: "bg room.png"). 이 파일의 렌파이 이름은 "${n}"이라 배경으로 쓸 수 없어요. [이미지 넣기] 줄의 [기타 그림]으로 넣거나 파일 이름을 바꿔 주세요.	背景画像はファイル名が bg で始まる必要があります (例: "bg room.png")。このファイルの Ren'Py 名は "{0}" なので背景に使えません。[画像を表示]行の[その他の画像]で入れるか、ファイル名を変えてください。	Background image file names must start with bg (e.g. "bg room.png"). This file's Ren'Py name is "{0}", so it can't be a background. Add it as [Other image] in a [Show image] line, or rename the file.
+그림 찾기	画像を検索	Search images
+그림 고르기	画像を選ぶ	Choose image
+목록으로 보기	リストで表示	Show as list
+🖼 그림 고르기	🖼 画像を選ぶ	🖼 Choose image
+다른 그림 지우기	他の画像を消す	Clear other images
+큰 그림으로 보기	大きな画像で表示	Show as gallery
+찾는 그림이 없어요.	該当する画像がありません。	No matching images.
+모든 그림 (캐릭터별)	すべての画像 (キャラクター別)	All images (by character)
+찾기 (이름, 캐릭터)	検索 (名前、キャラクター)	Search (name, character)
+· 지금: ${value}	· 現在: {0}	· Current: {0}
+배경 그림(bg로 시작하는 이름)만 보여요	背景画像 (bg で始まる名前) だけ表示します	Shows only background images (names starting with bg)
+↑↓←→ 고르기 · Enter 넣기 · Esc 닫기	↑↓←→ 選択 · Enter 入れる · Esc 閉じる	↑↓←→ Select · Enter Insert · Esc Close
+images, movies 폴더에 그림·영상이 없어요.	images、movies フォルダーに画像・動画がありません。	There are no images or videos in the images and movies folders.
+게임 폴더의 그림을 큰 창에서 골라요 (캐릭터별, 배경만, 목록·갤러리)	ゲームフォルダーの画像を大きなウィンドウで選びます (キャラクター別、背景のみ、リスト・ギャラリー)	Choose an image from the game folder in a large window (by character, backgrounds only, list or gallery)
+그림 이름 (예: bg room, alice smile) · 비우면 검은 화면	画像名 (例: bg room, alice smile) · 空なら黒い画面	Image name (e.g. bg room, alice smile) · Empty for a black screen
+프로젝트를 연결하면 game/images, movies 폴더의 그림이 여기 나와요.	プロジェクトを接続すると game/images、movies フォルダーの画像がここに出ます。	Connect a project to see the images in game/images and movies here.
+images 폴더에 bg로 시작하는 그림이 없어요 (예: "bg room.png").	images フォルダーに bg で始まる画像がありません (例: "bg room.png")。	There are no images starting with bg in the images folder (e.g. "bg room.png").
+캐릭터를 고르면 그 캐릭터 그림(표정)만 보여요. 모든 그림이면 캐릭터별로 묶어 보여요	キャラクターを選ぶとそのキャラクターの画像 (表情) だけ表示します。すべての画像ならキャラクター別にまとめて表示します	Pick a character to see only that character's images (expressions). With All images, they are grouped by character
+렌파이 그림 이름. bg로 시작하면 배경, 캐릭터 이름(id)으로 시작하면 그 캐릭터와 표정, 나머지는 기타 그림	Ren'Py の画像名。bg で始まれば背景、キャラクター名 (id) で始まればそのキャラクターと表情、それ以外はその他の画像	Ren'Py image name. Starting with bg means a background, starting with a character name (id) means that character and expression, anything else is an other image
+켬: 화면의 그림(캐릭터 등)을 모두 지우고 배경을 깔아요 (scene) / 끔: 다른 그림은 두고 배경만 바꿔요 (show)	オン: 画面の画像 (キャラクターなど) をすべて消して背景を敷きます (scene) / オフ: 他の画像は残して背景だけ変えます (show)	On: clears all images on screen (characters etc.) and lays down the background (scene) / Off: keeps other images and changes only the background (show)
+${it.name}: 처음 한 번 틀고 그 뒤로 ${it.name}_loop를 반복해요 (렌파이 8.6부터. 8.5에서는 ${it.name}만 반복)	{0}: 最初に一度再生し、その後は {1}_loop を繰り返します (Ren'Py 8.6 から。8.5 では {2} だけ繰り返し)	{0}: plays once, then loops {1}_loop (Ren'Py 8.6+. On 8.5 only {2} loops)

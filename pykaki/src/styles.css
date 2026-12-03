@@ -2277,3 +2277,70 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .px-hx input[type='text'] { flex: 1; min-width: 0; font-family: var(--mono); }
 .px-hx input.bad { border-color: var(--danger, #c0392b); }
 .px-editor .grow { flex: 1; }
+
+/* 연출 줄 오른쪽 칸 아래 파일 고르기 (StageCards.tsx StagePick, 예전 오른쪽 배경/그림/소리 카드) */
+.sc-side { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.sc-side .sc-grid { max-height: 160px; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.sc-side .sc-sounds { max-height: 150px; }
+.sc-sound.on .sc-sname { color: var(--accent); font-weight: 600; }
+.sc-places { display: flex; gap: 6px; margin-top: 4px; }
+.sc-places:empty { display: none; }
+.sc-places .move-pos, .sc-places .go-here { font-size: 11px; color: var(--accent); }
+
+/* 다음 흐름 오른쪽 칸 (ExitSide.tsx): 선택지 질문·플래그·글 뒤 그림, 정답 입력, 부를 화면 */
+.side-xs { width: 280px; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 4px; padding: 6px 8px; }
+.side-xs .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
+.side-xs .choice-ed { margin-bottom: 0; }
+.side-xs .choice-ed input, .side-xs .choice-ed select { min-width: 0; }
+.side-xs .choice-flags { padding: 2px 0 0; }
+.side-xs .cf-row { flex-wrap: wrap; }
+.side-xs .cf-row > :not(.cf-kw) { min-width: 0; }
+.side-xs .tip { margin: 0; font-size: 10.5px; }
+.xs-h { font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.xs-block { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.xs-kw { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 3px; }
+.xs-tabs { display: flex; gap: 4px; }
+.xs-tabs .flag-btn { flex: 1; }
+.xs-tabs .flag-btn.open { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.xs-flags .cf-kw { flex: 0 0 100%; }
+.xs-flags .cf-kw:empty { display: none; }
+.xs-flags .cf-row > :not(.cf-kw):not(.x) { flex: 1; }
+
+/* 이미지 넣기 줄의 그림 고르기 창 (ImagePicker.tsx, 2026-12-03). 폴더 관리 탭(.fdv-tile)과 같은 카드 모양 */
+.ip-open { white-space: nowrap; font-weight: 600; }
+.ip-clear { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.modal.ip-modal { width: min(920px, 94vw); height: min(680px, 86vh); display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.ip-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ip-bar h3 { margin: 0 6px 0 0; }
+.ip-search { flex: 1 1 160px; min-width: 120px; }
+.ip-who.on { border-color: var(--accent); }
+.ip-toggle { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; }
+.ip-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.ip-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ip-seg button { border: 0; border-radius: 0; background: var(--panel); }
+.ip-seg button + button { border-left: 1px solid var(--line); }
+.ip-seg button.on { background: var(--accent-soft); color: var(--text); font-weight: 700; }
+.ip-file { background: var(--faint); }
+.ip-x { margin-left: auto; background: transparent; }
+.ip-body { flex: 1; overflow: auto; padding: 4px 14px 12px; }
+.ip-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: 10px 0 6px; background: var(--panel); }
+.ip-head span { font-weight: 400; opacity: 0.7; margin-left: 4px; }
+.ip-empty { padding: 40px 0; text-align: center; }
+.ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.ip-rows { display: flex; flex-direction: column; gap: 2px; }
+.ip-item { position: relative; display: flex; gap: 6px; min-width: 0; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
+.ip-grid .ip-item { flex-direction: column; padding: 6px; }
+.ip-rows .ip-item { flex-direction: row; align-items: center; padding: 3px 8px; border-color: transparent; border-radius: 8px; }
+.ip-item.on { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); font-weight: 700; }
+.ip-item.cur { border-color: var(--accent); background: var(--accent-soft); }
+.ip-thumb { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 6px; flex: none; }
+.ip-grid .ip-thumb { width: 100%; height: 100px; }
+.ip-rows .ip-thumb { width: 52px; height: 32px; }
+.ip-thumb img, .ip-thumb video { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ip-vid { position: absolute; right: 3px; bottom: 3px; font-style: normal; font-size: 9px; padding: 0 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); color: #fff; }
+.ip-label { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ip-rows .ip-label { flex: 0 1 180px; }
+.ip-code { flex: 1; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ip-tag { font-style: normal; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.ip-help { padding: 6px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal-bg.ip-bg { z-index: 500; }

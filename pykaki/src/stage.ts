@@ -8,9 +8,9 @@ export const isStage = (t: LineType) => STAGE_TYPES.includes(t);
 
 // 줄 종류 칸이 좁아서 짧게. 실제 명령은 칸 아래에 따로 보여 준다
 export const STAGE_LABEL: Record<string, string> = {
-  scene: '🖼 배경',
-  show: '🧍 보이기',
-  hide: '🙈 숨기기',
+  scene: '🖼 새 배경',
+  show: '🖼 이미지 넣기',
+  hide: '🙈 이미지 숨기기',
   music: '🎵 음악',
   sound: '🔊 효과음',
   pause: '⏸ 멈춤',
@@ -353,6 +353,49 @@ export function imageName(l: Line) {
   if (k === 'bg') return words(l.image) ? 'bg ' + words(l.image) : '';
   if (k === 'char') return l.who ? [l.who, words(l.attr)].filter(Boolean).join(' ') : '';
   return words(l.image);
+}
+
+// 이미지 넣기 줄(2026-12-03): 배경(scene)과 보이기(show)를 렌파이 그림 이름 하나로 다룬다.
+// "bg room" → 배경, "alice smile"(캐릭터 id로 시작) → 캐릭터와 표정, 나머지 → 기타 그림
+export const lineImage = (l: Line) => (l.type === 'scene' ? (words(l.image) ? 'bg ' + words(l.image) : '') : imageName(l));
+export type ImageGroup = 'bg' | 'etc' | { char: string };
+export function imageGroup(name: string, charIds: string[]): ImageGroup {
+  const head = words(name).split(' ')[0];
+  if (head === 'bg') return 'bg';
+  return charIds.includes(head) ? { char: head } : 'etc';
+}
+// 그림 이름을 줄에 넣는다. 배경은 처음엔 새 배경(scene, 다른 그림 지움)이고, [다른 그림 지우기]를 끈 줄(show bg)이면 그대로 둔다
+export function putLineImage(x: Line, name: string, charIds: string[]) {
+  const n = words(name);
+  const g = imageGroup(n, charIds);
+  const rest = n.split(' ').slice(1).join(' ');
+  if (!n) {
+    if (x.type === 'scene' || x.kind === 'bg') delete x.image;
+    else if ((x.kind ?? 'char') === 'char') (delete x.who, delete x.attr);
+    else delete x.image;
+    return;
+  }
+  if (g === 'bg') {
+    if (!(x.type === 'show' && x.kind === 'bg')) {
+      x.type = 'scene';
+      delete x.kind;
+    }
+    x.image = rest || undefined;
+    delete x.who;
+    delete x.attr;
+  } else if (typeof g === 'object') {
+    x.type = 'show';
+    x.kind = 'char';
+    x.who = g.char;
+    x.attr = rest || undefined;
+    delete x.image;
+  } else {
+    x.type = 'show';
+    x.kind = 'etc';
+    x.image = n;
+    delete x.who;
+    delete x.attr;
+  }
 }
 
 // code가 null이면 칸이 덜 채워진 것이고, problem에 이유가 있다

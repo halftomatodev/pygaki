@@ -1,5 +1,5 @@
 // 글을 고치는 동안 상자 오른쪽에 붙는 "다음 흐름" 창.
-// 다섯 가지: 다음 상자로 / 끝(return) / 선택지 / 조건 분기 / 다음 상자로 이어 쓰기. 어디로 이어지는지는 캔버스에서 선을 끌어 붙인다
+// 다음 상자로 / 끝(return) / 선택지 / 조건 분기 / 정답 입력 / 화면 부르기 / call 후 계속 / 다음 상자로 이어 쓰기. 어디로 이어지는지는 캔버스에서 선을 끌어 붙인다
 // 흐름 버블(세션 94 이름). 단축키(기본 Alt+→)로 들어가 ↑↓(←→)·Enter·Esc로 키보드만으로 고른다
 // 세션 93(사용자 요청): 평소에는 녹색 방울 [→] 하나로 접혀 있고, 방울을 누르거나 단축키로 펼친다. 고르거나 Esc·바깥을 누르면 다시 접힌다
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -28,9 +28,11 @@ const TYPES: [ExitType, string][] = [
   ['menu', '◆ 선택지'],
   ['if', '◇ 조건 분기'],
   ['answer', '✎ 정답 입력'],
+  ['screen', '▣ 화면 부르기'],
+  ['call', '⤷ call 후 계속'],
 ];
 
-export function FlowMenu({ b }: { b: BoxNode }) {
+export function FlowMenu({ b, onExit }: { b: BoxNode; onExit: () => void }) {
   const update = useStore((s) => s.update);
   const active = useStore((s) => s.flowMenu);
   const ref = useRef<HTMLDivElement>(null);
@@ -102,6 +104,13 @@ export function FlowMenu({ b }: { b: BoxNode }) {
     close(false);
     focusField('in-ask-' + b.id);
   };
+  // 화면 부르기로 바꾸면 상자 오른쪽 칸(ExitSide)에서 부를 화면을 고른다 (FEATURE 17)
+  const toScreen = () => {
+    if (b.exit.type !== 'screen') update((p) => ops.setExitType(ops.findBox(p, b.id)!, 'screen'));
+    close(false);
+    onExit();
+    focusField('in-screen-' + b.id);
+  };
   // 다음 상자로 이어 쓰기: 이어진 상자가 있으면 그리로, 없으면 새 상자를 만들어 잇는다.
   // 끝(return)이면 다음 상자로 바꾸고, 선택지·조건 분기면 아직 안 이어진 첫 갈래(없으면 첫 갈래)로
   const goOn = () => {
@@ -118,12 +127,10 @@ export function FlowMenu({ b }: { b: BoxNode }) {
       key: 'type:' + t,
       label,
       on: b.exit.type === t,
-      run: t === 'menu' ? toMenu : t === 'if' ? toIf : t === 'answer' ? toAnswer : () => (b.exit.type !== t && update((p) => ops.setExitType(ops.findBox(p, b.id)!, t)), close()),
+      run: t === 'menu' ? toMenu : t === 'if' ? toIf : t === 'answer' ? toAnswer : t === 'screen' ? toScreen : () => (b.exit.type !== t && update((p) => ops.setExitType(ops.findBox(p, b.id)!, t)), close()),
     })),
     { key: 'go', label: '↪ 다음 상자로 이어 쓰기', hint: keyOf('nextBox'), run: goOn },
   ];
-  // call로 이어진 상자는 선을 두 번 눌러 바꾼다 (이 창에는 없음)
-  const isCall = b.exit.type === 'call';
 
   const at = Math.min(cur, items.length - 1);
 
@@ -219,7 +226,6 @@ export function FlowMenu({ b }: { b: BoxNode }) {
             </div>,
           ),
         )}
-        {isCall && row('call', items.length + 1, <div className="fm-help">지금은 call로 이어져요. 선을 두 번 누르면 바뀌어요</div>)}
         </GlassOne>
       </Liquid>
       {tip && <FlowTipView k={tip} anchor={ref.current} keyHint={items.find((x) => x.key === tip)?.hint} />}

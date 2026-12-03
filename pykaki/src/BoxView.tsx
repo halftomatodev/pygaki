@@ -7,9 +7,11 @@ import { shaderLabel } from './shader';
 import { isLight, uid } from './util';
 import { changeThenFocus } from './actions';
 import { FlowMenu } from './FlowMenu';
+import { StagePick } from './StageCards';
+import { ExitSide } from './ExitSide';
 import { DoneBubble } from './DoneBubble';
 import { LineChip } from './LineChip';
-import { TypeMenuFor } from './LineTypeMenu';
+import { EXTEND_HINT, TypeMenuFor } from './LineTypeMenu';
 import { BoxFields, OldAttr, StageFields, InputFields } from './LineFields';
 import { isStage, STAGE_ICON, stageCode } from './stage';
 import { actionWords, condWords } from './flags';
@@ -42,7 +44,7 @@ export const BoxView = memo(function BoxView({ id, selected }: NodeProps) {
   const onEsc = (e: React.KeyboardEvent) => e.key === 'Escape' && useStore.setState({ inlineEdit: null });
   return (
     <div className={cls + (b.color ? ' own-color' : '')} style={{ '--g': b.color ?? g?.color ?? 'var(--panel)', ...(b.color && { '--own-bt': isLight(b.color) ? '#1c1c1e' : '#ffffff' }), ...(b.w && { width: b.w }) } as React.CSSProperties}>
-      {editing && <FlowMenu b={b} />}
+      {editing && <FlowMenu b={b} onExit={() => setActive('exit')} />}
       {tagLine && (
         <TagBar
           targetId={'in-' + tagLine.id}
@@ -155,12 +157,21 @@ function Exits({ b, editing, tb, active, setActive }: { b: BoxNode; editing: boo
 
   const ai = editing ? rows.findIndex((r) => r.id === active) : -1;
 
+  // 다음 흐름 자리에 커서가 있으면(갈래 칸, 또는 그 자리를 누름) 오른쪽에 선택지·정답·화면 칸 (ExitSide.tsx)
+  const inExit = editing && !!active && !b.lines.some((l) => l.id === active);
+  const [xsTop, setXsTop] = useState<number | null>(null);
+
   // 단추 묶음이 지금 갈래 높이를 따라가게 (상자 안 좌표)
   useLayoutEffect(() => {
     const row = ai >= 0 ? (wrap.current?.querySelector(`[data-row="${rows[ai].id}"]`) as HTMLElement | null) : null;
     const t = row ? row.offsetTop : null;
     if (t !== top) setTop(t);
+    const part = inExit && active !== 'exit' ? (wrap.current?.querySelector(`[data-part="${active}"]`) as HTMLElement | null) : null;
+    const xt = !inExit ? null : part ? part.offsetTop : wrap.current ? wrap.current.offsetTop : null;
+    if (xt !== xsTop) setXsTop(xt);
   });
+  // 다음 흐름 자리를 누르거나 그 안 칸에 커서가 오면 그 갈래(없으면 'exit')를 지금 자리로
+  const partOf = (el: EventTarget) => ((el as HTMLElement).closest?.('[data-part]') as HTMLElement | null)?.dataset.part ?? 'exit';
 
   const focus = (id: string) => requestAnimationFrame(() => document.getElementById('in-' + id)?.focus());
   const addAfter = (i: number) => {
@@ -197,7 +208,12 @@ function Exits({ b, editing, tb, active, setActive }: { b: BoxNode; editing: boo
 
   return (
     <>
-      <div className="box-exit" ref={wrap}>
+      <div
+        className="box-exit"
+        ref={wrap}
+        onFocusCapture={editing ? (e) => setActive(partOf(e.target)) : undefined}
+        onMouseDown={editing ? (e) => !(e.target as HTMLElement).closest('input, select, textarea, button, .react-flow__handle') && setActive(partOf(e.target)) : undefined}
+      >
         {ex.type === 'next' && (
           <>
             <div className="exit-label">→ 다음{!ex.target && <span className="todo"> (연결 안 됨)</span>}</div>
@@ -291,6 +307,7 @@ function Exits({ b, editing, tb, active, setActive }: { b: BoxNode; editing: boo
         {ex.type === 'answer' && <AnswerExit b={b} editing={editing} />}
         {ex.type === 'return' && <div className="exit-label end">■ 끝 (return)</div>}
       </div>
+      {inExit && xsTop !== null && <ExitSide b={b} active={active} top={xsTop} />}
       {ai >= 0 && top !== null && (
         <div className="side side-l side-exit nodrag" style={{ top }}>
           <span {...drag.grip(ai)}>⠿</span>
@@ -457,6 +474,7 @@ function Lines({ b, editing, active, setActive }: { b: BoxNode; editing: boolean
           {isStage(al.type) && (
             <div className="side side-r nodrag" style={{ top }} onKeyDown={onSideKey}>
               <StageFields l={al} nd="nodrag" set={setLine(ai)} />
+              <StagePick l={al} set={setLine(ai)} />
             </div>
           )}
           {al.type === 'input' && (
@@ -617,7 +635,7 @@ function LineRow({ l, editing, active, cls, grip, onFocus, onKey, onText }: RowP
         </span>
       )}
       {l.type === 'say' && l.attr && <span className="attr">({l.attr})</span>}
-      {l.type === 'narration' && l.extend && <span className="who ext" title="앞 대사에 이어서 (렌파이 extend)">↳ 이어서</span>}
+      {l.type === 'narration' && l.extend && <span className="who ext" title={EXTEND_HINT}>↳ 덧붙임</span>}
       {l.type === 'note' && <span className="mark">#</span>}
       {isSayLine(l) && l.say?.box === 'media' && <MediaMark files={[['', l.say.media]]} />}
       {isSayLine(l) && l.say?.box === 'media' && l.say.media_link && <LinkMark />}
@@ -650,7 +668,7 @@ function ScreenExit({ b }: { b: BoxNode }) {
   );
 }
 
-// 정답 입력 (FEATURE 32): 묻는 글, 정답마다 갈래 점, 틀림. 쓰는 중이면 묻는 글과 정답 글을 바로 고침 (플래그·정확히는 오른쪽 카드)
+// 정답 입력 (FEATURE 32): 묻는 글, 정답마다 갈래 점, 틀림. 쓰는 중이면 묻는 글과 정답 글을 바로 고침 (플래그·정확히는 상자 오른쪽 칸 ExitSide)
 function AnswerExit({ b, editing }: { b: BoxNode; editing: boolean }) {
   const update = useStore((s) => s.update);
   const vars = useStore((s) => s.project.variables);
@@ -718,11 +736,11 @@ function AnswerExit({ b, editing }: { b: BoxNode; editing: boolean }) {
   );
 }
 
-// 상자 안 선택지 위 질문 대사 (오른쪽 다음 흐름 카드에서 고침)
+// 상자 안 선택지 위 질문 대사 (상자 오른쪽 칸 ExitSide에서 고침)
 function MenuAskView({ ask }: { ask: MenuAsk }) {
   const ch = useStore((s) => s.project.characters.find((c) => c.id === ask.who));
   return (
-    <div className="menu-ask-view" title="선택지 질문 대사 (오른쪽 [다음 흐름]에서 고쳐요)">
+    <div className="menu-ask-view" title="선택지 질문 대사 (선택지 칸에 커서를 두면 상자 오른쪽에서 고쳐요)">
       {ask.who && <span className={'who' + (ch ? '' : ' unknown')} style={{ '--c': ch?.color ?? '#ef4444' } as React.CSSProperties}>{ch?.name ?? ask.who}</span>}
       <span className="pl-text">{ask.text}</span>
     </div>

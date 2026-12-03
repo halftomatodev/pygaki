@@ -10,35 +10,48 @@ import { GLASS_GOO, arcRow, useArc } from './GooGlass';
 import { useStore } from './store';
 import * as ops from './ops';
 import type { Line } from './types';
-import { STAGE_LABEL, STAGE_TYPES } from './stage';
+import { STAGE_LABEL } from './stage';
 import { focusField } from './actions';
 import { hit, keyOf } from './prefs';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
-interface Opt { value: string; label: string }
+interface Opt { value: string; label: string; hint?: string }
 interface Col { title: string; opts: Opt[] }
 
 // 지금 열린 고르기 창: 줄 id와 자리(상자 안 / 오른쪽 칸). 단축키는 App.tsx가 이 값을 바꾼다
 export type TypeMenuAt = { line: string; where: 'box' | 'insp' } | null;
 
+// 칸 차례: 대사 - 시청각 - 연출 - 플래그 - 기타 (2026-12-03 사용자).
+// 배경(scene)과 보이기(show)는 "이미지 넣기" 하나로 보이고, 그 줄 오른쪽 칸의 종류 고르기에서 새 배경/캐릭터/배경 바꾸기/기타로 가른다(LineFields kindSel)
+export const EXTEND_HINT = '앞 대사 글을 지우지 않고 그 뒤에 글을 덧붙여요. 화자·표정은 앞 대사 그대로 (렌파이 extend)';
+const stageOpt = (t: string): Opt => ({ value: t, label: STAGE_LABEL[t] });
 function columns(l: Line, chars: { id: string; name: string }[], val: string): Col[] {
-  const say: Opt[] = [{ value: 'narration', label: '내레이션' }, { value: 'extend', label: '↳ 앞 대사에 이어서' }, ...chars.map((c) => ({ value: 'say:' + c.id, label: c.name }))];
+  const say: Opt[] = [{ value: 'narration', label: '내레이션' }, { value: 'extend', label: '↳ 앞 대사에 덧붙이기', hint: EXTEND_HINT }, ...chars.map((c) => ({ value: 'say:' + c.id, label: c.name }))];
   if (l.type === 'say' && !chars.some((c) => c.id === l.who)) say.push({ value: val, label: '? ' + l.who });
+  // 화면 효과·HUD 줄은 렌파이 편집기에서 고친다. 예전에 넣은 줄만 그대로 보여 준다
+  const old = (['hud', 'fx'] as const).filter((t) => l.type === t).map(stageOpt);
   return [
     { title: '대사', opts: say },
-    // 화면 효과·HUD 줄은 렌파이 편집기에서 고친다. 예전에 넣은 줄만 그대로 보여 준다
-    { title: '연출', opts: STAGE_TYPES.filter((t) => (t !== 'fx' && t !== 'hud') || l.type === t).map((t) => ({ value: t, label: STAGE_LABEL[t] })) },
+    { title: '시청각', opts: ['show', 'hide', 'music', 'sound'].map(stageOpt) },
+    { title: '연출', opts: [...['pause', 'shake'].map(stageOpt), ...old] },
     {
-      title: '기타',
+      title: '플래그',
       opts: [
         { value: 'flag', label: '⚑ 플래그 바꾸기' },
         { value: 'input', label: '✎ 플래그 입력' },
+      ],
+    },
+    {
+      title: '기타',
+      opts: [
         { value: 'command', label: '⚙ 직접 명령' },
         { value: 'note', label: '# 메모' },
       ],
     },
   ];
 }
+// 고르기 창에서 지금 줄의 값: 배경 줄(scene)은 "이미지 넣기"(show) 자리에 불이 들어온다
+const menuValue = (v: string) => (v === 'scene' ? 'show' : v);
 
 // 끈적한 덩어리 모양: 줄 종류 고르기, 태그 상자, 다음 흐름이 같이 쓴다(세션 92). 세션 93부터 유리(GooGlass.tsx)
 
@@ -49,9 +62,10 @@ export function SpeakerSelect({ l, set, className, where = 'insp' }: { l: Line; 
   const at = useStore((s) => s.typeMenu);
   const open = !!at && at.line === l.id && at.where === where;
   const btn = useRef<HTMLButtonElement>(null);
-  const val = ops.speakerValue(l);
+  const val = menuValue(ops.speakerValue(l));
   const cols = columns(l, chars, val);
-  const cur = cols.flatMap((c) => c.opts).find((o) => o.value === val);
+  // 단추 글은 배경 줄이면 "배경"으로 (줄 종류는 그대로 보이게)
+  const cur = l.type === 'scene' ? stageOpt('scene') : cols.flatMap((c) => c.opts).find((o) => o.value === val);
   const toggle = () => useStore.setState({ typeMenu: open ? null : { line: l.id, where } });
   return (
     <>
@@ -78,7 +92,7 @@ export function TypeMenuFor({ l, set, where, anchor }: { l: Line; set: SetLine; 
   const at = useStore((s) => s.typeMenu);
   const open = !!at && at.line === l.id && at.where === where;
   if (!open || !anchor.current) return null;
-  const val = ops.speakerValue(l);
+  const val = menuValue(ops.speakerValue(l));
   return <TypeMenu side anchor={anchor.current} cols={columns(l, chars, val)} val={val} onPick={(v) => set((x) => ops.setSpeaker(x, v))} />;
 }
 
@@ -106,7 +120,7 @@ function TypeMenu({ anchor, cols, val, onPick, side = false }: { anchor: HTMLEle
   const [leaving, setLeaving] = useState(false);
 
   const r = anchor.getBoundingClientRect();
-  const left = Math.max(8, Math.min(r.left, window.innerWidth - 470));
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - 760));
   const below = r.bottom + 300 < window.innerHeight;
   const top = below ? r.bottom + 6 : Math.max(8, r.top - 306);
   // 세로(side, 상자 안): 몸은 body에 있지만 글꼴·흐름 버블처럼 캔버스 확대 배율을 따른다 (세션 95 사용자: 휠로 줄이면 대사 버블만 그대로였음).
@@ -257,6 +271,7 @@ function TypeMenu({ anchor, cols, val, onPick, side = false }: { anchor: HTMLEle
                     onMouseEnter={() => setPos({ c: ci, r: ri })}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => pick(o.value)}
+                    title={o.hint}
                   >
                     {o.label}
                   </button>

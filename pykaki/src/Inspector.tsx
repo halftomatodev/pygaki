@@ -1,26 +1,15 @@
-import { useState } from 'react';
 import { Hint } from './Help';
 import { useStore } from './store';
 import * as ops from './ops';
-import type { BoxNode, Choice, ChoiceMedia, ExitType, Line, Project } from './types';
-import { MediaField, MediaGroupFields, MediaPlace } from './MediaField';
+import type { BoxNode, Line, Project } from './types';
 import { uid } from './util';
 import { Card } from './Card';
 import { LineLook } from './LineFields';
-import { choiceMaskByName, choiceMovies } from './stage';
 import { ShaderPanel } from './ShaderPanel';
-import { StageCards } from './StageCards';
-import { branchSummary } from './BranchTree';
 import { VoiceCard } from './VoiceCard';
-import { syncOuts } from './screens';
 import { useLive } from './showpyLive';
-import { useGameFolder } from './gameFolder';
-import { useScreenSel } from './ScreensView';
 import { CursorCard } from './UiPanel';
-import { ActionInput, CondInput, firstAction } from './FlagFields';
 import { GameOffTip, GoHere, MoveBtn, PickBand } from './PickPos';
-
-const USED_CARD: Partial<Record<Line['type'], string>> = { scene: 'i-bg', show: 'i-pic', hide: 'i-pic', sound: 'i-sound', music: 'i-sound' };
 
 export type Upd = (fn: (b: BoxNode, p: Project) => void, key?: string) => void;
 
@@ -36,7 +25,7 @@ export function Inspector() {
       <div className="insp">
         <section className="sec">
           <h3>상자 편집</h3>
-          <p className="tip">상자를 골라 주세요.<Hint text="상자를 한 번 클릭하면 여기서 label, 대사, 다음 흐름을 고쳐요. 쓰는 법은 위쪽 [도움말]" topic="대본 쓰기" /></p>
+          <p className="tip">상자를 골라 주세요.<Hint text="상자를 한 번 클릭하면 여기서 label, HUD, 글자 효과를 고쳐요. 대사·연출·다음 흐름은 상자를 두 번 눌러 상자 안에서. 쓰는 법은 위쪽 [도움말]" topic="대본 쓰기" /></p>
         </section>
       </div>
     );
@@ -89,10 +78,9 @@ function BoxInspector({ b }: { b: BoxNode }) {
   const isSay = (l: Line) => l.type === 'say' || l.type === 'narration';
   const activeLine = useStore((s) => s.activeLine);
   const lookLine = b.lines.find((l) => l.id === activeLine && isSay(l)) ?? b.lines.find(isSay);
-  // 지금 쓰는 줄과 이어진 카드에 "사용 중" 녹색 톤 (대사를 쓰면 대사·글자 효과, 연출 줄이면 그 종류 카드)
+  // 대사를 쓰는 중이면 글자 효과 카드에 "사용 중" 녹색 톤. 연출 줄과 다음 흐름은 상자 안 버블과 옆 칸에서 고친다
   const act = b.lines.find((l) => l.id === activeLine);
-  const used = new Set<string>(!act ? [] : isSay(act) ? ['i-look'] : USED_CARD[act.type] ? [USED_CARD[act.type]!] : []);
-  const use = (id: string) => (used.has(id) ? 'in-use' : '');
+  const use = (id: string) => (id === 'i-look' && act && isSay(act) ? 'in-use' : '');
   const huds = (project.screens ?? []).filter((s) => s.kind === 'hud');
 
   return (
@@ -143,13 +131,8 @@ function BoxInspector({ b }: { b: BoxNode }) {
 
       <VoiceCard b={b} upd={upd} />
 
-      <StageCards b={b} upd={upd} use={use} />
-
       <CursorCard b={b} />
 
-      <Card id="i-exit" title="다음 흐름">
-      <ExitEditor b={b} upd={upd} />
-      </Card>
     </div>
   );
 }
@@ -276,386 +259,6 @@ export function LabelHudPanel() {
           </div>
         )}
       </Card>
-    </div>
-  );
-}
-
-function TargetSelect({ value, onChange, self }: { value: string | null; onChange: (v: string | null) => void; self: string }) {
-  const project = useStore((s) => s.project);
-  const name = (gid: string) => project.labels.find((l) => l.id === gid)?.name ?? '?';
-  const forks = project.nodes.filter((n) => n.exit.type === 'if' && n.id !== self);
-  return (
-    <select className="target" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-      <option value="">(연결 안 됨)</option>
-      {/* 조건 분기가 있는 상자를 맨 위에 모음 (조건 분기 칸과 같은 요약). 아래 장면 목록에도 그대로 있음 */}
-      {forks.length > 0 && (
-        <optgroup label="◇ 조건 분기 상자">
-          {forks.map((n) => (
-            <option key={'f' + n.id} value={n.id}>
-              ◇ {n.title || n.id} · {branchSummary(n)}
-            </option>
-          ))}
-        </optgroup>
-      )}
-      {project.labels.map((g) => (
-        <optgroup key={g.id} label={g.title ? `${g.title} (${g.name})` : g.name}>
-          {project.nodes
-            .filter((n) => n.group === g.id)
-            .map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.title || n.id}
-                {n.id === self ? ' (자기 자신)' : ''} · {name(n.group)}
-              </option>
-            ))}
-        </optgroup>
-      ))}
-    </select>
-  );
-}
-
-// 선택지 한 줄: 문구, 갈 곳. [⚑]를 누르면 보이는 조건과 고르면 바꾸기 (FEATURE 14)
-function ChoiceRow({ b, c, i, upd }: { b: BoxNode; c: Choice; i: number; upd: Upd }) {
-  const flags = useStore((s) => s.project.variables);
-  const has = !!c.condition || c.actions.length > 0;
-  const [open, setOpen] = useState(has);
-  const m = c.media ?? {};
-  const oldGroup = useGameFolder((f) => f.mediaGroup === false);
-  const hasMedia = !!(m.idle || m.hover || m.select);
-  const [openMedia, setOpenMedia] = useState(hasMedia);
-  const setC = (fn: (x: Choice) => void, key?: string) => upd((x) => void (x.exit.type === 'menu' && fn(x.exit.choices[i])), key);
-  // 뒤 그림 값 하나 바꾸기. 다 비면 media를 지움
-  const putM = (k: keyof ChoiceMedia, v: ChoiceMedia[keyof ChoiceMedia] | undefined, key?: string) =>
-    setC((x) => {
-      const nm: ChoiceMedia = { ...(x.media ?? {}) };
-      if (v === undefined || v === '') delete nm[k];
-      else (nm as Record<string, unknown>)[k] = v;
-      if (k === 'fit') delete nm.zoom; // 글에 맞춤과 그림 크기 그대로는 배율 뜻이 달라서
-      if (Object.keys(nm).length) x.media = nm;
-      else delete x.media;
-    }, key);
-  return (
-    <div className={'choice-box' + (open ? ' open' : '')}>
-      <div className="choice-ed">
-        <input id={'ed-' + c.id} value={c.text} placeholder={`선택지 ${i + 1} 문구`} onChange={(ev) => setC((x) => void (x.text = ev.target.value), 'choice' + c.id)} />
-        <TargetSelect self={b.id} value={c.target} onChange={(v) => upd((x) => ops.setLink(x, 'c:' + c.id, v))} />
-        <button className={'flag-btn' + (has ? ' on' : '')} onClick={() => setOpen(!open)} title="플래그: 보이는 조건, 고르면 바꾸기">⚑</button>
-        <button className={'flag-btn' + (hasMedia ? ' on' : '')} onClick={() => setOpenMedia(!openMedia)} title="글 뒤 그림/영상: 평소, 마우스를 올렸을 때, 고르고 확정할 때 (pygaki 플러그인 연결을 켜야 내보내요)">🖼</button>
-        <button disabled={i === 0} onClick={() => upd((x) => { const cs = (x.exit as any).choices; cs.splice(i - 1, 0, ...cs.splice(i, 1)); })}>↑</button>
-        <button onClick={() => upd((x) => void (x.exit as any).choices.splice(i, 1))}>✕</button>
-      </div>
-      {openMedia && (
-        <div className="choice-flags">
-          <div className="cf-row media-row">
-            <span className="cf-kw">평소</span>
-            <MediaField value={m.idle} placeholder="글 뒤 그림·영상 (예: images/choice/paper.png)" title="평소 선택지 글 뒤에 깔 그림이나 영상. 그림을 쓰면 기본 버튼 배경이 없어져요" onChange={(v) => putM('idle', v, 'cmi' + c.id)} />
-          </div>
-          <div className="cf-row media-row">
-            <span className="cf-kw">올렸을 때</span>
-            <MediaField value={m.hover} placeholder="비우면 평소 그림 그대로" title="마우스를 올렸을 때(키보드로 골랐을 때) 글 뒤 그림이나 영상" onChange={(v) => putM('hover', v, 'cmh' + c.id)} />
-          </div>
-          <div className="cf-row media-row">
-            <span className="cf-kw">확정할 때</span>
-            <MediaField value={m.select} placeholder="비우면 바로 넘어가요" title="눌러서 고르면 이 그림을 잠깐 보여 준 뒤 넘어가요" onChange={(v) => putM('select', v, 'cms' + c.id)} />
-            {m.select && (
-              <>
-                <input type="number" className="sf-num" min={0} max={10} step={0.1} title="확정 그림을 보여 주는 초 (기본 0.5)" placeholder="0.5" value={m.time ?? ''}
-                  onChange={(e) => { const n = Math.round(Number(e.target.value) * 10) / 10; putM('time', e.target.value === '' || !(n >= 0) ? undefined : Math.min(n, 10), 'cmt' + c.id); }} />
-                <span className="sf-hint" title="확정 그림을 보여 주는 초 (기본 0.5)">초</span>
-              </>
-            )}
-          </div>
-          {choiceMovies(m).length > 0 && (
-            <div className="cf-row media-row">
-              <span className="cf-kw" />
-              <label className="sf-check" title="왼쪽에 색, 오른쪽에 투명도(흰색이 보이는 곳)를 담은 영상이에요. 세 영상에 같이 써요. 영상 이름이 다 mask_로 시작하면 저절로 켜져요. 투명 webm은 [🎞]로 바꿔요">
-                <input
-                  type="checkbox"
-                  checked={m.mask ?? choiceMaskByName(m)}
-                  // 이름으로 정해지는 값과 같으면 적지 않는다
-                  onChange={(e) => putM('mask', e.target.checked === choiceMaskByName(m) ? undefined : e.target.checked)}
-                />
-                투명 영상
-              </label>
-            </div>
-          )}
-          <div className="cf-row media-row">
-            <span className="cf-kw">크기</span>
-            <select value={m.fit ?? ''} onChange={(e) => putM('fit', e.target.value === 'image' ? 'image' : undefined)}>
-              <option value="">글에 맞춤</option>
-              <option value="image">그림 크기 그대로</option>
-            </select>
-            <MediaPlace m={m} onClear={() => setC((x) => {
-              if (!x.media) return;
-              const nm: ChoiceMedia = { ...x.media };
-              for (const k of ['x', 'y', 'zoom', 'angle'] as const) delete nm[k];
-              x.media = nm;
-            })} />
-          </div>
-          <MediaGroupFields g={m} place={m} old={oldGroup} onChange={(fn, key) => setC((x) => {
-            if (!x.media) return;
-            const nm: ChoiceMedia = { ...x.media };
-            fn(nm);
-            x.media = nm;
-          }, key && key + c.id)} />
-        </div>
-      )}
-      {open && (
-        <div className="choice-flags">
-          <div className="cf-row">
-            <span className="cf-kw">보이는 조건</span>
-            <CondInput value={c.condition ?? ''} placeholder="비우면 늘 보여요 (예: love >= 5)" onChange={(v) => setC((x) => void (x.condition = v.trim() ? v : null), 'ccond' + c.id)} />
-          </div>
-          {c.actions.map((a, k) => (
-            <div className="cf-row" key={k}>
-              <span className="cf-kw">{k === 0 ? '고르면' : ''}</span>
-              <ActionInput value={a} onChange={(v) => setC((x) => void (x.actions[k] = v), 'cact' + c.id + k)} />
-              <button className="x" title="빼기" onClick={() => setC((x) => void x.actions.splice(k, 1))}>✕</button>
-            </div>
-          ))}
-          <div className="cf-row">
-            <span className="cf-kw">{c.actions.length ? '' : '고르면'}</span>
-            <button onClick={() => setC((x) => void x.actions.push(firstAction(flags)))}>+ 플래그 바꾸기</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// 화면 부르기 (FEATURE 17): 부를 화면, 돌려준 값마다 갈 상자, 그 밖
-function ScreenExitEditor({ b, upd }: { b: BoxNode; upd: Upd }) {
-  const screens = useStore((s) => s.project.screens ?? []);
-  if (b.exit.type !== 'screen') return null;
-  const e = b.exit;
-  return (
-    <>
-      <div className="row">
-        <label>화면<Hint text="[화면] 탭에서 만든 화면을 띄우고, 누른 버튼의 값에 따라 갈래가 나뉘어요. 갈래는 화면의 버튼 값을 따라 저절로 생겨요" topic="화면 만들기" /></label>
-        <select value={e.screen ?? ''} onChange={(ev) => upd((x, p) => {
-          if (x.exit.type !== 'screen') return;
-          x.exit.screen = ev.target.value || null;
-          syncOuts(p, x);
-        })}>
-          <option value="">화면 고르기…</option>
-          {/* HUD는 부르는 화면이 아니라 📟 HUD 줄로 띄운다 (FEATURE 18). 예전에 고른 것만 보여 준다 */}
-          {screens.filter((s) => s.kind !== 'hud' || s.id === e.screen).map((s) => (
-            <option key={s.id} value={s.id}>{s.title || s.name}{s.kind === 'hud' ? ' (HUD)' : ''}</option>
-          ))}
-        </select>
-        <button onClick={() => (useLive.setState({ view: 'screens' }), useScreenSel.setState({ id: e.screen }))} title="[화면] 탭에서 이 화면을 고쳐요">화면 고치기</button>
-      </div>
-      {!screens.length && <p className="tip">아직 화면이 없어요. 위쪽 [화면] 탭에서 만들어요.</p>}
-      {e.outs.map((o) => (
-        <div className="choice-ed" key={o.id}>
-          <span className="br-kw">값 {o.value}</span>
-          <TargetSelect self={b.id} value={o.target} onChange={(v) => upd((x) => ops.setLink(x, 's:' + o.id, v))} />
-        </div>
-      ))}
-      <div className="row">
-        <label>그 밖<Hint text="어느 값에도 안 맞으면 이 상자로" topic="화면 만들기" /></label>
-        <TargetSelect self={b.id} value={e.else} onChange={(v) => upd((x) => ops.setLink(x, 'else', v))} />
-      </div>
-    </>
-  );
-}
-
-// 정답 입력 (FEATURE 32): 묻는 글, 정답마다 (글 / 플래그 값) 갈 상자, 틀림, 친 값 넣을 플래그, 정확히
-function AnswerExitEditor({ b, upd }: { b: BoxNode; upd: Upd }) {
-  const vars = useStore((s) => s.project.variables);
-  const chars = useStore((s) => s.project.characters);
-  if (b.exit.type !== 'answer') return null;
-  const e = b.exit;
-  const typable = vars.filter((f) => f.kind === 'str' || f.kind === 'int');
-  const put = (fn: (x: Extract<BoxNode['exit'], { type: 'answer' }>) => void, key?: string) => upd((x) => void (x.exit.type === 'answer' && fn(x.exit)), key);
-  const flagSel = (value: string | undefined, onChange: (v: string | undefined) => void, none: string, title: string) => (
-    <select title={title} value={value ?? ''} onChange={(ev) => onChange(ev.target.value || undefined)}>
-      <option value="">{none}</option>
-      {typable.map((f) => (
-        <option key={f.id} value={f.id}>{f.name}{f.note ? ` (${f.note})` : ''}</option>
-      ))}
-      {value && !typable.some((f) => f.id === value) && <option value={value}>? 없는 플래그</option>}
-    </select>
-  );
-  return (
-    <>
-      <div className="row">
-        <label>묻는 글<Hint text="플레이어에게 보이는 질문이에요 (예: 범인의 이름은?). 글 속 [이름]은 플래그 값으로 보여요" topic="흐름 잇기" /></label>
-        <input id={'ed-ask-' + b.id} className="grow" value={e.ask} placeholder="범인의 이름은?" onChange={(ev) => put((x) => void (x.ask = ev.target.value), 'ask' + b.id)} />
-      </div>
-      {e.cases.map((c, i) => (
-        <div className="answer-ed" key={c.id}>
-          <div className="choice-ed">
-            <span className="br-kw">정답</span>
-            <input id={'ed-' + c.id} value={c.text} placeholder="철수 / 김철수 (여러 개는 / 로)" onChange={(ev) => put((x) => void (x.cases[i].text = ev.target.value), 'answer' + c.id)} />
-            <button disabled={i === 0} onClick={() => put((x) => void x.cases.splice(i - 1, 0, ...x.cases.splice(i, 1)))}>↑</button>
-            <button disabled={e.cases.length < 2} onClick={() => put((x) => void x.cases.splice(i, 1))}>✕</button>
-          </div>
-          <div className="choice-ed answer-sub">
-            {flagSel(c.flag, (v) => put((x) => void (v ? (x.cases[i].flag = v) : delete x.cases[i].flag)), '플래그 값도 정답: 없음', '이 플래그의 값도 정답이에요 (게임마다 바뀌는 답, 예: 이번 판의 범인)')}
-            <TargetSelect self={b.id} value={c.target} onChange={(v) => upd((x) => ops.setLink(x, 'a:' + c.id, v))} />
-          </div>
-        </div>
-      ))}
-      <button onClick={() => put((x) => void x.cases.push(ops.newAnswer()))} title="다른 답이면 다른 상자로 (예: 틀린 범인을 고르면 나쁜 엔딩)">+ 정답 추가</button>
-      <div className="row">
-        <label className="pick">
-          <input type="checkbox" checked={!!e.retry} onChange={(ev) => put((x) => void (ev.target.checked ? (x.retry = { tries: 3, hints: [''], who: null }) : delete x.retry))} /> 틀리면 다시 묻기
-        </label>
-        <Hint text="틀리면 이 자리에서 다시 물어요. 정한 기회를 다 쓰면 틀림 상자로 가고, 틀릴 때마다 힌트를 보여 줄 수 있어요" topic="흐름 잇기" />
-      </div>
-      {e.retry && (
-        <div className="answer-retry">
-          <div className="row">
-            <label>기회</label>
-            <input type="number" min={0} max={99} style={{ width: 60 }} value={e.retry.tries} onChange={(ev) => put((x) => void (x.retry && (x.retry.tries = Math.max(0, Math.round(Number(ev.target.value) || 0)))), 'atries' + b.id)} />
-            <span className="tip">{e.retry.tries > 0 ? `번 틀리면 틀림으로` : '맞힐 때까지 물어요'}</span>
-          </div>
-          <div className="row">
-            <label>힌트</label>
-            <select title="힌트를 말하는 사람" value={e.retry.who ?? ''} onChange={(ev) => put((x) => void (x.retry && (x.retry.who = ev.target.value || null)))}>
-              <option value="">내레이션</option>
-              {chars.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-              {e.retry.who && !chars.some((c) => c.id === e.retry!.who) && <option value={e.retry.who}>? {e.retry.who}</option>}
-            </select>
-          </div>
-          {e.retry.hints.map((h, i) => (
-            <div className="choice-ed" key={i}>
-              <span className="tip retry-n" title={`${i + 1}번째로 틀리면 보여요`}>{i + 1}번</span>
-              <input id={`ed-hint-${b.id}-${i}`} className="grow" value={h} placeholder={i === 0 ? '첫 글자는 ㄱ이야' : '힌트 (비우면 없음)'} onChange={(ev) => put((x) => void (x.retry && (x.retry.hints[i] = ev.target.value)), `ahint${b.id}-${i}`)} />
-              <button onClick={() => put((x) => void x.retry?.hints.splice(i, 1))}>✕</button>
-            </div>
-          ))}
-          <button onClick={() => put((x) => void x.retry?.hints.push(''))}>+ 힌트 추가</button>
-          <p className="tip">힌트가 모자라면 마지막 힌트를 다시 보여요.{e.retry.tries > 0 ? ' 마지막 기회를 놓치면 힌트 없이 틀림으로 가요.' : ''}</p>
-        </div>
-      )}
-      {!(e.retry && e.retry.tries <= 0) && (
-        <div className="row">
-          <label>틀림<Hint text={e.retry ? '기회를 다 쓰면 이 상자로 가요' : '어느 정답에도 안 맞으면 이 상자로. 이 상자로 다시 이으면 맞힐 때까지 다시 물어요'} topic="흐름 잇기" /></label>
-          <TargetSelect self={b.id} value={e.else} onChange={(v) => upd((x) => ops.setLink(x, 'else', v))} />
-        </div>
-      )}
-      <div className="row">
-        <label>친 값<Hint text="플레이어가 친 글을 이 플래그에 넣어요. 대사에서 [이름]으로 보여 줄 수 있어요 (숫자 플래그는 숫자만)" topic="흐름 잇기" /></label>
-        {flagSel(e.keep, (v) => put((x) => void (v ? (x.keep = v) : delete x.keep)), '남기지 않음', '친 값을 넣을 플래그')}
-      </div>
-      <div className="row">
-        <label className="pick">
-          <input type="checkbox" checked={!!e.exact} onChange={(ev) => put((x) => void (ev.target.checked ? (x.exact = true) : delete x.exact))} /> 띄어쓰기·대소문자까지 똑같아야 정답
-        </label>
-      </div>
-      <div className="row">
-        <label className="pick">최대 글자 수</label>
-        <input type="number" min={1} max={200} style={{ width: 70 }} value={e.length ?? ''} placeholder="없음" onChange={(ev) => put((x) => { const n = Math.round(Number(ev.target.value)); if (n > 0) x.length = n; else delete x.length; }, 'alen' + b.id)} />
-      </div>
-      {!e.exact && <p className="tip">"김 철수", "KIM"처럼 띄어쓰기·대소문자가 달라도 맞다고 봐요.</p>}
-    </>
-  );
-}
-
-// 선택지 위 질문 대사 (FEATURE 15): 화자와 글. 글을 비우면 질문 없이 선택지만 나와요
-function MenuAskRow({ b, upd }: { b: BoxNode; upd: Upd }) {
-  const chars = useStore((s) => s.project.characters);
-  const ask = b.exit.type === 'menu' ? b.exit.ask : undefined;
-  const put = (fn: (a: { who: string | null; text: string }) => void, key?: string) =>
-    upd((x) => {
-      if (x.exit.type !== 'menu') return;
-      const a = { who: x.exit.ask?.who ?? null, text: x.exit.ask?.text ?? '' };
-      fn(a);
-      if (a.text || a.who) x.exit.ask = a;
-      else delete x.exit.ask;
-    }, key);
-  return (
-    <div className="choice-ed menu-ask">
-      <select title="질문하는 사람" value={ask?.who ?? ''} onChange={(ev) => put((a) => void (a.who = ev.target.value || null))}>
-        <option value="">내레이션</option>
-        {chars.map((c) => (
-          <option key={c.id} value={c.id}>{c.name}</option>
-        ))}
-        {ask?.who && !chars.some((c) => c.id === ask.who) && <option value={ask.who}>? {ask.who}</option>}
-      </select>
-      <input id={'ed-ask-' + b.id} className="grow" value={ask?.text ?? ''} placeholder="질문 대사 (비우면 없음, 선택지와 같이 보여요)" onChange={(ev) => put((a) => void (a.text = ev.target.value), 'ask' + b.id)} />
-      <Hint text="선택지가 나오는 동안 대사창에 남는 질문이에요 (예: 우산을 빌려줄까?). 렌파이 menu: 바로 아래 대사 줄로 내보내요" topic="흐름 잇기" />
-    </div>
-  );
-}
-
-export function ExitEditor({ b, upd }: { b: BoxNode; upd: Upd }) {
-  const e = b.exit;
-  const linkedOn = useStore((s) => !!s.project.settings.renpyLink);
-  const last = b.lines[b.lines.length - 1]?.id;
-  return (
-    <div className="exit-ed">
-      <div className="row">
-        <select value={e.type} onChange={(ev) => upd((x) => ops.setExitType(x, ev.target.value as ExitType))}>
-          <option value="next">→ 다음 상자로 (jump)</option>
-          <option value="menu">◆ 선택지 (menu)</option>
-          <option value="if">◇ 조건 분기 (if)</option>
-          <option value="screen">▣ 화면 부르기 (call screen)</option>
-          <option value="answer">✎ 정답 입력 (주관식)</option>
-          <option value="call">⤷ call 후 계속</option>
-          <option value="return">■ 끝 (return)</option>
-        </select>
-      </div>
-      {e.type === 'next' && (
-        <div className="row">
-          <label>다음</label>
-          <TargetSelect self={b.id} value={e.target} onChange={(v) => upd((x) => ops.setLink(x, 'next', v))} />
-        </div>
-      )}
-      {e.type === 'call' && (
-        <>
-          <div className="row">
-            <label>call</label>
-            <TargetSelect self={b.id} value={e.target} onChange={(v) => upd((x) => ops.setLink(x, 'call', v))} />
-          </div>
-          <div className="row">
-            <label>복귀 후<Hint text="call한 장면이 return으로 끝나면 이 상자로. 비우면 여기서도 return" topic="흐름 잇기" /></label>
-            <TargetSelect self={b.id} value={e.then} onChange={(v) => upd((x) => ops.setLink(x, 'then', v))} />
-          </div>
-        </>
-      )}
-      {e.type === 'menu' && (
-        <>
-          <MenuAskRow b={b} upd={upd} />
-          {e.choices.map((c, i) => (
-            <ChoiceRow key={c.id} b={b} c={c} i={i} upd={upd} />
-          ))}
-          <button onClick={() => upd((x) => void (x.exit as any).choices.push(ops.newChoice()))}>+ 선택지 추가</button>
-          {/* 게임은 이 상자의 마지막 줄로 가요. 한 번 넘기면 선택지가 나와요 */}
-          {linkedOn && last && (
-            <>
-              <div className="row">
-                <MoveBtn where={{ line: last }} tab="choice" what="선택지" />
-              </div>
-              <PickBand where={{ line: last }} tab="choice" what="선택지" />
-            </>
-          )}
-        </>
-      )}
-      {e.type === 'if' && (
-        <>
-          {e.branches.map((c, i) => (
-            <div className="choice-ed" key={c.id}>
-              <span className="br-kw">{i === 0 ? '만약' : '아니고'}</span>
-              <CondInput id={'ed-' + c.id} value={c.cond} placeholder="조건 (예: love >= 5)" onChange={(v) => upd((x) => void (x.exit.type === 'if' && (x.exit.branches[i].cond = v)), 'branch' + c.id)} />
-              <TargetSelect self={b.id} value={c.target} onChange={(v) => upd((x) => ops.setLink(x, 'b:' + c.id, v))} />
-              <button disabled={i === 0} onClick={() => upd((x) => { if (x.exit.type === 'if') { const cs = x.exit.branches; cs.splice(i - 1, 0, ...cs.splice(i, 1)); } })}>↑</button>
-              <button disabled={e.branches.length < 2} onClick={() => upd((x) => void (x.exit.type === 'if' && x.exit.branches.splice(i, 1)))}>✕</button>
-            </div>
-          ))}
-          <button onClick={() => upd((x) => void (x.exit.type === 'if' && x.exit.branches.push(ops.newBranch())))}>+ 조건 추가</button>
-          <div className="row">
-            <label>그 밖<Hint text="위 조건이 모두 아니면 이 상자로. 렌파이 조건식을 그대로 써요 (예: love >= 5, met_alice, not rich)" topic="흐름 잇기" /></label>
-            <TargetSelect self={b.id} value={e.else} onChange={(v) => upd((x) => ops.setLink(x, 'else', v))} />
-          </div>
-        </>
-      )}
-      {e.type === 'screen' && <ScreenExitEditor b={b} upd={upd} />}
-      {e.type === 'answer' && <AnswerExitEditor b={b} upd={upd} />}
-      {e.type === 'return' && <p className="tip">여기서 끝 (call로 불렸으면 부른 곳으로)</p>}
     </div>
   );
 }

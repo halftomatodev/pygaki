@@ -5,10 +5,11 @@ import { useStore } from './store';
 import * as ops from './ops';
 import type { ImageKind, Line, LineFx, SayStyle } from './types';
 import { shaderEffect } from './fx/textShaders';
-import { BOXES, EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, formatImageFx, parseEffect, parseImageFx, type EffectKnob, type EffectPart, FX_BASE, TAILS, FX_CURSOR, FX_OVERLAY, FX_TRANS, FX_WARP, isMaskName, isMovieFile, mediaMasked, POSITIONS, SHAKES, STAGE_LABEL, STAGE_TYPES, DEFAULT_FADEOUT, fxArgs, imageName, stageCode } from './stage';
+import { BOXES, EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, formatImageFx, parseEffect, parseImageFx, type EffectKnob, type EffectPart, FX_BASE, TAILS, FX_CURSOR, FX_OVERLAY, FX_TRANS, FX_WARP, isMaskName, isMovieFile, mediaMasked, POSITIONS, SHAKES, STAGE_LABEL, STAGE_TYPES, DEFAULT_FADEOUT, fxArgs, imageName, lineImage, putLineImage, stageCode } from './stage';
 import { useGameFolder } from './gameFolder';
 import { LinePreview } from './SayPreview';
 import { TransPicker } from './TransPicker';
+import { ImagePicker } from './ImagePicker';
 import { TagBar, useTagTarget } from './TagBar';
 import { MediaField, MediaGroupFields, MediaPlace, TextShape } from './MediaField';
 import { uid } from './util';
@@ -21,11 +22,11 @@ type SetLine = (fn: (x: Line) => void, key?: string) => void;
 // 줄 종류(화자) 고르기는 LineTypeMenu.tsx (세션 90, 끈적하게 펼쳐지는 세 칸)
 export { SpeakerSelect } from './LineTypeMenu';
 
-// 예전 판에서 대사 줄에 넣은 표정(attr). 대사 줄은 글만 고치고, 표정 그림은 [그림, 영상] 카드에서 보이기 줄로 넣는다.
+// 예전 판에서 대사 줄에 넣은 표정(attr). 대사 줄은 글만 고치고, 표정 그림은 보이기 줄(상자 안 대사 버블 → 보이기)로 넣는다.
 // 예전 값은 내보내기에 그대로 남고, 여기서 눌러 뺄 수 있다
 export function OldAttr({ attr, clear }: { attr: string; clear: () => void }) {
   return (
-    <button className="nodrag old-attr" title={`예전에 이 대사 줄에 넣은 표정이에요 (${attr}). 표정은 [그림, 영상] 카드에서 그림 줄로 넣어요. 누르면 이 줄에서 빼요`} onClick={clear}>
+    <button className="nodrag old-attr" title={`예전에 이 대사 줄에 넣은 표정이에요 (${attr}). 표정은 대사 버블의 [보이기] 줄로 넣어요. 누르면 이 줄에서 빼요`} onClick={clear}>
       표정 {attr} ✕
     </button>
   );
@@ -437,6 +438,8 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   const linked = useStore((s) => !!s.project.settings.renpyLink);
   const sug = useSuggest(l);
   const [picOpen, setPicOpen] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
+  const media = useGameFolder((s) => s.media);
   const kind = l.kind ?? 'char';
   const screens = useStore((s) => s.project.screens);
   const { code, problem } = stageCode(l, screens);
@@ -452,6 +455,13 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
         </datalist>
       )}
     </>
+  );
+  const imgList = listId('img') && (
+    <datalist id={listId('img')}>
+      {media.images.map((n) => (
+        <option key={n} value={n} />
+      ))}
+    </datalist>
   );
   const pick = (items: [string, string][], v: string | undefined, fn: (x: Line, v: string) => void, title: string) => (
     <select className={nd} title={title} value={v ?? ''} onChange={(e) => set((x) => fn(x, e.target.value))}>
@@ -487,6 +497,42 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
     />
   );
   const kindSel = pick([['char', '캐릭터'], ['bg', '배경'], ['etc', '기타']], kind, (x, v) => void (x.kind = v as ImageKind), '이미지 종류');
+  // 이미지 넣기(2026-12-03): 배경 줄(scene)과 보이기 줄(show)을 렌파이 그림 이름 하나로 고친다. 종류는 이름이 정한다(stage.ts putLineImage).
+  // 그림은 [🖼 그림 고르기] 창(ImagePicker.tsx)에서 고르고, 이름 칸에 직접 적어도 된다. 배경이면 [다른 그림 지우기](scene ↔ show bg)
+  const charIds = chars.map((c) => c.id);
+  const imgName = lineImage(l);
+  const isBg = l.type === 'scene' || kind === 'bg';
+  const imagePut = (
+    <>
+      <ImageNameIn id={firstId} nd={nd} value={imgName} list={listId('img')} images={media.images} invalid={l.type === 'show' && !imgName} onCommit={(v) => set((x) => putLineImage(x, v, charIds))} />
+      <button type="button" className={'ip-open ' + nd} onClick={() => setPickOpen(true)} title="게임 폴더의 그림을 큰 창에서 골라요 (캐릭터별, 배경만, 목록·갤러리)">
+        🖼 그림 고르기
+      </button>
+      {kind === 'char' && l.type === 'show' && l.who && <span className="tip">{chars.find((c) => c.id === l.who)?.name ?? '? ' + l.who}{l.attr ? ' · ' + l.attr : ''}</span>}
+      {isBg && (
+        <label className="ip-clear" title="켬: 화면의 그림(캐릭터 등)을 모두 지우고 배경을 깔아요 (scene) / 끔: 다른 그림은 두고 배경만 바꿔요 (show)">
+          <input
+            type="checkbox"
+            className={nd}
+            checked={l.type === 'scene'}
+            onChange={(e) =>
+              set((x) => {
+                if (e.target.checked) {
+                  x.type = 'scene';
+                  delete x.kind;
+                } else {
+                  x.type = 'show';
+                  x.kind = 'bg';
+                }
+              })
+            }
+          />
+          다른 그림 지우기
+        </label>
+      )}
+      {pickOpen && <ImagePicker value={imgName} onPick={(v) => set((x) => putLineImage(x, v, charIds))} onClose={() => (setPickOpen(false), firstId && setTimeout(() => document.getElementById(firstId)?.focus(), 0))} />}
+    </>
+  );
   const charSel = (
     <select id={firstId} className={nd + (l.who ? '' : ' invalid')} value={l.who ?? ''} onChange={(e) => set((x) => void (x.who = e.target.value || undefined))}>
       <option value="">캐릭터 선택</option>
@@ -549,16 +595,16 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   );
 
   let body;
-  if (l.type === 'scene') body = <>{field('image', '배경 이름 (예: room) · 비우면 검은 화면', firstId, 'wide')}{trans}</>;
+  if (l.type === 'scene') body = <>{imagePut}{imgList}{trans}</>;
   else if (l.type === 'show')
     body = (
       <>
-        {kindSel}
-        {kind === 'char' ? <>{charSel}{field('attr', '표정 (예: smile)', undefined, 'short')}</> : field('image', kind === 'bg' ? '배경 이름 (예: room)' : '이미지 이름', firstId)}
+        {imagePut}
+        {imgList}
         {/* showpy 연결을 켜면 위치는 렌파이 편집기에서만 정한다. 예전에 적은 값만 지울 수 있게 보여 준다 */}
-        {(!linked || l.at) && pick(POSITIONS, l.at, (x, v) => void (x.at = v || undefined), '위치')}
+        {(kind !== 'bg' || l.at) && (!linked || l.at) && pick(POSITIONS, l.at, (x, v) => void (x.at = v || undefined), '위치')}
         {trans}
-        <LayerPick l={l} set={set} nd={nd} numIn={numIn} />
+        {kind !== 'bg' && <LayerPick l={l} set={set} nd={nd} numIn={numIn} />}
       </>
     );
   else if (l.type === 'hide')
@@ -717,3 +763,28 @@ export function useLineDrag(move: (from: number, to: number) => void) {
   return { grip, row, cls };
 }
 
+
+// 이미지 넣기 줄의 그림 이름 칸 ("bg room", "alice smile", "ghost"). 치는 도중에 종류가 바뀌지 않게 Enter·칸을 떠날 때 넣는다
+function ImageNameIn({ id, nd, value, list, invalid, onCommit }: { id?: string; nd: string; value: string; list?: string; images: string[]; invalid: boolean; onCommit: (v: string) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  const commit = () => {
+    if (text !== null && text.trim() !== value) onCommit(text);
+    setText(null);
+  };
+  return (
+    <input
+      id={id}
+      list={list}
+      className={nd + ' sf-in wide' + (invalid ? ' invalid' : '')}
+      placeholder="그림 이름 (예: bg room, alice smile) · 비우면 검은 화면"
+      title="렌파이 그림 이름. bg로 시작하면 배경, 캐릭터 이름(id)으로 시작하면 그 캐릭터와 표정, 나머지는 기타 그림"
+      value={text ?? value}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) commit();
+        else if (e.key === 'Escape' && text !== null) (e.stopPropagation(), setText(null));
+      }}
+    />
+  );
+}

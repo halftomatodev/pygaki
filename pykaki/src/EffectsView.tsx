@@ -357,7 +357,7 @@ export function EffectsView() {
                       </div>
                       <div className="fxv-row">
                         <b>원고에 적는 법</b>
-                        <code className="fxv-code grow" title="배경·보이기 줄의 '나타나는 방식'에서 고르면 값 없이 들어가요. 값을 바꾸려면 직접 명령 줄에 이렇게 적어요">{picCode}</code>
+                        <code className="fxv-code grow" title="이미지 넣기 줄의 '나타나는 방식'에서 고르면 값 없이 들어가요. 값을 바꾸려면 직접 명령 줄에 이렇게 적어요">{picCode}</code>
                         <button onClick={() => navigator.clipboard.writeText(picCode).then(() => say('복사했어요: ' + picCode), () => alert(picCode))}>복사</button>
                       </div>
                     </>

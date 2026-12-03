@@ -1,112 +1,33 @@
-// 오른쪽 칸(상자 편집)의 배경 / 그림·영상 / 소리 카드. 연결한 게임 폴더의 파일을 눌러서 줄로 넣는다.
-// 줄은 대사 사이 차례가 중요해서 대사 카드에 그대로 있고, 여기서는 "지금 쓰는 줄 바로 앞"(없으면 상자 끝)에 넣기만 한다.
-import { useEffect, useState } from 'react';
-import { Card } from './Card';
-import { imageNameOf, movieNameOf, pictureOf, scanFolder, soundUrl, useGameFolder } from './gameFolder';
+// 상자 안 편집에서 연출 줄(배경, 보이기, 효과음, 음악)의 오른쪽 칸 아래에 붙는 파일 고르기.
+// 연결한 게임 폴더의 그림·소리를 눌러서 지금 쓰는 그 줄의 값으로 넣는다(예전 오른쪽 배경/그림·영상/소리 카드를 버블로 옮김)
+import { imageNameOf, movieNameOf, scanFolder, soundUrl, useGameFolder } from './gameFolder';
 import { desktop } from './desktop';
 import { useStore } from './store';
-import type { BoxNode, Line, LineType } from './types';
-import { uid } from './util';
-import type { Upd } from './Inspector';
+import type { Line } from './types';
 import { GoHere, MoveBtn, PickBand } from './PickPos';
 
-type Kind = 'bg' | 'pic' | 'sound';
-const TYPES: Record<Kind, LineType[]> = { bg: ['scene'], pic: ['show', 'hide'], sound: ['sound', 'music'] };
+type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
-export function StageCards({ b, upd, use }: { b: BoxNode; upd: Upd; use: (id: string) => string }) {
-  const activeLine = useStore((s) => s.activeLine);
-  const add = (l: Omit<Line, 'id' | 'text'>) => {
-    const nl: Line = { id: uid('l'), text: '', ...l };
-    upd((x) => {
-      const i = x.lines.findIndex((y) => y.id === activeLine);
-      if (i >= 0) x.lines.splice(i, 0, nl);
-      else x.lines.push(nl);
-    });
-  };
+export function StagePick({ l, set }: { l: Line; set: SetLine }) {
+  // 그림 고르기는 이미지 넣기 줄의 [🖼 그림 고르기] 창(ImagePicker.tsx)으로 옮김 (2026-12-03)
+  if (l.type === 'scene' || l.type === 'show') return <Places l={l} />;
+  if ((l.type === 'sound' || l.type === 'music') && !l.stop && l.seek === undefined) return <SoundPick l={l} set={set} />;
+  return null;
+}
+
+// 보이기·배경 줄: [위치 옮기기] [여기로 이동] (게임과 연결했을 때)
+function Places({ l }: { l: Line }) {
   return (
     <>
-      <Card id="i-bg" title="배경 (그림, 영상)" className={use('i-bg')}>
-        <Used b={b} kind="bg" />
-        <BgPicker add={add} />
-      </Card>
-      <Card id="i-pic" title="그림, 영상" className={use('i-pic')}>
-        <CharPics b={b} add={add} />
-        <Used b={b} kind="pic" />
-        <PicPicker add={add} />
-      </Card>
-      <Card id="i-sound" title="효과음, 음악" className={use('i-sound')}>
-        <Used b={b} kind="sound" />
-        <SoundPicker add={add} />
-      </Card>
+      <div className="sc-places">
+        <MoveBtn where={{ line: l.id }} tab="stage" what="이미지/영상" />
+        <GoHere where={{ line: l.id }} short />
+      </div>
+      <PickBand where={{ line: l.id }} tab="stage" what="그림" />
     </>
   );
 }
 
-// 지금 쓰는 대사 줄의 캐릭터 그림(표정). 대사 줄은 글만 고치고, 표정은 여기서 골라 그 대사 바로 앞에 보이기 줄로 넣는다
-function CharPics({ b, add }: { b: BoxNode; add: (l: Omit<Line, 'id' | 'text'>) => void }) {
-  const activeLine = useStore((s) => s.activeLine);
-  const chars = useStore((s) => s.project.characters);
-  const images = useGameFolder((s) => s.media.images);
-  const linked = useGameFolder((s) => !!s.name);
-  const l = b.lines.find((x) => x.id === activeLine);
-  if (!l || l.type !== 'say' || !l.who) return null;
-  const who = l.who;
-  const c = chars.find((x) => x.id === who);
-  const names = images.filter((n) => words(n)[0] === who);
-  const put = (attr: string) => add({ type: 'show', kind: 'char', who, attr: attr || undefined });
-  return (
-    <div className="sc-char">
-      <div className="sc-char-h">{c?.name ?? who}의 그림 · 지금 쓰는 대사 바로 앞에 넣어요</div>
-      {linked && names.length ? (
-        <div className="sc-grid">
-          {names.map((n) => (
-            <button key={n} onClick={() => put(words(n).slice(1).join(' '))} title={n}>
-              <Pic name={n} />
-              <span>{words(n).slice(1).join(' ') || '(기본)'}</span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p className="tip">{linked ? `images 폴더에 "${who}"로 시작하는 그림이 없어요 (예: "${who} smile.png").` : '프로젝트 연결 안 됨'}</p>
-      )}
-      <TextAdd placeholder={`표정 (예: smile) → show ${who} smile`} onAdd={put} />
-    </div>
-  );
-}
-
-// 이 상자에 이미 있는 그 종류 줄. 누르면 그 줄 칸으로 간다
-function Used({ b, kind }: { b: BoxNode; kind: Kind }) {
-  const rows = b.lines.map((l, i) => [l, i] as const).filter(([l]) => TYPES[kind].includes(l.type));
-  if (!rows.length) return <p className="tip">이 상자에는 아직 없어요.</p>;
-  return (
-    <div className="sc-used">
-      {rows.map(([l, i]) => (
-        <div key={l.id} className="sc-row">
-          <div className="sc-row-top">
-            <button className="sc-go" onClick={() => useStore.setState({ focusLineId: l.id, activeLine: l.id })} title="그 줄로 가요">
-              <span className="sc-n">{i + 1}</span>
-              {lineText(l)}
-            </button>
-            {(l.type === 'show' || l.type === 'scene') && <MoveBtn where={{ line: l.id }} tab="stage" what="이미지/영상" />}
-            <GoHere where={{ line: l.id }} short />
-          </div>
-          {(l.type === 'show' || l.type === 'scene') && <PickBand where={{ line: l.id }} tab="stage" what="그림" />}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function lineText(l: Line) {
-  if (l.type === 'scene') return '배경 ' + (l.image || '(검은 화면)');
-  if (l.type === 'show') return '보이기 ' + (l.kind === 'char' || !l.kind ? [l.who, l.attr].filter(Boolean).join(' ') : l.image ?? '');
-  if (l.type === 'hide') return '숨기기 ' + (l.kind === 'bg' ? '배경' : l.kind === 'etc' ? l.image ?? '' : l.who ?? '');
-  if (l.type === 'music') return l.stop ? '음악 멈추기' : l.seek !== undefined ? `음악 자리 옮기기 ${l.seek}초` : (l.queue ? '음악 이어 틀기 ' : '음악 ') + (l.file ?? '');
-  if (l.type === 'sound') return l.stop ? '효과음 멈추기' : '효과음 ' + (l.file ?? '');
-  return l.type;
-}
-
-const words = (n: string) => n.split(' ');
 
 // [📂 파일 고르기] (앱): 탐색기로 고른 파일의 game 기준 경로. game 밖이면 묻고 images·movies·audio로 복사한다
 export async function pickGameFile(kind: 'image' | 'sound'): Promise<string | null> {
@@ -130,7 +51,7 @@ export async function pickGameFile(kind: 'image' | 'sound'): Promise<string | nu
   }
 }
 // game 기준 경로 → 렌파이 그림 이름 ("images/bg room.png" → "bg room")
-const imageOfPath = (rel: string) => {
+export const imageOfPath = (rel: string) => {
   const file = rel.split('/').pop()!;
   return rel.startsWith('movies/') ? movieNameOf(file) : imageNameOf(file);
 };
@@ -144,100 +65,27 @@ function PickFile({ kind, onPick }: { kind: 'image' | 'sound'; onPick: (rel: str
   );
 }
 
-function BgPicker({ add }: { add: (l: Omit<Line, 'id' | 'text'>) => void }) {
-  const images = useGameFolder((s) => s.media.images);
-  const names = images.filter((n) => words(n)[0] === 'bg' && words(n).length > 1).map((n) => words(n).slice(1).join(' '));
-  const fromFile = (rel: string) => {
-    const n = imageOfPath(rel);
-    if (words(n)[0] === 'bg' && words(n).length > 1) add({ type: 'scene', image: words(n).slice(1).join(' ') });
-    else alert(`배경 그림은 파일 이름이 bg로 시작해야 해요 (예: "bg room.png"). 이 파일의 렌파이 이름은 "${n}"이라 배경으로 쓸 수 없어요. [그림, 영상] 카드에서 넣거나 파일 이름을 바꿔 주세요.`);
-  };
+function SoundPick({ l, set }: { l: Line; set: SetLine }) {
+  const audio = useGameFolder((st) => st.media.audio);
+  const linked = useGameFolder((st) => !!st.name);
+  const put = (f: string) => set((x) => void (x.file = f));
   return (
-    <>
-      <PickFile kind="image" onPick={fromFile} />
-      <Grid names={names} pic={(n) => 'bg ' + n} onPick={(n) => add({ type: 'scene', image: n })} empty="images 폴더에 bg로 시작하는 그림·영상이 없어요." />
-      <TextAdd placeholder="배경 이름 (예: room)" onAdd={(n) => add({ type: 'scene', image: n })} extra={<button onClick={() => add({ type: 'scene', image: '' })}>검은 화면</button>} />
-    </>
-  );
-}
-
-function PicPicker({ add }: { add: (l: Omit<Line, 'id' | 'text'>) => void }) {
-  const images = useGameFolder((s) => s.media.images);
-  const chars = useStore((s) => s.project.characters);
-  const names = images.filter((n) => words(n)[0] !== 'bg');
-  const show = (n: string) => {
-    const [head, ...rest] = words(n);
-    if (chars.some((c) => c.id === head)) add({ type: 'show', kind: 'char', who: head, attr: rest.join(' ') || undefined });
-    else add({ type: 'show', kind: 'etc', image: n });
-  };
-  return (
-    <>
-      <PickFile kind="image" onPick={(rel) => show(imageOfPath(rel))} />
-      <Grid names={names} pic={(n) => n} onPick={show} empty="images, movies 폴더에 배경 말고 다른 그림·영상이 없어요." />
-      <TextAdd placeholder="이미지 이름 (예: mina smile)" onAdd={show} />
-    </>
-  );
-}
-
-function SoundPicker({ add }: { add: (l: Omit<Line, 'id' | 'text'>) => void }) {
-  const audio = useGameFolder((s) => s.media.audio);
-  const [music, setMusic] = useState(false);
-  const put = (f: string) => add({ type: music ? 'music' : 'sound', file: f });
-  return (
-    <>
-      <div className="seg sc-seg">
-        <button className={music ? '' : 'on'} onClick={() => setMusic(false)}>효과음 (한 번)</button>
-        <button className={music ? 'on' : ''} onClick={() => setMusic(true)}>음악 (계속)</button>
-      </div>
+    <div className="sc-side">
       <PickFile kind="sound" onPick={(rel) => put(rel.startsWith('audio/') ? rel.slice(6) : rel)} />
       {audio.length ? (
         <div className="sc-sounds">
           {audio.map((f) => (
-            <div key={f} className="sc-sound">
+            <div key={f} className={'sc-sound' + (f === l.file ? ' on' : '')}>
               <Listen file={f} />
-              <button className="sc-sname" onClick={() => put(f)} title="이 소리 줄을 넣어요">{f}</button>
+              <button className="sc-sname" onClick={() => put(f)} title="이 소리를 넣어요">{f}</button>
             </div>
           ))}
         </div>
       ) : (
-        <p className="tip">{useGameFolder.getState().name ? 'audio 폴더에 소리 파일이 없어요.' : '프로젝트 연결 안 됨'}</p>
+        <p className="tip">{linked ? 'audio 폴더에 소리 파일이 없어요.' : '프로젝트 연결 안 됨'}</p>
       )}
-      <TextAdd placeholder="파일 이름 (예: door.ogg)" onAdd={put} extra={<button onClick={() => add(music ? { type: 'music', stop: true } : { type: 'sound', stop: true })}>{music ? '음악 멈추기' : '효과음 멈추기'}</button>} />
-    </>
-  );
-}
-
-// 그림·영상 이름 격자 (작은 그림과 이름). 폴더를 연결하지 않았으면 안내만
-function Grid({ names, pic, onPick, empty }: { names: string[]; pic: (n: string) => string; onPick: (n: string) => void; empty: string }) {
-  const linked = useGameFolder((s) => !!s.name);
-  if (!linked) return <p className="tip">프로젝트 연결 안 됨</p>;
-  if (!names.length) return <p className="tip">{empty}</p>;
-  return (
-    <div className="sc-grid">
-      {names.map((n) => {
-        // 처음 한 번 + 반복 영상 (렌파이 8.6, pygaki 플러그인 ui_kit.movie_loop): 이름_loop 영상이 짝으로 있음
-        const once = names.includes(n + '_loop');
-        return (
-          <button key={n} onClick={() => onPick(n)} title={once ? `${n}: 처음 한 번 틀고 그 뒤로 ${n}_loop를 반복해요 (렌파이 8.6부터. 8.5에서는 ${n}만 반복)` : n}>
-            <Pic name={pic(n)} />
-            <span>{n}</span>
-            {once && <em className="sc-once">한 번 → 반복</em>}
-          </button>
-        );
-      })}
     </div>
   );
-}
-
-function Pic({ name }: { name: string }) {
-  const [p, setP] = useState<{ url: string; video: boolean } | null>(null);
-  useEffect(() => {
-    let live = true;
-    pictureOf(name).then((v) => live && setP(v));
-    return () => void (live = false);
-  }, [name]);
-  if (!p) return <i className="sc-pic" />;
-  return p.video ? <video className="sc-pic" src={p.url} muted /> : <img className="sc-pic" src={p.url} alt="" />;
 }
 
 let playing: HTMLAudioElement | null = null;
@@ -253,21 +101,5 @@ function Listen({ file }: { file: string }) {
     <button className="sc-play" onClick={play} title="들어 보기">
       ▶
     </button>
-  );
-}
-
-function TextAdd({ placeholder, onAdd, extra }: { placeholder: string; onAdd: (v: string) => void; extra?: React.ReactNode }) {
-  const [v, setV] = useState('');
-  const go = () => {
-    if (!v.trim()) return;
-    onAdd(v.trim());
-    setV('');
-  };
-  return (
-    <div className="row sc-add">
-      <input className="grow" placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} />
-      <button className="primary" disabled={!v.trim()} onClick={go}>넣기</button>
-      {extra}
-    </div>
   );
 }

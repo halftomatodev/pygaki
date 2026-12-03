@@ -30,8 +30,8 @@ export function CursorCard({ b }: { b: BoxNode }) {
       <div className="row">
         <label>{label}</label>
         <div className="seg ui-seg">
-          <button className={k in mine ? '' : 'on'} onClick={() => k in mine && setK(k, undefined)}>게임 처음 값</button>
-          <button className={k in mine ? 'on' : ''} onClick={() => !(k in mine) && setK(k, useGameFolder.getState().media.frames?.[k][0]?.dir ?? `gui/${k}`)}>이 상자에</button>
+          <button className={k in mine ? '' : 'on'} title="모든 상자에 같은 게임 처음 값을 써요" onClick={() => k in mine && setK(k, undefined)}>모든 상자</button>
+          <button className={k in mine ? 'on' : ''} onClick={() => !(k in mine) && setK(k, useGameFolder.getState().media.frames?.[k][0]?.dir ?? `gui/${k}`)} title="이 상자에서만 다른 그림을 써요">이 상자만</button>
         </div>
       </div>
       {k in mine ? <FramesField k={k} v={mine[k]} set={(v, key) => setK(k, v, key && key + b.id)} /> : <p className="tip ui-now">지금: {uiLabel(undefined)}</p>}

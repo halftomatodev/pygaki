@@ -178,6 +178,11 @@ export function App() {
     if (isDesktop) startLive();
   }, []);
 
+  // 대본 편집 칸을 나가면 상자 안 편집을 끝낸다. 대본 화면은 숨기기만 해서, body에 붙는 버블(줄 종류 창, 흐름 툴팁)이 남지 않게
+  useEffect(() => {
+    if (view !== 'script') useStore.setState({ inlineEdit: null, typeMenu: null, flowMenu: false, tagBox: false });
+  }, [view]);
+
   // 화면을 바꾸면 새 화면이 탭이 움직인 방향에서 밀려 들어온다 (docs/MOTION.md, 상단 탭과 짝)
   const appRef = useRef<HTMLDivElement>(null);
   const lastView = useRef(view);

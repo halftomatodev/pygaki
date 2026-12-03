@@ -180,7 +180,7 @@ export const FLOW_TIPS: Record<string, FlowTip> = {
   },
   'type:menu': {
     label: '◆ 선택지',
-    desc: '플레이어가 고른 문구에 따라 다른 상자로 가요. 선택지마다 보이는 조건과 고르면 바꿀 플래그도 정할 수 있어요.',
+    desc: '플레이어가 고른 문구에 따라 다른 상자로 가요. 선택지 칸에 커서를 두면 상자 오른쪽에서 질문 대사, 보이는 조건, 고르면 바꿀 플래그, 글 뒤 그림을 정해요.',
     code: 'menu:\n    "우산을 빌려준다":\n        jump 빌려준다\n    "모른 척한다":\n        jump 모른_척',
     demo: MENU,
   },
@@ -195,6 +195,18 @@ export const FLOW_TIPS: Record<string, FlowTip> = {
     desc: '플레이어가 글을 쳐서 답해요. 친 글이 정답과 같으면 그 갈래로, 아니면 "틀림"으로 가요. 틀리면 다시 묻거나 힌트를 보여 줄 수도 있어요.',
     code: '$ _pk_typed = renpy.input("과일 이름은?").strip()\nif _pk_answer == "수박":\n    jump 정답\nelse:\n    jump 틀림',
     demo: ANSWER,
+  },
+  'type:screen': {
+    label: '▣ 화면 부르기',
+    desc: '[화면] 탭에서 만든 화면을 띄우고, 누른 버튼의 값에 따라 갈래가 나뉘어요. 부를 화면은 상자 오른쪽 칸에서 골라요.',
+    code: 'call screen 상점\nif _return == "buy":\n    jump 산다\nelse:\n    jump 나간다',
+    demo: IF,
+  },
+  'type:call': {
+    label: '⤷ call 후 계속',
+    desc: '다른 장면을 불러서 그 장면이 return으로 끝나면 돌아와 다음 상자로 가요. 부를 곳(call)과 돌아온 뒤 갈 곳(복귀 후)은 선을 끌어 붙여요.',
+    code: 'call 회상\njump 다음_상자',
+    demo: NEXT,
   },
   go: {
     label: '↪ 다음 상자로 이어 쓰기',

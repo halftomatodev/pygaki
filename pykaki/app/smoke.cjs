@@ -467,7 +467,28 @@ async function untilAsync(what, fn, ms = 10000) {
   if ((await page.evaluate(() => typeof window.pygaki.pickFile)) !== 'function') fail('pickFile이 없음');
   const imp = await page.evaluate(() => window.pygaki.importFile('nope', 'images').then(() => 'copied', (e) => 'blocked: ' + e.message));
   if (imp === 'copied') fail('고르지 않은 파일을 복사함');
-  if ((await page.locator('.insp .sc-pickfile').count()) < 3) fail('그림·소리 카드에 [📂 파일 고르기]가 없음');
+  // 그림·소리 카드는 없앴다(2026-12-03): 상자 안에서 줄을 [이미지 넣기]로 바꾸면 [🖼 그림 고르기] 창에 [📂 파일 고르기]. 끝나면 Ctrl+Z로 되돌림
+  {
+    const box = page.locator('.react-flow__node-box').first();
+    await box.locator('.box-head').dblclick();
+    await page.locator('.box.editing').waitFor({ timeout: 5000 }).catch(() => fail('상자 안 편집이 안 열림'));
+    const ta = page.locator('.box.editing textarea.pl-text').first();
+    if (!(await ta.count())) fail('고치는 상자에 글 줄이 없음');
+    await ta.click();
+    await page.waitForFunction(() => document.activeElement?.matches('textarea.pl-text'), null, { timeout: 5000 }).catch(() => fail('글 줄에 커서가 안 감'));
+    await page.keyboard.press('Alt+ArrowLeft');
+    const bg = page.locator('.lt-opt', { hasText: /이미지 넣기$/ }).first();
+    await bg.waitFor({ timeout: 5000 });
+    await bg.click();
+    // 그림 고르기 창(ImagePicker, 2026-12-03): 줄의 [🖼 그림 고르기] → 큰 창 안에 [📂 파일 고르기]. Esc로 닫음
+    await box.locator('.ip-open').first().click();
+    await page.locator('.ip-modal .ip-file').waitFor({ timeout: 5000 }).catch(() => fail('그림 고르기 창에 [📂 파일 고르기]가 없음'));
+    await page.keyboard.press('Escape');
+    await page.locator('.ip-modal').waitFor({ state: 'detached', timeout: 5000 }).catch(() => fail('그림 고르기 창이 Esc로 안 닫힘'));
+    if (await page.locator('.insp .sc-pickfile').count()) fail('오른쪽 칸에 예전 그림·소리 카드가 남아 있음');
+    await page.locator('.react-flow__pane').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('Control+z');
+  }
   console.log('파일 고르기 단추: 됨,', imp.slice(0, 30));
   console.log('showpy 연결: 됨, 받은 명령', got.length);
   srv.close();

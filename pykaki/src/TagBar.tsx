@@ -441,8 +441,8 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const soundRow = say && (
     <div className="tb-row">
       <span className="tb-chip">대사 소리</span>
-      <button className={'tb-btn' + ('sound' in say ? '' : ' on')} title="캐릭터 → 게임 처음 값을 따라요" onClick={() => 'sound' in say && setLine((x) => putSay(x, 'sound', undefined))}>따름</button>
-      <button className={'tb-btn' + ('sound' in say ? ' on' : '')} title="이 대사에만 소리를 정해요" onClick={() => !('sound' in say) && setLine((x) => putSay(x, 'sound', ''))}>이 대사에</button>
+      <button className={'tb-btn' + ('sound' in say ? '' : ' on')} title="모든 대사가 같이 쓰는 소리를 따라요 (캐릭터 → 게임 처음 값)" onClick={() => 'sound' in say && setLine((x) => putSay(x, 'sound', undefined))}>모든 대사</button>
+      <button className={'tb-btn' + ('sound' in say ? ' on' : '')} title="이 대사에만 소리를 정해요" onClick={() => !('sound' in say) && setLine((x) => putSay(x, 'sound', ''))}>이 대사만</button>
       {'sound' in say ? (
         <>
           <select className={'tb-sel' + (say.sound ? ' on' : '')} value={say.sound ?? ''} title="이 대사가 나올 때 글자마다 낼 소리" onChange={(e) => setLine((x) => putSay(x, 'sound', e.target.value))}>
