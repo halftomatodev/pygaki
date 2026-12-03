@@ -601,7 +601,11 @@ function LineRow({ l, editing, active, cls, grip, onFocus, onKey, onText }: RowP
     body = (
       <span className="pl-text">
         {STAGE_ICON[l.type]} {code ? <code>{code.split('\n')[0]}</code> : <i className="todo">({problem})</i>}
-        {code && l.wait && <span className="pl-wait" title="그림을 보인 뒤 클릭할 때까지 멈춰요 (pause)">⏸ 클릭 기다림</span>}
+        {code?.includes('\n') && (
+          <span className="pl-wait" title={'다음으로: ' + code.split('\n').slice(1).join(' ')}>
+            {l.wait === true ? '⏸ 클릭 기다림' : typeof l.wait === 'number' ? `⏸ ${l.wait}초` : '⏸ 다 틀고 나서'}
+          </span>
+        )}
       </span>
     );
   } else if (editing)

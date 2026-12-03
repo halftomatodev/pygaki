@@ -5,8 +5,8 @@ import { useStore } from './store';
 import * as ops from './ops';
 import type { ImageKind, Line, LineFx, SayStyle } from './types';
 import { shaderEffect } from './fx/textShaders';
-import { BOXES, EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, formatImageFx, parseEffect, parseImageFx, type EffectKnob, type EffectPart, FX_BASE, TAILS, FX_CURSOR, FX_OVERLAY, FX_TRANS, FX_WARP, isMaskName, isMovieFile, mediaMasked, POSITIONS, SHAKES, STAGE_LABEL, STAGE_TYPES, DEFAULT_FADEOUT, fxArgs, imageName, lineImage, putLineImage, stageCode } from './stage';
-import { useGameFolder } from './gameFolder';
+import { BOXES, EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, formatImageFx, parseEffect, parseImageFx, type EffectKnob, type EffectPart, FX_BASE, TAILS, FX_CURSOR, FX_OVERLAY, FX_TRANS, FX_WARP, isMaskName, isMovieFile, mediaMasked, POSITIONS, SHAKES, STAGE_LABEL, STAGE_TYPES, DEFAULT_FADEOUT, fxArgs, imageName, lineImage, putLineImage, stageCode, canWaitEnd } from './stage';
+import { isVideoImage, useGameFolder } from './gameFolder';
 import { LinePreview } from './SayPreview';
 import { TransPicker } from './TransPicker';
 import { ImagePicker } from './ImagePicker';
@@ -544,10 +544,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
           다른 그림 지우기
         </label>
       )}
-      <label className="ip-clear" title="켬: 그림을 보인 뒤 클릭할 때까지 멈춰요 (다음 줄에 pause) / 끔: 그림만 올리고 바로 다음 줄로 (보통은 다음 대사에서 기다려요)">
-        <input type="checkbox" className={nd} checked={!!l.wait} onChange={(e) => set((x) => void (e.target.checked ? (x.wait = true) : delete x.wait))} />
-        클릭 기다리기
-      </label>
+      <NextPick l={l} set={set} nd={nd} />
       {pickOpen && <ImagePicker value={imgName} onPick={(v) => set((x) => putLineImage(x, v, charIds))} onClose={() => (setPickOpen(false), firstId && setTimeout(() => document.getElementById(firstId)?.focus(), 0))} />}
     </>
   );
@@ -652,6 +649,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
         {!l.stop && l.seek === undefined && numIn('fadein', '페이드인 0초', '시작할 때 소리가 커지는 초. 비우면 바로 (0초)', { max: 30 })}
         {!l.stop && l.seek === undefined && pick([['', '반복 게임 기본'], ['loop', '반복 켬'], ['noloop', '반복 끔']], l.loop === true ? 'loop' : l.loop === false ? 'noloop' : '', (x, v) => void (v ? (x.loop = v === 'loop') : delete x.loop), '곡이 끝나면 다시 틀지. 게임 기본은 음악은 반복해요')}
         {l.stop && numIn('fadeout', `페이드아웃 ${DEFAULT_FADEOUT}초`, `멈출 때 소리가 줄어드는 초. 비우면 ${DEFAULT_FADEOUT}초, 0이면 바로`, { max: 30 })}
+        <NextPick l={l} set={set} nd={nd} />
       </>
     );
   else if (l.type === 'sound')
@@ -661,6 +659,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
         {pick([['', '하나씩 (sound)'], ['audio', '겹쳐 나옴 (audio)']], l.channel, (x, v) => void (v ? (x.channel = 'audio') : delete x.channel), '하나씩: 새 효과음이 앞 효과음을 끊어요 / 겹쳐 나옴: 여러 소리가 같이 나요')}
         {!l.stop && field('file', '파일 이름 (예: door.ogg)', firstId, 'wide')}
         {l.stop && numIn('fadeout', `페이드아웃 ${DEFAULT_FADEOUT}초`, `멈출 때 소리가 줄어드는 초. 비우면 ${DEFAULT_FADEOUT}초, 0이면 바로`, { max: 30 })}
+        <NextPick l={l} set={set} nd={nd} />
       </>
     );
   else if (l.type === 'pause') body = <>{numIn('secs', '클릭할 때까지', '멈출 초. 비우면 플레이어가 클릭할 때까지 멈춰요', { max: 600 })}<span className="tip">초</span></>;
@@ -690,6 +689,62 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
       {(l.type === 'scene' || l.type === 'show' || l.type === 'hide') && picPanel}
       <code className={'sf-code' + (code ? '' : ' todo')} title="내보낼 렌파이 명령">{code ?? problem}</code>
     </div>
+  );
+}
+
+// 그림·영상·효과음·음악 줄의 "다음으로" (FEATURE 41 클릭, 42 몇 초 뒤·다 틀고 나서). 원고는 다음 줄 (stage.ts waitCode)
+// 다 틀고 나서: 영상 그림, 효과음 틀기, 음악 틀기만. pygaki 플러그인의 stage.wait_end라 연결을 켰을 때만 고름
+export const waitKind = (w: Line['wait']) => (w === undefined || w === false ? '' : w === true ? 'click' : w === 'end' ? 'end' : 'secs');
+function NextPick({ l, set, nd }: { l: Line; set: SetLine; nd: string }) {
+  const linked = useStore((s) => !!s.project.settings.renpyLink);
+  useGameFolder((s) => s.media); // 게임 폴더를 다시 읽으면 영상인지 다시 봄
+  const audio = l.type === 'music' || l.type === 'sound';
+  const v = waitKind(l.wait);
+  const endOk = linked && canWaitEnd(l) && (audio || isVideoImage(lineImage(l)));
+  const items: [string, string][] = [['', '바로'], ['click', '클릭할 때까지'], ['secs', '몇 초 뒤']];
+  if (endOk || v === 'end') items.push(['end', audio ? '다 틀고 나서' : '영상 다 틀고 나서']);
+  return (
+    <>
+      <span className="tip">다음으로</span>
+      <select
+        className={nd + (v === 'end' && !endOk ? ' invalid' : '')}
+        value={v}
+        title={`이 줄 다음으로 언제 갈지.\n바로: 기다리지 않아요 (보통은 다음 대사에서 기다려요)\n클릭할 때까지: 멈춰요 (pause)\n몇 초 뒤: 그 초만큼 멈추고, 클릭해도 넘어가요\n다 틀고 나서: 영상·효과음·음악이 끝나면 (반복 재생이면 한 바퀴), 클릭해도 넘어가요. pygaki 플러그인 연결을 켜야 하고, 이어 틀기·멈추기에는 없어요`}
+        onChange={(e) =>
+          set((x) => {
+            const k = e.target.value;
+            if (k === 'click') x.wait = true;
+            else if (k === 'secs') x.wait = typeof x.wait === 'number' ? x.wait : 2;
+            else if (k === 'end') x.wait = 'end';
+            else delete x.wait;
+          })
+        }
+      >
+        {items.map(([k, t]) => (
+          <option key={k} value={k}>{t}</option>
+        ))}
+      </select>
+      {typeof l.wait === 'number' && (
+        <>
+          <input
+            type="number"
+            className={nd + ' sf-num sf-sec'}
+            min={0.1}
+            max={600}
+            step={0.1}
+            title="멈출 초. 클릭해도 넘어가요"
+            value={l.wait}
+            onChange={(e) =>
+              set((x) => {
+                const n = Number(e.target.value);
+                if (Number.isFinite(n) && n > 0) x.wait = Math.min(600, Math.round(n * 100) / 100);
+              }, 'wait' + l.id)
+            }
+          />
+          <span className="tip">초</span>
+        </>
+      )}
+    </>
   );
 }
 

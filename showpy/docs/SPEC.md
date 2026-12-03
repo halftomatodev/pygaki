@@ -98,7 +98,11 @@ show ghost at stage.pos(420, 720, zoom=1.2, angle=-8)   # 1.2배, 왼쪽으로 8
 show ghost zorder 2                        # 앞뒤 (클수록 앞)
 show ghost with stage.move("inleft", 0.8)
 hide ghost with stage.ease("outright", 1.2)
+$ stage.wait_end(movie="ghost idle")       # 영상이 다 나올 때까지 (반복이면 한 바퀴), 클릭하면 바로
+$ stage.wait_end("audio/door.ogg", channel="sound")   # 효과음·음악도 같음 (audio 채널은 겹친 채널까지 봄)
 ```
+
+`stage.wait_end`는 대본 편집기의 [다음으로] "다 틀고 나서"(`FEATURE` 42)가 씁니다. 0.1초마다 `renpy.pause(0.1)`로 그 파일이 나오는 채널을 보고, 채널이 멈추거나 자리가 앞으로 돌아가면(반복) 넘어갑니다. 건너뛰기·되감기 뒤에는 바로 넘어가고, 3초 안에 소리가 안 나오면(파일 없음, 소리 끔) 넘어갑니다.
 
 ## 5. 편집기가 저장하는 곳
 

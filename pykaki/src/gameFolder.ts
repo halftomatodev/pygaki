@@ -69,6 +69,7 @@ interface F {
   newMark: boolean; // 이 게임의 플러그인이 새 머리말 문구(pygaki가 만든 파일)를 알아보는지 (PK_NEW_MARK)
   mediaBox: boolean | null; // 대사·선택지 뒤 그림/영상을 아는지 (text_box.rpy BOX_KINDS의 "media"). 플러그인이 없거나 폴더를 안 열었으면 null
   mediaGroup: boolean | null; // 글 상자 묶기·네 점 변형·그림 효과를 아는지 (text_box.rpy의 def link_base). 모르면 null
+  waitEnd: boolean | null; // "다 틀고 나서"(stage.wait_end, FEATURE 42)를 아는지 (stage.rpy의 def wait_end). 모르면 null
   textShape: boolean | null; // 글 상자 없는 글의 크기·회전·네 점 변형(text_zoom 등)을 아는지 (text_box.rpy의 def free_box). 모르면 null
   sceneUi: boolean | null; // custom_ui.scene이 있는지. 플러그인이 없거나 폴더를 안 열었으면 null
   imageBook: ImageBook | null; // 그림 이름 검사에 쓰는 그림 목록 (FEATURE 15). 폴더를 안 열었으면 null
@@ -93,6 +94,7 @@ export const useGameFolder = create<F>((set) => ({
   mediaBox: null,
   mediaGroup: null,
   textShape: null,
+  waitEnd: null,
   sceneUi: null,
   imageBook: null,
   fxSeq: 0,
@@ -178,6 +180,9 @@ export async function fileUrl(path: string): Promise<string | null> {
     return null;
   }
 }
+
+// 이 그림 이름이 movies 폴더의 영상인지 ("다 틀고 나서"를 고를 수 있게)
+export const isVideoImage = (name: string) => !!pictures.get(name)?.video;
 
 export async function pictureOf(name: string) {
   const p = pictures.get(name);
@@ -356,10 +361,12 @@ export async function scanFolder() {
   const mediaBox = tbText === null ? null : /BOX_KINDS\s*=\s*\([^)]*"media"/.test(tbText);
   const mediaGroup = tbText === null ? null : /^\s*def link_base\(/m.test(tbText);
   const textShape = tbText === null ? null : /^\s*def free_box\(/m.test(tbText);
+  const stText = engine ? await readText(engine, 'stage.rpy') : null;
+  const waitEnd = stText === null ? null : /^\s*def wait_end\(/m.test(stText);
   const g = useGameFolder.getState();
   if (fxErrors.length && JSON.stringify(fxErrors) !== JSON.stringify(g.fxErrors))
     useStore.getState().say('효과 폴더에서 못 읽은 파일: ' + fxErrors.map(([f, why]) => `${f} (${why})`).join(' / '));
-  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
+  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, waitEnd, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
   setTimeout(() => oldUrls.forEach((u) => URL.revokeObjectURL(u)), 5000);
 }
 

@@ -339,6 +339,26 @@ const words = (s?: string) => (s ?? '').trim().replace(/\s+/g, ' ');
 const pyStr = (s: string) => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 // 파일 이름만 적으면 game/audio 폴더에서 찾는다
 const audioPath = (f: string) => (f.includes('/') ? f : 'audio/' + f);
+// "다 틀고 나서"를 고를 수 있는 줄: 영상 그림(scene·show, 영상인지는 화면이 게임 폴더로 봄), 효과음 틀기, 음악 틀기(이어 틀기·자리 옮기기 빼고)
+export const canWaitEnd = (l: Line) =>
+  l.type === 'music' ? !l.stop && l.seek === undefined && !l.queue && !!l.file?.trim()
+  : l.type === 'sound' ? !l.stop && !!l.file?.trim()
+  : l.type === 'scene' || l.type === 'show';
+export const WAIT_TYPES = new Set(['scene', 'show', 'music', 'sound']);
+// 줄 뒤 "다음으로" (FEATURE 41 클릭, 42 초·다 틀고 나서): 원고 다음 줄. 다 틀고 나서는 pygaki 플러그인의 stage.wait_end
+export function waitCode(l: Line): string {
+  const w = l.wait;
+  if (w === undefined || w === false || !WAIT_TYPES.has(l.type)) return '';
+  if (w === true) return '\npause';
+  if (typeof w === 'number') return `\npause ${secs(w)}`;
+  if (!canWaitEnd(l)) return '';
+  if (l.type === 'music' || l.type === 'sound') {
+    const ch = l.type === 'music' ? 'music' : l.channel ?? 'sound';
+    return `\n$ stage.wait_end(${pyStr(audioPath(l.file!.trim()))}, channel=${pyStr(ch)})`;
+  }
+  const n = lineImage(l);
+  return n ? `\n$ stage.wait_end(movie=${pyStr(n)})` : '';
+}
 // 지금 곡 자리 옮기기 (FEATURE 37): renpy.music.seek는 렌파이 8.6부터라 8.5 게임에서는 아무 일도 안 하게
 export const seekCode = (n: number) => `$ renpy.music.seek(${secs(n)}) if hasattr(renpy.music, "seek") else None`;
 
@@ -406,15 +426,15 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
   switch (l.type) {
     case 'scene': {
       const n = words(l.image);
-      return { code: `scene${n ? ' bg ' + n : ''}${w}` + (l.wait ? '\npause' : ''), problem: null };
+      return { code: `scene${n ? ' bg ' + n : ''}${w}` + waitCode(l), problem: null };
     }
     case 'show': {
       const n = imageName(l);
       if (!n) return need(l.kind === 'char' || !l.kind ? '보일 캐릭터를 골라 주세요' : '보일 이미지 이름을 적어 주세요');
       const z = l.zorder !== undefined ? ` zorder ${l.zorder}` : '';
       const bh = l.behind?.trim() ? ` behind ${l.behind.trim()}` : '';
-      // 클릭 기다리기 (FEATURE 41): 다음 줄에 pause. show는 기다리지 않고 바로 다음 문장으로 가서
-      return { code: `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}${w}` + (l.wait ? '\npause' : ''), problem: null };
+      // 다음으로 (FEATURE 41, 42): 다음 줄에 pause 등. show는 기다리지 않고 바로 다음 문장으로 가서
+      return { code: `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}${w}` + waitCode(l), problem: null };
     }
     case 'hide': {
       const k = l.kind ?? 'char';
@@ -423,19 +443,19 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
       return { code: `hide ${tag}${w}`, problem: null };
     }
     case 'music': {
-      if (l.stop) return { code: stopCode('music', l.fadeout), problem: null };
-      if (l.seek !== undefined) return { code: seekCode(l.seek), problem: null };
+      if (l.stop) return { code: stopCode('music', l.fadeout) + waitCode(l), problem: null };
+      if (l.seek !== undefined) return { code: seekCode(l.seek) + waitCode(l), problem: null };
       if (!l.file?.trim()) return need('음악 파일 이름을 적어 주세요');
       const fi = l.fadein ? ` fadein ${secs(l.fadein)}` : '';
       const lp = l.loop === true ? ' loop' : l.loop === false ? ' noloop' : '';
       const from = l.from ? `<from ${secs(l.from)}>` : '';
-      return { code: `${l.queue ? 'queue' : 'play'} music ${pyStr(from + audioPath(l.file.trim()))}${fi}${lp}`, problem: null };
+      return { code: `${l.queue ? 'queue' : 'play'} music ${pyStr(from + audioPath(l.file.trim()))}${fi}${lp}` + waitCode(l), problem: null };
     }
     case 'sound': {
       const ch = l.channel ?? 'sound';
-      if (l.stop) return { code: stopCode(ch, l.fadeout), problem: null };
+      if (l.stop) return { code: stopCode(ch, l.fadeout) + waitCode(l), problem: null };
       if (!l.file?.trim()) return need('효과음 파일 이름을 적어 주세요');
-      return { code: `play ${ch} ${pyStr(audioPath(l.file.trim()))}`, problem: null };
+      return { code: `play ${ch} ${pyStr(audioPath(l.file.trim()))}` + waitCode(l), problem: null };
     }
     case 'pause':
       return { code: l.secs ? `pause ${secs(l.secs)}` : 'pause', problem: null };

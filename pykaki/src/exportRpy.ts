@@ -2,7 +2,7 @@
 import type { BoxNode, ChoiceMedia, LabelGroup, Line, Project, Settings } from './types';
 import { exitLinks, fallTarget } from './ops';
 import { IDENT, PLUGIN_NAMES, RESERVED } from './util';
-import { badImageName, choiceMaskByName, choiceMovies, isMovieFile, mediaGroupArgs, mediaPlace, renpyOnlyEffect, fxArgs, isStage, sayArgs, sayHasGroup, sayHasShape, stageCode, tagEffectNames, REMOVED_EFFECTS, RENPY_EFFECTS } from './stage';
+import { badImageName, canWaitEnd, waitCode, choiceMaskByName, choiceMovies, isMovieFile, mediaGroupArgs, mediaPlace, renpyOnlyEffect, fxArgs, isStage, sayArgs, sayHasGroup, sayHasShape, stageCode, tagEffectNames, REMOVED_EFFECTS, RENPY_EFFECTS } from './stage';
 import { shaderEffect } from './fx/textShaders';
 import { imageProblem, type ImageBook } from './imageCheck';
 import { voiceCode, voiceFile, voiceIndex } from './voice';
@@ -112,7 +112,7 @@ function tailSafe(row: string) {
 // images: 연결한 게임의 그림 목록. 있으면 배경·보이기 줄의 없는 그림을 경고한다 (내보내기는 막지 않음)
 // oldMedia: 게임의 플러그인이 대사·선택지 뒤 그림/영상을 모름 (전). 쓰면 게임이 그 줄에서 멈춰서 알린다
 // oldGroup: 글 상자 묶기·네 점 변형·그림 효과를 모름 (전). 그 값은 적지 않고 알린다
-export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
+export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldWait?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
   const endMarks = !!opts.endMarks && p.settings.renpyLink;
   const W: Warn[] = [];
   const out: string[] = [];
@@ -337,6 +337,11 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           return body.push(...inputCode(f, subs.get(f.name) ?? f.name, '"' + escapeText(l.text, { ...S, escapePercent: false }, subs) + '"', inputLen(f) ?? l.length, [uiMin(u), uiMax(u)]));
         }
         if (isStage(l.type)) {
+          // 다 틀고 나서(FEATURE 42)는 플러그인의 stage.wait_end가 있어야 해서, 없으면 클릭할 때까지로
+          if (l.wait === 'end' && canWaitEnd(l) && (!S.renpyLink || opts.oldWait)) {
+            W.push({ level: 'warn', msg: S.renpyLink ? `게임의 pygaki 플러그인이 예전 판이라 "다 틀고 나서"를 "클릭할 때까지"로 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})` : `pygaki 플러그인 연결이 꺼져 있어서 "다 틀고 나서"를 "클릭할 때까지"로 내보냈어요 (${b.title || b.id})`, nodeId: b.id });
+            l = { ...l, wait: true };
+          }
           const { code, problem } = stageCode(l, p.screens);
           if (problem) W.push({ level: 'warn', msg: `${problem} (${b.title || b.id})`, nodeId: b.id });
           const ip = imageProblem(l, opts.images ?? null);
@@ -405,12 +410,12 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
       // 그림 전환으로 셰이더를 바꾸면: 상자 첫머리의 그림 줄(배경, 보이기, 숨기기)을 전환 없이 그리고 나서
       // with screen_fx.pending_with(원래 전환)으로 앞 상자 마지막 화면 → 이 화면을 잇는다 (셰이더가 그대로면 원래 전환이 돈다)
       let first = 0;
-      let waitFirst = false; // 첫머리 그림 줄의 클릭 기다리기는 전환 뒤에
       if (enterSh?.img) {
         let fallback = '';
+        let waitFirst: Line | null = null; // 첫머리 그림 줄의 "다음으로"(FEATURE 41, 42)는 전환 뒤에 (마지막에 정한 것 하나)
         while (first < b.lines.length && ['note', 'scene', 'show', 'hide'].includes(b.lines[first].type)) {
           const l0 = b.lines[first++];
-          if (l0.wait) waitFirst = true;
+          if (l0.wait) waitFirst = l0;
           const l = l0.wait ? { ...l0, wait: undefined } : l0;
           if (l.type !== 'note' && l.trans) {
             if (!fallback) fallback = l.trans;
@@ -418,7 +423,10 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           } else lineOut(l);
         }
         body.push(`with screen_fx.pending_with(${fallback})`);
-        if (waitFirst) body.push('pause');
+        if (waitFirst) {
+          const wl: Line = waitFirst.wait === 'end' && (!S.renpyLink || opts.oldWait) ? { ...waitFirst, wait: true } : waitFirst;
+          body.push(...waitCode(wl).split('\n').filter(Boolean));
+        }
       }
       b.lines.slice(first).forEach(lineOut);
 

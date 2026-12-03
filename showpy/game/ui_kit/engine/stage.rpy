@@ -197,6 +197,76 @@ init -10 python in stage:
             name = " ".join(name)
         return rt.movies.get(name)
 
+    ## ── 다 틀고 나서 다음 줄로 (대본 편집기의 "다음으로", FEATURE 42) ─────────
+
+    def _base(fn):
+        """<from 3>audio/Rain.ogg → rain.ogg"""
+        fn = (fn or "").rpartition(">")[2].replace("\\", "/")
+        return fn.rsplit("/", 1)[-1].lower()
+
+    def _playing(want, channel=None):
+        """그 파일이 나오는 채널 → 지금 초(모르면 -1). channel이 audio면 겹쳐 나오는 audio 0, audio 1 …도"""
+        import renpy.audio.audio as A
+        rv = { }
+        for name, c in list(A.channels.items()):
+            if not isinstance(name, str):  # 번호로도 들어 있음
+                continue
+            if channel and name != channel and not name.startswith(channel + " "):
+                continue
+            try:
+                p = c.get_playing()
+                if not p or (want and _base(p) != want):
+                    continue
+                rv[name] = c.get_pos()
+            except Exception:
+                continue
+        return rv
+
+    def wait_end(file=None, channel=None, movie=None, limit=3600):
+        """소리·영상이 다 나올 때까지 기다린다. 클릭하면 바로 넘어간다.
+        file: 소리 파일, channel: 그 채널 (music, sound, audio …),
+        movie: 영상 그림 이름 (movies 폴더 영상이나 Movie로 정의한 그림).
+        반복 재생이면 한 바퀴 돌아 처음으로 갈 때 넘어간다. 못 찾으면 바로 넘어간다."""
+        import renpy as R
+        if movie:
+            m = movie_for(movie)
+            if m:
+                file = m[0]
+            else:
+                d = R.display.image.images.get(tuple(str(movie).split()))
+                file = getattr(d, "_original_play", None) if isinstance(d, R.display.video.Movie) else None
+                if isinstance(file, (list, tuple)):
+                    file = file[0] if file else None
+            channel = None
+            if not file:
+                return
+        want = _base(file) if file else None
+        if not want and not channel:
+            return
+
+        import time
+        t0 = time.time()
+        seen = False
+        last = { }
+        while True:
+            if R.config.skipping or R.game.after_rollback:
+                return
+            now = _playing(want, channel)
+            if now:
+                seen = True
+                # 반복 재생: 자리가 앞으로 돌아가면 한 바퀴
+                for k, p in now.items():
+                    if p is not None and p >= 0 and last.get(k, -1) >= 0 and p + 0.25 < last[k]:
+                        return
+                last.update((k, p) for k, p in now.items() if p is not None and p >= 0)
+            elif seen or time.time() - t0 > 3.0:
+                # 다 나왔음, 또는 3초가 지나도 안 나옴 (파일이 없거나 소리를 끈 채널)
+                return
+            if time.time() - t0 > limit:
+                return
+            if store.renpy.pause(0.1):
+                return
+
     ## ── 지금 실행 중인 문장 ───────────────────────────────────────────────────
 
     def current():

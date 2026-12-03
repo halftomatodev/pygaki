@@ -86,7 +86,10 @@ export interface Line {
   zorder?: number; // show: 앞뒤 (숫자가 클수록 앞)
   screen?: string; // hud: 보이거나 숨길 화면 id (project.screens)
   behind?: string; // show: 이 태그의 그림 뒤에
-  wait?: boolean; // scene/show: 그림을 보인 뒤 클릭할 때까지 멈춤 (FEATURE 41, 원고 다음 줄에 pause)
+  // scene/show/music/sound 줄의 "다음으로" (원고 다음 줄). 없으면 바로 다음 줄로.
+  // true: 클릭할 때까지 (FEATURE 41, pause) / 숫자: 그 초 뒤, 클릭해도 넘어감 (FEATURE 42, pause 초) /
+  // 'end': 다 틀고 나서, 클릭해도 넘어감 (FEATURE 42, 영상 그림·효과음·음악 틀기만, 원고 $ stage.wait_end(…), 반복 재생이면 한 바퀴)
+  wait?: boolean | number | 'end';
   // 플래그 입력 (FEATURE 30, 31, input 줄): text는 묻는 글, flag는 친 값을 넣을 글자·숫자 플래그 id. length는 FEATURE 30의 최대 글자 수(읽을 때 플래그 ui.len으로 옮김). 비우면 플래그의 처음 값
   flag?: string;
   length?: number;

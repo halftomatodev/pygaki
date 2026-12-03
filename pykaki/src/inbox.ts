@@ -1,7 +1,7 @@
 // showpy가 남긴 그림/영상/소리 줄을 대본에 받아 적는다. 문서: 저장소 맨 위 docs/LINK.md
 //.rpy를 되읽지 않는다. showpy_inbox.json에 적힌 줄만 받는다. 대사 글자와 선택지는 받지 않고, 대사는 위치(그림/영상 상자의 자리·크기·회전 포함)만, 선택지는 뒤 그림의 자리·크기·회전만 받는다.
 import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle } from './types';
-import { DEFAULT_FADEOUT, FLASH_CODE } from './stage';
+import { DEFAULT_FADEOUT, FLASH_CODE, WAIT_TYPES } from './stage';
 import { applyScreenOp } from './screens';
 
 const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'size', 'name_size', 'media_x', 'media_y', 'media_zoom', 'media_angle', 'text_zoom', 'text_angle'] as const;
@@ -243,8 +243,8 @@ export function applyInbox(p: Project, ops: InboxOp[]): { applied: number; moved
       }
       const old = at.box.lines[at.i];
       const nl = codeToLine(code, old.id, p);
-      // 원고 다음 줄 pause로 나가는 [클릭 기다리기]는 이 줄의 code에 없으니 그대로 둔다 (FEATURE 41)
-      if (old.wait && nl.type === old.type && (nl.type === 'scene' || nl.type === 'show')) nl.wait = true;
+      // 원고 다음 줄(pause, stage.wait_end)로 나가는 "다음으로"는 이 줄의 code에 없으니 그대로 둔다 (FEATURE 41, 42)
+      if (old.wait !== undefined && old.wait !== false && nl.type === old.type && WAIT_TYPES.has(nl.type)) nl.wait = old.wait;
       at.box.lines[at.i] = nl;
       applied++;
       continue;

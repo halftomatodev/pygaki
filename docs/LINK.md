@@ -201,7 +201,7 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | `stop music fadeout 1.0` | 음악 멈추기 (`stop music`은 페이드아웃 0초, 다른 초는 그 값) |
 | `play sound "audio/k.wav"`, `play audio "audio/k.wav"`, `stop sound fadeout 0.5` | 효과음 (audio는 겹쳐 나옴), 효과음 멈추기 (`FEATURE` 15) |
 | `show mina smile zorder 10`, `show ghost behind mina` | 보이기, 앞뒤 (`FEATURE` 15, behind는 태그 하나만). pygaki editor [이미지/영상] 탭의 레이어 목록·Ctrl+] Ctrl+[로 바꾸면 그 그림을 지금 띄운 show 줄을 `zorder 숫자`로 `replace`하고 behind는 지움(렌파이는 zorder 없는 같은 태그 show에서 앞 값을 이어 씀). 대본 편집기는 `replace`를 받아도 줄의 `wait`는 남김 |
-| `show mina smile` 다음 줄 `pause` | 그림 줄의 [클릭 기다리기] (`FEATURE` 41, 줄 `wait`. `scene`도 같음. 표시 `# @l:`는 그림 줄에, `pause` 줄에는 없음) |
+| `show mina smile` 다음 줄 `pause` / `pause 2.0` / `$ stage.wait_end(movie="ghost idle")`, `play sound "audio/k.wav"` 다음 줄 `$ stage.wait_end("audio/k.wav", channel="sound")` | 그림·영상·효과음·음악 줄의 [다음으로] (줄 `wait`: `true` 클릭할 때까지 `FEATURE` 41, 숫자 그 초 뒤·`"end"` 다 틀고 나서 `FEATURE` 42. `scene`·`music`도 같음). 다 틀고 나서는 pygaki 플러그인의 `stage.wait_end(file=None, channel=None, movie=None)`: 그 파일이 나오는 채널(`audio`면 `audio 0`, `audio 1` …, 영상은 Movie 채널)이 멈추거나 반복으로 처음에 돌아가면, 또는 클릭하면 넘어감. 3초 안에 안 나오면 바로 넘어감. 대본 편집기는 플러그인 연결이 꺼졌거나 `stage.rpy`에 `def wait_end(`가 없으면 `pause`로 내보냄. 표시 `# @l:`는 그림·소리 줄에, 다음 줄에는 없음. 대본 편집기는 `replace`를 받아도 줄의 `wait`는 남김 |
 | `pause`, `pause 1.5`, `with vpunch`, `with hpunch`, `with Fade(0.1, 0.0, 0.5, color="#fff")` | 멈춤, 흔들기 (`FEATURE` 15. 이 줄들은 pygaki 플러그인이 지금 보내지 않지만 대본 편집기는 칸으로 읽음) |
 | `show ghost at stage.pos(1, 2)`, `show a as b` | 직접 명령 |
 

@@ -3548,3 +3548,13 @@ audio/voice/{0}{1}(으)로 이름을 바꿨어요	audio/voice/{0}{1}に名前を
 켬: 그림을 보인 뒤 클릭할 때까지 멈춰요 (다음 줄에 pause) / 끔: 그림만 올리고 바로 다음 줄로 (보통은 다음 대사에서 기다려요)	オン: 画像を表示したあと、クリックするまで止まります (次の行に pause) / オフ: 画像を出してすぐ次の行へ (ふつうは次のセリフで待ちます)	On: shows the image, then waits until the player clicks (pause on the next line) / Off: puts up the image and goes straight on (usually the next line of dialogue waits)
 ${l.behind} 뒤에	{0}の後ろ	Behind {0}
 앞뒤(숫자가 클수록 앞)는 게임 안 pygaki editor의 [이미지/영상] 탭에서 바꿔요 (Ctrl+] 앞으로, Ctrl+[ 뒤로). 누르면 이 줄에서 빼요 (나중에 보인 그림이 앞)	前後 (数が大きいほど前) はゲーム内 pygaki editor の [画像/動画] タブで変えます (Ctrl+] で前へ、Ctrl+[ で後ろへ)。押すとこの行から外します (後から表示した画像が前)	Order (higher number = in front) is changed in the [Image/Video] tab of the in-game pygaki editor (Ctrl+] forward, Ctrl+[ backward). Click to remove it from this line (the image shown later is in front)
+다음으로:	次へ:	Next:
+몇 초 뒤	数秒後	After seconds
+다 틀고 나서	再生し終えてから	When it finishes
+⏸ 다 틀고 나서	⏸ 再生し終えてから	⏸ When it finishes
+영상 다 틀고 나서	動画を再生し終えてから	When the video finishes
+⏸ ${l.wait}초	⏸ {0}秒	⏸ {0}s
+멈출 초. 클릭해도 넘어가요	止まる秒数。クリックしても進みます	Seconds to wait. A click also moves on
+pygaki 플러그인 연결이 꺼져 있어서 "다 틀고 나서"를 "클릭할 때까지"로 내보냈어요 (${b.title || b.id})	pygaki プラグイン連携がオフなので、「再生し終えてから」を「クリックまで」として書き出しました ({0})	The pygaki plugin link is off, so "When it finishes" was exported as "Until click" ({0})
+게임의 pygaki 플러그인이 예전 판이라 "다 틀고 나서"를 "클릭할 때까지"로 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})	ゲームの pygaki プラグインが古い版なので、「再生し終えてから」を「クリックまで」として書き出しました。ランチャーの[プラグインを更新]で更新してください ({0})	The game's pygaki plugin is an old version, so "When it finishes" was exported as "Until click". Update it with [Update plugin] in the launcher ({0})
+이 줄 다음으로 언제 갈지.\n바로: 기다리지 않아요 (보통은 다음 대사에서 기다려요)\n클릭할 때까지: 멈춰요 (pause)\n몇 초 뒤: 그 초만큼 멈추고, 클릭해도 넘어가요\n다 틀고 나서: 영상·효과음·음악이 끝나면 (반복 재생이면 한 바퀴), 클릭해도 넘어가요. pygaki 플러그인 연결을 켜야 하고, 이어 틀기·멈추기에는 없어요	この行のあと、いつ次へ進むか。\nすぐ: 待ちません (ふつうは次のセリフで待ちます)\nクリックまで: 止まります (pause)\n数秒後: その秒数だけ止まり、クリックしても進みます\n再生し終えてから: 動画・効果音・音楽が終わったら (ループ再生なら1周)、クリックしても進みます。pygaki プラグイン連携をオンにする必要があり、続けて再生・停止にはありません	When to go on to the next line.\nInstant: doesn't wait (usually the next line of dialogue waits)\nUntil click: waits (pause)\nAfter seconds: waits that many seconds; a click also moves on\nWhen it finishes: when the video, sound effect or music ends (one loop if it repeats); a click also moves on. Needs the pygaki plugin link, and not for queue or stop
