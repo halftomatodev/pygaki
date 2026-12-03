@@ -1,6 +1,7 @@
 // 오른쪽 칸의 셰이더 고르기. 상자나 label의 [◐ 셰이더] 버튼으로 연다.
 // 상자에 정하면 그 상자에서만, label에 정하면 그 label의 상자 모두에 걸린다 (상자에 따로 정한 것이 먼저).
 // 카드 셋: 셰이더(1번, 2번, 고른 것 아래에 세부 값) / 전환(시작할 때, 끝날 때, TV 세부 값) / 원고 파일에 들어가는 줄
+import { AngleDial } from './AngleDial';
 import { Card } from './Card';
 import { Hint } from './Help';
 import { useState } from 'react';
@@ -194,7 +195,7 @@ export function ShaderPanel() {
                 <input type="color" value={String(v).slice(0, 7)} onChange={(e) => putIv(fxName, k.key, e.target.value)} />
               ) : (
                 <>
-                  <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(String(v))} onChange={(e) => putIv(fxName, k.key, Number(e.target.value))} />
+                  {k.dial ? <AngleDial value={knobNum(String(v))} dir={k.dial} title={k.label} onChange={(n) => putIv(fxName, k.key, n)} /> : <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(String(v))} onChange={(e) => putIv(fxName, k.key, Number(e.target.value))} />}
                   <span className="fx-kv">{knobNum(String(v))}</span>
                 </>
               )}

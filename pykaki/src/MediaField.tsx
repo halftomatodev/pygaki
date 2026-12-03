@@ -1,5 +1,6 @@
 // 그림/영상 파일 칸 (FEATURE 24): 대사·선택지 뒤에 까는 파일 (game 기준 경로).
 // 글로 치거나 [📂]로 고름(앱). game 밖 파일은 묻고 game/images 또는 game/movies로 복사한다
+import { AngleDial } from './AngleDial';
 import { useState } from 'react';
 import { desktop } from './desktop';
 import { shaderEffect } from './fx/textShaders';
@@ -50,7 +51,7 @@ export function TextShape({ s, onClear }: { s: { text_zoom?: number; text_angle?
   if (s.text_angle) parts.push(`${s.text_angle}도`);
   if (s.text_quad && s.text_quad.some((n) => Math.abs(n) > 1e-4)) parts.push('네 점 변형');
   if (!parts.length)
-    return <span className="sf-pos sf-hint" title="게임 안 pygaki editor(F9)의 [대사]에서 휠·A/D로 키우고, Q/E로 돌리고, 하늘색 모서리 점을 끌어 휘어요. 저장하면 여기로 받아 적어요">글 배율·회전은 게임에서</span>;
+    return <span className="sf-pos sf-hint" title="게임 안 pygaki editor(F9)의 [대사]에서 A/D로 키우고, Q/E로 돌리고, 하늘색 모서리 점을 끌어 휘어요. 저장하면 여기로 받아 적어요">글 배율·회전은 게임에서</span>;
   return (
     <span className="sf-pos" title="게임 안 pygaki editor에서 정한 글 배율·회전·네 점 변형이에요. 글 가운데 기준이에요">
       <span>글</span>
@@ -154,7 +155,7 @@ export function MediaGroupFields({ g, place, onChange, old }: { g: MediaGroup; p
                   <input type="color" value={v.slice(0, 7)} onChange={(e) => putKnob(k.key, e.target.value)} />
                 ) : (
                   <>
-                    <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} onChange={(e) => putKnob(k.key, knobText(k, Number(e.target.value)))} />
+                    {k.dial ? <AngleDial value={knobNum(v)} dir={k.dial} title={k.label} onChange={(n) => putKnob(k.key, knobText(k, n))} /> : <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} onChange={(e) => putKnob(k.key, knobText(k, Number(e.target.value)))} />}
                     <span className="fx-kv">{knobNum(v)}</span>
                   </>
                 )}

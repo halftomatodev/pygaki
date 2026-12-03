@@ -1,4 +1,5 @@
 // 상자 안 편집과 오른쪽 편집 탭이 함께 쓰는 줄 입력 부품
+import { AngleDial } from './AngleDial';
 import { useState } from 'react';
 import { useStore } from './store';
 import * as ops from './ops';
@@ -133,7 +134,7 @@ export function SayFields({ l, set }: { l: Line; set: SetLine }) {
                     <input type="checkbox" checked={knobNum(v) !== 0} onChange={(e) => putArg(i, k.key, e.target.checked ? '1.0' : undefined)} />
                   ) : (
                     <>
-                      <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} onChange={(e) => putArg(i, k.key, knobText(k, Number(e.target.value)))} />
+                      {k.dial ? <AngleDial value={knobNum(v)} dir={k.dial} title={k.label} onChange={(n) => putArg(i, k.key, knobText(k, n))} /> : <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} onChange={(e) => putArg(i, k.key, knobText(k, Number(e.target.value)))} />}
                       <span className="fx-kv">{knobNum(v)}</span>
                     </>
                   )}
@@ -536,7 +537,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
               <input type="color" value={v.slice(0, 7)} onChange={(e) => putPic(k.key, e.target.value)} />
             ) : (
               <>
-                <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} data-knob={k.key} onChange={(e) => putPic(k.key, knobText(k, Number(e.target.value)))} />
+                {k.dial ? <AngleDial value={knobNum(v)} dir={k.dial} title={k.label} onChange={(n) => putPic(k.key, knobText(k, n))} /> : <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} data-knob={k.key} onChange={(e) => putPic(k.key, knobText(k, Number(e.target.value)))} />}
                 <span className="fx-kv">{knobNum(v)}</span>
               </>
             )}

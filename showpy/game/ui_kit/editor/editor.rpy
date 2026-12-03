@@ -139,6 +139,16 @@ init -9 python in ui_editor:
         def wheel(self, sign, shift):
             pass
 
+        ## Ctrl+Z 한 단계 되돌리기 (지금은 [대사] 탭만)
+        def undo(self):
+            msg("이 탭에는 Ctrl+Z 되돌리기가 없습니다. ([[대사] 탭에서 됩니다)")
+
+        def can_undo(self):
+            return False
+
+        ## 짧은 판 패널에서 자리 줄 아래에 보일 스크린 (탭을 받음). 없으면 None
+        place_screen = None
+
         ## 키보드
         def move(self, dx, dy):
             pass
@@ -852,6 +862,9 @@ init -9 python in ui_editor:
                 save_all()
             elif ctrl and k == pygame.K_c:
                 copy_current()
+            elif ctrl and k == pygame.K_z:
+                if usable:
+                    tab.undo()
             elif ctrl:
                 pass
             elif k == pygame.K_t:
@@ -1848,6 +1861,8 @@ screen ui_editor_panel_compact():
             use ui_editor_mode_row(_tab)
             for _line in _tab.place_lines():
                 text _line style "ui_editor_text"
+            if _tab.place_screen:
+                use expression _tab.place_screen pass (_tab)
 
         if ui_editor.state.popup is not None:
             text "pygaki 앱에 고르기 창이 열려 있어요." style "ui_editor_text" color "#ffd23b"

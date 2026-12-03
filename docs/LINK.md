@@ -177,7 +177,7 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | `box` | 줄이 들어갈 상자. 기준 줄이 사라졌을 때 그 상자의 끝에 넣습니다 |
 | `before` `after` `end` | `insert`의 자리. 줄 앞, 줄 뒤, 상자 끝 중 하나 |
 | `line` | `replace`, `remove`, `say_pos`, `say_fx`로 바꾸거나 지울 줄의 id |
-| `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). 글 상자 없는 글의 `text_zoom` `text_angle`, `text_quad`(숫자 8개, `FEATURE` 39). `null`이면 지움 |
+| `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 글자 크기 `size` `name_size`(pygaki editor의 휠·S/W). 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). 글 상자 없는 글의 `text_zoom` `text_angle`, `text_quad`(숫자 8개, `FEATURE` 39). `null`이면 지움 |
 | `choice` `media` | `choice_media`: 선택지 id(`# @c:`)와 뒤 그림 값 `x` `y`(옮김, 선택지 가운데 기준) `zoom` `angle`, `link`(숫자 4개) `quad` `text_quad`(숫자 8개). `null`이면 지움. 대본 편집기는 선택지 `media`의 같은 이름에 적고, 뒤 그림이 없는 선택지면 버림 |
 | `sayFx` | `say_fx`의 값. 대본 편집기 `LineFx`와 같은 이름: `fx` `transition`(`none`은 바로) `overlay`(`on` `off`) `warp` `cursor` `exclude`(목록). `null`이면 지움 |
 | `screen` `item` | `screen`, `screen_item`, `screen_item_add`, `screen_item_del`의 화면 id, 항목 id (대본 편집기 `project.screens`의 id. 더한 항목은 게임이 만든 id) |

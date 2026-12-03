@@ -514,6 +514,16 @@ init -10 python in say_style:
             mark_geom(out, text, W, H)
             return out
 
+        def sharp_scale(self):
+            """글을 이만큼 더 촘촘하게 그려야 키워도 흐리지 않음 (글 상자 없는 글을 text_zoom으로 키울 때).
+            0.25 단위로 올려서 끄는 동안 매번 새로 그리지 않게, 최대 4배."""
+            if self.kind != "free":
+                return 1.0
+            z = float(self.opts.get("zoom") or 1.0)
+            if z <= 1.01:
+                return 1.0
+            return min(4.0, math.ceil(z * 4.0 - 1e-6) / 4.0)
+
         def with_opts(self, **kw):
             """값 몇 개만 바꾼 새 상자 (pygaki editor에서 끌 때 바로 보여 주려고, 4.15)."""
             o = dict(self.opts)
@@ -1012,6 +1022,34 @@ init -10 python in say_style:
     ## ── 렌파이 글 그리기에 상자 끼우기 ──
     ## 렌파이 Text는 background 스타일을 쓰지 않습니다. 대사 글의 background에 TextBox가
     ## 들어 있을 때만 상자를 깔고, 나머지 글은 원래대로 그립니다.
+    ## 글 상자 없는 글을 text_zoom으로 키우면 다 그린 글 그림을 늘리는 것이라 흐려집니다.
+    ## 그래서 그 글만 렌파이가 글을 그리는 촘촘함(draw_per_virt, 창 배율)을 k배로 잠깐 올려서 그립니다.
+    ## 렌파이는 글 자리를 촘촘함과 상관없이 같게 잡으므로 배치와 줄바꿈은 그대로이고, 글자만 선명해집니다.
+    ## 렌파이 Text의 배치 기억(layout_cache)은 촘촘함을 보지 않으므로 다르면 버립니다.
+    def _render_sharp(orig, text, width, height, st, at, k):
+        import renpy.text.text as _rtt
+        draw = store.renpy.display.draw
+        dpv = getattr(draw, "draw_per_virt", None)
+        v = getattr(draw, "virt_to_draw", None)
+        r = getattr(draw, "draw_to_virt", None)
+        if not dpv or v is None or r is None or not store.renpy.config.use_drawable_resolution or not store.renpy.config.drawable_resolution_text:
+            return orig(text, width, height, st, at)
+        want = dpv * k
+        for c in (_rtt.layout_cache_new, _rtt.layout_cache_old):
+            l = c.get(id(text))
+            if l is not None and abs(getattr(l, "oversample", 0.0) - want) > 1e-6:
+                c.pop(id(text), None)
+        M = store.renpy.display.render.Matrix2D
+        try:
+            draw.draw_per_virt = want
+            draw.virt_to_draw = M(v.xdx * k, 0.0, 0.0, v.ydy * k)
+            draw.draw_to_virt = M(r.xdx / k, 0.0, 0.0, r.ydy / k)
+            return orig(text, width, height, st, at)
+        finally:
+            draw.draw_per_virt = dpv
+            draw.virt_to_draw = v
+            draw.draw_to_virt = r
+
     def _install_box_render():
         import renpy.text.text as _rtt
         T = _rtt.Text
@@ -1020,12 +1058,16 @@ init -10 python in say_style:
         orig = T.render
 
         def render(self, width, height, st, at):
-            rv = orig(self, width, height, st, at)
             try:
                 bg = self.style.background
             except Exception:
-                return rv
+                bg = None
             wrap = getattr(bg, "ui_kit_wrap", None)
+            k = bg.sharp_scale() if wrap is not None and hasattr(bg, "sharp_scale") else 1.0
+            if k > 1.0:
+                rv = _render_sharp(orig, self, width, height, st, at, k)
+            else:
+                rv = orig(self, width, height, st, at)
             if wrap is None:
                 return rv
             return wrap(self, rv, st, at)

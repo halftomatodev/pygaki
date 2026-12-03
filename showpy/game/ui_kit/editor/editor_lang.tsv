@@ -614,7 +614,7 @@ R 다시 보기	R もう一度見る	R Replay
 이 대사 되돌리기	このセリフを元に戻す	Revert this dialogue
 Backspace 이 대사 되돌리기	Backspace このセリフを元に戻す	Backspace Revert this dialogue
 Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | R 다시 보기 | Backspace 이 대사 되돌리기	Tab セリフ/名前の切り替え | 矢印キーで移動(Shift:10 倍) | S/W 文字サイズ | R もう一度見る | Backspace このセリフを元に戻す	Tab Switch dialogue/name | Arrow keys move (Shift: x10) | S/W Text size | R Replay | Backspace Revert this dialogue
-Tab 대사/이름/그림 바꾸기 | 방향키 이동 (Shift: 10배) | R 다시 보기 | Backspace 이 대사 되돌리기	Tab セリフ/名前/画像の切り替え | 矢印キーで移動 (Shift: 10 倍) | R もう一度見る | Backspace このセリフを元に戻す	Tab switch dialogue/name/image | Arrow keys move (Shift: x10) | R replay | Backspace revert this dialogue
+Tab 대사/이름/그림 바꾸기 | 방향키 이동 (Shift: 10배) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기 | Backspace 이 대사 되돌리기	Tab セリフ/名前/画像の切り替え | 矢印キーで移動 (Shift: 10 倍) | R もう一度見る | Ctrl+Z 一つ前に戻す | Backspace このセリフを元に戻す	Tab switch dialogue/name/image | Arrow keys move (Shift: x10) | R replay | Ctrl+Z undo one step | Backspace revert this dialogue
 이미지/영상	画像/動画	Images/video
 원고에 바로 저장되지 않는 줄에 쓰세요. 그 줄을 이 줄로 바꿔 붙여넣습니다.	スクリプトに直接保存されない行に使ってください。その行をこの行に置き換えて貼り付けます。	Use this for lines that can't be saved to the script directly. Paste it over that line.
 pygaki editor가 저장한 그림 자리입니다.	pygaki editorが保存した画像の位置です。	Image positions saved by pygaki editor.
@@ -1280,7 +1280,7 @@ pygaki 원고입니다. 여기서는 위치와 그림/영상 상자의 자리, �
 마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 그림: 휠, A/D 크기, Q/E 회전	マウス: ドラッグで選んだもの(セリフ/名前/画像)が動く (Shift: 一方向) | 画像: ホイール、A/D でサイズ、Q/E で回転	Mouse: drag moves the selected part (dialogue/name/image) (Shift: one axis) | Image: wheel or A/D size, Q/E rotate
 Tab 대사/이름/그림 바꾸기 | 방향키 이동 (Shift: 10배) | R 다시 보기 | Backspace 이 줄 되돌리기	Tab セリフ/名前/画像の切り替え | 矢印キーで移動 (Shift: 10 倍) | R もう一度見る | Backspace この行を元に戻す	Tab switch dialogue/name/image | Arrow keys move (Shift: x10) | R replay | Backspace revert this line
 마우스: 드래그하면 그림이 움직임 (Shift: 한 방향) | 휠 크기 (Shift: 크게)	マウス: ドラッグで画像が動く (Shift: 一方向) | ホイールでサイズ (Shift: 大きく)	Mouse: drag moves the image (Shift: one axis) | Wheel to resize (Shift: bigger steps)
-Tab 대사/이름/그림 바꾸기 | 방향키 이동 | A/D 크기 | Q/E 회전 (Shift: 5도) | R 다시 보기	Tab セリフ/名前/画像の切り替え | 矢印キーで移動 | A/D サイズ | Q/E 回転 (Shift: 5 度) | R もう一度見る	Tab switch dialogue/name/image | Arrow keys move | A/D size | Q/E rotate (Shift: 5°) | R replay
+Tab 대사/이름/그림 바꾸기 | 방향키 이동 | A/D 크기 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기	Tab セリフ/名前/画像の切り替え | 矢印キーで移動 | A/D サイズ | Q/E 回転 (Shift: 5 度) | R もう一度見る | Ctrl+Z 一つ前に戻す	Tab switch dialogue/name/image | Arrow keys move | A/D size | Q/E rotate (Shift: 5°) | R replay | Ctrl+Z undo one step
 그림/영상 상자:	画像/動画ボックス:	Image/video box:
 [[고칠 것: 그림]에서 끌기 자리, 휠 크기, Q/E 회전	[編集対象: 画像] でドラッグ位置、ホイールでサイズ、Q/E で回転	Under [Edit: Image]: drag to move, wheel to resize, Q/E to rotate
 뒤 그림 자리, 크기, 회전, 묶기, 네 점 변형을 처음으로 돌렸습니다.	後ろの画像の位置、サイズ、回転、リンク、4点変形を元に戻しました。	Reset the image position, size, rotation, link and four-corner warp.
@@ -1381,11 +1381,18 @@ G 아래 줄로	G 下の列へ	G Back to row
 글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (말풍선·둥근 테두리는 상자 기울기, 그림/영상 상자는 [[고칠 것: 그림]).	テキストボックスを使うセリフです。文字の倍率・回転・4点変形はテキストボックスのないセリフでできます (吹き出し・角丸枠はボックスの傾き、画像/動画ボックスは [[編集対象: 画像])。	This line uses a text box. Text zoom, rotation and four-corner warp work on lines without a text box (bubble/pill: box tilt, image/video box: [[Edit: Image]).
    배율 {:g}   회전 {:g}도{}	   倍率 {0}   回転 {1}度{2}	   zoom {0}   rotation {1}°{2}
    네 점 변형	   4点変形	   four-corner warp
-pygaki 원고입니다. 여기서는 위치, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글자 모양, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.	pygaki の原稿です。ここでは位置、文字の倍率・回転・4点変形 (テキストボックスのないセリフ)、画像/動画ボックスの位置、サイズ、回転を直し、文字の見た目、速度、登場エフェクト、ボックスはシナリオエディタで直します。	This is a pygaki script. Here you edit positions, text zoom/rotation/four-corner warp (lines without a text box) and the image/video box position, size and rotation. Text look, speed, text effects and boxes are edited in the script editor.
-마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 대사·그림: 휠, A/D 크기, Q/E 회전 | 대사: 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형	マウス: ドラッグで選んだもの (セリフ/名前/画像) が動く (Shift: 一方向) | セリフ・画像: ホイール、A/D サイズ、Q/E 回転 | セリフ: ピンクのハンドルをドラッグで回転 (Shift: 15 度) | 水色の角の点をドラッグで文字の4点変形	Mouse: drag moves the selection (dialogue/name/image) (Shift: one axis) | Dialogue/image: wheel, A/D size, Q/E rotate | Dialogue: drag the pink handle to rotate (Shift: 15°) | Drag the sky-blue corner dots to warp the text
+pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글꼴·색, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.	pygaki の原稿です。ここでは位置、文字サイズ、文字の倍率·回転·4点変形 (文字ボックスのないセリフ)、画像/動画ボックスの位置、サイズ、回転を直し、フォント·色、速度、登場効果、ボックスはシナリオエディターで直します。	This is a pygaki script. Here you edit position, text size, text zoom/rotation/4-point warp (dialogue without a text box), and the image/video box position, size and rotation. Font/color, speed, entrance effects and boxes are edited in the script editor.
+마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 대사: 휠·S/W 글자 크기, A/D 배율, Q/E 회전, 분홍 손잡이를 끌면 회전 (Shift: 15도), 하늘색 모서리 점을 끌면 네 점 변형 | 그림: 휠·A/D 크기	マウス: ドラッグで選んだもの (セリフ/名前/画像) が動く (Shift: 一方向) | セリフ: ホイール·S/W 文字サイズ、A/D 倍率、Q/E 回転、ピンクのハンドルをドラッグで回転 (Shift: 15 度)、水色の角の点をドラッグで4点変形 | 画像: ホイール·A/D サイズ	Mouse: drag moves the selection (dialogue/name/image) (Shift: one axis) | Dialogue: wheel·S/W text size, A/D zoom, Q/E rotate, drag the pink handle to rotate (Shift: 15°), drag the sky-blue corner dots to warp | Image: wheel·A/D size
 마우스: 드래그하면 고르는 것(대사/이름)이 움직임 (Shift: 한 방향) | 휠 글자 크기 | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형	マウス: ドラッグで選んだもの (セリフ/名前) が動く (Shift: 一方向) | ホイールで文字サイズ | ピンクのハンドルをドラッグで回転 (Shift: 15 度) | 水色の角の点をドラッグで文字の4点変形	Mouse: drag moves the selection (dialogue/name) (Shift: one axis) | Wheel: text size | Drag the pink handle to rotate (Shift: 15°) | Drag the sky-blue corner dots to warp the text
-Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | A/D 배율 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Backspace 이 대사 되돌리기	Tab セリフ/名前の切り替え | 矢印キーで移動 (Shift: 10 倍) | S/W 文字サイズ | A/D 倍率 | Q/E 回転 (Shift: 5 度) | R もう一度見る | Backspace このセリフを元に戻す	Tab switch dialogue/name | Arrow keys move (Shift: 10x) | S/W text size | A/D zoom | Q/E rotate (Shift: 5°) | R replay | Backspace revert this line
+Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | A/D 배율 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기 | Backspace 이 대사 되돌리기	Tab セリフ/名前の切り替え | 矢印キーで移動 (Shift: 10 倍) | S/W 文字サイズ | A/D 倍率 | Q/E 回転 (Shift: 5 度) | R もう一度見る | Ctrl+Z 一つ前に戻す | Backspace このセリフを元に戻す	Tab switch dialogue/name | Arrow keys move (Shift: 10x) | S/W text size | A/D zoom | Q/E rotate (Shift: 5°) | R replay | Ctrl+Z undo one step | Backspace revert this line
 글 모양:	文字の形:	Text shape:
 글 처음으로	文字を元に戻す	Reset text
-분홍 손잡이 끌기 회전 · Q/E 조금씩 회전 · A/D(휠) 배율 · 하늘색 점 네 점 변형	ピンクのハンドルで回転 · Q/E 少しずつ回転 · A/D(ホイール) 倍率 · 水色の点で4点変形	Drag pink handle to rotate · Q/E rotate a little · A/D (wheel) zoom · sky-blue dots warp
-분홍 손잡이 끌기 회전 · Q/E 조금씩 회전 · A/D 배율 · 하늘색 점 네 점 변형	ピンクのハンドルで回転 · Q/E 少しずつ回転 · A/D 倍率 · 水色の点で4点変形	Drag pink handle to rotate · Q/E rotate a little · A/D zoom · sky-blue dots warp
+이 탭에는 Ctrl+Z 되돌리기가 없습니다. ([[대사] 탭에서 됩니다)	このタブには Ctrl+Z の取り消しがありません。([[セリフ] タブで使えます)	This tab has no Ctrl+Z undo. (Works in the [[Dialogue] tab)
+되돌릴 대사가 없습니다.	戻すセリフがありません。	No dialogue to undo.
+되돌릴 것이 없습니다. (저장한 뒤의 변경만 되돌립니다)	戻すものがありません。(保存した後の変更だけ戻せます)	Nothing to undo. (Only changes since the last save can be undone)
+한 단계 되돌렸습니다. (Ctrl+Z)	一つ前に戻しました。(Ctrl+Z)	Undid one step. (Ctrl+Z)
+되돌리기 (Ctrl+Z)	取り消し (Ctrl+Z)	Undo (Ctrl+Z)
+휠/S/W 글자 크기 조절 · A/D 배율 조절 · Q/E 회전 · 분홍 손잡이 끌기 회전 · 하늘색 점 네 점 변형	ホイール/S/W 文字サイズ調整 · A/D 倍率調整 · Q/E 回転 · ピンクのハンドルで回転 · 水色の点で4点変形	Wheel/S/W text size · A/D zoom · Q/E rotate · drag pink handle to rotate · sky-blue dots warp
+휠/S/W 글자 크기 조절 · A/D 배율 조절과 Q/E 회전은 글 상자 없는 대사에서	ホイール/S/W 文字サイズ調整 · A/D 倍率調整と Q/E 回転は文字ボックスのないセリフで	Wheel/S/W text size · A/D zoom and Q/E rotate work on dialogue without a text box
+휠/S/W 이름 글자 크기 조절	ホイール/S/W 名前の文字サイズ調整	Wheel/S/W name text size
+휠/A/D 그림 크기 조절 · Q/E 회전 · 모서리 점 끌기 네 점 변형	ホイール/A/D 画像サイズ調整 · Q/E 回転 · 角の点をドラッグで4点変形	Wheel/A/D image size · Q/E rotate · drag corner dots to warp

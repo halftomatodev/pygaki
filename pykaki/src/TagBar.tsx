@@ -1,5 +1,6 @@
 // 태그 상자: 대사·내레이션 글 칸에 커서가 있으면 뜨는 작은 창. 고른 글을 렌파이 텍스트 태그로 감싸거나 진행 태그(멈춤, 지우고 이어서)를 넣는다
 // 상자 안 편집에서는 상자 오른쪽 위 바깥에, 오른쪽 편집 탭에서는 글자 효과 칸 위쪽에 붙는다
+import { AngleDial } from './AngleDial';
 import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { useStore } from './store';
@@ -756,18 +757,22 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
                         <input type="checkbox" checked={knobNum(v) !== 0} onChange={(e) => putKnob(i, k.key, e.target.checked ? '1.0' : undefined)} />
                       ) : (
                         <>
-                          <input
-                            type="range"
-                            min={k.min}
-                            max={k.max}
-                            step={k.step}
-                            value={knobNum(v)}
-                            data-knob={k.key}
-                            onChange={(e) => setKnob({ i, key: k.key, v: knobText(k, Number(e.target.value)) })}
-                            onPointerUp={applyKnob}
-                            onKeyUp={applyKnob}
-                            onBlur={applyKnob}
-                          />
+                          {k.dial ? (
+                            <AngleDial value={knobNum(v)} dir={k.dial} title={k.label} onChange={(n) => setKnob({ i, key: k.key, v: knobText(k, n) })} onCommit={applyKnob} />
+                          ) : (
+                            <input
+                              type="range"
+                              min={k.min}
+                              max={k.max}
+                              step={k.step}
+                              value={knobNum(v)}
+                              data-knob={k.key}
+                              onChange={(e) => setKnob({ i, key: k.key, v: knobText(k, Number(e.target.value)) })}
+                              onPointerUp={applyKnob}
+                              onKeyUp={applyKnob}
+                              onBlur={applyKnob}
+                            />
+                          )}
                           <span className="fx-kv">{knobNum(v)}</span>
                         </>
                       )}

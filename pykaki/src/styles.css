@@ -784,6 +784,16 @@ fieldset.plain:disabled { opacity: 0.4; }
 .fx-86 { flex: none; margin: 0 2px 0 -2px; padding: 0 3px; border-radius: 4px; background: #eef0f6; color: var(--muted); font-size: 9px; vertical-align: 1px; }
 .fx-knobs input[type='range'] { flex: 1; min-width: 40px; }
 .fx-knobs input[type='color'] { width: 30px; height: 20px; padding: 1px; }
+/* 방향 값 시계 다이얼 (AngleDial.tsx) */
+.angle-dial { flex: none; margin: 1px 0; cursor: grab; touch-action: none; border-radius: 50%; outline: none; }
+.angle-dial:active { cursor: grabbing; }
+.angle-dial:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); }
+.angle-dial .ad-face { fill: var(--panel, #fff); stroke: var(--line); stroke-width: 1.5; }
+.angle-dial:hover .ad-face { stroke: var(--accent); }
+.angle-dial .ad-ticks line { stroke: var(--muted); stroke-width: 1.2; stroke-linecap: round; }
+.angle-dial .ad-hand { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.angle-dial .ad-tip { fill: var(--accent); }
+.angle-dial .ad-pin { fill: var(--text, #333); }
 .sf-knobs { max-width: 320px; margin: 2px 0 4px; }
 .fx-kv { flex: 0 0 34px; text-align: right; font-family: var(--mono); }
 .sf-color { display: inline-flex; align-items: center; gap: 1px; }

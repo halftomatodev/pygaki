@@ -4,7 +4,7 @@ import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle } from './ty
 import { DEFAULT_FADEOUT, FLASH_CODE } from './stage';
 import { applyScreenOp } from './screens';
 
-const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'media_x', 'media_y', 'media_zoom', 'media_angle', 'text_zoom', 'text_angle'] as const;
+const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'size', 'name_size', 'media_x', 'media_y', 'media_zoom', 'media_angle', 'text_zoom', 'text_angle'] as const;
 const CHOICE_MEDIA_KEYS = ['x', 'y', 'zoom', 'angle'] as const;
 // 글 상자 묶기·네 점 변형 (FEATURE 28): 숫자 목록. null이면 지움
 const SAY_LIST_KEYS = ['media_link', 'media_quad', 'media_text_quad', 'text_quad'] as const; // text_quad: 글 상자 없는 글 (FEATURE 39)
@@ -15,7 +15,7 @@ export interface InboxOp {
   id: string; // 새 줄 id (insert), 또는 이 기록 자체의 id
   op: 'insert' | 'replace' | 'remove' | 'say_pos' | 'say_fx' | 'choice_media' | 'screen' | 'screen_item' | 'screen_item_add' | 'screen_item_del';
   code?: string; // 렌파이 명령 한 줄 (insert, replace)
-  pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null>>; // say_pos: 대사 위치, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형. null이면 지움
+  pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null>>; // say_pos: 대사 위치·글자 크기, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형. null이면 지움
   choice?: string; // choice_media: 선택지 id (# @c:)
   media?: Partial<Record<(typeof CHOICE_MEDIA_KEYS)[number], number | null> & Record<(typeof CHOICE_LIST_KEYS)[number], number[] | null>>; // choice_media: 뒤 그림 자리·크기·회전·묶기·네 점 변형. null이면 지움
   box?: string; // 그 줄이 있던 상자. 기준 줄이 사라졌을 때 쓴다

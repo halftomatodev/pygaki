@@ -79,6 +79,11 @@ init -8 python in ui_editor:
             ## (파일, 줄) -> 그 줄의 Say 문장. 원고에 쓸 때 원래 괄호와 대사를 확인합니다.
             self.nodes = { }
 
+            ## Ctrl+Z 되돌리기: (파일, 줄) -> 바꾸기 전 그 줄의 저장 안 한 값들 [ {...}, ... ]
+            self.undo_hist = { }
+            self._undo_last = None      # (줄, 묶음, 시각): 휠을 굴리는 동안처럼 잇단 변경은 한 단계로
+            self._undo_drag = None      # 마우스로 끄는 동안은 끌기 하나가 한 단계
+
         def ss(self):
             return getattr(store, "say_style", None)
 
@@ -90,7 +95,7 @@ init -8 python in ui_editor:
             return self.KEYS[self.target][name]
 
         ## PyKaki 원고에서 저장하는 값
-        PK_POS = ("x", "y", "name_x", "name_y")
+        PK_POS = ("x", "y", "name_x", "name_y", "size", "name_size")
         ## 그림/영상 상자의 자리·크기·회전 (4.15). 대본 편집기에는 media_x, media_y, media_zoom, media_angle로
         MEDIA_KEYS = ("media_offset", "media_zoom", "media_angle", "media_link", "media_quad", "media_text_quad")
         ## 대본 편집기에 그대로 넘기는 값 (4.18): 묶기는 [크기, 회전, 가로, 세로], 네 점 변형은 숫자 8개
@@ -226,6 +231,7 @@ init -8 python in ui_editor:
         def _edits(self):
             """지금 줄의 바꾼 값 (처음 고칠 때 그 줄을 기억해 둡니다)."""
             key = self.line_key()
+            self._undo_push(key)
             if key not in self.nodes:
                 self.nodes[key] = current_node()
                 se = self.se()
@@ -572,6 +578,7 @@ init -8 python in ui_editor:
             self._set_media("media_angle", a, 0)
 
         def reset_media(self):
+            self._undo_break()
             for k in self.MEDIA_KEYS:
                 self._set_or_default(k, None)
             self.refresh()
@@ -614,6 +621,7 @@ init -8 python in ui_editor:
         def reset_quads(self):
             if not self._check_target_media():
                 return
+            self._undo_break()
             self._set_or_default("media_quad", None)
             self._set_or_default("media_text_quad", None)
             self.refresh()
@@ -657,6 +665,7 @@ init -8 python in ui_editor:
             return abs(self.text_zoom() - 1.0) > 1e-4 or abs(self.text_angle()) > 0.01 or self._quad("text_quad") is not None
 
         def reset_text(self):
+            self._undo_break()
             for k in self.TEXT_KEYS:
                 self._set_or_default(k, None)
             self.refresh()
@@ -773,6 +782,16 @@ init -8 python in ui_editor:
             return True
 
         def drag_begin(self, x, y):
+            token = self._drag_begin(x, y)
+            ## 끌기 하나를 되돌리기 한 단계로 (끄는 동안 바뀌는 값은 처음 한 번만 기억)
+            self._undo_drag = object() if token is not None else None
+            return token
+
+        def drag_end(self, token):
+            self._undo_drag = None
+            self._undo_last = None
+
+        def _drag_begin(self, x, y):
             if not self._check_target():
                 return None
             if self.target == "media":
@@ -839,8 +858,8 @@ init -8 python in ui_editor:
                 elif what == "size":
                     self.set_media_zoom(self.media_zoom() + amount * 0.01)
                 return
-            if what in ("rotate", "zoom") or (what == "size" and self.pk()):
-                ## 글 상자 없는 글: Q/E 회전, A/D 크기 배율. pygaki 원고는 휠·S/W도 크기 배율 (FEATURE 39)
+            if what in ("rotate", "zoom"):
+                ## 글 상자 없는 글: Q/E 회전, A/D 크기 배율 (FEATURE 39). 휠·S/W는 아래 글자 크기
                 if not self._check_target():
                     return
                 if self.target == "name":
@@ -851,19 +870,17 @@ init -8 python in ui_editor:
                     return
                 if what == "rotate":
                     self.set_text_angle(self.text_angle() + amount)
-                elif what == "zoom":
-                    self.set_text_zoom(self.text_zoom() + amount)
                 else:
-                    self.set_text_zoom(self.text_zoom() + amount * 0.01)
+                    self.set_text_zoom(self.text_zoom() + amount)
                 return
             if what != "size" or not self._check_target():
                 return
             cur =self.cur(self.k("size")) or store.gui.text_size
-            self._set(**{ self.k("size") : int(max(4, int(cur) + amount)) })
+            self._set(**{ self.k("size") : int(max(4, min(200, int(cur) + amount))) })
 
         def wheel(self, sign, shift):
-            if self.target == "media" or (self.pk() and self.target == "what"):
-                ## 그림, 또는 pygaki 원고의 글 상자 없는 대사: 크기 배율 (글자 크기는 대본 편집기에서)
+            if self.target == "media":
+                ## 그림: 크기 배율. 대사·이름은 글자 크기 (배율은 A/D)
                 self.nudge("zoom", -sign * (0.1 if shift else 0.02))
                 return
             self.nudge("size", -sign * (5 if shift else 1))
@@ -1185,7 +1202,69 @@ init -8 python in ui_editor:
 
         ## ── 되돌리기 ──
 
+        ## Ctrl+Z: 이 줄의 저장 안 한 값을 한 단계 전으로. 글 배율·회전·네 점 변형, 자리, 그림, 글꼴·색 모두.
+        ## 휠·키를 잇달아 누른 것(UNDO_GAP초 안)과 마우스 끌기 하나는 한 단계. 저장(Ctrl+S)한 줄은 기록을 비움
+        UNDO_MAX = 100
+        UNDO_GAP = 0.6
+        ## 이 값만 바뀌었으면 화면만 다시 그림 (그 밖은 그 줄을 다시 보여 줌)
+        UNDO_LIGHT = ("x", "y", "name_x", "name_y", "size", "font", "color", "name_size", "name_font", "name_color") + MEDIA_KEYS + TEXT_KEYS
+
+        def _undo_push(self, key):
+            import time
+            now = time.time()
+            group = self._undo_drag or "key"
+            last = self._undo_last
+            self._undo_last = (key, group, now)
+            if last is not None and last[0] == key and last[1] == group and now - last[2] < (self.UNDO_GAP if group == "key" else 10.0):
+                return
+            stack = self.undo_hist.setdefault(key, [ ])
+            stack.append(dict(self.ss().state.line_edits.get(key, { })))
+            del stack[:-self.UNDO_MAX]
+
+        def _undo_break(self):
+            """다음 변경은 앞 변경과 묶지 않고 새 단계로."""
+            self._undo_last = None
+
+        def can_undo(self):
+            if self.line() is None:
+                return False
+            cur = self.ss().state.line_edits.get(self.line_key(), { })
+            return any(snap != cur for snap in self.undo_hist.get(self.line_key(), [ ]))
+
+        def undo(self):
+            if self.line() is None:
+                msg("되돌릴 대사가 없습니다.")
+                return
+            key = self.line_key()
+            s = self.ss().state
+            cur = dict(s.line_edits.get(key, { }))
+            stack = self.undo_hist.get(key, [ ])
+            snap = None
+            while stack:
+                snap = stack.pop()
+                if snap != cur:
+                    break
+                snap = None
+            if snap is None:
+                msg("되돌릴 것이 없습니다. (저장한 뒤의 변경만 되돌립니다)")
+                return
+            missing = object()
+            changed = set(k for k in set(snap) | set(cur) if snap.get(k, missing) != cur.get(k, missing))
+            if snap:
+                s.line_edits[key] = snap
+            else:
+                s.line_edits.pop(key, None)
+            self._undo_break()
+            if all(k in self.UNDO_LIGHT for k in changed):
+                self.refresh()
+            else:
+                self.replay()
+            msg("한 단계 되돌렸습니다. (Ctrl+Z)")
+
         def reset_item(self):
+            self._undo_break()
+            self._undo_push(self.line_key())
+            self._undo_break()
             self.ss().state.line_edits.pop(self.line_key(), None)
             msg("이 줄의 저장 안 한 변경을 되돌렸습니다.")
             self.replay()
@@ -1269,6 +1348,8 @@ init -8 python in ui_editor:
                 key = e.key
                 s.saved[key] = self._combined(key)
                 s.line_edits.pop(key, None)
+                ## 원고에 쓴 줄은 되돌리기 기록을 비움 (저장한 값 앞으로는 Ctrl+Z로 못 감)
+                self.undo_hist.pop(key, None)
             self.refresh()
 
         def line_text(self):
@@ -1307,7 +1388,7 @@ init -8 python in ui_editor:
                         "   네 점 변형" if self._quad("text_quad") is not None else "")
 
             if self.pk():
-                rv.append("pygaki 원고입니다. 여기서는 위치, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글자 모양, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.")
+                rv.append("pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글꼴·색, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.")
             else:
                 rv.append("속도 {}   효과 {}   상자 {}".format(self.speed_label(), self.effect_label(),
                     dict(self.BOXES).get(self.box_kind(), "없음")))
@@ -1335,31 +1416,37 @@ init -8 python in ui_editor:
             return rv
 
         def shape_keys_line(self):
-            """글 상자 없는 대사를 고칠 때 패널(축약형·대형)에 늘 보이는 글 모양 단축키 한 줄."""
-            if self.pk():
-                return "분홍 손잡이 끌기 회전 · Q/E 조금씩 회전 · A/D(휠) 배율 · 하늘색 점 네 점 변형"
-            return "분홍 손잡이 끌기 회전 · Q/E 조금씩 회전 · A/D 배율 · 하늘색 점 네 점 변형"
+            """패널(축약형·대형)에 늘 보이는 크기·배율 단축키 한 줄. 고칠 것(대사/이름/그림)에 맞춤."""
+            if self.target == "media":
+                return "휠/A/D 그림 크기 조절 · Q/E 회전 · 모서리 점 끌기 네 점 변형"
+            if self.target == "name":
+                return "휠/S/W 이름 글자 크기 조절"
+            if self.free_ok():
+                return "휠/S/W 글자 크기 조절 · A/D 배율 조절 · Q/E 회전 · 분홍 손잡이 끌기 회전 · 하늘색 점 네 점 변형"
+            return "휠/S/W 글자 크기 조절 · A/D 배율 조절과 Q/E 회전은 글 상자 없는 대사에서"
+
+        place_screen = "ui_editor_say_place"
 
         def place_lines(self):
             rv = self.info_lines()[:2]
-            if self.free_ok():
+            if self.line() is not None:
                 rv.append(self.shape_keys_line())
             return rv
 
         def help_lines(self):
             if self.pk():
                 return [
-                    "마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 대사·그림: 휠, A/D 크기, Q/E 회전 | 대사: 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형",
-                    "Tab 대사/이름/그림 바꾸기 | 방향키 이동 (Shift: 10배) | R 다시 보기 | Backspace 이 대사 되돌리기",
+                    "마우스: 드래그하면 고르는 것(대사/이름/그림)이 움직임 (Shift: 한 방향) | 대사: 휠·S/W 글자 크기, A/D 배율, Q/E 회전, 분홍 손잡이를 끌면 회전 (Shift: 15도), 하늘색 모서리 점을 끌면 네 점 변형 | 그림: 휠·A/D 크기",
+                    "Tab 대사/이름/그림 바꾸기 | 방향키 이동 (Shift: 10배) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기 | Backspace 이 대사 되돌리기",
                     ]
             if self.target == "media":
                 return [
                     "마우스: 드래그하면 그림이 움직임 (Shift: 한 방향) | 모서리 점: 분홍 그림, 하늘색 글을 끌면 네 점 변형 | 휠 크기 (Shift: 크게)",
-                    "Tab 대사/이름/그림 바꾸기 | 방향키 이동 | A/D 크기 | Q/E 회전 (Shift: 5도) | R 다시 보기",
+                    "Tab 대사/이름/그림 바꾸기 | 방향키 이동 | A/D 크기 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기",
                     ]
             return [
                 "마우스: 드래그하면 고르는 것(대사/이름)이 움직임 (Shift: 한 방향) | 휠 글자 크기 | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 글 네 점 변형",
-                "Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | A/D 배율 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Backspace 이 대사 되돌리기",
+                "Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크기 | A/D 배율 | Q/E 회전 (Shift: 5도) | R 다시 보기 | Ctrl+Z 한 단계 되돌리기 | Backspace 이 대사 되돌리기",
                 ]
 
         ## Shift+R이나 저장 뒤 다시 불러와도 원고에 아직 안 쓴 값이 남도록
@@ -1476,8 +1563,10 @@ screen ui_editor_say_panel(tab):
         hbox:
             spacing 4
             text "글 모양:" style "ui_editor_text" yalign 0.5
+            textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()
             textbutton "글 처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_text) sensitive tab.text_shaped()
-            text tab.shape_keys_line() style "ui_editor_text" size ui_editor.T(12) yalign 0.5
+    if tab.line() is not None:
+        text tab.shape_keys_line() style "ui_editor_text" size ui_editor.T(12) color "#7fe3ff" xmaximum ui_editor.W(632)
 
     use ui_editor_style_row(tab, tab.style_keys())
 
@@ -1521,6 +1610,15 @@ screen ui_editor_say_panel(tab):
         textbutton "R 다시 보기" style "ui_editor_button" action Function(tab.replay)
         textbutton "이 대사 되돌리기" style "ui_editor_button" action Function(tab.reset_item)
         textbutton "모두 버리기" style "ui_editor_button" action Function(tab.discard)
+
+
+## 짧은 판 패널(앱이 붙어 있을 때 게임 창)의 글 모양 단추: 되돌리기와 처음으로
+screen ui_editor_say_place(tab):
+    if tab.free_ok():
+        hbox:
+            spacing 4
+            textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()
+            textbutton "글 처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_text) sensitive tab.text_shaped()
 
 
 ## 그림/영상 상자의 모서리 점 (4.18): 분홍은 그림, 하늘색은 글. 끌면 그 모서리만 옮김

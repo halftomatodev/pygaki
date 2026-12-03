@@ -189,10 +189,12 @@ export const formatEffect = (parts: EffectPart[]) =>
 // 효과의 고칠 수 있는 값(막대, 색 칸). 효과 파일에 @param이 있으면 그 범위와 이름, 없으면 기본값에서 어림한다
 // pair: 기본값이 두 값 "(3.0, 3.0)"(vec2, 렌파이 jitter)이라 막대 하나로 두 값을 같이 고침
 // toggle: 0/1 값이라 체크 칸으로 (켜면 1.0, 끄면 값을 지움). r86: 렌파이 8.6부터 되는 값 (8.5 게임에서는 pygaki 플러그인이 뺌)
-export interface EffectKnob { key: string; label: string; kind: 'num' | 'color'; min: number; max: number; step: number; def: string; pair?: boolean; toggle?: boolean; r86?: boolean }
+export interface EffectKnob { key: string; label: string; kind: 'num' | 'color'; min: number; max: number; step: number; def: string; pair?: boolean; toggle?: boolean; r86?: boolean; dial?: 'ccw' | 'cw' }
 // 렌파이 8.6에 더해진 효과 값 (효과 이름 → 값 이름). pygaki 플러그인 text_effects.rpy _JITTER_86과 같음
 const R86_KNOBS: Record<string, string[]> = { jitter: ['u__duration', 'u__individual'] };
 const TOGGLE_KNOBS = ['u__individual'];
+// 막대 대신 시계 다이얼로 고르는 방향 값 (AngleDial.tsx). ccw: 0 오른쪽·90 위, cw: 0 오른쪽·90 아래 (셰이더의 각도 뜻을 따름)
+const DIAL_KNOBS: Record<string, Record<string, 'ccw' | 'cw'>> = { slidein: { u__dir: 'ccw' }, springin: { u__angle: 'ccw' }, extrude: { u__angle: 'cw' } };
 export const R86_TIP = '렌파이 8.6부터 돼요. 렌파이 8.5 게임에서는 pygaki 플러그인이 이 값을 빼고 틀어요';
 // 막대에 보일 숫자: "(3.0, 3.0)"이면 앞 값. 못 읽으면 0
 export const knobNum = (v: string) => {
@@ -230,7 +232,7 @@ export function effectKnobs(name: string, preview = false): EffectKnob[] {
     else if (short === 'rotate') [lo, hi] = [-180, 180];
     else if (d < 0) [lo, hi] = [d * 3, -d * 3];
     else if (d > 0) hi = d <= 1 ? Math.max(1, d * 2) : d * 3;
-    const more = { ...(two ? { pair: true } : {}), ...(TOGGLE_KNOBS.includes(key) ? { toggle: true } : {}), ...(R86_KNOBS[name]?.includes(key) ? { r86: true } : {}) };
+    const more = { ...(two ? { pair: true } : {}), ...(TOGGLE_KNOBS.includes(key) ? { toggle: true } : {}), ...(R86_KNOBS[name]?.includes(key) ? { r86: true } : {}), ...(DIAL_KNOBS[name]?.[key] ? { dial: DIAL_KNOBS[name][key] } : {}) };
     return [{ key, label, kind: 'num', min: lo, max: hi, step: niceStep(hi - lo), def, ...more }];
   });
 }

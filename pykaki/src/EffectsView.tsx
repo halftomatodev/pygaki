@@ -1,5 +1,6 @@
 // [효과] 화면: 글자 효과와 그림 효과를 한곳에서 보고, 켜고 끄고, 넣고 뺀다 (docs/EFFECTS_TAB_SPEC.md 3장).
 // 목록과 파일 다루기는 effectsLib.ts가 하고, 여기는 화면만 그린다. 샘플에서 맞춘 값은 저장하지 않는다 (값은 대사 줄마다 정함)
+import { AngleDial } from './AngleDial';
 import { SegTabs } from './SegTabs';
 import { tr } from './i18n';
 import { Card } from './Card';
@@ -388,7 +389,7 @@ export function EffectsView() {
                                 <input type="checkbox" checked={knobNum(v) !== 0} onChange={(e) => putArg(k.key, e.target.checked ? '1.0' : undefined)} />
                               ) : (
                                 <>
-                                  <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} onChange={(e) => putArg(k.key, knobText(k, Number(e.target.value)))} />
+                                  {k.dial ? <AngleDial value={knobNum(v)} dir={k.dial} title={k.label} onChange={(n) => putArg(k.key, knobText(k, n))} /> : <input type="range" min={k.min} max={k.max} step={k.step} value={knobNum(v)} onChange={(e) => putArg(k.key, knobText(k, Number(e.target.value)))} />}
                                   <span className="fx-kv">{knobNum(v)}</span>
                                 </>
                               )}
