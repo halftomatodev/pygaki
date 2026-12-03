@@ -67,16 +67,17 @@ init -20 python in ui_kit:
     ## 순서: 기울기(글자 자체) → 확대 → 회전. 앵커(가운데)를 중심으로.
     ## rotate: 시계 방향(도), skew: 양수면 윗부분이 오른쪽으로 기울어짐(도).
 
-    def shape_matrix(rotate, skew, zoom):
+    def shape_matrix(rotate, skew, zoom, xzoom=1.0, yzoom=1.0):
         r = math.radians(rotate)
         c = math.cos(r)
         s = math.sin(r)
         t = math.tan(math.radians(max(-80.0, min(80.0, skew))))
-        z = zoom
+        X = zoom * xzoom
+        Y = zoom * yzoom
 
         return Matrix([
-            z * c, z * (-c * t - s), 0.0, 0.0,
-            z * s, z * (c - s * t), 0.0, 0.0,
+            X * c, -X * c * t - Y * s, 0.0, 0.0,
+            X * s, Y * c - X * s * t, 0.0, 0.0,
             0.0, 0.0, 1.0, 0.0,
             0.0, 0.0, 0.0, 1.0,
             ])
@@ -84,6 +85,11 @@ init -20 python in ui_kit:
     class ShapeMatrix(TransformMatrix, DictEquality):
         """ATL에서 부드럽게 보간되는 회전·기울기·확대 행렬."""
         nargs = 3
+        function = staticmethod(shape_matrix)
+
+    class ShapeMatrixXY(TransformMatrix, DictEquality):
+        """ShapeMatrix에 가로·세로 배율을 더한 것 (타이틀 항목 xzoom·yzoom)."""
+        nargs = 5
         function = staticmethod(shape_matrix)
 
     ## ── 편집기에서 쓰는 테두리 ──

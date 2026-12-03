@@ -80,8 +80,8 @@ init -10 python in tmenu:
     RESERVED = {
         "id", "text", "hover_text", "action", "show_if", "keyboard",
         "x", "y", "xalign", "yalign", "anchor",
-        "rotate", "skew", "zoom", "alpha",
-        "hover_rotate", "hover_skew", "hover_zoom", "hover_alpha", "hover_offset",
+        "rotate", "skew", "zoom", "xzoom", "yzoom", "alpha",
+        "hover_rotate", "hover_skew", "hover_zoom", "hover_xzoom", "hover_yzoom", "hover_alpha", "hover_offset",
         "push", "push_scale", "shift",
         "hover_movie", "hover_movie_pos", "hover_movie_anchor", "hover_movie_rotate",
         "hover_movie_zoom", "hover_movie_side_mask", "hover_movie_size", "hover_movie_loop",
@@ -92,8 +92,8 @@ init -10 python in tmenu:
         }
 
     ## 편집기가 다루는 값 (저장할 때 이 순서로 적습니다).
-    EDIT_KEYS = ("text", "x", "y", "anchor", "rotate", "skew", "zoom", "size", "font", "color", "effect",
-                 "hover_offset", "hover_rotate", "hover_skew", "hover_zoom", "hover_size",
+    EDIT_KEYS = ("text", "x", "y", "anchor", "rotate", "skew", "zoom", "xzoom", "yzoom", "size", "font", "color", "effect",
+                 "hover_offset", "hover_rotate", "hover_skew", "hover_zoom", "hover_xzoom", "hover_yzoom", "hover_size",
                  "hover_font", "hover_color")
 
     ## 편집기가 이번 실행 중에 저장한 값으로 대신 읽는 이름 (3.17). store 변수를 바꾸면 다시 불러올 때
@@ -310,11 +310,15 @@ init -10 python in tmenu:
         it.rotate = float(d.get("rotate", 0.0))
         it.skew = float(d.get("skew", 0.0))
         it.zoom = float(d.get("zoom", 1.0))
+        it.xzoom = float(d.get("xzoom", 1.0))
+        it.yzoom = float(d.get("yzoom", 1.0))
         it.alpha = float(d.get("alpha", 1.0))
 
         it.h_rotate = float(d.get("hover_rotate", it.rotate))
         it.h_skew = float(d.get("hover_skew", it.skew))
         it.h_zoom = float(d.get("hover_zoom", it.zoom))
+        it.h_xzoom = float(d.get("hover_xzoom", it.xzoom))
+        it.h_yzoom = float(d.get("hover_yzoom", it.yzoom))
         it.h_alpha = float(d.get("hover_alpha", it.alpha))
         it.h_offset = tuple(d.get("hover_offset", (0, 0)))
 
@@ -478,12 +482,14 @@ init -10 python in tmenu:
         return (dx + sx, dy + sy, a)
 
     def shape(it, active):
-        """선택 여부에 따른 추가 회전·기울기·확대 (기본 모양 위에 얹는 값)."""
+        """선택 여부에 따른 추가 회전·기울기·확대·가로·세로 배율 (기본 모양 위에 얹는 값)."""
         if not active:
-            return (0.0, 0.0, 1.0)
+            return (0.0, 0.0, 1.0, 1.0, 1.0)
 
         z = it.h_zoom / it.zoom if it.zoom else 1.0
-        return (it.h_rotate - it.rotate, it.h_skew - it.skew, z)
+        xz = it.h_xzoom / it.xzoom if it.xzoom else 1.0
+        yz = it.h_yzoom / it.yzoom if it.yzoom else 1.0
+        return (it.h_rotate - it.rotate, it.h_skew - it.skew, z, xz, yz)
 
     def neighbors(items, sel):
         """키보드로 이동할 이전·다음 항목."""
@@ -631,8 +637,11 @@ init -10 python in tmenu:
             it.rotate = float(d.get("rotate", 0.0))
             it.skew = float(d.get("skew", 0.0))
             it.zoom = float(d.get("zoom", 1.0))
+            it.xzoom = float(d.get("xzoom", 1.0))
+            it.yzoom = float(d.get("yzoom", 1.0))
             it.alpha = float(d.get("alpha", 1.0))
             it.h_rotate, it.h_skew, it.h_zoom, it.h_alpha = it.rotate, it.skew, it.zoom, it.alpha
+            it.h_xzoom, it.h_yzoom = it.xzoom, it.yzoom
             it.h_offset = (0, 0)
             it.shift = (0, 0)
             it.hit_padding = 6
@@ -740,7 +749,7 @@ init -10 python in tmenu:
             w, h = max(w, hw), max(h, hh)
         except Exception:
             pass
-        z = max(abs(it.zoom), abs(it.h_zoom))
+        z = max(abs(it.zoom * it.xzoom), abs(it.h_zoom * it.h_xzoom))
         r = math.radians(max(abs(it.rotate), abs(it.h_rotate)))
         bw = (w * abs(math.cos(r)) + h * abs(math.sin(r))) * z
         center = to_pixels(it.x, sw) + (0.5 - it.anchor[0]) * w
@@ -857,15 +866,15 @@ transform tmenu_intro(delay, t, ox, oy):
 transform tmenu_move(dx, dy, a, w, t):
     warp w t xoffset dx yoffset dy alpha a
 
-## 기본 모양 (항목의 rotate / skew / zoom)
-transform tmenu_base(r, s, z):
+## 기본 모양 (항목의 rotate / skew / zoom / xzoom / yzoom)
+transform tmenu_base(r, s, z, xz=1.0, yz=1.0):
     matrixanchor (0.5, 0.5)
-    matrixtransform ui_kit.ShapeMatrix(r, s, z)
+    matrixtransform ui_kit.ShapeMatrixXY(r, s, z, xz, yz)
 
 ## 선택됐을 때 덧붙는 모양 변화
-transform tmenu_fx(r, s, z, w, t):
+transform tmenu_fx(r, s, z, w, t, xz=1.0, yz=1.0):
     matrixanchor (0.5, 0.5)
-    warp w t matrixtransform ui_kit.ShapeMatrix(r, s, z)
+    warp w t matrixtransform ui_kit.ShapeMatrixXY(r, s, z, xz, yz)
 
 ## 평소 글자 ↔ 선택 글자 교차 페이드
 transform tmenu_fade(t):
@@ -1169,7 +1178,7 @@ screen title_menu(screen_name="main_menu", menu="title", start=None, intro=True,
         for i, it in enumerate(_items):
             $ _act = (i == _sel)
             $ _dx, _dy, _a = tmenu.motion(_items, i, _sel, _shift)
-            $ _fr, _fs, _fz = tmenu.shape(it, _act)
+            $ _fr, _fs, _fz, _fxz, _fyz = tmenu.shape(it, _act)
             $ _id, _it, _iox, _ioy = tmenu.intro_args(i, intro)
 
             fixed:
@@ -1184,11 +1193,11 @@ screen title_menu(screen_name="main_menu", menu="title", start=None, intro=True,
 
                     fixed:
                         fit_first True
-                        at tmenu_base(it.rotate, it.skew, it.zoom)
+                        at tmenu_base(it.rotate, it.skew, it.zoom, it.xzoom, it.yzoom)
 
                         fixed:
                             fit_first True
-                            at tmenu_fx(_fr, _fs, _fz, _w, _t)
+                            at tmenu_fx(_fr, _fs, _fz, _w, _t, _fxz, _fyz)
 
                             add it.sizer
                             showif not _act:
@@ -1209,7 +1218,7 @@ screen title_menu(screen_name="main_menu", menu="title", start=None, intro=True,
                 xoffset _hx
                 yoffset _hy
                 padding (it.hit_padding, it.hit_padding)
-                at tmenu_base(it.rotate, it.skew, it.zoom)
+                at tmenu_base(it.rotate, it.skew, it.zoom, it.xzoom, it.yzoom)
 
                 if tmenu.state.editing:
                     action NullAction()
@@ -1236,7 +1245,7 @@ screen tmenu_labels(menu):
                 fit_first True
                 pos (it.x, it.y)
                 anchor it.anchor
-                at tmenu_base(it.rotate, it.skew, it.zoom)
+                at tmenu_base(it.rotate, it.skew, it.zoom, it.xzoom, it.yzoom)
                 add it.disp
 
         if tmenu.state.editing:
@@ -1246,7 +1255,7 @@ screen tmenu_labels(menu):
                 pos (it.x, it.y)
                 anchor it.anchor
                 padding (it.hit_padding, it.hit_padding)
-                at tmenu_base(it.rotate, it.skew, it.zoom)
+                at tmenu_base(it.rotate, it.skew, it.zoom, it.xzoom, it.yzoom)
                 action NullAction()
                 hovered tmenu.EdHover(len(tmenu.all_items(menu)) + it.index)
                 unhovered tmenu.EdHover(None)

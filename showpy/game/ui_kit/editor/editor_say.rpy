@@ -1470,9 +1470,9 @@ init -8 python in ui_editor:
     register(SayTab())
 
     def is_corner_token(token):
-        """끌기 토큰이 모서리 점이나 회전 손잡이 끌기인지 (대사 탭 ("corner", …)·("rot",), 선택지 탭 (번호, ("corner", …)))."""
+        """끌기 토큰이 모서리 점·변 점·회전 손잡이 끌기인지 (대사 탭 ("corner", …)·("rot",), 이미지·타이틀 ("edge", …), 선택지 탭 (번호, ("corner", …)))."""
         try:
-            return token[0] in ("corner", "rot") or token[1][0] == "corner"
+            return token[0] in ("corner", "rot", "edge") or token[1][0] == "corner"
         except Exception:
             return False
 

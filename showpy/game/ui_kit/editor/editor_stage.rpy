@@ -19,6 +19,8 @@ init offset = 1
 
 init -8 python in ui_editor:
 
+    import math
+
     def esc(s):
         """원고 글자를 렌파이 텍스트로 그대로 보여주기 ([ 와 { 를 글자로)."""
         return s.replace("[", "[[").replace("{", "{{")
@@ -50,6 +52,7 @@ init -8 python in ui_editor:
             self.media_sel = None       # 그림/영상 고르기 창에서 고른 것 (이름)
             self.media_filter = "all"   # "all" / "image" / "movie"
             self.want = None            # PyKaki [위치 옮기기]가 고르라고 한 (원고 파일 이름, 줄) (4.8)
+            self._sizes = { }           # 그림 이름 → 크기·회전 전 (너비, 높이). 손잡이 자리 계산용
 
         def st(self):
             return getattr(store, "stage", None)
@@ -553,21 +556,26 @@ init -8 python in ui_editor:
                 self.live_show()
             store.renpy.restart_interaction()
 
-        ## 크기·회전 (stage.pos의 zoom, angle): A/D·휠 크기, Q/E 회전
+        ## 크기·회전 (stage.pos의 zoom, angle, xzoom, yzoom): A/D·휠 크기 (비율 유지), Q/E 회전, 변 점 가로·세로
 
         def _pos_full(self):
-            """고른 그림의 (x, y, 크기, 회전). 위치가 stage.pos가 아니면 지금 화면의 기준점에서. 못 구하면 None"""
+            """고른 그림의 (x, y, 크기, 회전, 가로 배율, 세로 배율). 위치가 stage.pos가 아니면 지금 화면의 기준점에서. 못 구하면 None"""
             p = self.st().parse_pos_full(self.cur_pos() or "")
             if p is not None:
                 return p
             s = self.sel_shown()
             a = self.anchor_point(s[0], s[1]) if s is not None else None
-            return (a[0], a[1], 1.0, 0.0) if a is not None else None
+            return (a[0], a[1], 1.0, 0.0, 1.0, 1.0) if a is not None else None
 
         def shape(self):
             """(크기, 회전). 적지 않았으면 (1.0, 0.0)"""
             p = self.st().parse_pos_full(self.cur_pos() or "")
             return (p[2], p[3]) if p is not None else (1.0, 0.0)
+
+        def stretch(self):
+            """(가로 배율, 세로 배율) — 크기(zoom) 위에 곱하는 값. 적지 않았으면 (1.0, 1.0)"""
+            p = self.st().parse_pos_full(self.cur_pos() or "")
+            return (p[4], p[5]) if p is not None else (1.0, 1.0)
 
         def set_shape(self, zoom=None, angle=None):
             if not self._editable():
@@ -582,7 +590,7 @@ init -8 python in ui_editor:
             if p is None:
                 msg("화면에 없는 그림이라 크기·회전을 바꿀 수 없습니다. 위치 버튼을 먼저 쓰세요.")
                 return
-            x, y, z, a = p
+            x, y, z, a, xz, yz = p
             if zoom is not None:
                 z = round(max(0.05, min(20.0, zoom)), 2)
             if angle is not None:
@@ -591,7 +599,7 @@ init -8 python in ui_editor:
                     a -= 360
                 while a <= -180:
                     a += 360
-            self.set_pos(self.st().format_pos(x, y, z, a))
+            self.set_pos(self.st().format_pos(x, y, z, a, xz, yz))
 
         def nudge(self, what, amount):
             if self.sel is None:
@@ -607,9 +615,109 @@ init -8 python in ui_editor:
         def wheel(self, sign, shift):
             self.nudge("zoom", -sign * (0.1 if shift else 0.02))
 
+        ## ── 그림 위 손잡이 (공통 손잡이, editor.rpy frame_*): 변 가운데 노란 점 = 그 방향 크기 (반대쪽 변 제자리, Ctrl 비율 유지),
+        ## 위로 튀어나온 분홍 네모 = 기준점을 축으로 회전. 그리기와 집기는 CornerDots (editor_say.rpy)
+
+        ROT_GRAB = HANDLE_ROT_GRAB
+
+        def _base_size(self, name, b, zx, zy, a):
+            """그림의 크기·회전 전 (너비, 높이). 못 구하면 None"""
+            if name in self._sizes:
+                return self._sizes[name]
+            w = h = 0
+            try:
+                r = store.renpy.render(store.renpy.displayable(" ".join(name)), store.config.screen_width, store.config.screen_height, 0, 0)
+                w, h = r.get_size()
+            except Exception:
+                pass
+            if w >= 2 and h >= 2:
+                self._sizes[name] = (w, h)
+                return (w, h)
+            ## 영상처럼 아직 크기를 모르면 화면에 그려진 테두리(회전 뒤 외곽 사각형)에서 거꾸로 구함 (기억하지 않음)
+            c = abs(math.cos(math.radians(a)))
+            s = abs(math.sin(math.radians(a)))
+            det = c * c - s * s
+            if abs(det) < 0.3 or zx <= 0 or zy <= 0:
+                return None
+            w = (b[2] * c - b[3] * s) / (zx * det)
+            h = (b[3] * c - b[2] * s) / (zy * det)
+            return (w, h) if w >= 2 and h >= 2 else None
+
+        def _xform(self):
+            """고른 그림의 틀 (기준점 x, y, 가로 배율, 세로 배율, 회전, 너비, 높이, 기준 ax, ay, 0). 손잡이를 그릴 수 없으면 None"""
+            if self.sel is None or self.kind() in (None, "hide") or self.sel_is_bg():
+                return None
+            s = self.sel_shown()
+            if s is None:
+                return None
+            b = self.bounds(s[0], s[1])
+            if b is None or b[2] <= 0 or b[3] <= 0:
+                return None
+            p = self._pos_full()
+            if p is None:
+                return None
+            x, y, z, a, xz, yz = p
+            wh = self._base_size(tuple(s[2]), b, z * xz, z * yz, a)
+            if wh is None:
+                return None
+            ax, ay = self.st().cfg("anchor")
+            return (x, y, z * xz, z * yz, a, wh[0], wh[1], ax, ay, 0.0)
+
+        def corner_dots(self):
+            """크기 손잡이 (변 가운데 노란 점)"""
+            f = self._xform()
+            if f is None:
+                return [ ]
+            return [ (x, y, HANDLE_SIZE_COLOR) for x, y, _i in frame_edges(f) ]
+
+        def rot_center(self):
+            """회전 축 = 기준점 (CornerDots가 여기서 손잡이까지 점선을 그림)"""
+            f = self._xform()
+            return (f[0], f[1]) if f is not None else None
+
+        def rot_handle(self):
+            f = self._xform()
+            return frame_rot_handle(f) if f is not None else None
+
+        def _rot_move(self):
+            f = self._xform()
+            if f is None:
+                return
+            deg = frame_rot_angle(f, game_mouse())
+            if deg is not None:
+                self.set_shape(angle=deg)
+
+        def _edge_move(self, token):
+            _e, side, f0, m0, z0 = token
+            snap, keep = mods_now()
+            x, y, zx, zy = frame_edge_resize(f0, side, m0, game_mouse(), keep=keep, snap=snap)
+            p = self._pos_full()
+            if p is None:
+                return
+            if abs(zx - zy) < 0.005:
+                z, xz, yz = zx, 1.0, 1.0
+            else:
+                z = z0
+                xz, yz = zx / z, zy / z
+            self.set_pos(self.st().format_pos(x, y, z, p[3], xz, yz))
+
+        def _handle_at(self, x, y):
+            """(x, y)가 고른 그림의 손잡이 위면 끌기 토큰 ("rot",) / ("edge", …). 아니면 None"""
+            f = self._xform()
+            if f is None:
+                return None
+            h = frame_rot_handle(f)
+            g = px(HANDLE_ROT_GRAB)
+            if abs(x - h[0]) <= g and abs(y - h[1]) <= g:
+                return ("rot",) if self._editable() else None
+            side = frame_edge_at(f, x, y)
+            if side is not None and self._editable():
+                return ("edge", side, f, (x, y), self._pos_full()[2])
+            return None
+
         def reset_shape(self):
             p = self.st().parse_pos_full(self.cur_pos() or "")
-            if p is None or (round(p[2], 2) == 1 and not round(p[3], 1)):
+            if p is None or (round(p[2], 2) == 1 and not round(p[3], 1) and round(p[4], 2) == 1 and round(p[5], 2) == 1):
                 return
             self.set_pos(self.st().format_pos(p[0], p[1]))
             msg("크기와 회전을 처음으로 돌렸습니다.")
@@ -857,6 +965,10 @@ init -8 python in ui_editor:
         ## ── 마우스·키보드 ──
 
         def drag_begin(self, x, y):
+            ## 고른 그림의 손잡이 위면 크기·회전 (그림 밖으로 나온 손잡이도 집힘)
+            token = self._handle_at(x, y)
+            if token is not None:
+                return token
             hit = None
             for lay, t, key, name in reversed(self.shown_list()):
                 b = self.bounds(lay, t)
@@ -878,8 +990,14 @@ init -8 python in ui_editor:
             return p
 
         def drag_move(self, token, dx, dy):
-            sx, sy, z, a = token
-            self.set_pos(self.st().format_pos(sx + dx, sy + dy, z, a))
+            if token[0] == "rot":
+                self._rot_move()
+                return
+            if token[0] == "edge":
+                self._edge_move(token)
+                return
+            sx, sy, z, a, xz, yz = token
+            self.set_pos(self.st().format_pos(sx + dx, sy + dy, z, a, xz, yz))
 
         def move(self, dx, dy):
             if self.sel is None or self.kind() == "hide":
@@ -891,7 +1009,7 @@ init -8 python in ui_editor:
             if p is None:
                 msg("화면에 없는 그림이라 방향키로 옮길 수 없습니다. 위치 버튼을 쓰세요.")
                 return
-            self.set_pos(self.st().format_pos(p[0] + dx, p[1] + dy, p[2], p[3]))
+            self.set_pos(self.st().format_pos(p[0] + dx, p[1] + dy, p[2], p[3], p[4], p[5]))
 
         def select(self, step):
             """Tab: 화면에 있는 그림을 차례로 고르기 (앞에서부터)"""
@@ -1228,6 +1346,7 @@ init -8 python in ui_editor:
         def help_lines(self):
             return [
                 "마우스: 그림을 누르면 고르기, 끌면 위치 (Shift: 한 방향) | 방향키 이동 (Shift: 10배)",
+                "노란 변 점 끌기 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이 끌기 회전 (Shift: 15도씩)",
                 "A/D·휠 크기 | Q/E 회전 (Shift: 크게) | Ctrl+] / Ctrl+[ 한 칸 앞·뒤 (Shift: 맨 앞·맨 뒤)",
                 "Tab 화면의 그림 차례로 | R 다시 보기 | Backspace 되돌리기",
                 ]
@@ -1316,12 +1435,16 @@ screen ui_editor_stage_shape(tab):
 
     if _kind is not None and _kind != "hide" and not tab.sel_is_bg():
         $ _zm, _an = tab.shape()
+        $ _xz, _yz = tab.stretch()
         hbox:
             spacing 4
             box_wrap True
             box_wrap_spacing 4
             xmaximum ui_editor.W(632)
-            text "크기 {:.0f}%  회전 {:g}°".format(_zm * 100, round(_an, 1)) style "ui_editor_text" yalign 0.5
+            if round(_xz, 2) != 1 or round(_yz, 2) != 1:
+                text "크기 가로 {:.0f}% 세로 {:.0f}%  회전 {:g}°".format(_zm * _xz * 100, _zm * _yz * 100, round(_an, 1)) style "ui_editor_text" yalign 0.5
+            else:
+                text "크기 {:.0f}%  회전 {:g}°".format(_zm * 100, round(_an, 1)) style "ui_editor_text" yalign 0.5
             textbutton "작게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", -0.05)
             textbutton "크게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", 0.05)
             textbutton "왼쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", -5)

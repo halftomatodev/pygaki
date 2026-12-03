@@ -77,10 +77,97 @@ init -8 python in ui_editor:
                 return (0, sh - 80, store.config.screen_width, 80)
             return (it.x - 100, it.y - 40, 200, 80)
 
+        ## ── 손잡이 (공통 손잡이, editor.rpy frame_*): 변 가운데 노란 점 = 그 방향 크기 (반대쪽 변 제자리, Ctrl 비율 유지),
+        ## 위로 튀어나온 분홍 네모 = 가운데를 축으로 회전. 그리기와 집기는 CornerDots (editor_say.rpy).
+        ## 아래 줄에 있는 항목은 끌기처럼 줄에서 꺼내 그 자리에 놓은 뒤 바뀝니다.
+
+        ROT_GRAB = HANDLE_ROT_GRAB
+
+        def _frame(self, it=None):
+            """항목의 틀 (가운데 x, y, 가로 배율, 세로 배율, 회전, 너비, 높이, 0.5, 0.5, 0). 없으면 None"""
+            it = it or self._item()
+            if it is None:
+                return None
+            qm = self.qm()
+            wh = qm.state.sizes.get(it.index)
+            if it.row:
+                r = qm.item_rect(it.index)
+                if r is None:
+                    return None
+                cx, cy = r[0] + r[2] / 2.0, r[1] + r[3] / 2.0
+                return (cx, cy, 1.0, 1.0, 0.0, r[2], r[3], 0.5, 0.5, 0.0)
+            if wh is None or wh[0] < 1 or wh[1] < 1:
+                return None
+            return (it.x, it.y, it.xzoom, it.yzoom, it.rotate, wh[0], wh[1], 0.5, 0.5, 0.0)
+
+        def corner_dots(self):
+            f = self._frame()
+            if f is None:
+                return [ ]
+            return [ (x, y, HANDLE_SIZE_COLOR) for x, y, _i in frame_edges(f) ]
+
+        def rot_center(self):
+            f = self._frame()
+            return (f[0], f[1]) if f is not None else None
+
+        def rot_handle(self):
+            f = self._frame()
+            return frame_rot_handle(f) if f is not None else None
+
+        def _pull_out(self, it, f):
+            """아래 줄의 항목을 지금 자리 그대로 꺼냄"""
+            if it.row:
+                self._set(it, x=int(round(f[0])), y=int(round(f[1])))
+
+        def _handle_begin(self, x, y):
+            it = self._item()
+            f = self._frame(it)
+            if f is None:
+                return None
+            h = frame_rot_handle(f)
+            g = px(HANDLE_ROT_GRAB)
+            if abs(x - h[0]) <= g and abs(y - h[1]) <= g:
+                self._pull_out(it, f)
+                return ("rot", it.index)
+            side = frame_edge_at(f, x, y)
+            if side is not None:
+                self._pull_out(it, f)
+                return ("edge", it.index, side, f, (x, y))
+            return None
+
+        def _rot_move(self, index):
+            it = self._item(index)
+            f = self._frame(it)
+            if f is None:
+                return
+            deg = frame_rot_angle(f, game_mouse())
+            if deg is not None:
+                self._set(it, rotate=(deg or None))
+
+        def _edge_move(self, token):
+            _e, index, side, f0, m0 = token
+            it = self._item(index)
+            if it is None:
+                return
+            snap, keep = mods_now()
+            cx, cy, zx, zy = frame_edge_resize(f0, side, m0, game_mouse(), keep=keep, snap=snap, minz=0.2)
+            zx, zy = round(zx, 3), round(zy, 3)
+            self._set(it, x=int(round(cx)), y=int(round(cy)),
+                xzoom=(None if zx == 1.0 else zx), yzoom=(None if zy == 1.0 else zy))
+
+        def reset_shape(self):
+            it = self._item()
+            if it is None:
+                return
+            self._set(it, xzoom=None, yzoom=None, rotate=None)
+
         ## ── 위치 ──
 
         def drag_begin(self, x, y):
             qm = self.qm()
+            tok = self._handle_begin(x, y)
+            if tok is not None:
+                return tok
             under = qm.focused_index()
             if under is None:
                 return None
@@ -97,6 +184,12 @@ init -8 python in ui_editor:
             return (under, sx, sy)
 
         def drag_move(self, token, dx, dy):
+            if token[0] == "rot":
+                self._rot_move(token[1])
+                return
+            if token[0] == "edge":
+                self._edge_move(token)
+                return
             index, sx, sy = token
             it = self._item(index)
             if it is None:
@@ -117,7 +210,7 @@ init -8 python in ui_editor:
             it = self._item()
             if it is None:
                 return
-            self._set(it, x=None, y=None)
+            self._set(it, x=None, y=None, xzoom=None, yzoom=None, rotate=None)
             msg("'{}' 항목을 아래 줄로 돌렸습니다.".format(it.id))
 
         def toggle_hidden(self):
@@ -275,7 +368,7 @@ init -8 python in ui_editor:
                 "이 파일을 지우면 설정 파일 값으로 돌아갑니다.",
                 ])
 
-            lines.append('## 항목별 값 ("x", "y" 자리(항목 가운데), "hidden" 숨김, "background" 이 항목 배경)')
+            lines.append('## 항목별 값 ("x", "y" 자리(항목 가운데), "xzoom", "yzoom" 가로·세로 배율, "rotate" 회전(도), "hidden" 숨김, "background" 이 항목 배경)')
             lines.append("define qmenu.layout = {")
             ids = [ it.id for it in qm.all_items() ]
             for k in [ i for i in ids if i in layout ] + sorted(i for i in layout if i not in ids):
@@ -327,6 +420,7 @@ init -8 python in ui_editor:
         def help_lines(self):
             return [
                 "마우스: 항목을 끌어서 옮기기 (Shift: 한 방향) | 방향키 이동 (Shift: 10배, 끌어서 꺼낸 항목만)",
+                "노란 변 점 끌기 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이 끌기 회전 (Shift: 15도씩)",
                 "Tab 다음 항목 | Delete 숨기기/보이기 | G 아래 줄로 | Backspace 되돌리기",
                 ]
 

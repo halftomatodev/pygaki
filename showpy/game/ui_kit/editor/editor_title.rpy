@@ -25,8 +25,7 @@ init -8 python in ui_editor:
         mode_labels = ("평소", "선택됐을 때")
         copy_hint = "title_menu_config.rpy의 항목에 붙여넣으세요."
 
-        ## 회전 손잡이: 고른 것의 기준점에서 이만큼 떨어진 곳 (픽셀)
-        ROT_RADIUS = 60
+        ## 회전 손잡이를 집는 거리 (실제 화면 픽셀)
         ROT_GRAB = 14
 
         ## ── 기본 ──
@@ -173,35 +172,54 @@ init -8 python in ui_editor:
                 return True
             return False
 
-        ## ── 회전 손잡이 (3.19): 고른 것 위의 작은 네모를 끌면 돌아감 ──
+        ## ── 손잡이 (공통 손잡이, editor.rpy frame_*): 변 가운데 노란 점 = 그 방향 크기 (반대쪽 변 제자리, Ctrl 비율 유지),
+        ## 위로 튀어나온 분홍 네모 = 글자 가운데를 축으로 회전. 그리기와 집기는 CornerDots (editor_say.rpy).
+        ## 지금 보이는 상태(평소 / 선택됐을 때)의 값을 바꿉니다.
 
-        def rot_center(self, it):
-            """글자가 도는 가운데 (화면 픽셀)와 글자 높이. 회전은 글자 가운데를 축으로 합니다."""
+        def _frame(self, it=None):
+            """항목의 틀 (가운데 x, y, 가로 배율, 세로 배율, 회전, 너비, 높이, 0.5, 0.5, 기울기). 없으면 None"""
+            it = it or self._item()
+            if it is None:
+                return None
             ax, ay = self.tm().abs_pos(it)
             d = getattr(it, "idle_disp", None) or getattr(it, "disp", None)
             try:
                 w, h = d.size()
             except Exception:
                 w, h = (0, 0)
-            z = float(getattr(it, "zoom", 1.0) or 1.0)
-            return (ax + (0.5 - it.anchor[0]) * w, ay + (0.5 - it.anchor[1]) * h, h * z)
+            if w < 1 or h < 1:
+                return None
+            cx = ax + (0.5 - it.anchor[0]) * w
+            cy = ay + (0.5 - it.anchor[1]) * h
+            hover = self._hover() and not self._is_label(it)
+            if hover:
+                cx += it.h_offset[0]
+                cy += it.h_offset[1]
+            z = float(self._cur(it, "zoom", 1.0) or 1.0)
+            xz = float(self._cur(it, "xzoom", 1.0) or 1.0)
+            yz = float(self._cur(it, "yzoom", 1.0) or 1.0)
+            ## 렌파이 absolute 숫자가 저장 파일에 그대로 적히지 않게 float로
+            return tuple(float(v) for v in (cx, cy, z * xz, z * yz, self._cur(it, "rotate", 0.0), w, h, 0.5, 0.5, self._cur(it, "skew", 0.0)))
 
-        def rot_radius(self, it):
-            return self.rot_center(it)[2] / 2.0 + store.ui_editor.px(self.ROT_RADIUS * 0.6)
+        def corner_dots(self):
+            """크기 손잡이 (변 가운데 노란 점)"""
+            f = self._frame()
+            if f is None:
+                return [ ]
+            return [ (x, y, store.ui_editor.HANDLE_SIZE_COLOR) for x, y, _i in store.ui_editor.frame_edges(f) ]
+
+        def rot_center(self, it=None):
+            """회전 축 = 글자 가운데 (화면 픽셀). 없으면 None"""
+            f = self._frame(it)
+            return (f[0], f[1]) if f is not None else None
 
         def rot_handle(self, it=None):
-            """회전 손잡이 자리 (x, y). 글자 가운데에서 회전 방향으로 위쪽."""
-            it = it or self._item()
-            if it is None:
-                return None
-            cx, cy, _h = self.rot_center(it)
-            rr = self.rot_radius(it)
-            r = math.radians(float(self._cur(it, "rotate", 0.0)))
-            return (cx + rr * math.sin(r), cy - rr * math.cos(r))
+            """회전 손잡이 자리 (x, y). 글자 위쪽 가운데보다 조금 위."""
+            f = self._frame(it)
+            return store.ui_editor.frame_rot_handle(f) if f is not None else None
 
         def _rot_begin(self, x, y):
-            it = self._item()
-            h = self.rot_handle(it)
+            h = self.rot_handle()
             if h is None:
                 return None
             g = store.ui_editor.px(self.ROT_GRAB)
@@ -212,24 +230,48 @@ init -8 python in ui_editor:
 
         def _rot_move(self, index):
             it = self._item(index)
+            f = self._frame(it)
+            if f is None:
+                return
+            deg = store.ui_editor.frame_rot_angle(f, store.ui_editor.game_mouse())
+            if deg is None:
+                return
+            self._set(it, **{ self._key("rotate", it) : deg })
+
+        def _edge_begin(self, x, y):
+            f = self._frame()
+            if f is None:
+                return None
+            side = store.ui_editor.frame_edge_at(f, x, y)
+            if side is None:
+                return None
+            it = self._item()
+            return ("edge", self.tm().state.ed_sel, side, f, (x, y), float(self._cur(it, "zoom", 1.0) or 1.0))
+
+        def _edge_move(self, token):
+            _e, index, side, f0, m0, z0 = token
+            it = self._item(index)
             if it is None:
                 return
-            ax, ay, _h = self.rot_center(it)
-            mx, my = store.ui_editor.game_mouse()
-            if abs(mx - ax) + abs(my - ay) < 4:
-                return
-            deg = math.degrees(math.atan2(mx - ax, -(my - ay)))
-            try:
-                snap = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
-            except Exception:
-                snap = False
-            deg = round(deg / 15.0) * 15.0 if snap else round(deg, 1)
-            key = "rotate" if (self._is_label(it) or not self._hover()) else "hover_rotate"
-            self._set(it, **{ key : deg })
+            snap, keep = store.ui_editor.mods_now()
+            cx, cy, zx, zy = store.ui_editor.frame_edge_resize(f0, side, m0, store.ui_editor.game_mouse(), keep=keep, snap=snap)
+            if abs(zx - zy) < 0.005:
+                kw = { "zoom": round(zx, 3), "xzoom": 1.0, "yzoom": 1.0 }
+            else:
+                kw = { "zoom": round(z0, 3), "xzoom": round(zx / z0, 3), "yzoom": round(zy / z0, 3) }
+            hover = self._hover() and not self._is_label(it)
+            for k, v in kw.items():
+                if v == 1.0 and k != "zoom" and not hover:
+                    self._unset(it, k)
+                else:
+                    self._set(it, **{ self._key(k, it) : v })
+            ## 반대쪽 변이 제자리에 있도록 위치도 (모든 항목 공통일 때는 위치를 안 바꿈)
+            if self._is_label(it) or not self._all():
+                self._set_pos(it, cx - (0.5 - it.anchor[0]) * f0[5], cy - (0.5 - it.anchor[1]) * f0[6])
 
         def drag_begin(self, x, y):
             tm = self.tm()
-            tok = self._rot_begin(x, y)
+            tok = self._rot_begin(x, y) or self._edge_begin(x, y)
             if tok is not None:
                 return tok
             under = tm.focused_index()
@@ -246,6 +288,9 @@ init -8 python in ui_editor:
         def drag_move(self, token, dx, dy):
             if token[0] == "rot":
                 self._rot_move(token[1])
+                return
+            if token[0] == "edge":
+                self._edge_move(token)
                 return
             index, sx, sy = token
             self._set_pos(self._item(index), sx + dx, sy + dy)
@@ -282,6 +327,10 @@ init -8 python in ui_editor:
                 return it.h_skew if hover else it.skew
             if key == "zoom":
                 return it.h_zoom if hover else it.zoom
+            if key == "xzoom":
+                return it.h_xzoom if hover else it.xzoom
+            if key == "yzoom":
+                return it.h_yzoom if hover else it.yzoom
             if key == "effect":
                 return getattr(it, "effect", None)
             return fallback
@@ -642,7 +691,8 @@ init -8 python in ui_editor:
 
         def help_lines(self):
             return [
-                "마우스: 드래그 이동 (Shift: 한 방향) | 분홍 네모 끌기: 회전 (Shift: 15도씩) | 휠 회전 | Shift+휠 글자 크기",
+                "마우스: 드래그 이동 (Shift: 한 방향) | 휠 회전 | Shift+휠 글자 크기",
+                "노란 변 점 끌기 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이 끌기 회전 (Shift: 15도씩)",
                 "방향키 이동 (Shift: 10배) | Q/E 회전 | Z/C 기울기 | A/D 확대 | S/W 글자 크기",
                 "Tab 다음 항목 (제목, 부제 포함) | 1/2 평소/선택됐을 때 | 3 이 항목만/공통 | H 미리보기 | Backspace 되돌리기",
                 ]
@@ -677,15 +727,6 @@ init -8 python in ui_editor:
     register(TitleTab())
 
 
-## 회전 손잡이 줄 (기준점 → 손잡이)
-transform ui_editor_rot_line(x, y, r, length, width=2):
-    pos (x, y)
-    anchor (0.5, 1.0)
-    transform_anchor True
-    rotate r
-    xysize (width, length)
-
-
 ## 타이틀 메뉴 항목의 클릭 영역 표시
 screen ui_editor_title_overlay():
 
@@ -705,7 +746,7 @@ screen ui_editor_title_overlay():
             xoffset _hx
             yoffset _hy
             padding (it.hit_padding, it.hit_padding)
-            at tmenu_base(it.rotate, it.skew, it.zoom)
+            at tmenu_base(it.rotate, it.skew, it.zoom, it.xzoom, it.yzoom)
             add it.ed_sizer
 
         add Solid("#ff3b8d" if i == tmenu.state.ed_sel else "#ffffff", xysize=(ui_editor.px(7), ui_editor.px(7))) pos (int(_ax), int(_ay)) anchor (0.5, 0.5)
@@ -725,7 +766,7 @@ screen ui_editor_title_overlay():
             pos (it.x, it.y)
             anchor it.anchor
             padding (it.hit_padding, it.hit_padding)
-            at tmenu_base(it.rotate, it.skew, it.zoom)
+            at tmenu_base(it.rotate, it.skew, it.zoom, it.xzoom, it.yzoom)
             add it.ed_sizer
         add Solid("#ff3b8d" if (_n + it.index) == tmenu.state.ed_sel else "#ffffff", xysize=(ui_editor.px(7), ui_editor.px(7))) pos (int(_ax), int(_ay)) anchor (0.5, 0.5)
         text (it.name + (" (비어 있음)" if it.empty else "")):
@@ -734,15 +775,7 @@ screen ui_editor_title_overlay():
             pos (int(_ax + ui_editor.px(6)), int(_ay + ui_editor.px(4)))
             at ui_editor.zoom_t()    # 실제 화면 크기 글 (4.20)
 
-    ## 회전 손잡이: 고른 것 위의 분홍 네모를 끌면 돌아감 (3.19)
-    $ _sel = _tab._item()
-    $ _h = _tab.rot_handle()
-    if _sel is not None and _h is not None:
-        $ _sx, _sy, _sh = _tab.rot_center(_sel)
-        $ _r = float(_tab._cur(_sel, "rotate", 0.0))
-        add Solid("#ff3b8daa") at ui_editor_rot_line(int(_sx), int(_sy), _r, int(_tab.rot_radius(_sel)), ui_editor.px(2))
-        add Solid("#ff3b8d", xysize=(ui_editor.px(16), ui_editor.px(16))) pos (int(_h[0]), int(_h[1])) anchor (0.5, 0.5)
-        add Solid("#ffffff", xysize=(ui_editor.px(6), ui_editor.px(6))) pos (int(_h[0]), int(_h[1])) anchor (0.5, 0.5)
+    ## 크기 점과 회전 손잡이는 CornerDots가 그림 (editor.rpy 공통 손잡이)
 
 
 screen ui_editor_title_panel(tab):

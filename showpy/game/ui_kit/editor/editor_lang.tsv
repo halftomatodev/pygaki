@@ -1419,3 +1419,5 @@ A/D·휠 크기 | Q/E 회전 (Shift: 크게) | Ctrl+] / Ctrl+[ 한 칸 앞·뒤 
 뒤로	後ろへ	Backward
 맨 뒤	最背面	To back
 show 줄에만 앞뒤를 적을 수 있습니다.	前後は show 行にだけ書けます。	Order can only be written on show lines.
+노란 변 점 끌기 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이 끌기 회전 (Shift: 15도씩)	黄色い辺の点をドラッグでその方向のサイズ (Ctrl: 縦横比を保つ, Shift: 5%ずつ) | ピンクのハンドルをドラッグで回転 (Shift: 15度ずつ)	Drag a yellow edge dot to resize that way (Ctrl: keep ratio, Shift: 5% steps) | Drag the pink handle to rotate (Shift: 15° steps)
+크기 가로 {:.0f}% 세로 {:.0f}%  회전 {:g}°	サイズ 横 {0}% 縦 {1}%  回転 {2}°	Size W {0}% H {1}%  Rotation {2}°

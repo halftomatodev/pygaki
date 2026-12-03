@@ -78,14 +78,19 @@ init -10 python in stage:
 
     ## ── 원고에 적는 도우미 ────────────────────────────────────────────────────
 
-    def pos(x, y, anchor=None, zoom=None, angle=None):
+    def pos(x, y, anchor=None, zoom=None, angle=None, xzoom=None, yzoom=None):
         """at stage.pos(x, y): 그림의 기준점(기본: 아래 가운데)을 화면의 (x, y)에 놓습니다.
         정수는 픽셀, 소수는 화면 비율 (0.5 = 가운데).
-        zoom: 크기 배율, angle: 시계 방향 회전(도). 둘 다 기준점을 축으로 (발이 땅에 붙은 채)."""
+        zoom: 크기 배율, angle: 시계 방향 회전(도). 둘 다 기준점을 축으로 (발이 땅에 붙은 채).
+        xzoom, yzoom: 가로·세로만 늘이는 배율 (zoom에 곱함)."""
         a = anchor if anchor is not None else cfg("anchor")
         kw = { }
         if zoom is not None and zoom != 1:
             kw["zoom"] = zoom
+        if xzoom is not None and xzoom != 1:
+            kw["xzoom"] = xzoom
+        if yzoom is not None and yzoom != 1:
+            kw["yzoom"] = yzoom
         if angle:
             kw["rotate"] = angle
             kw["rotate_pad"] = False
@@ -702,26 +707,31 @@ init -10 python in stage:
         v = round(float(v), 2)
         return str(int(v)) if v == int(v) else repr(v)
 
-    def format_pos(x, y, zoom=None, angle=None):
+    def format_pos(x, y, zoom=None, angle=None, xzoom=None, yzoom=None):
         s = "stage.pos({}, {}".format(int(round(x)), int(round(y)))
         if zoom is not None and round(zoom, 2) != 1:
             s += ", zoom={}".format(_g(zoom))
+        if xzoom is not None and round(xzoom, 2) != 1:
+            s += ", xzoom={}".format(_g(xzoom))
+        if yzoom is not None and round(yzoom, 2) != 1:
+            s += ", yzoom={}".format(_g(yzoom))
         if angle and round(angle, 1):
             s += ", angle={}".format(_g(round(angle, 1)))
         return s + ")"
 
-    _POS_RE = re.compile(r"^stage\.pos\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*((?:,\s*(?:zoom|angle)\s*=\s*-?[0-9.]+\s*)*)\)$")
+    _POS_RE = re.compile(r"^stage\.pos\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*((?:,\s*(?:xzoom|yzoom|zoom|angle)\s*=\s*-?[0-9.]+\s*)*)\)$")
 
     def parse_pos_full(expr):
-        """stage.pos(x, y[, zoom=…][, angle=…]) → (x, y, zoom, angle). 아니면 None"""
+        """stage.pos(x, y[, zoom=…][, angle=…][, xzoom=…][, yzoom=…]) → (x, y, zoom, angle, xzoom, yzoom). 아니면 None"""
         if not expr:
             return None
         m = _POS_RE.match(expr.strip())
         if not m:
             return None
-        kw = dict(re.findall(r"(zoom|angle)\s*=\s*(-?[0-9.]+)", m.group(3)))
+        kw = dict(re.findall(r"\b(xzoom|yzoom|zoom|angle)\s*=\s*(-?[0-9.]+)", m.group(3)))
         try:
-            return (float(m.group(1)), float(m.group(2)), float(kw.get("zoom", 1)), float(kw.get("angle", 0)))
+            return (float(m.group(1)), float(m.group(2)), float(kw.get("zoom", 1)), float(kw.get("angle", 0)),
+                    float(kw.get("xzoom", 1)), float(kw.get("yzoom", 1)))
         except ValueError:
             return None
 
@@ -738,6 +748,8 @@ init -10 python in stage:
             rv = "직접 x {:.0f}, y {:.0f}".format(p[0], p[1])
             if round(p[2], 2) != 1:
                 rv += ", 크기 {:.0f}%".format(p[2] * 100)
+            if round(p[4], 2) != 1 or round(p[5], 2) != 1:
+                rv += ", 가로 {:.0f}% 세로 {:.0f}%".format(p[4] * 100, p[5] * 100)
             if round(p[3], 1):
                 rv += ", 회전 {:g}°".format(round(p[3], 1))
             return rv

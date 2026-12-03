@@ -43,7 +43,7 @@ init -10 python in qmenu:
     MOVIE_EXTS = (".webm", ".ogv", ".mp4", ".mkv", ".avi", ".mpg", ".mpeg", ".m2v")
 
     ## 편집기가 다루는 항목 값 (저장할 때 이 순서로 적습니다)
-    EDIT_KEYS = ("x", "y", "hidden", "background")
+    EDIT_KEYS = ("x", "y", "xzoom", "yzoom", "rotate", "hidden", "background")
 
     ## 화면 값 (막대 배경, 모든 항목 배경)
     SCREEN_KEYS = ("bar_background", "item_background")
@@ -71,6 +71,7 @@ init -10 python in qmenu:
             self.edit_serial = 0
             self.saved = None           # 편집기가 이번 실행 중 저장한 layout, screen_layout
             self.disp_cache = { }
+            self.sizes = { }            # 번호 → 항목 버튼의 크기·회전 전 (너비, 높이). 편집기 손잡이용 (Measure가 적음)
 
     state = _State()
 
@@ -202,6 +203,10 @@ init -10 python in qmenu:
             it.row = (x is None or y is None)
             it.x = int(x) if x is not None else 0
             it.y = int(y) if y is not None else 0
+            ## 가로·세로 배율과 회전 (옮긴 항목에만. 가운데가 축)
+            it.xzoom = float(d.get("xzoom", 1.0))
+            it.yzoom = float(d.get("yzoom", 1.0))
+            it.rotate = float(d.get("rotate", 0.0))
             it.bg = item_bg_disp(d.get("background", None))
             rv.append(it)
         return rv
@@ -344,8 +349,35 @@ init -10 python in qmenu:
         except Exception:
             return False
 
+    class Measure(store.renpy.Displayable):
+        """버튼 앞(foreground)에 두면 버튼 크기(크기·회전 전)를 state.sizes에 적고, 안쪽 것(칠할 색)을 그 크기로 그림."""
+
+        def __init__(self, index, child=None, **kw):
+            super(Measure, self).__init__(**kw)
+            self.index = index
+            self.child = child
+
+        def render(self, width, height, st, at):
+            state.sizes[self.index] = (width, height)
+            rv = store.renpy.Render(width, height)
+            if self.child is not None:
+                rv.blit(store.renpy.render(self.child, width, height, st, at), (0, 0))
+            return rv
+
+        def visit(self):
+            return [ self.child ] if self.child is not None else [ ]
+
+        def __eq__(self, o):
+            return type(o) is Measure and o.index == self.index and o.child is self.child
+
+        def __ne__(self, o):
+            return not self.__eq__(o)
+
+        def __hash__(self):
+            return hash(self.index)
+
     def ed_box(i):
-        """편집기 퀵메뉴 탭이 열려 있을 때 항목 위에 칠할 색. 아니면 None."""
+        """편집기 퀵메뉴 탭이 열려 있을 때 항목 위에 칠할 색(크기도 잼). 아니면 None."""
         if not state.editing or not _quick_tab():
             return None
         if i == state.ed_sel:
@@ -354,7 +386,21 @@ init -10 python in qmenu:
             c = "#3bd6ff44"
         else:
             c = "#ffffff1c"
-        return _disp(c)
+        return Measure(i, _disp(c))
+
+    def item_rect(i):
+        """i번 항목 버튼이 화면에서 차지하는 (x, y, w, h) (회전 뒤 외곽). 모르면 None"""
+        try:
+            import renpy.display.focus as rf
+            for f in rf.focus_list:
+                w = f.widget
+                h = getattr(w, "hovered", None)
+                ## 편집 중 버튼은 id가 비어 있을 때가 있어 hovered(EdHover 번호)로도 찾음 (focused_index와 같음)
+                if (getattr(w, "id", None) == "qmenu_btn_%d" % i or (isinstance(h, EdHover) and h.index == i)) and f.x is not None:
+                    return (f.x, f.y, f.w, f.h)
+        except Exception:
+            pass
+        return None
 
     ## ── 화면에 띄우기: 기본 quick_menu 자리에 qmenu_quick ──
 
@@ -381,6 +427,14 @@ init 990 python in qmenu:
 ## 숨긴 항목은 편집 중에만 흐리게
 transform qmenu_dim(a):
     alpha a
+
+## 옮긴 항목의 가로·세로 배율과 회전 (가운데가 축)
+transform qmenu_shape(xz, yz, r):
+    xzoom xz
+    yzoom yz
+    rotate r
+    rotate_pad False
+    transform_anchor True
 
 ## 항목 하나 (렌파이 기본 퀵메뉴 버튼과 같은 스타일)
 screen qmenu_button(it):
@@ -440,4 +494,6 @@ screen qmenu_quick():
                     fit_first True
                     pos (it.x, it.y)
                     anchor (0.5, 0.5)
+                    if it.xzoom != 1.0 or it.yzoom != 1.0 or it.rotate:
+                        at qmenu_shape(it.xzoom, it.yzoom, it.rotate)
                     use qmenu_button(it)

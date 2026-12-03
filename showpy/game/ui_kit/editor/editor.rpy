@@ -19,6 +19,7 @@ init offset = 1
 init -9 python in ui_editor:
 
     import store
+    import math
     from store import Action, DictEquality, python_object
 
     try:
@@ -1141,6 +1142,132 @@ init -9 python in ui_editor:
     def ab(n):
         """게임 좌표 n (소수도 화면 비율이 아니라 픽셀로)"""
         return store.renpy.display.core.absolute(n)
+
+    ## ── 공통 손잡이 (조작 하나로 맞추기): 변 가운데 노란 점 = 크기, 위로 튀어나온 분홍 네모 = 회전 ──
+    ## 개체를 틀 f = (x, y, zx, zy, a, w, h, ax, ay, sk)로 봄:
+    ##   기준점 화면 (x, y), 가로·세로 배율 zx·zy, 시계 방향 회전 a(도), 크기·회전 전 너비·높이 w·h,
+    ##   기준점이 개체 안 어디인지 ax·ay (0~1), 기울기 sk(도, 타이틀 글자. 윗부분이 오른쪽으로).
+    ## 그리기와 집기는 CornerDots (editor_say.rpy)가 탭의 corner_dots()·rot_handle()을 읽어서 함.
+
+    HANDLE_SIZE_COLOR = "#ffd23b"
+    HANDLE_ROT_GRAB = 14
+    HANDLE_ROT_GAP = 36      # 개체 위쪽 가장자리에서 회전 손잡이까지 (실제 화면 픽셀)
+    ## 변: 0 위, 1 오른쪽, 2 아래, 3 왼쪽. (u, v)는 개체 안 자리 (0~1)
+    _EDGE_UV = ((0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5))
+
+    def mods_now():
+        """(Shift, Ctrl) 지금 눌렸는지"""
+        try:
+            import pygame_sdl2 as pygame
+            m = pygame.key.get_mods()
+            return (bool(m & pygame.KMOD_SHIFT), bool(m & (pygame.KMOD_CTRL | pygame.KMOD_META)))
+        except Exception:
+            return (False, False)
+
+    def frame_local(f, lx, ly, zx=None, zy=None):
+        """기준점에서 (lx, ly) (크기·회전 전 픽셀) 떨어진 자리를 기울기·배율·회전대로 옮긴 화면 자리에서 기준점을 뺀 것"""
+        zx = f[2] if zx is None else zx
+        zy = f[3] if zy is None else zy
+        t = math.tan(math.radians(max(-80.0, min(80.0, f[9] if len(f) > 9 else 0.0))))
+        X = (lx - t * ly) * zx
+        Y = ly * zy
+        r = math.radians(f[4])
+        c, s = math.cos(r), math.sin(r)
+        return (X * c - Y * s, X * s + Y * c)
+
+    def frame_pt(f, u, v, zx=None, zy=None):
+        """개체 안 자리 (u, v)의 화면 자리"""
+        ox, oy = frame_local(f, (u - f[7]) * f[5], (v - f[8]) * f[6], zx, zy)
+        return (f[0] + ox, f[1] + oy)
+
+    def frame_edges(f):
+        """변 가운데 점 [(x, y, 변 번호)]. 너무 작아 겹치는 점은 뺌 (왼쪽·위만 남김)"""
+        rv = [ ]
+        pts = [ frame_pt(f, u, v) for u, v in _EDGE_UV ]
+        for i, p in enumerate(pts):
+            o = pts[(i + 2) % 4]
+            if i < 2 and math.hypot(p[0] - o[0], p[1] - o[1]) < px(14):
+                continue
+            rv.append((p[0], p[1], i))
+        return rv
+
+    def frame_edge_at(f, x, y):
+        """(x, y)가 변 가운데 점 위면 변 번호, 아니면 None"""
+        g = px(10)
+        for ex, ey, i in frame_edges(f):
+            if abs(ex - x) <= g and abs(ey - y) <= g:
+                return i
+        return None
+
+    def frame_edge_resize(f, side, m0, m, keep=False, snap=False, minz=0.05):
+        """변 side를 m0에서 m으로 끈 뒤 (x, y, zx, zy). 반대쪽 변 가운데는 제자리.
+        keep: 가로세로 비율 유지 (Ctrl). snap: 배율을 5%씩 (Shift)"""
+        ug, vg = _EDGE_UV[side]
+        uo, vo = _EDGE_UV[(side + 2) % 4]
+        r = math.radians(f[4])
+        c, s = math.cos(r), math.sin(r)
+        dx, dy = m[0] - m0[0], m[1] - m0[1]
+        ## 화면에서 끈 양을 회전 전 방향으로
+        lx, ly = dx * c + dy * s, -dx * s + dy * c
+        zx, zy = f[2], f[3]
+        if side in (1, 3):
+            nzx = zx + lx / ((ug - uo) * f[5]) if f[5] else zx
+            nzx = max(minz, nzx)
+            if snap:
+                nzx = max(minz, round(nzx / 0.05) * 0.05)
+            nzy = zy * nzx / zx if (keep and zx) else zy
+        else:
+            nzy = zy + ly / ((vg - vo) * f[6]) if f[6] else zy
+            nzy = max(minz, nzy)
+            if snap:
+                nzy = max(minz, round(nzy / 0.05) * 0.05)
+            nzx = zx * nzy / zy if (keep and zy) else zx
+        ## 반대쪽 변 가운데가 그대로 있도록 기준점을 옮김
+        fx, fy = frame_pt(f, uo, vo)
+        ox, oy = frame_local(f, (uo - f[7]) * f[5], (vo - f[8]) * f[6], nzx, nzy)
+        return (float(fx - ox), float(fy - oy), float(nzx), float(nzy))
+
+    def frame_rot_local(f, gap=None):
+        """회전 손잡이의 기준점에서 떨어진 자리 (화면 방향, 회전 포함). 개체 위쪽 가운데보다 조금 위.
+        화면을 꽉 채운 개체처럼 그 자리가 화면 밖이면 같은 방향으로 기준점 쪽에 당겨 화면 안에 둠"""
+        gap = HANDLE_ROT_GAP if gap is None else gap
+        tx, ty = frame_local(f, (0.5 - f[7]) * f[5], (0.0 - f[8]) * f[6])
+        ## 위쪽 가운데에서 회전 방향 '위'로 gap만큼 더
+        r = math.radians(f[4])
+        lx, ly = tx + px(gap) * math.sin(r), ty - px(gap) * math.cos(r)
+        L = math.hypot(lx, ly)
+        near = px(gap * 2)
+        if L <= near:
+            return (lx, ly)
+        mg = px(HANDLE_ROT_GRAB)
+        W, H = store.config.screen_width, store.config.screen_height
+        for i in range(41):
+            t = 1.0 - i / 40.0
+            if L * t < near:
+                break
+            sx, sy = f[0] + lx * t, f[1] + ly * t
+            if mg <= sx <= W - mg and mg <= sy <= H - mg:
+                return (lx * t, ly * t)
+        t = near / L
+        return (lx * t, ly * t)
+
+    def frame_rot_handle(f, gap=None):
+        lx, ly = frame_rot_local(f, gap)
+        return (f[0] + lx, f[1] + ly)
+
+    def frame_rot_angle(f, m, local=None):
+        """회전 손잡이를 m으로 끌었을 때 새 회전(도). 손잡이가 기준점에서 어느 쪽에 있든 그 차이만큼 돌림 (Shift: 15도씩). 너무 가까우면 None"""
+        if abs(m[0] - f[0]) + abs(m[1] - f[1]) < 4:
+            return None
+        lx, ly = local if local is not None else frame_rot_local(f)
+        deg = f[4] + math.degrees(math.atan2(m[0] - f[0], -(m[1] - f[1])) - math.atan2(lx, -ly))
+        if mods_now()[0]:
+            deg = round(deg / 15.0) * 15.0
+        while deg > 180:
+            deg -= 360
+        while deg <= -180:
+            deg += 360
+        return float(round(deg, 1))
 
     _zoom_t = { }
 
