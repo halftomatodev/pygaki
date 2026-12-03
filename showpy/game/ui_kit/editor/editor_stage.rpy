@@ -28,6 +28,7 @@ init -8 python in ui_editor:
         id = "stage"
         label = "이미지/영상"
         panel_screen = "ui_editor_stage_panel"
+        place_screen = "ui_editor_stage_shape"     # 짧은 판에도 크기·회전 단추
         overlay_screen = "ui_editor_stage_overlay"
         uses_mode = False
         uses_scope = False
@@ -1308,6 +1309,26 @@ screen ui_editor_stage_overlay():
                 at ui_editor.zoom_t()    # 실제 화면 크기 글 (4.20)
 
 
+## 크기·회전 단추 (A/D·휠, Q/E와 같음). 패널과 짧은 판(축약형)이 같이 씀
+screen ui_editor_stage_shape(tab):
+
+    $ _kind = tab.kind()
+
+    if _kind is not None and _kind != "hide" and not tab.sel_is_bg():
+        $ _zm, _an = tab.shape()
+        hbox:
+            spacing 4
+            box_wrap True
+            box_wrap_spacing 4
+            xmaximum ui_editor.W(632)
+            text "크기 {:.0f}%  회전 {:g}°".format(_zm * 100, round(_an, 1)) style "ui_editor_text" yalign 0.5
+            textbutton "작게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", -0.05)
+            textbutton "크게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", 0.05)
+            textbutton "왼쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", -5)
+            textbutton "오른쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", 5)
+            textbutton "처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_shape) sensitive (round(_zm, 2) != 1 or bool(round(_an, 1)))
+
+
 screen ui_editor_stage_panel(tab):
 
     $ _kind = tab.kind()
@@ -1347,19 +1368,7 @@ screen ui_editor_stage_panel(tab):
                 for _n, _l in stage.cfg("positions"):
                     textbutton _l style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_pos, _n) selected (_p == _n)
 
-    if _kind is not None and _kind != "hide" and not tab.sel_is_bg():
-        $ _zm, _an = tab.shape()
-        hbox:
-            spacing 4
-            box_wrap True
-            box_wrap_spacing 4
-            xmaximum ui_editor.W(632)
-            text "크기 {:.0f}%  회전 {:g}°".format(_zm * 100, round(_an, 1)) style "ui_editor_text" yalign 0.5
-            textbutton "작게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", -0.05)
-            textbutton "크게" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "zoom", 0.05)
-            textbutton "왼쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", -5)
-            textbutton "오른쪽으로 돌리기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.nudge, "rotate", 5)
-            textbutton "처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_shape) sensitive (round(_zm, 2) != 1 or bool(round(_an, 1)))
+    use ui_editor_stage_shape(tab)
 
     $ _rows = tab.layer_rows()
     if len(_rows) >= 2:

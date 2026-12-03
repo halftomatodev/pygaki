@@ -29,6 +29,7 @@ init -10 python in stage:
         movie_once=[ ],
         bg_tag="bg",
         bg_zorder=-1000,
+        pause_hides_window=True,
         anchor=(0.5, 1.0),
         positions=[
             ("left", "왼쪽"),
@@ -485,6 +486,15 @@ init -10 python in stage:
             return
         rt.boundary = True
 
+    def _pause_window(statement):
+        """pause 줄에서 빈 대사창을 숨깁니다 (stage.pause_hides_window).
+        렌파이 window auto는 대사 뒤 show + pause에서 대사창을 그대로 두어서, 그림 아래에 빈 상자가 남았습니다.
+        다음 대사가 나오면 대사창은 렌파이가 다시 띄웁니다."""
+        if statement != "pause" or not cfg("pause_hides_window"):
+            return
+        if getattr(store, "_window_auto", False) and getattr(store, "_window", False):
+            store._window_hide(auto=True)
+
     def install():
         c = store.config
         if c.show is not _show:
@@ -503,6 +513,8 @@ init -10 python in stage:
             c.start_interact_callbacks.append(_start_interact)
         if _label_reached not in c.label_callbacks:
             c.label_callbacks.append(_label_reached)
+        if _pause_window not in c.statement_callbacks:
+            c.statement_callbacks.append(_pause_window)
 
         if on():
             for bg in bg_tags():
