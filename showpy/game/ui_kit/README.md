@@ -57,6 +57,7 @@ game/ui_kit/
 │   ├── editor_say.rpy           대사 탭
 │   ├── editor_stage.rpy         이미지/영상 탭
 │   ├── editor_quick.rpy         퀵메뉴 탭
+│   ├── editor_layers.rpy        레이어 창 (어느 탭에서든 화면 개체를 앞 → 뒤로 고르기·숨기기·앞뒤)
 │   ├── editor_custom_ui.rpy     커서/대사 소리 탭
 │   └── editor_ui_text.rpy       UI 글 탭 
 └── README.md                이 설명서 (배포판에는 자동으로 빠짐)

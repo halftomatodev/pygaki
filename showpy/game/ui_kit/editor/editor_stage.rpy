@@ -90,7 +90,7 @@ init -8 python in ui_editor:
         def _placed_after(self):
             st = self.st()
             se = self.se()
-            rv = dict(st.placed)
+            rv = dict(st.placed_now())
             for key, e in self.pk_pos_edits():
                 tag = self.tag_of(key)
                 if tag is None:
@@ -122,7 +122,7 @@ init -8 python in ui_editor:
 
         def after_save(self):
             st = self.st()
-            st.placed = self._placed_after()
+            st.rt.placed = self._placed_after()
             for key, e in self.pk_pos_edits():
                 e.pop("at", None)
                 if not e:
@@ -971,6 +971,8 @@ init -8 python in ui_editor:
                 return token
             hit = None
             for lay, t, key, name in reversed(self.shown_list()):
+                if is_hidden(lay, t):
+                    continue    # 레이어 창에서 숨긴 그림은 안 집힘
                 b = self.bounds(lay, t)
                 if b is not None and b[0] <= x < b[0] + b[2] and b[1] <= y < b[1] + b[3]:
                     hit = (lay, t, key)
@@ -1257,7 +1259,10 @@ init -8 python in ui_editor:
                     elif isinstance(k, tuple) and len(k) == 2 and k[0] == "before":
                         self.add_before.pop(k[1], None)
                     else:
-                        rt.edits.pop(k, None)
+                        ## 다시 불러오기 전까지 렌파이는 예전 줄을 갖고 있으니, 편집기를 닫은 뒤에도 저장한 값으로 보여 줌
+                        e = rt.edits.pop(k, None)
+                        if e:
+                            rt.saved[k] = dict(e)
             self._lines = { }
             self._stmts = { }
 
@@ -1412,7 +1417,7 @@ screen ui_editor_stage_overlay():
     $ _tab = ui_editor.get_tab("stage")
 
     for _lay, _t, _key, _name in _tab.shown_list():
-        $ _b = _tab.bounds(_lay, _t)
+        $ _b = None if ui_editor.is_hidden(_lay, _t) else _tab.bounds(_lay, _t)    # 레이어 창에서 숨긴 그림은 테두리도 안 그림
         if _b is not None and _b[2] > 0 and _b[3] > 0:
             $ _on = (_key == _tab.sel)
             frame:

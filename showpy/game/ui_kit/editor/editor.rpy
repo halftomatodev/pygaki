@@ -400,6 +400,9 @@ init -9 python in ui_editor:
         for i in TABS:
             i.on_close()
 
+        ## 레이어 창에서 잠깐 숨긴 개체는 닫으면 다시 보임 (editor_layers.rpy)
+        clear_hidden()
+
         store.renpy.session.pop("ui_editor", None)
 
         if pending or lines:
@@ -1775,6 +1778,10 @@ screen ui_editor_main():
     ## PyKaki 앱이 붙어 있으면 패널은 앱에서 봅니다 (editor_live.rpy)
     if not ui_editor.state.peek and not ui_editor.live_panel_hidden():
         use ui_editor_panel
+
+    ## 레이어 창 (editor_layers.rpy): 어느 탭에서든 지금 화면의 개체를 앞 → 뒤로
+    if ui_editor.layers_shown():
+        use ui_editor_layers
 
     ## 마우스 휠 (패널 위면 패널 스크롤, 밖이면 탭의 휠 기능). 패널보다 위에 둬야 먼저 받습니다.
     add ui_editor.wheel_catcher

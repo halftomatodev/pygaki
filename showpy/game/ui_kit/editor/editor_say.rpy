@@ -329,14 +329,9 @@ init -8 python in ui_editor:
                     ## 바꾼 게 없어도 편집하는 동안은 빈 변형을 깔아서 글 자리(모서리 점)를 받음. 닫으면 원래대로 (restore_screen)
                     ss = self.ss()
                     base["background"] = ss.free_box(self.text_zoom(), self.text_angle(), self._quad("text_quad")) or ss.TextBox("free", dict(zoom=(1.0, 1.0), angle=0.0, text_quad=None))
-                ## 글을 그림에 묶으면 이름은 그림+글 판 안에 그려지므로 진짜 이름 칸은 화면 밖으로 (세션 120, say_style과 같게)
-                if wid == "namebox":
-                    wbg = self._props("what").get("background")
-                    ss = self.ss()
-                    if getattr(wbg, "ui_kit_box", False) and wbg.kind == "media" and ss.link_base(wbg.opts.get("link")) is not None:
-                        base["yoffset"] = ss.NAME_AWAY
-                    elif base.get("yoffset") == ss.NAME_AWAY:
-                        base.pop("yoffset", None)
+                ## 예전 판(글을 그림에 묶으면 이름도 그림 판 안에)이 치워 둔 이름 칸은 제자리로. 지금은 묶어도 이름은 따로
+                if wid == "namebox" and base.get("yoffset") == -100000:
+                    base.pop("yoffset", None)
             return base
 
         def refresh(self):
@@ -716,10 +711,6 @@ init -8 python in ui_editor:
 
         ## ── 이름 칸의 크기, 회전, 네 점 변형 (2단계, FEATURE 43): name_zoom, name_angle, name_quad ──
 
-        def name_linked(self):
-            """글을 그림에 묶은 그림 상자 줄이면 이름은 그림 판 안에 그려져서 따로 못 고침"""
-            return self.box_kind() == "media" and self.media_link() is not None
-
         def name_zoom(self):
             return self._zxy("name_zoom")
 
@@ -779,7 +770,7 @@ init -8 python in ui_editor:
 
         def _name_geom(self):
             """마지막으로 그린 이름 칸 자리 (say_style.name_wrap)와 화면 왼쪽 위. 없으면 (None, None)"""
-            if not self.name_ok()[0] or self.name_linked():
+            if not self.name_ok()[0]:
                 return None, None
             try:
                 nb = store.renpy.get_displayable("say", "namebox")
@@ -930,14 +921,14 @@ init -8 python in ui_editor:
 
         def _hit_polys(self):
             """게임 화면에서 누를 수 있는 개체 [(고칠 것, 화면 네 모서리)], 위에 그려진 것부터.
-            글을 그림에 묶은 줄은 글·이름·그림이 한 장이라 글을 눌러도 그림(묶음 전체)을 고름"""
+            글을 그림에 묶은 줄은 글·그림이 한 장이라 글을 눌러도 그림(묶음 전체)을 고름 (이름은 따로)"""
             rv = [ ]
-            if self.line() is None:
+            if self.line() is None or screen_hidden("say"):
                 return rv
             ss = self.ss()
             media = self.media_ok()[0]
             linked = media and self.media_link() is not None
-            if self.name_ok()[0] and not self.name_linked():
+            if self.name_ok()[0]:
                 geom, o = self._name_geom()
                 if geom is not None:
                     rv.append(("name", [ (o[0] + p[0], o[1] + p[1]) for p in ss.geom_text_corners(geom) ]))
@@ -976,7 +967,7 @@ init -8 python in ui_editor:
             return True
 
         def _drag_begin(self, x, y):
-            if not self._check_target():
+            if not self._check_target() or screen_hidden("say"):
                 return None
             self.pick_at(x, y)
             ## 집는 차례: 회전 손잡이 → 변 가운데 점 → 모서리 점 → 고른 것 옮기기
@@ -1065,9 +1056,6 @@ init -8 python in ui_editor:
                 if not self._check_target():
                     return
                 if self.target == "name":
-                    if self.name_linked():
-                        msg("글을 그림에 묶은 줄이라 이름은 그림과 같이 움직입니다. 묶음을 풀면 이름 배율·회전을 따로 고칩니다.")
-                        return
                     if what == "rotate":
                         self.set_name_angle(self.name_angle() + amount)
                     else:
@@ -1594,7 +1582,7 @@ init -8 python in ui_editor:
                 if self.free_ok():
                     rv[-1] += "   배율 {}   회전 {:g}도{}".format(self.zoom_label("text_zoom"), self.text_angle(),
                         "   네 점 변형" if self._quad("text_quad") is not None else "")
-                elif self.target == "name" and not self.name_linked():
+                elif self.target == "name":
                     rv[-1] += "   배율 {}   회전 {:g}도{}".format(self.zoom_label("name_zoom"), self.name_angle(),
                         "   네 점 변형" if self._quad("name_quad") is not None else "")
 
@@ -1631,8 +1619,6 @@ init -8 python in ui_editor:
             if self.target == "media":
                 return "휠/A/D 그림 크기 조절 · 노란 점 끌기 가로·세로 크기 (Ctrl 비율 유지) · Q/E·분홍 손잡이 회전 · 모서리 점 끌기 네 점 변형"
             if self.target == "name":
-                if self.name_linked():
-                    return "휠/S/W 이름 글자 크기 조절 (글을 그림에 묶은 줄이라 이름 배율·회전은 그림을 따름)"
                 return "휠/S/W 이름 글자 크기 조절 · A/D 배율 · 노란 점 끌기 가로·세로 크기 (Ctrl 비율 유지) · Q/E·분홍 손잡이 회전 · 하늘색 점 네 점 변형"
             if self.free_ok():
                 return "휠/S/W 글자 크기 조절 · A/D 배율 조절 · 노란 점 끌기 가로·세로 크기 (Ctrl 비율 유지) · Q/E·분홍 손잡이 회전 · 하늘색 점 네 점 변형"
@@ -1779,7 +1765,7 @@ screen ui_editor_say_panel(tab):
             text "글 모양:" style "ui_editor_text" yalign 0.5
             textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()
             textbutton "글 처음으로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.reset_text) sensitive tab.text_shaped()
-    if tab.target == "name" and tab.name_ok()[0] and not tab.name_linked():
+    if tab.target == "name" and tab.name_ok()[0]:
         hbox:
             spacing 4
             text "이름 모양:" style "ui_editor_text" yalign 0.5
@@ -1834,7 +1820,7 @@ screen ui_editor_say_panel(tab):
 
 ## 짧은 판 패널(앱이 붙어 있을 때 게임 창)의 글 모양 단추: 되돌리기와 처음으로
 screen ui_editor_say_place(tab):
-    if tab.target == "name" and tab.name_ok()[0] and not tab.name_linked():
+    if tab.target == "name" and tab.name_ok()[0]:
         hbox:
             spacing 4
             textbutton "되돌리기 (Ctrl+Z)" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.undo) sensitive tab.can_undo()

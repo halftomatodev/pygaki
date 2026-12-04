@@ -46,9 +46,14 @@ init -10 python in stage:
     ## 정하는 순서: 원고의 at → (상자, 태그) → (태그) → 렌파이 기본
     placed = { }
 
+    def placed_now():
+        """지금 쓰는 그림 자리. 편집기가 저장한 뒤로는 rt.placed (되감기에 안 돌아가게, 다시 불러오면 파일 값)"""
+        return rt.placed if rt.placed is not None else placed
+
     def placed_expr(box, tag):
-        e = placed.get((box, tag))
-        return placed.get(tag) if e is None else e
+        p = placed_now()
+        e = p.get((box, tag))
+        return p.get(tag) if e is None else e
 
     def _label_reached(name, abnormal=False):
         """지금 상자: PyKaki의 label 끝부분 (ward.n3 → n3)"""
@@ -150,6 +155,12 @@ init -10 python in stage:
             ## 편집기가 고친 값 (아직 원고에 안 쓴 것). (파일, 줄) → { "at": [식…], "with": 식 }
             ##   "at" 없음 = 그대로, [] = at 지우기 / "with" 없음 = 그대로, "" = 전환 지우기
             self.edits = { }
+
+            ## 저장했지만 렌파이가 아직 다시 안 읽은 값. 편집기를 닫은 뒤에도 이 값으로 보여 줌 (2026-12-04)
+            ##   saved: 원고에 쓴 줄 (파일, 줄) → edits와 같은 꼴 / placed: stage_layout.rpy에 쓴 자리 (None이면 파일 값)
+            ##   rt는 세이브·되감기에 안 들어가서, 편집기를 닫을 때의 되감기에도 남음. 다시 불러오면 새로 만들어져 비워짐
+            self.saved = { }
+            self.placed = None
 
             self.shown = { }        # (층, 태그) → ((파일, 줄), 이름 튜플)  그 그림을 마지막으로 보여준 줄
             self.window = [ ]       # 지난 상호작용 뒤에 실행된 이미지 줄 [(파일, 줄)]  (R 다시 보기 범위)
@@ -325,9 +336,8 @@ init -10 python in stage:
             rt.window.append(key)
 
     def _pending(key):
-        if not editing():
-            return None
-        return rt.edits.get(key)
+        e = rt.edits.get(key) if editing() else None
+        return e if e else rt.saved.get(key)
 
     def _transition(e):
         expr = e.get("with")
@@ -393,14 +403,15 @@ init -10 python in stage:
                         rt.errors.pop(key, None)
                     except Exception as ex:
                         rt.errors[key] = "위치 미리 보기 실패: {}".format(ex)
-                rt.injected = True
+                if editing():
+                    rt.injected = True
                 if e.get("with") and not has_with(node):
                     add_with = e
                     if isinstance(node, renpy.ast.Show):
                         _inject_with(None)
 
         ## 원고에 at이 없으면 편집기가 저장한 자리로
-        if placed and not at_list and not atl and not forced and not is_bg(t):
+        if placed_now() and not at_list and not atl and not forced and not is_bg(t):
             expr = placed_expr(getattr(store.stage, "cur_box", None), t)
             if expr:
                 try:
@@ -449,7 +460,8 @@ init -10 python in stage:
             e = _pending(key)
             if e and e.get("with") and not has_with(node):
                 add_with = e
-                rt.injected = True
+                if editing():
+                    rt.injected = True
                 _inject_with(None)
 
         rv = _old["hide"](name, layer, *args, **kwargs)

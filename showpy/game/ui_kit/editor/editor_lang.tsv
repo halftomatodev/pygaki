@@ -1440,3 +1440,14 @@ pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회�
 마우스: 드래그하면 고르는 것(대사/이름)이 움직임 (Shift: 한 방향) | 휠 글자 크기 | 노란 변 점을 끌면 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이를 끌면 회전 (Shift: 15도) | 하늘색 모서리 점을 끌면 네 점 변형	マウス: ドラッグで選んだもの (セリフ/名前) が動く (Shift: 一方向) | ホイールで文字サイズ | 黄色い辺の点をドラッグでその方向のサイズ (Ctrl: 比率を保つ、Shift: 5%ずつ) | ピンクのハンドルをドラッグで回転 (Shift: 15度) | 水色の角の点をドラッグで4点変形	Mouse: drag moves the selected part (dialogue/name) (Shift: one axis) | Wheel text size | Drag a yellow edge dot to size in that direction (Ctrl: keep ratio, Shift: 5% steps) | Drag the pink handle to rotate (Shift: 15°) | Drag sky-blue corner dots to warp
 이름 모양:	名前の形:	Name shape:
 이름 처음으로	名前を初期状態に	Reset name
+{}. 뒤 그림	{0}. 背景画像	{0}. Back image
+이름 ({})	名前({0})	Name ({0})
+대사 글 (그림에 묶음)	台詞の文字(画像に連結)	Dialogue text (linked to image)
+대사 글	台詞の文字	Dialogue text
+그림 상자	画像ボックス	Image box
+{} (배경)	{0}(背景)	{0} (background)
+레이어	レイヤー	Layers
+위가 앞	上が手前	Top is front
+펴기	広げる	Expand
+앞	手前へ	Forward
+뒤	奥へ	Back

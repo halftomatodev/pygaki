@@ -674,6 +674,8 @@ init -8 python in ui_editor:
 
         def drag_begin(self, x, y):
             ## 고른 선택지의 회전 손잡이·변 점(2단계)과 뒤 그림 모서리 점(4.18)은 버튼 밖에 있어도 먼저 집음
+            if screen_hidden("choice"):
+                return None     # 레이어 창에서 숨김
             c = self._choice()
             if c is not None:
                 tok = self._handle_at(c, x, y)
