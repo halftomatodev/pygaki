@@ -381,6 +381,10 @@ init -7 python in ui_editor:
     def _apply_say(bf):
         t = get_tab("say")
         lo = _lo()
+        if t.media_ok()[0] and t.media_link() is not None and "what" in bf:
+            ## 글을 그림에 묶었으면 그림은 목록에 따로 없음 → 늘 글 바로 뒤에 (안 그러면 이름 앞에 끼어 이름을 가림)
+            bf = [ k for k in bf if k != "media" ]
+            bf.insert(bf.index("what"), "media")
         full = lo.clean_order(tuple(bf)) if lo is not None else None
         e = t._edits()
         e["order"] = full if full is not None else store.say_style.REMOVE

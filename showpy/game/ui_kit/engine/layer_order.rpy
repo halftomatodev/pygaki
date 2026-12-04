@@ -236,8 +236,9 @@ init -10 python in layer_order:
             kids = list(p.children[:-1])
             seq = [ what_c, name_c, front_c ]
         else:
-            ## 그림+글을 한 덩어리로 보고 이름이 그 앞인지 뒤인지
-            name_front = o.index("name") > max(o.index("media"), o.index("what"))
+            ## 그림+글을 한 덩어리로 보고 이름이 그 앞인지 뒤인지. 나눠 그리지 않았으면 이름은 둘 사이가 아니거나
+            ## 글을 그림에 묶은 것(그림은 글을 따라감)이라 글 기준으로 봄
+            name_front = o.index("name") > o.index("what")
             seq = [ what_c, name_c ] if name_front else [ name_c, what_c ]
         first = min(ni, wi)
         rest = [ c for i, c in enumerate(kids) if i not in (ni, wi) ]

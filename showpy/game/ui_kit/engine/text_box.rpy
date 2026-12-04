@@ -414,7 +414,8 @@ init -10 python in say_style:
             ## 대사 안의 앞뒤 (layer_order.rpy, order=): 그림이 글 앞인지, 이름이 둘 사이라 나눠 그릴지
             lo = getattr(store, "layer_order", None)
             is_say = lo is not None and lo.state.say_order is not None and _is_say_what(text)
-            mfront = bool(is_say and lo.media_front())
+            ## 글을 그림에 묶었으면 그림은 늘 글 뒤 (order의 "what"이 그림째, LINK.md)
+            mfront = bool(is_say and link is None and lo.media_front())
             split = lo.split_media() if (is_say and link is None) else None
             geom = dict(W=float(W), H=float(H), rot=float(o.get("rotate") or 0), angle=angle,
                 dest=(cx + ox, cy + oy), tq=tq, link=link, size=(float(mw), float(mh)), zoom=(zx, zy))
