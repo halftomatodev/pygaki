@@ -827,7 +827,7 @@ init -19 python in script_edit:
                     e.reason = _PK_OLD
                     e.no_copy = True
                     continue
-            elif e.kind == CHOICE and getattr(e, "pk_media", None):
+            elif e.kind == CHOICE and (getattr(e, "pk_media", None) or getattr(e, "pk_order", None)):
                 ## 선택지는 뒤 그림의 자리·크기·회전만 저장합니다 (4.15, editor_choice.rpy가 pk_media를 붙임).
                 ## 선택지 줄 끝의 # @c:선택지id 로 찾습니다 (대본 편집기가 뒤 그림이 있는 선택지에만 붙임)
                 e.pk_line = _pk_end(lines[n - 1], "# @c:") if 1 <= n <= len(lines) else None
@@ -1097,7 +1097,10 @@ init -19 python in script_edit:
                         if e.pk_fx:
                             ops.append(dict(id=_pk_id(), op="say_fx", line=e.pk_line, sayFx=e.pk_fx))
                     elif e.kind == CHOICE:
-                        ops.append(dict(id=_pk_id(), op="choice_media", choice=e.pk_line, media=e.pk_media))
+                        if getattr(e, "pk_media", None):
+                            ops.append(dict(id=_pk_id(), op="choice_media", choice=e.pk_line, media=e.pk_media))
+                        if getattr(e, "pk_order", None):
+                            ops.append(dict(id=_pk_id(), op="choice_order", choice=e.pk_line, order=e.pk_order))
                 try:
                     _inbox_add(path, ops)
                 except Exception as ex:

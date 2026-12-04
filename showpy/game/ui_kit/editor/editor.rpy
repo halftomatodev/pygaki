@@ -386,7 +386,8 @@ init -9 python in ui_editor:
 
         store.renpy.restart_interaction()
 
-    def close_editor():
+    def close_editor(replay_scene=True):
+        """편집기를 닫습니다. replay_scene=False면 장면을 원래 모습으로 다시 보여주지 않음 (창 X로 끌 때)"""
         pending = sum(t.pending() for t in TABS)
         lines = sum(t.pending_lines() for t in TABS)
 
@@ -415,10 +416,27 @@ init -9 python in ui_editor:
                 replay = replay or i.replay_on_close()
             except Exception:
                 pass
-        if replay:
+        if replay and replay_scene:
             store.renpy.rollback(checkpoints=0, force=True, greedy=True)
 
         store.renpy.restart_interaction()
+
+    class EditorQuit(Action, DictEquality):
+        """창 X(렌파이 config.quit_action): 편집기가 열려 있으면 먼저 정리.
+        저장 안 한 변경이 있으면 끄지 않고 알림, 없으면 편집기를 닫고 게임의 원래 끄기(확인 창)로"""
+        def __init__(self, old):
+            self.old = old
+        def __call__(self):
+            if state.open:
+                n = sum(t.pending() + t.pending_lines() for t in TABS)
+                if n:
+                    msg("저장 안 한 변경이 있어서 끄지 않았습니다. Ctrl+S로 저장하거나 Esc로 편집기를 닫은 뒤 끄세요.")
+                    store.renpy.restart_interaction()
+                    return
+                close_editor(replay_scene=False)
+            if self.old is not None:
+                return store.renpy.run(self.old)
+            store.renpy.quit(save=True)
 
     class ToggleEditor(Action, DictEquality):
         """편집 화면 키(F9): 꺼져 있으면 축약형으로 켜고, 켜져 있으면 축약형 → 대형 → 숨김. 끄기는 Esc. (개발 모드에서만 동작)"""
@@ -1679,6 +1697,10 @@ init 991 python in ui_editor:
     ## 화면 전환이 이 층에는 닿지 않아서, 효과를 켠 채로도 패널이 선명합니다.
     if store.config.developer and "ui_editor" not in store.config.top_layers:
         store.config.top_layers.append("ui_editor")
+
+    ## 창 X: 편집기가 열린 채면 렌파이의 끄기 확인 창이 편집기에 막혀서 안 꺼졌음 → 편집기부터 정리
+    if store.config.developer and not isinstance(store.config.quit_action, EditorQuit):
+        store.config.quit_action = EditorQuit(store.config.quit_action)
 
 
 ## ── 스타일 ───────────────────────────────────────────────────────────────────

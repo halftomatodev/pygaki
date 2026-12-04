@@ -6,7 +6,7 @@ import { desktop } from './desktop';
 import { shaderEffect } from './fx/textShaders';
 import { TransPicker } from './TransPicker';
 import { scanFolder } from './gameFolder';
-import { effectKnobs, knobNum, knobText, formatImageFx, hasQuad, isMovieFile, linkFrom, parseImageFx, zoomIsOne, zoomLabel, type EffectKnob } from './stage';
+import { cleanSayOrder, effectKnobs, knobNum, knobText, formatImageFx, hasQuad, isMovieFile, linkFrom, parseImageFx, zoomIsOne, zoomLabel, type EffectKnob } from './stage';
 import type { Zoom } from './types';
 import { useStore } from './store';
 
@@ -74,6 +74,23 @@ export function NameShape({ s, onClear }: { s: { name_zoom?: Zoom; name_angle?: 
       <span>이름</span>
       {parts.map((t) => <span key={t}>{t}</span>)}
       <button title="이름 배율·회전·네 점 변형 지우기" onClick={onClear}>✕</button>
+    </span>
+  );
+}
+
+// 앞뒤 (FEATURE 44): 게임 안 pygaki editor의 레이어 창에서 바꾼 대사 묶음 layer_z·대사 안 차례 order를 보여 주고 지우기만. 값이 없으면 안 보임
+const PART_NAMES: Record<string, string> = { name: '이름', media: '그림', what: '글' };
+export function SayOrder({ s, onClear }: { s: { layer_z?: number; order?: string[] }; onClear: () => void }) {
+  const parts: string[] = [];
+  if (s.layer_z !== undefined) parts.push(`층 ${s.layer_z}`);
+  const o = cleanSayOrder(s.order);
+  if (o.length) parts.push(o.map((k) => PART_NAMES[k] ?? k).join('<'));
+  if (!parts.length) return null;
+  return (
+    <span className="sf-pos" title="게임 안 pygaki editor의 레이어 창에서 바꾼 앞뒤예요. 층: 그림과 같은 층에서 이 순서(그림 zorder와 같은 수, 클수록 앞)에 그려요. 이름<그림<글: 뒤에서 앞 차례예요">
+      <span>앞뒤</span>
+      {parts.map((t) => <span key={t}>{t}</span>)}
+      <button title="앞뒤 지우기 (렌파이 기본으로)" onClick={onClear}>✕</button>
     </span>
   );
 }

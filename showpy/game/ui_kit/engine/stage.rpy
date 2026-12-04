@@ -56,8 +56,31 @@ init -10 python in stage:
         return p.get(tag) if e is None else e
 
     def _label_reached(name, abnormal=False):
-        """지금 상자: PyKaki의 label 끝부분 (ward.n3 → n3)"""
+        """지금 상자: PyKaki의 label 끝부분 (ward.n3 → n3).
+        렌파이 안쪽 label(_after_warp 등, 줄로 가기·되감기 때 지나감)은 상자가 아니라서 건너뜀"""
+        if name.startswith("_"):
+            return
         store.stage.cur_box = name.rpartition(".")[2]
+
+    def box_of_line(key):
+        """그 줄이 든 pygaki 원고 상자 (원고의 # @node: 표시에서). pygaki 원고가 아니거나 모르면 None"""
+        if key is None:
+            return None
+        if key in _box_cache:
+            return _box_cache[key]
+        se = getattr(store, "script_edit", None)
+        rv = None
+        if se is not None and hasattr(se, "box_of"):
+            try:
+                rv = se.box_of(key[0], key[1])
+            except Exception:
+                rv = None
+        _box_cache[key] = rv
+        return rv
+
+    ## (파일, 줄) → 상자. 원고를 다시 불러오면 이 init 블록이 다시 돌아 비워짐 (되감기·세이브에 안 들어가는 파이썬 dict)
+    import builtins as _bi
+    _box_cache = _bi.dict()
 
     def cfg(name):
         g = globals()
@@ -412,7 +435,11 @@ init -10 python in stage:
 
         ## 원고에 at이 없으면 편집기가 저장한 자리로
         if placed_now() and not at_list and not atl and not forced and not is_bg(t):
-            expr = placed_expr(getattr(store.stage, "cur_box", None), t)
+            ## 상자는 그 줄이 든 상자로 (label을 지나지 않는 줄로 가기·불러오기에도 맞게), 모르면 마지막에 지난 label
+            box = box_of_line(key_of(node)) if stmt else None
+            if box is None:
+                box = getattr(store.stage, "cur_box", None)
+            expr = placed_expr(box, t)
             if expr:
                 try:
                     at_list = [ _eval(expr) ]

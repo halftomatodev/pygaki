@@ -2,7 +2,7 @@
 import type { BoxNode, ChoiceMedia, LabelGroup, Line, Project, Settings } from './types';
 import { exitLinks, fallTarget } from './ops';
 import { IDENT, PLUGIN_NAMES, RESERVED } from './util';
-import { badImageName, canWaitEnd, waitCode, choiceMaskByName, choiceMovies, isMovieFile, mediaGroupArgs, mediaPlace, renpyOnlyEffect, fxArgs, isStage, sayArgs, sayHasGroup, sayHasNameShape, sayHasShape, sayHasXY, stageCode, tagEffectNames, zoomXY, REMOVED_EFFECTS, RENPY_EFFECTS } from './stage';
+import { badImageName, canWaitEnd, waitCode, choiceMaskByName, choiceMovies, isMovieFile, mediaGroupArgs, mediaPlace, renpyOnlyEffect, fxArgs, isStage, sayArgs, sayHasGroup, sayHasNameShape, sayHasOrder, sayHasShape, sayHasXY, stageCode, tagEffectNames, zoomXY, REMOVED_EFFECTS, RENPY_EFFECTS } from './stage';
 import { shaderEffect } from './fx/textShaders';
 import { imageProblem, type ImageBook } from './imageCheck';
 import { voiceCode, voiceFile, voiceIndex } from './voice';
@@ -90,6 +90,13 @@ export function choiceMediaArgs(m?: ChoiceMedia, oldGroup = false, oldXY = false
   if (!oldGroup) a.push(...mediaGroupArgs(m.link, m.quad, m.text_quad, m.fx, oldXY));
   return a;
 }
+// 선택지 앞뒤의 괄호 값 (FEATURE 44): z=정수, layer_z=정수
+export function choiceOrderArgs(c: { z?: number; layer_z?: number }): string[] {
+  const a: string[] = [];
+  if (c.z !== undefined && Number.isInteger(c.z) && c.z !== 0) a.push(`z=${c.z}`);
+  if (c.layer_z !== undefined && Number.isInteger(c.layer_z)) a.push(`layer_z=${c.layer_z}`);
+  return a;
+}
 // 가로·세로 따로인 배율이 있는지 (FEATURE 43, 예전 플러그인 알림용)
 export const choiceHasXY = (m?: ChoiceMedia) => !!m && ((Array.isArray(m.zoom) && Math.abs(zoomXY(m.zoom)[0] - zoomXY(m.zoom)[1]) >= 1e-3) || m.link?.length === 5);
 export const choiceHasGroup = (m?: ChoiceMedia) => !!m && !!(m.link || m.quad?.some((n) => Math.abs(n) > 1e-4) || m.text_quad?.some((n) => Math.abs(n) > 1e-4) || m.fx);
@@ -114,7 +121,7 @@ function tailSafe(row: string) {
 // images: 연결한 게임의 그림 목록. 있으면 배경·보이기 줄의 없는 그림을 경고한다 (내보내기는 막지 않음)
 // oldMedia: 게임의 플러그인이 대사·선택지 뒤 그림/영상을 모름 (전). 쓰면 게임이 그 줄에서 멈춰서 알린다
 // oldGroup: 글 상자 묶기·네 점 변형·그림 효과를 모름 (전). 그 값은 적지 않고 알린다
-export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldWait?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
+export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
   const endMarks = !!opts.endMarks && p.settings.renpyLink;
   const W: Warn[] = [];
   const out: string[] = [];
@@ -388,7 +395,9 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
         // 대사 소리(say.sound)는 플러그인이 있어야 해서 연결을 끄면 내보내지 않는다 (cb_typing_sound=, stage.ts sayArgs)
         if (!S.renpyLink && l.say?.sound !== undefined) W.push({ level: 'warn', msg: `대사 소리는 pygaki 플러그인 연결을 켜야 내보내요 (${b.title || b.id})`, nodeId: b.id });
         const ls = l.say;
-        const fa = S.renpyLink ? [...fxArgs(l.fx), ...sayArgs(ls, false, tagText, !!opts.oldGroup, !!opts.oldText, !!opts.oldXY)] : sayArgs(ls, true, tagText);
+        // 앞뒤 (FEATURE 44). 예전 플러그인은 모르는 값이라 적지 않음
+        if (S.renpyLink && opts.oldOrder && sayHasOrder(l.say)) W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 대사의 앞뒤(레이어 창에서 바꾼 것)를 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})`, nodeId: b.id });
+        const fa = S.renpyLink ? [...fxArgs(l.fx), ...sayArgs(ls, false, tagText, !!opts.oldGroup, !!opts.oldText, !!opts.oldXY, !!opts.oldOrder)] : sayArgs(ls, true, tagText);
         const tail = fa.length ? ` (${fa.join(', ')})` : '';
         // {clear}(지우고 이어서): 그 자리에서 같은 화자의 대사 여러 줄로 나눈다. 클릭하면 앞 글이 지워지고 이어진다
         const parts = S.allowTextTags ? splitClear(l.text) : [l.text];
@@ -475,9 +484,13 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
             if (ma.length && S.renpyLink && opts.oldGroup && !opts.oldMedia && choiceHasGroup(c.media)) W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 선택지 "${c.text}"의 묶기, 네 점 변형, 그림 효과를 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요`, nodeId: b.id });
             if (ma.length && S.renpyLink && opts.oldMedia) W.push({ level: 'error', msg: `게임의 pygaki 플러그인이 예전 판이라 선택지 "${c.text}"의 뒤 그림에서 멈춰요. 런처의 [플러그인 올리기]로 올려 주세요`, nodeId: b.id });
             if (ma.length && !S.renpyLink) W.push({ level: 'warn', msg: `선택지 "${c.text}"의 뒤 그림은 pygaki 플러그인 연결을 켜야 내보내요`, nodeId: b.id });
-            const margs = ma.length && S.renpyLink ? ` (${ma.join(', ')})` : '';
-            // 뒤 그림이 있는 선택지는 줄 끝에 # @c:선택지id (pygaki editor가 그림 자리를 돌려보낼 때 찾음, LINK.md 2장)
-            body.push(`${I}${q(c.text)}${margs}${cond ? ' if ' + persistExpr(p, cond) : ''}:${margs && endMarks ? '  # @c:' + c.id : ''}`);
+            // 앞뒤 (FEATURE 44, 레이어 창): z 선택지끼리, layer_z 선택지 묶음과 그림
+            const oa = choiceOrderArgs(c);
+            if (oa.length && S.renpyLink && opts.oldOrder) W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 선택지 "${c.text}"의 앞뒤를 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요`, nodeId: b.id });
+            const all = S.renpyLink ? [...ma, ...(opts.oldOrder ? [] : oa)] : [];
+            const margs = all.length ? ` (${all.join(', ')})` : '';
+            // 플러그인 연결을 켰으면 선택지 줄 끝에 # @c:선택지id (pygaki editor가 뒤 그림 자리·앞뒤를 돌려보낼 때 찾음, LINK.md 2장. FEATURE 44부터 모든 선택지)
+            body.push(`${I}${q(c.text)}${margs}${cond ? ' if ' + persistExpr(p, cond) : ''}:${S.renpyLink && endMarks ? '  # @c:' + c.id : ''}`);
             // 고르면 바꾸기: jump 앞에 $ 줄
             for (const a0 of c.actions) {
               const a = oneLine(a0);

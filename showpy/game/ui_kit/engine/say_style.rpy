@@ -213,6 +213,14 @@ init -10 python in say_style:
         name_args = { k : kwargs.pop(k) for k in NAME_SHAPE_KEYS if k in kwargs }
         state.name_shape = name_shape(name_args, keep=state.editing) if is_on() else None
 
+        ## 앞뒤(layer_z: 그림과 같은 층의 zorder, order: 이름·그림·글 차례)도 렌파이 속성이 아님 (layer_order.rpy)
+        lz = kwargs.pop("layer_z", None)
+        lorder = kwargs.pop("order", None)
+        lo = getattr(store, "layer_order", None)
+        if lo is not None:
+            lo.state.say_z = lo.clean_z(lz) if is_on() else None
+            lo.state.say_order = lo.clean_order(lorder) if is_on() else None
+
         ## 글 상자 값(box, tail, bubble_..., pill_...)은 렌파이 속성이 아니라서 먼저 꺼냅니다 (text_box.rpy)
         box_args, kwargs = split_box_args(kwargs)
 

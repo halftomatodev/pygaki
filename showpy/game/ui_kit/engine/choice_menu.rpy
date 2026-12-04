@@ -51,6 +51,7 @@ init -10 python in cmenu:
         "idle_media", "hover_media", "select_media", "select_time",
         "media_fit", "media_zoom", "media_angle", "media_offset", "media_mask", "media_loop", "media_button", "media_padding",
         "media_link", "media_quad", "media_text_quad", "media_fx", "media_fx_time", "media_fx_values",
+        "layer_z", "z",
         }
 
     ## 이 값이 하나라도 있으면 뒤 그림을 글의 상자(say_style 그림/영상 상자)로 그려서 글과 같이 휘고 돌게 함 (4.18)
@@ -324,6 +325,13 @@ init -10 python in cmenu:
             c.rotate, c.skew, c.zoom, c.alpha = c.h_rotate, c.h_skew, c.h_zoom, c.h_alpha
             c.xzoom, c.yzoom = c.h_xzoom, c.h_yzoom
 
+        ## 앞뒤 (layer_order.rpy): z는 선택지끼리(클수록 앞, 자리를 정한 선택지만), layer_z는 선택지 묶음과 그림의 앞뒤
+        try:
+            c.z = int(d.get("z", 0) or 0)
+        except Exception:
+            raise Exception("[cmenu] z는 정수입니다: {!r}".format(d.get("z")))
+        c.layer_z = d.get("layer_z", None)
+
         c.delay = d.get("delay", None)
         c.appear = d.get("appear", cfg("appear"))
         c.hover_sound = d.get("hover_sound", cfg("hover_sound"))
@@ -454,6 +462,9 @@ init -10 python in cmenu:
             else:
                 rv.stacked.append(c)
 
+        ## 자리를 정한 선택지는 z 차례로 그림 (뒤 → 앞, 같으면 원고 차례)
+        rv.free.sort(key=lambda c: c.z)
+
         rv.picking = state.picked is not None
         rv.pick_time = 0.5
         for c in rv.all:
@@ -469,6 +480,26 @@ init -10 python in cmenu:
             state.last = rv
 
         return rv
+
+    def layer_z_of(items):
+        """선택지 묶음의 layer_z (편집 중인 값까지). 없으면 None. layer_order.rpy가 choice 화면을 띄울 때 부름"""
+        menu_key = current_menu_key() if state.editing else None
+        z = None
+        for i, item in enumerate(items or ( )):
+            kw = dict(getattr(item, "kwargs", None) or { })
+            if menu_key is not None:
+                n = item_number(item, i)
+                kw.update(state.saved.get(menu_key + (n,), { }))
+                kw.update(state.edits.get(menu_key + (n,), { }))
+            v = kw.get("layer_z")
+            if v is None or (isinstance(v, str) and v == REMOVE):
+                continue
+            try:
+                v = int(v)
+            except Exception:
+                raise Exception("[cmenu] layer_z는 정수입니다: {!r}".format(v))
+            z = v if z is None else max(z, v)
+        return z
 
     def appear_transform(c):
         """등장 연출 transform."""

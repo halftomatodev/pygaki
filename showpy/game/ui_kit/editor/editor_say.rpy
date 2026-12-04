@@ -106,6 +106,8 @@ init -8 python in ui_editor:
         NAME_KEYS = ("name_zoom", "name_angle", "name_quad")
         ## 배율 값: 숫자 하나나 (가로, 세로) (2단계, FEATURE 43). 대본 편집기에는 숫자나 [가로, 세로]로
         ZOOM_KEYS = ("media_zoom", "text_zoom", "name_zoom")
+        ## 앞뒤 (레이어 창, FEATURE 44): 대사 묶음과 그림의 앞뒤 layer_z, 대사 안 차례 order
+        ORDER_KEYS = ("layer_z", "order")
 
         def _pk_media(self, c):
             """괄호 값 → 대본 편집기에 넘길 그림 값. 지운 값은 None."""
@@ -135,6 +137,18 @@ init -8 python in ui_editor:
                         rv[k] = [ round(n, 4) for n in q ] if q else None
                 else:
                     rv[k] = None if gone else round(float(v), 3)
+            ## 앞뒤 (레이어 창, engine/layer_order.rpy): layer_z 정수, order 이름 목록 (뒤 → 앞)
+            for k in self.ORDER_KEYS:
+                if k not in c:
+                    continue
+                v = c[k]
+                if (isinstance(v, str) and v == REMOVE) or v is None:
+                    rv[k] = None
+                elif k == "layer_z":
+                    rv[k] = int(v)
+                else:
+                    o = store.layer_order.clean_order(v)
+                    rv[k] = list(o) if o else None
             return rv
         PK_FX = ("fx", "fx_transition", "fx_overlay", "fx_warp", "fx_cursor", "fx_exclude")
 

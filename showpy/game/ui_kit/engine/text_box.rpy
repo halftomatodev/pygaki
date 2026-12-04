@@ -411,6 +411,11 @@ init -10 python in say_style:
                 tw_r, (tox, toy) = warp_render(rv, (0.0, 0.0, float(W), float(H)), tq)
 
             link = link_parts(o.get("link"))
+            ## 대사 안의 앞뒤 (layer_order.rpy, order=): 그림이 글 앞인지, 이름이 둘 사이라 나눠 그릴지
+            lo = getattr(store, "layer_order", None)
+            is_say = lo is not None and lo.state.say_order is not None and _is_say_what(text)
+            mfront = bool(is_say and lo.media_front())
+            split = lo.split_media() if (is_say and link is None) else None
             geom = dict(W=float(W), H=float(H), rot=float(o.get("rotate") or 0), angle=angle,
                 dest=(cx + ox, cy + oy), tq=tq, link=link, size=(float(mw), float(mh)), zoom=(zx, zy))
             if link is None:
@@ -436,8 +441,12 @@ init -10 python in say_style:
                 minx, miny = min(0.0, tlx), min(0.0, tly)
                 maxx, maxy = max(float(mw), tlx + ttw), max(float(mh), tly + tth)
                 g = store.renpy.Render(int(math.ceil(maxx - minx)), int(math.ceil(maxy - miny)))
-                g.subpixel_blit(mr, (-minx, -miny))
-                g.subpixel_blit(tt, (tlx - minx, tly - miny))
+                if mfront:
+                    g.subpixel_blit(tt, (tlx - minx, tly - miny))
+                    g.subpixel_blit(mr, (-minx, -miny))
+                else:
+                    g.subpixel_blit(mr, (-minx, -miny))
+                    g.subpixel_blit(tt, (tlx - minx, tly - miny))
                 rect = (-minx, -miny, float(mw), float(mh))
                 geom.update(dz=dz, mc=(mw / 2.0, mh / 2.0), c0=(cx + x0, cy + y0), shift=(-minx, -miny))
 
@@ -463,10 +472,28 @@ init -10 python in say_style:
             g = self._fx(text, g, st, at)
 
             gr, gp = transform_about(g, (pvx, pvy), angle, 1.0, st, at)
+            mpos = (cx + ox - gp[0], cy + oy - gp[1])
             out = store.renpy.Render(W, H)
-            out.subpixel_blit(gr, (cx + ox - gp[0], cy + oy - gp[1]))
-            if link is None:
-                out.subpixel_blit(tw_r, (tox, toy))
+            if split is not None:
+                ## 이름이 그림과 글 사이: 앞쪽 것은 따로 그려 두고(layer_order.FRONT), 이 판에는 뒤쪽 것만
+                front = store.renpy.Render(W, H)
+                if split == "media":
+                    out.subpixel_blit(tw_r, (tox, toy))
+                    front.subpixel_blit(gr, mpos)
+                else:
+                    out.subpixel_blit(gr, mpos)
+                    front.subpixel_blit(tw_r, (tox, toy))
+                lo.FRONT[id(text)] = self._rotate(front, W, H, st, at)
+            else:
+                if lo is not None:
+                    lo.FRONT.pop(id(text), None)
+                if link is None and mfront:
+                    out.subpixel_blit(tw_r, (tox, toy))
+                    out.subpixel_blit(gr, mpos)
+                else:
+                    out.subpixel_blit(gr, mpos)
+                    if link is None:
+                        out.subpixel_blit(tw_r, (tox, toy))
             final = self._rotate(out, W, H, st, at)
             mark_geom(final, text, W, H)
             return final
@@ -1000,6 +1027,13 @@ init -10 python in say_style:
         return ((p[0] - bx) / max(W, 1.0), (p[1] - by) / max(H, 1.0))
 
     _fx_cache = { }
+
+    def _is_say_what(text):
+        """지금 대사(say 화면)의 대사 글인지 (선택지 글 등은 아님)"""
+        try:
+            return store.renpy.get_displayable("say", "what") is text
+        except Exception:
+            return False
 
     def fx_shader(name, time=None, values=None):
         """효과 폴더의 그림 전환 이름 → (셰이더 이름, 걸리는 초, 값). 효과가 없으면 None (개발 모드면 한 번 알림)."""

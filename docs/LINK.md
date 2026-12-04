@@ -46,6 +46,8 @@ label ward.n1:
             jump ward.n4
 ```
 
+**선택지 앞뒤** (대본 편집기 `FEATURE` 44, 플러그인 `layer_order.rpy` `choice_menu.rpy`): `"문구" (x=500, y=300, z=1, layer_z=3):`. `z`는 자리를 정한 선택지(`x` `y`)끼리 그리는 차례(큰 것이 앞, 같으면 원고 차례), `layer_z`는 선택지 묶음을 그림과 같은 `master` 층의 그 zorder로 옮김(한 메뉴의 모든 선택지에 같은 값, 플러그인은 처음 찾은 값을 씀). 대본 편집기 값은 선택지의 `z` `layer_z`. 세로 목록 선택지는 앞뒤를 바꾸지 않음. pygaki editor 레이어 창에서 정해서 3장 `choice_order`로 보냄.
+
 **선택지 뒤 그림/영상** (대본 편집기 `FEATURE` 24, pygaki 플러그인 `choice_menu.rpy`, 연결을 켰을 때만): `"문구" (idle_media="…", hover_media="…", select_media="…", select_time=1.0, media_fit="image", media_offset=(-40, 15), media_zoom=1.1, media_angle=-8) if 조건:  # @c:c1`(배율은 `media_zoom=(1.2, 0.9)`처럼 가로·세로 두 값도, `FEATURE` 43). 대본 편집기 값은 선택지의 `media`(`idle` `hover` `select` `time` `fit`, pygaki editor 선택지 탭 [뒤 그림]에서 정해서 받아 적는 `x` `y` `zoom` `angle`,  `FEATURE` 25. 세 그림에 같이 씀). 묶기, 네 점 변형, 그림 효과(`link` `quad` `text_quad` `fx`, 괄호는 `media_link` `media_quad` `media_text_quad` `media_fx`,  `FEATURE` 28, 뜻은 아래 대사 표와 같음)가 하나라도 있으면 플러그인은 뒤 그림을 버튼 배경이 아니라 선택지 글의 그림/영상 상자(글 + `media_padding`)로 그려서 글도 같이 휘고 돕니다. 영상 이름이 `mask_`로 시작하면 투명 영상(왼쪽 색, 오른쪽 투명도. 렌파이 `side_mask`)으로 틀고(파일마다), 대본 편집기는 예전 플러그인(4.14~4.15)도 알게 선택지의 영상이 모두 `mask_` 이름이면 `media_mask=True`를 적습니다(`FEATURE` 26). 선택지 [🖼]의 [투명 영상] 체크로 이름과 다르게 정하면 선택지의 `media.mask`(`true`/`false`)에 남기고 `media_mask=True`/`False`로 적어 세 영상에 같이 씁니다(`FEATURE` 38. 값이 없으면 위처럼 이름으로). 하나라도 있으면 플러그인이 기본 버튼 배경을 없애고 버튼을 글 크기 + `media_padding`으로 줄입니다. `select_media`가 있으면 누른 뒤 `select_time`초(기본 0.5) 그 그림을 보여 주고 다른 곳을 못 누르게 막은 뒤 넘어갑니다. 대본 편집기는 게임의 `ui_kit/engine/text_box.rpy`에 `BOX_KINDS`의 `"media"`가 없으면(예전 판) 검사 탭에 오류로 알립니다.
 
 캐릭터 `define` 줄 아래에는 플래그의 처음 값 `default 이름 = 값  # 메모`가 한 줄씩 옵니다(대본 편집기 플래그 카드, `FEATURE` 14). 선택지의 조건은 `"문구" if 조건:`, 고르면 바꾸는 값은 그 아래 `$ 식` 줄입니다. 모두 평범한 렌파이 문법이라 플러그인이 따로 읽지 않습니다.
@@ -57,7 +59,7 @@ label ward.n1:
 | `label 그룹.ID:` | 모든 상자에 붙는 로컬 label | 실행 중 지금 상자를 알 때 (`config.label_callbacks`) |
 | `# @l:ID` | 바로 다음 줄이 그 id의 대본 줄 | 줄 넣기, 줄 바꾸기의 기준 |
 | `# @end:ID` | 여기부터 상자의 나가는 부분(선택지, 조건 분기 `if`, jump, return) | 선택지 앞에 줄을 넣을 때 |
-| `# @c:ID` | 그 선택지 줄(뒤 그림/영상이 있는 선택지에만, 늘 줄 끝, 대본 편집기 `FEATURE` 25) | pygaki editor 선택지 탭이 뒤 그림 자리·크기·회전을 돌려보낼 때 (3장 `choice_media`) |
+| `# @c:ID` | 그 선택지 줄(늘 줄 끝, 대본 편집기 `FEATURE` 25. `FEATURE` 44부터 플러그인 연결을 켜면 모든 선택지에, 그 앞은 뒤 그림/영상이 있는 선택지에만) | pygaki editor 선택지 탭이 뒤 그림 자리·크기·회전을 돌려보낼 때 (3장 `choice_media`), 레이어 창이 선택지 앞뒤를 돌려보낼 때 (`choice_order`) |
 
 **줄 끝 표시** (pygaki 플러그인, 대본 편집기 `generateRpy`의 `endMarks`): 연결한 게임의 `game/ui_kit/engine/script_edit.rpy`에 `PK_END_MARKS = True`가 있으면, 대본 편집기는 표시를 윗줄에 따로 두지 않고 그 줄 끝에 빈칸 두 개를 두고 붙입니다. 뜻은 위 표와 같습니다.
 
@@ -100,6 +102,7 @@ label ward.n1:  # @node:n1 도입
 | `media_fx="vibrate", media_fx_time=0.8, media_fx_values={"amount": 20}` | `media_fx` (`img_fx.use("vibrate", 0.8, amount=20)` 꼴 글) | 글 상자가 나타날 때 효과 폴더의 그림 효과(8장 `@transition`)를 빈 그림에서 글 상자로 돌림. 묶었으면 글도 같이. 시간을 안 적으면 효과 파일의 `@time`. 효과 폴더에 없는 이름이면 효과 없이 나옴(개발 모드에서 한 번 알림). 렌파이 기본 전환(`dissolve` 등)은 못 씀 |
 | `text_zoom=1.4`, `text_angle=-12`, `text_quad=(…8개)` | `text_zoom` `text_angle` `text_quad` | 글 상자가 없는 대사 글의 배율, 회전(도), 네 모서리 자유변형 (`FEATURE` 39, 플러그인 `text_box.rpy` `free_box`). 네 점 변형(값은 `media_text_quad`와 같음) → 배율 → 회전 차례로, 글 가운데가 기준이고 자리와 줄바꿈은 그대로. 1·0·모두 0이면 안 적음. 글 상자(`box`)를 쓰는 줄에서는 대본 편집기가 적지 않고 플러그인도 쓰지 않음. pygaki editor 대사 탭 [고칠 것: 대사]에서 휠·A/D(배율, 원고가 pygaki 원고가 아니면 휠은 글자 크기), Q/E(회전), 하늘색 모서리 점 끌기(네 점)로 정해서 받아 적음. 플러그인이 모르는 판(`def free_box`가 없음)이면 대본 편집기는 적지 않고 알림. `text_zoom=(1.4, 0.9)`처럼 (가로, 세로)도 됨(`FEATURE` 43, 노란 변 점: 반대쪽 변이 제자리에 있게 `x` `y`도 같이 바뀜) |
 | `name_zoom=(1.3, 1.0)`, `name_angle=-8`, `name_quad=(…8개)` | `name_zoom` `name_angle` `name_quad` | 이름 칸(배경 그림째)의 배율(숫자나 (가로, 세로)), 회전(도), 네 모서리 자유변형 (`FEATURE` 43, 플러그인 `say_style.name_shape`·`text_box.rpy` `name_wrap`). 네 점 → 배율 → 회전 차례로 이름 칸 가운데가 기준이고 자리와 대사창 배치는 그대로. 1·0·모두 0이면 안 적음. 글을 그림에 묶은 그림 상자 줄에서도 이름 칸은 묶지 않고 제자리에 따로 그림(예전 플러그인은 그림 판 안에 같이 그렸음). pygaki editor 대사 탭 [고칠 것: 이름]에서 노란 변 점·A/D(배율), 분홍 손잡이·Q/E(회전), 하늘색 모서리 점(네 점)으로 정해서 받아 적음. 플러그인이 모르는 판(`text_box.rpy`에 `def name_wrap`이 없음)이면 대본 편집기는 이름 값을 적지 않고, 가로·세로 따로인 배율은 둘의 가운데 하나로 적고 알림 |
+| `layer_z=2`, `order=("name", "media", "what")` | `layer_z` `order`(목록) | 앞뒤 (`FEATURE` 44, 플러그인 `layer_order.rpy`). `layer_z`는 대사 화면을 그림과 같은 `master` 층의 그 zorder로 옮겨 그림 사이에 끼움(안 적으면 렌파이 기본: 그림 앞 층). `order`는 대사창 안 부분 이름 칸(`name`), 그림 상자(`media`), 대사 글(`what`, 글을 그림에 묶었으면 그림째)의 그리는 차례(뒤 → 앞). 기본 차례(`name` `media` `what`)면 안 적음. pygaki editor 레이어 창(끌기, ▲▼)에서 정해서 받아 적음. 플러그인 연결이 꺼졌거나 게임에 `ui_kit/engine/layer_order.rpy`가 없으면 대본 편집기는 적지 않고 알림 |
 | `x=…`, `y=…`, `name_x=…`, `name_y=…` | 위치 | pygaki 플러그인이 정해서 대본 편집기가 받아 적음 (3장) |
 
 상자의 나머지 값(`bubble_color`, `pill_line` 등)은 pygaki 플러그인 원고나 `say_style.box_styles`에서만 고칩니다. 연결을 끈 파일에는 상자와 pygaki 플러그인 효과를 내보내지 않습니다(검사 탭에 경고).
@@ -174,13 +177,14 @@ pygaki 플러그인이 쓰고, 대본 편집기가 읽은 뒤 비웁니다. 대�
 | 값 | 뜻 |
 |---|---|
 | `id` | `insert`면 새 줄의 id (`.rpy`의 `# @l:`과 같음). 이미 있는 id면 다시 넣지 않습니다 |
-| `op` | `insert` 줄 넣기, `replace` 줄 바꾸기, `remove` 줄 지우기(pygaki 플러그인 4.22), `say_pos` 대사 위치, `say_fx` 대사 화면 효과, `choice_media` 선택지 뒤 그림 자리·크기·회전(4.15), `screen` HUD 자리·크기, `screen_item` 화면 항목 자리·글·크기, `screen_item_add` 화면 항목 더하기, `screen_item_del` 화면 항목 지우기(12장, 2.0) |
+| `op` | `insert` 줄 넣기, `replace` 줄 바꾸기, `remove` 줄 지우기(pygaki 플러그인 4.22), `say_pos` 대사 위치, `say_fx` 대사 화면 효과, `choice_media` 선택지 뒤 그림 자리·크기·회전(4.15), `choice_order` 선택지 앞뒤(`FEATURE` 44), `screen` HUD 자리·크기, `screen_item` 화면 항목 자리·글·크기, `screen_item_add` 화면 항목 더하기, `screen_item_del` 화면 항목 지우기(12장, 2.0) |
 | `code` | 렌파이 명령 한 줄 |
 | `box` | 줄이 들어갈 상자. 기준 줄이 사라졌을 때 그 상자의 끝에 넣습니다 |
 | `before` `after` `end` | `insert`의 자리. 줄 앞, 줄 뒤, 상자 끝 중 하나 |
 | `line` | `replace`, `remove`, `say_pos`, `say_fx`로 바꾸거나 지울 줄의 id |
-| `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 글자 크기 `size` `name_size`(pygaki editor의 휠·S/W). 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). 글 상자 없는 글의 `text_zoom` `text_angle`, `text_quad`(숫자 8개, `FEATURE` 39). 이름 칸의 `name_zoom` `name_angle` `name_quad`(`FEATURE` 43). 배율 `media_zoom` `text_zoom` `name_zoom`은 숫자나 `[가로, 세로]`, `media_link`는 숫자 4개나 5개(`FEATURE` 43). `null`이면 지움 |
+| `pos` | `say_pos`의 값. `x` `y` `name_x` `name_y`, 대사창 왼쪽 위 기준. 글자 크기 `size` `name_size`(pygaki editor의 휠·S/W). 그림/영상 상자의 `media_x` `media_y`(옮김, 글 가운데 기준) `media_zoom` `media_angle`(pygaki 플러그인), `media_link`(숫자 4개) `media_quad` `media_text_quad`(숫자 8개). 글 상자 없는 글의 `text_zoom` `text_angle`, `text_quad`(숫자 8개, `FEATURE` 39). 이름 칸의 `name_zoom` `name_angle` `name_quad`(`FEATURE` 43). 앞뒤 `layer_z`(정수), `order`(`["name", "media", "what"]` 꼴 목록, `FEATURE` 44). 배율 `media_zoom` `text_zoom` `name_zoom`은 숫자나 `[가로, 세로]`, `media_link`는 숫자 4개나 5개(`FEATURE` 43). `null`이면 지움 |
 | `choice` `media` | `choice_media`: 선택지 id(`# @c:`)와 뒤 그림 값 `x` `y`(옮김, 선택지 가운데 기준) `zoom`(숫자나 `[가로, 세로]`, `FEATURE` 43) `angle`, `link`(숫자 4개, 배율이 가로·세로 따로면 5개) `quad` `text_quad`(숫자 8개). `null`이면 지움. 대본 편집기는 선택지 `media`의 같은 이름에 적고, 뒤 그림이 없는 선택지면 버림 |
+| `choice` `order` | `choice_order`: 선택지 id(`# @c:`)와 `{ "z": 정수, "layer_z": 정수 }`(`FEATURE` 44). `null`이면 지움. 대본 편집기는 선택지의 같은 이름에 적음 |
 | `sayFx` | `say_fx`의 값. 대본 편집기 `LineFx`와 같은 이름: `fx` `transition`(`none`은 바로) `overlay`(`on` `off`) `warp` `cursor` `exclude`(목록). `null`이면 지움 |
 | `screen` `item` | `screen`, `screen_item`, `screen_item_add`, `screen_item_del`의 화면 id, 항목 id (대본 편집기 `project.screens`의 id. 더한 항목은 게임이 만든 id) |
 | `set` | `screen`: 고친 것만 `anchor`(`tl` `t` `tr` `l` `c` `r` `bl` `b` `br`) `dx` `dy` `w` `h`. `screen_item`: `x` `y` `text`(글, 글 버튼, 놓는 곳만) `w` `h`(막대, 놓는 곳, 음성 빛, 플래그 꼴. 둘을 같이). `screen_item_add`: `kind`(`text` `textbutton` `image` `look`) `x` `y`, 글 종류는 `text`, 그림은 `image`, 꼴은 `flag` `w` `h`. `screen_item_del`은 `set` 없음 |

@@ -914,7 +914,19 @@ init -8 python in ui_editor:
                 if se.is_pykaki(key[0]):
                     ## pygaki 원고: 뒤 그림의 자리·크기·회전만 저장하고 대본 편집기에 넘김 (4.15)
                     e.pk_media = self._pk_media(self._combined(key))
+                    ## 앞뒤 (레이어 창, FEATURE 44): 선택지끼리 z, 선택지 묶음과 그림의 앞뒤 layer_z
+                    e.pk_order = self._pk_order(self._combined(key))
                 rv.append(e)
+            return rv
+
+        def _pk_order(self, c):
+            """괄호의 z, layer_z → 대본 편집기에 넘길 값. 지운 값은 None. 없으면 빈 dict"""
+            REMOVE = self.cm().REMOVE
+            rv = { }
+            for k in ("z", "layer_z"):
+                if k in c:
+                    v = c[k]
+                    rv[k] = None if (v is None or (isinstance(v, str) and v == REMOVE)) else int(v)
             return rv
 
         def _pk_media(self, c):

@@ -1,7 +1,7 @@
 // showpy가 남긴 그림/영상/소리 줄을 대본에 받아 적는다. 문서: 저장소 맨 위 docs/LINK.md
 //.rpy를 되읽지 않는다. showpy_inbox.json에 적힌 줄만 받는다. 대사 글자와 선택지는 받지 않고, 대사는 위치(그림/영상 상자의 자리·크기·회전 포함)만, 선택지는 뒤 그림의 자리·크기·회전만 받는다.
 import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle, Zoom } from './types';
-import { DEFAULT_FADEOUT, FLASH_CODE, WAIT_TYPES } from './stage';
+import { DEFAULT_FADEOUT, FLASH_CODE, WAIT_TYPES, cleanSayOrder } from './stage';
 import { applyScreenOp } from './screens';
 
 const POS_KEYS = ['x', 'y', 'name_x', 'name_y', 'size', 'name_size', 'media_x', 'media_y', 'media_angle', 'text_angle', 'name_angle'] as const;
@@ -26,10 +26,11 @@ const zoomIn = (v: unknown): Zoom | undefined => {
 
 export interface InboxOp {
   id: string; // 새 줄 id (insert), 또는 이 기록 자체의 id
-  op: 'insert' | 'replace' | 'remove' | 'say_pos' | 'say_fx' | 'choice_media' | 'screen' | 'screen_item' | 'screen_item_add' | 'screen_item_del';
+  op: 'insert' | 'replace' | 'remove' | 'say_pos' | 'say_fx' | 'choice_media' | 'choice_order' | 'screen' | 'screen_item' | 'screen_item_add' | 'screen_item_del';
   code?: string; // 렌파이 명령 한 줄 (insert, replace)
-  pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_ZOOM_KEYS)[number], number | number[] | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null>>; // say_pos: 대사 위치·글자 크기, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형, 글·이름 칸 모양. null이면 지움
-  choice?: string; // choice_media: 선택지 id (# @c:)
+  pos?: Partial<Record<(typeof POS_KEYS)[number], number | null> & Record<(typeof SAY_ZOOM_KEYS)[number], number | number[] | null> & Record<(typeof SAY_LIST_KEYS)[number], number[] | null> & { layer_z: number | null; order: string[] | null }>; // say_pos: 대사 위치·글자 크기, 그림/영상 상자 자리·크기·회전·묶기·네 점 변형, 글·이름 칸 모양. null이면 지움
+  choice?: string; // choice_media, choice_order: 선택지 id (# @c:)
+  order?: { z?: number | null; layer_z?: number | null }; // choice_order: 선택지끼리 앞뒤 z, 선택지 묶음과 그림의 앞뒤 layer_z (FEATURE 44). null이면 지움
   media?: Partial<Record<(typeof CHOICE_MEDIA_KEYS)[number], number | null> & { zoom: number | number[] | null } & Record<(typeof CHOICE_LIST_KEYS)[number], number[] | null>>; // choice_media: 뒤 그림 자리·크기(숫자나 [가로, 세로])·회전·묶기·네 점 변형. null이면 지움
   box?: string; // 그 줄이 있던 상자. 기준 줄이 사라졌을 때 쓴다
   before?: string; // 이 줄 앞에
@@ -60,6 +61,18 @@ function applySayPos(l: Line, pos: NonNullable<InboxOp['pos']>) {
     const v = numList(pos[k], k === 'media_link' ? LINK_LEN : 8);
     if (v) say[k] = v;
     else delete say[k];
+  }
+  // 앞뒤 (FEATURE 44): layer_z 정수, order 이름 목록 (뒤 → 앞). null이면 지움
+  if ('layer_z' in pos) {
+    const v = pos.layer_z;
+    if (typeof v === 'number' && Number.isInteger(v)) say.layer_z = v;
+    else delete say.layer_z;
+  }
+  if ('order' in pos) {
+    const v = pos.order;
+    const o = cleanSayOrder(v);
+    if (o.length) say.order = o;
+    else delete say.order;
   }
   if (Object.keys(say).length) l.say = say;
   else delete l.say;
@@ -207,6 +220,22 @@ export function applyInbox(p: Project, ops: InboxOp[]): { applied: number; moved
     if (op.op === 'screen' || op.op === 'screen_item' || op.op === 'screen_item_add' || op.op === 'screen_item_del') {
       if (applyScreenOp(p, op)) applied++;
       else dropped.push(op.op === 'screen' ? '화면 자리' : op.op === 'screen_item_add' ? '새 화면 항목' : '화면 항목');
+      continue;
+    }
+    if (op.op === 'choice_order') {
+      // 선택지 앞뒤 (pygaki editor 레이어 창, FEATURE 44)
+      const c = op.choice ? p.nodes.flatMap((b) => (b.exit.type === 'menu' ? b.exit.choices : [])).find((x) => x.id === op.choice) : undefined;
+      if (!c || !op.order) {
+        dropped.push('선택지 앞뒤');
+        continue;
+      }
+      for (const k of ['z', 'layer_z'] as const) {
+        if (!(k in op.order)) continue;
+        const v = op.order[k];
+        if (typeof v === 'number' && Number.isInteger(v) && !(k === 'z' && v === 0)) c[k] = v;
+        else delete c[k];
+      }
+      applied++;
       continue;
     }
     if (op.op === 'choice_media') {

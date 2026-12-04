@@ -60,6 +60,9 @@ export interface SayStyle {
   y?: number;
   name_x?: number;
   name_y?: number;
+  // 앞뒤 (FEATURE 44, pygaki editor 레이어 창에서 받아 적음, 플러그인 layer_order.rpy)
+  layer_z?: number; // 대사 묶음을 그림과 같은 층의 이 zorder에 (없으면 늘 그림 앞)
+  order?: string[]; // 대사 안 차례 (뒤 → 앞): "name" 이름 칸, "media" 그림 상자의 그림, "what" 대사 글
 }
 
 export type ImageKind = 'char' | 'bg' | 'etc';
@@ -115,6 +118,9 @@ export interface Choice {
   condition: string | null; // 보이는 조건 (렌파이 조건식, 예: love >= 5). 비우면 늘 보임 (FEATURE 14)
   actions: string[]; // 고르면 바꾸는 식 (예: love += 1, met_alice = True). 선택지 아래 $ 줄로 (FEATURE 14)
   media?: ChoiceMedia; // 글 뒤 그림/영상 (FEATURE 24, pygaki 플러그인)
+  // 앞뒤 (FEATURE 44, pygaki editor 레이어 창에서 받아 적음): z 선택지끼리(클수록 앞, 자리를 정한 선택지만), layer_z 선택지 묶음을 그림과 같은 층의 이 zorder에
+  z?: number;
+  layer_z?: number;
 }
 
 // 선택지 글 뒤 그림/영상 (game 기준 경로). 하나라도 있으면 기본 버튼 배경이 없어짐

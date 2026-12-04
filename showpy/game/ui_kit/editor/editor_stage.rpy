@@ -803,22 +803,38 @@ init -8 python in ui_editor:
             tag = s[1]
             i = order.index(tag)
             n = len(order)
-            j = { 1: i + 1, -1: i - 1, "front": n - 1, "back": 0 }[where]
+            if isinstance(where, tuple):
+                ## ("to", j): 뒤에서 j번째 자리로 (레이어 창에서 끌어 놓기)
+                j = where[1]
+            else:
+                j = { 1: i + 1, -1: i - 1, "front": n - 1, "back": 0 }[where]
             j = max(0, min(n - 1, j))
             if j == i:
-                msg("이미 맨 앞입니다." if where in (1, "front") else "이미 맨 뒤입니다.")
+                if not isinstance(where, tuple):
+                    msg("이미 맨 앞입니다." if where in (1, "front") else "이미 맨 뒤입니다.")
                 return
             order.insert(j, order.pop(i))
             keys = dict((r[0], r[1]) for r in rows)
             zs = dict((r[0], r[3]) for r in rows)
             new = dict((t, z) for t, z in self._new_z(order, zs, tag, self.layer_floor()).items() if zs.get(t) != z)
 
-            ## 모두 고칠 수 있는 show 줄인지 먼저 봄
+            if self.set_zorders(new) is False:
+                return
+            msg("앞뒤를 바꿨습니다. (Ctrl+S로 원고에 저장)")
+            store.renpy.restart_interaction()
+
+        def set_zorders(self, new):
+            """그림 앞뒤 {태그: zorder}를 편집 값으로 (그 그림을 띄운 show 줄의 zorder, 화면도 바로). 못 적으면 False"""
+            rows = self.layer_rows()
+            keys = dict((r[0], r[1]) for r in rows)
             for t in new:
+                if t not in keys:
+                    msg(esc("{}은(는) 앞뒤를 바꿀 수 있는 그림이 아닙니다.".format(t)))
+                    return False
                 st_ = self.stmt(keys[t])
                 if st_ is None or st_[1] != "show" or self.parsed(keys[t])[0] is None:
                     msg(esc("{}을(를) 띄운 줄이 show 줄이 아니라서 앞뒤를 적을 수 없습니다.".format(t)))
-                    return
+                    return False
 
             rt = self.st().rt
             se = self.se()
@@ -840,8 +856,7 @@ init -8 python in ui_editor:
                 except Exception:
                     pass
             self.previewed = True
-            msg("앞뒤를 바꿨습니다. (Ctrl+S로 원고에 저장)")
-            store.renpy.restart_interaction()
+            return True
 
         def layer_key(self, front, shift):
             """Ctrl+] 한 칸 앞, Ctrl+[ 한 칸 뒤, Shift와 같이 맨 앞·맨 뒤"""

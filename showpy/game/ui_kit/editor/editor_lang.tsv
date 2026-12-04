@@ -1451,3 +1451,10 @@ pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회�
 펴기	広げる	Expand
 앞	手前へ	Forward
 뒤	奥へ	Back
+저장 안 한 변경이 있어서 끄지 않았습니다. Ctrl+S로 저장하거나 Esc로 편집기를 닫은 뒤 끄세요.	保存していない変更があるので終了しませんでした。Ctrl+S で保存するか、Esc でエディターを閉じてから終了してください。	There are unsaved changes, so the game was not closed. Save with Ctrl+S, or close the editor with Esc first.
+대사 안의 앞뒤를 바꿨습니다. (Ctrl+S로 원고에 저장)	台詞の中の前後を変えました。(Ctrl+S で原稿に保存)	Order inside the dialogue changed. (Ctrl+S saves it to the script)
+선택지끼리 앞뒤를 바꿨습니다. (Ctrl+S로 원고에 저장)	選択肢どうしの前後を変えました。(Ctrl+S で原稿に保存)	Order between choices changed. (Ctrl+S saves it to the script)
+위가 앞, 끌어서 앞뒤	上が手前、ドラッグで前後	Top is front, drag to reorder
+한 칸 앞으로	一つ手前へ	One step forward
+한 칸 뒤로	一つ奥へ	One step back
+{}은(는) 앞뒤를 바꿀 수 있는 그림이 아닙니다.	{0} は前後を変えられる画像ではありません。	{0} is not an image whose order can be changed.

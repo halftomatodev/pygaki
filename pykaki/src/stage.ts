@@ -283,13 +283,14 @@ const NATIVE: Record<keyof SayStyle, string> = {
   media_link: '', media_quad: '', media_text_quad: '', media_fx: '',
   text_zoom: '', text_angle: '', text_quad: '', // 글 크기·회전·네 점 변형도 플러그인이 있어야 함
   name_zoom: '', name_angle: '', name_quad: '', // 이름 칸 크기·회전·네 점 변형도 (FEATURE 43)
+  layer_z: '', order: '', // 앞뒤도 플러그인이 있어야 함 (FEATURE 44)
   name_size: 'who_size', name_font: 'who_font', name_color: 'who_color',
   x: 'what_xpos', y: 'what_ypos', name_x: 'namebox_xpos', name_y: 'namebox_ypos',
 };
 
 // 대사 줄의 괄호 안 값: size=30, cps=20... 위치는 showpy가 뒤에 덧붙이는 순서와 맞춰 맨 뒤에 둔다
 // oldXY: 가로·세로 따로인 배율과 이름 칸 모양(FEATURE 43)을 모르는 예전 플러그인. 배율은 하나로, 이름 모양은 적지 않음
-export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup = false, oldText = false, oldXY = false): string[] {
+export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup = false, oldText = false, oldXY = false, oldOrder = false): string[] {
   const tagged = tagEffectNames(text).length > 0;
   if (!s0 && !tagged) return [];
   const s: SayStyle = s0 ?? {};
@@ -346,6 +347,28 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
   num('y');
   num('name_x');
   num('name_y');
+  // 앞뒤 (FEATURE 44). 예전 플러그인은 모르는 값이라 적지 않음
+  if (!native && !oldOrder) a.push(...orderArgs(s));
+  return a;
+}
+
+// 대사 앞뒤 (FEATURE 44): layer_z=정수, order=("name", "what", "media")
+export const SAY_PARTS = ['name', 'media', 'what'];
+// 대사 안 차례 정리: 아는 이름만 한 번씩, 둘 이상이고 기본 차례(SAY_PARTS)와 다를 때만 남김. 아니면 빈 목록
+export function cleanSayOrder(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const o: string[] = [];
+  for (const k of v) if (typeof k === 'string' && SAY_PARTS.includes(k) && !o.includes(k)) o.push(k);
+  if (o.length < 2) return [];
+  const def = SAY_PARTS.filter((k) => o.includes(k));
+  return o.every((k, i) => k === def[i]) ? [] : o;
+}
+export const sayHasOrder = (s?: SayStyle) => !!s && (s.layer_z !== undefined || cleanSayOrder(s.order).length > 0);
+export function orderArgs(s: SayStyle): string[] {
+  const a: string[] = [];
+  if (s.layer_z !== undefined && Number.isInteger(s.layer_z)) a.push(`layer_z=${s.layer_z}`);
+  const o = cleanSayOrder(s.order);
+  if (o.length) a.push(`order=(${o.map((k) => pyStr(k)).join(', ')})`);
   return a;
 }
 
