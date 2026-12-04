@@ -10,6 +10,7 @@
 | 퀵메뉴 꾸미기 | 게임 중 아래 퀵메뉴의 항목마다 자리 옮기기·숨기기, 막대 전체 뒤·항목 뒤에 그림·영상·색 (pygaki v2.0-beta1) | (새로 생김) |
 | 대사 스타일 | 대사 한 줄마다 위치·글꼴·크기·색, 이름 위치·모양, 나오는 속도·등장 효과 바꾸기 | `say_style` |
 | 이미지·영상 배치 | `movies/` 폴더 영상 자동 등록(`mask_`로 시작하면 투명 영상), `bg` 태그는 항상 맨 뒤, show·hide·scene 줄의 위치·전환 효과를 편집기에서 골라 원고에 저장 | (2.6에서 새로 생김) |
+| 카메라 | 화면 전체나 그림 하나를 옮기고(팬·틸트), 키우고(줌), 돌리고, 흔들기. 끝난 모습이 남음. 움직임 하나가 `camera/` 폴더의 `.cam` 파일 하나 | (새로 생김) |
 
 그리고 이 기능들을 **게임을 실행한 채로 마우스로 고치는 편집기**가 들어 있습니다. (개발 모드에서 F9)
 대사, 선택지, show·hide·scene 줄은 편집기에서 고친 값이 **원고(.rpy)의 그 줄에 바로 저장**됩니다.
@@ -48,6 +49,7 @@ game/ui_kit/
 │   ├── text_effects.rpy,.glsl  등장 효과
 │   ├── text_box.rpy             글 상자 (말풍선, 둥근 테두리) 
 │   ├── stage.rpy                영상 등록, bg 맨 뒤, stage.pos·stage.move 등
+│   ├── camera.rpy               카메라 (cam_fx.move, cam_fx.reset)
 │   ├── script_edit.rpy          원고(.rpy)의 대사·선택지·show/hide/scene 줄 고치기
 │   └── ui_text.rpy              확인 창 글, 버튼 글자 바꾸기 
 ├── editor/                  편집기 (개발 모드에서만 동작)
@@ -60,6 +62,7 @@ game/ui_kit/
 │   ├── editor_layers.rpy        레이어 창 (어느 탭에서든 화면 개체를 앞 → 뒤로 고르기·숨기기·앞뒤)
 │   ├── editor_custom_ui.rpy     커서/대사 소리 탭
 │   └── editor_ui_text.rpy       UI 글 탭 
+├── camera/                  카메라 움직임 파일 (.cam 하나가 움직임 하나, 적는 법은 그 폴더의 README.md)
 └── README.md                이 설명서 (배포판에는 자동으로 빠짐)
 ```
 

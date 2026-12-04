@@ -33,7 +33,7 @@ function columns(l: Line, chars: { id: string; name: string }[], val: string): C
   return [
     { title: '대사', opts: say },
     { title: '시청각', opts: ['show', 'hide', 'music', 'sound'].map(stageOpt) },
-    { title: '연출', opts: [...['pause', 'shake'].map(stageOpt), ...old] },
+    { title: '연출', opts: [stageOpt('pause'), { ...stageOpt('camera'), hint: '화면 전체나 그림 하나를 옮기고(팬·틸트), 키우고(줌), 돌리고, 흔들어요. 끝난 모습이 남아요' }, { ...stageOpt('shake'), hint: '렌파이 기본 흔들기·번쩍. 폭·횟수·시간을 정하려면 🎥 카메라의 흔들기' }, ...old] },
     {
       title: '플래그',
       opts: [

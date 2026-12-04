@@ -379,10 +379,22 @@ init -10 python in stage:
 
     _old = { }
 
+    def _cam_keep(name, tag, layer, at_list):
+        """그림 하나에 건 카메라(camera.rpy)를 다시 보일 때도 남김"""
+        cam = getattr(store, "cam_fx", None)
+        if cam is None:
+            return at_list
+        try:
+            t = tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0])
+            return cam.keep(t, store.renpy.default_layer(layer, t), at_list)
+        except Exception:
+            return at_list
+
     def _show(name, at_list=[ ], layer=None, what=None, zorder=None, tag=None, behind=[ ], atl=None, **kwargs):
         import renpy
 
         if not on():
+            at_list = _cam_keep(name, tag, layer, at_list)
             return _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
 
         t = tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0])
@@ -446,6 +458,7 @@ init -10 python in stage:
                 except Exception:
                     pass
 
+        at_list = _cam_keep(name, tag, layer, at_list)
         rv = _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
 
         if stmt:

@@ -17,6 +17,7 @@ import { Glyphs, useReveal } from './SayPreview';
 import { parseTagged } from './textTags';
 import { usePrefs } from './prefs';
 import { Resizer } from './Resizer';
+import { CamEffects } from './CamGallery';
 import { GalleryCard, GallerySwitch, HiddenLastSwitch, hiddenLastSort, TextLive, TextPhotographer, TextStill, TransitionLive, TransitionStill } from './FxGallery';
 
 export const SOURCE_LABEL: Record<EffectCard['source'], string> = { renpy: '렌파이', base: '기본', project: '프로젝트', library: '모음' };
@@ -131,9 +132,9 @@ export function EffectsView() {
   const fxSeq = useGameFolder((s) => s.fxSeq);
   const hasShowpy = useGameFolder((s) => s.hasShowpy);
   const fxErrors = useGameFolder((s) => s.fxErrors);
-  const [kind, setKind] = useState<FxKind>('effect');
+  const [kind, setKind] = useState<FxKind | 'camera'>('effect');
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<Record<FxKind, string>>({ effect: '', transition: '' });
+  const [picked, setPicked] = useState<Record<string, string>>({ effect: '', transition: '', camera: '' });
   const [args, setArgs] = useState<Record<string, Record<string, string>>>({}); // 샘플에서만 쓰는 값: 효과 이름 → { u__값: 값 }
   const [text, setText] = useState(() => tr(SAMPLE_TEXT)) // 견본 글은 화면 언어로;
   const [replay, setReplay] = useState(0);
@@ -297,9 +298,11 @@ export function EffectsView() {
       items={[
         { id: 'effect', label: '글자 효과', title: '대사 글자가 나오는 모양' },
         { id: 'transition', label: '그림 효과', title: '배경, 캐릭터가 나타나는 모양' },
+        { id: 'camera', label: '카메라', title: '화면이나 그림 하나를 옮기고, 키우고, 돌리고, 흔드는 움직임' },
       ]}
     />
   );
+  if (kind === 'camera') return <CamEffects bar={kindBar} />;
 
   return (
     <div className="sp-view fxv">

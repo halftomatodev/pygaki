@@ -1,0 +1,11 @@
+// shake: 흔들기. 쿵 하고 흔들렸다가 잦아들어 제자리 (끝난 모습은 그대로)
+@camera shake 흔들기
+@time 0.6
+@set shake 24
+@set count 7
+@set decay 1.5
+@set ease 0
+@param shake 0 200 폭 (픽셀)
+@param count 1 30 횟수
+@param decay 0 4 잦아듦
+@param sdir 0 2 방향 (0 모두, 1 가로, 2 세로)

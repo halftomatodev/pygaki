@@ -1,0 +1,9 @@
+// rotate: 회전. 축(px, py)을 중심으로 그림이 돎(시계 방향 +). zoom으로 같이 키우거나 줄임
+@camera rotate 회전
+@time 2.0
+@set angle 30
+@param angle -720 720 각도 (도, 시계 방향 +)
+@param zoom -90 300 같이 키우기 (%)
+@param px 0 1 축 가로
+@param py 0 1 축 세로
+@param ease 0 3 이징

@@ -2,8 +2,9 @@
 import type { Line, LineFx, LineType, SayStyle, ScreenDef, ShakeKind, Zoom } from './types';
 import { IMAGE_FX, RENPY_SHADERS, SHOWPY_SHADERS, shaderEffect } from './fx/textShaders';
 import { shaderTags } from './tagEdit';
+import { camCode } from './camera';
 
-export const STAGE_TYPES: LineType[] = ['scene', 'show', 'hide', 'music', 'sound', 'pause', 'shake', 'hud', 'fx'];
+export const STAGE_TYPES: LineType[] = ['scene', 'show', 'hide', 'music', 'sound', 'pause', 'shake', 'camera', 'hud', 'fx'];
 export const isStage = (t: LineType) => STAGE_TYPES.includes(t);
 
 // 줄 종류 칸이 좁아서 짧게. 실제 명령은 칸 아래에 따로 보여 준다
@@ -15,10 +16,11 @@ export const STAGE_LABEL: Record<string, string> = {
   sound: '🔊 효과음',
   pause: '⏸ 멈춤',
   shake: '💥 흔들기',
+  camera: '🎥 카메라',
   hud: '📟 HUD',
   fx: '✨ 화면 효과',
 };
-export const STAGE_ICON: Record<string, string> = { scene: '🖼', show: '🧍', hide: '🙈', music: '🎵', sound: '🔊', pause: '⏸', shake: '💥', hud: '📟', fx: '✨' };
+export const STAGE_ICON: Record<string, string> = { scene: '🖼', show: '🧍', hide: '🙈', music: '🎵', sound: '🔊', pause: '⏸', shake: '💥', camera: '🎥', hud: '📟', fx: '✨' };
 
 // 흔들기 줄 (FEATURE 15). 렌파이에 번쩍(flash) 전환은 없어서 흰색 Fade로 쓴다
 export const SHAKES: [ShakeKind, string][] = [['vpunch', '세로로 흔들기'], ['hpunch', '가로로 흔들기'], ['flash', '흰색 번쩍']];
@@ -518,6 +520,8 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
       return { code: l.secs ? `pause ${secs(l.secs)}` : 'pause', problem: null };
     case 'shake':
       return { code: `with ${shakeCode(l.shake)}`, problem: null };
+    case 'camera':
+      return camCode(l);
     case 'hud': {
       // HUD 보이기/숨기기 (FEATURE 18)
       const sc = screens?.find((s) => s.id === l.screen);

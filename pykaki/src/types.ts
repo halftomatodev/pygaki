@@ -4,7 +4,7 @@
 // flag: 플래그 바꾸기 줄 (FEATURE 14). text에 바꾸는 식 (예: love += 1, met_alice = True)을 두고 $ 줄로 내보낸다
 // pause: 멈춤 줄, shake: 흔들기 줄 (FEATURE 15)
 // hud: HUD 보이기/숨기기 줄 (FEATURE 18). screen에 화면 id, stop이면 숨기기 (show screen / hide screen)
-export type LineType = 'narration' | 'say' | 'scene' | 'show' | 'hide' | 'music' | 'sound' | 'fx' | 'command' | 'note' | 'flag' | 'pause' | 'shake' | 'hud' | 'input';
+export type LineType = 'narration' | 'say' | 'scene' | 'show' | 'hide' | 'music' | 'sound' | 'fx' | 'command' | 'note' | 'flag' | 'pause' | 'shake' | 'hud' | 'input' | 'camera';
 export type ShakeKind = 'vpunch' | 'hpunch' | 'flash';
 
 // showpy 화면 효과 값. 대사 줄은 괄호로, 연출 줄(fx)은 명령으로 내보낸다. 빈 칸은 안 내보낸다
@@ -94,6 +94,9 @@ export interface Line {
   secs?: number; // pause: 멈출 초. 없으면 클릭할 때까지
   shake?: ShakeKind; // shake: 세로 vpunch | 가로 hpunch | 번쩍 flash (없으면 vpunch)
   zorder?: number; // show: 앞뒤 (숫자가 클수록 앞)
+  // 카메라 (FEATURE 45, camera 줄): name 움직임 파일(ui_kit/camera/*.cam)의 이름, time 초(없으면 파일 값), tag 그림 하나(없으면 화면 전체), v 파일 기본값을 바꾼 값.
+  // 다음으로는 wait: 없으면 움직임이 끝나면, false 바로, true 클릭할 때까지, 숫자 그 초 뒤 (LINK.md 14장)
+  cam?: { name: string; time?: number; tag?: string; v?: Record<string, number> };
   screen?: string; // hud: 보이거나 숨길 화면 id (project.screens)
   behind?: string; // show: 이 태그의 그림 뒤에
   // scene/show/music/sound 줄의 "다음으로" (원고 다음 줄). 없으면 바로 다음 줄로.

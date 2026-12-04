@@ -1,0 +1,8 @@
+// zoomout: 줌아웃. 축(px, py)을 두고 멀어짐. 화면 전체에서 100%보다 작아지면 cover=0일 때만 둘레가 보임
+@camera zoomout 줌아웃
+@time 2.0
+@set zoom -30
+@param zoom -90 0 얼마나 (%)
+@param px 0 1 축 가로
+@param py 0 1 축 세로
+@param ease 0 3 이징

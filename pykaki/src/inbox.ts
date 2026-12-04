@@ -1,5 +1,6 @@
 // showpy가 남긴 그림/영상/소리 줄을 대본에 받아 적는다. 문서: 저장소 맨 위 docs/LINK.md
 //.rpy를 되읽지 않는다. showpy_inbox.json에 적힌 줄만 받는다. 대사 글자와 선택지는 받지 않고, 대사는 위치(그림/영상 상자의 자리·크기·회전 포함)만, 선택지는 뒤 그림의 자리·크기·회전만 받는다.
+import { parseCamCode } from './camera';
 import type { BoxNode, ChoiceMedia, Line, LineFx, Project, SayStyle, Zoom } from './types';
 import { DEFAULT_FADEOUT, FLASH_CODE, WAIT_TYPES, cleanSayOrder } from './stage';
 import { applyScreenOp } from './screens';
@@ -128,6 +129,9 @@ export function codeToLine(code: string, id: string, p: Project): Line {
     const n = num(m[1]);
     return Number.isNaN(n) || n <= 0 ? command : { id, type: 'pause', text: '', secs: n };
   }
+  // 카메라 (FEATURE 45): $ cam_fx.move("이름", 초, tag=…, 값=…, wait=…)
+  const cam = parseCamCode(raw);
+  if (cam) return { id, type: 'camera', text: '', ...cam };
   m = /^with\s+(.+)$/.exec(raw);
   if (m) {
     const w = m[1].trim();

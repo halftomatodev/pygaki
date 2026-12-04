@@ -5,6 +5,7 @@ import { snapAdd } from './persist';
 import { applyInbox, type InboxOp } from './inbox';
 import { useStore } from './store';
 import { gameDir, isDesktop, projectDir, projectInfo } from './desktop';
+import { setCamFiles } from './camera';
 import { setFolderEffects, type EffectPack } from './fx/textShaders';
 import { parseEffectsOff, refreshEffects, setEffectsOff } from './stage';
 import { setShaderList, setShadersOff } from './shader';
@@ -69,6 +70,8 @@ interface F {
   newMark: boolean; // 이 게임의 플러그인이 새 머리말 문구(pygaki가 만든 파일)를 알아보는지 (PK_NEW_MARK)
   mediaBox: boolean | null; // 대사·선택지 뒤 그림/영상을 아는지 (text_box.rpy BOX_KINDS의 "media"). 플러그인이 없거나 폴더를 안 열었으면 null
   mediaGroup: boolean | null; // 글 상자 묶기·네 점 변형·그림 효과를 아는지 (text_box.rpy의 def link_base). 모르면 null
+  camera: boolean | null; // 카메라 줄(cam_fx, FEATURE 45)을 아는지 (engine/camera.rpy가 있는지). 모르면 null
+  camErrors: [string, string][]; // camera 폴더에서 못 읽은 파일과 이유
   waitEnd: boolean | null; // "다 틀고 나서"(stage.wait_end, FEATURE 42)를 아는지 (stage.rpy의 def wait_end). 모르면 null
   textShape: boolean | null; // 글 상자 없는 글의 크기·회전·네 점 변형(text_zoom 등)을 아는지 (text_box.rpy의 def free_box). 모르면 null
   shapeXY: boolean | null; // 가로·세로 따로인 배율과 이름 칸 모양(FEATURE 43)을 아는지 (text_box.rpy의 def name_wrap). 모르면 null
@@ -99,6 +102,8 @@ export const useGameFolder = create<F>((set) => ({
   shapeXY: null,
   layerOrder: null,
   waitEnd: null,
+  camera: null,
+  camErrors: [],
   sceneUi: null,
   imageBook: null,
   fxSeq: 0,
@@ -369,10 +374,19 @@ export async function scanFolder() {
   const layerOrder = engine ? (await readText(engine, 'layer_order.rpy')) !== null : null;
   const stText = engine ? await readText(engine, 'stage.rpy') : null;
   const waitEnd = stText === null ? null : /^\s*def wait_end\(/m.test(stText);
+  // 카메라: engine/camera.rpy가 있으면 아는 판. 움직임은 ui_kit/camera/*.cam (없으면 앱에 든 기본 파일)
+  const camera = engine ? (await readText(engine, 'camera.rpy')) !== null : null;
+  const camDir = uiKit ? await sub(uiKit, 'camera') : null;
+  const camPacks: { name: string; text: string }[] = [];
+  if (camDir)
+    for await (const [name, h] of camDir.entries())
+      if (h.kind === 'file' && /\.cam$/i.test(name)) camPacks.push({ name, text: await (await h.getFile()).text() });
+  const camErrors = setCamFiles(camera ? camPacks : null);
+  if (camErrors.length) useStore.getState().say('camera 폴더에서 못 읽은 파일: ' + camErrors.map(([f, why]) => `${f} (${why})`).join(' / '));
   const g = useGameFolder.getState();
   if (fxErrors.length && JSON.stringify(fxErrors) !== JSON.stringify(g.fxErrors))
     useStore.getState().say('효과 폴더에서 못 읽은 파일: ' + fxErrors.map(([f, why]) => `${f} (${why})`).join(' / '));
-  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, layerOrder, waitEnd, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
+  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, layerOrder, waitEnd, camera, camErrors, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
   setTimeout(() => oldUrls.forEach((u) => URL.revokeObjectURL(u)), 5000);
 }
 

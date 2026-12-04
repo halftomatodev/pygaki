@@ -1,0 +1,6 @@
+// dutch: 기울이기(더치 앵글). 불안한 장면에서 몇 도 기운 채로 둠
+@camera dutch 기울이기
+@time 0.8
+@set angle -8
+@param angle -45 45 각도 (도)
+@param ease 0 3 이징

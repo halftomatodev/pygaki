@@ -1,0 +1,6 @@
+// reset: 원래대로. 옮김·배율·회전·손떨림을 모두 처음으로
+@camera reset 원래대로
+@time 1.0
+@set reset 1
+@set hand 0
+@param ease 0 3 이징

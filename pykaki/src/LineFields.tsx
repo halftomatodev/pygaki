@@ -17,6 +17,7 @@ import { uid } from './util';
 import { freeFlagName } from './flagRecipes';
 import { canInput, flagUi, uiMax, uiMin } from './flagUi';
 import { FontSelect } from './FontSelect';
+import { CamFields } from './CamFields';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
@@ -675,6 +676,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
       </>
     );
   else if (l.type === 'pause') body = <>{numIn('secs', '클릭할 때까지', '멈출 초. 비우면 플레이어가 클릭할 때까지 멈춰요', { max: 600 })}<span className="tip">초</span></>;
+  else if (l.type === 'camera') body = <CamFields l={l} set={set} nd={nd} firstId={firstId} />;
   else if (l.type === 'shake') body = pick(SHAKES, l.shake ?? 'vpunch', (x, v) => void (v === 'vpunch' ? delete x.shake : (x.shake = v as Line['shake'])), '화면 흔들기');
   else if (l.type === 'hud') {
     // HUD 보이기/숨기기 (FEATURE 18): [화면] 탭에서 HUD로 만든 화면을 고른다

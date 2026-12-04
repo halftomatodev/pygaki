@@ -1,0 +1,8 @@
+// zoomin: 줌인. 축(px, py) 자리를 향해 가까이
+@camera zoomin 줌인
+@time 2.0
+@set zoom 30
+@param zoom 0 300 얼마나 (%)
+@param px 0 1 축 가로
+@param py 0 1 축 세로
+@param ease 0 3 이징

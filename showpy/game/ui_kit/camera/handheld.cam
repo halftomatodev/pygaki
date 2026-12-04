@@ -1,0 +1,6 @@
+// handheld: 손떨림. 손에 든 카메라처럼 계속 조금 흔들림. 원래대로(reset)나 hand=0으로 멈춤
+@camera handheld 손떨림
+@time 0.5
+@set hand 6
+@param hand 0 40 폭 (픽셀, 0이면 멈춤)
+@param hspeed 0.2 5 빠르기

@@ -1,0 +1,407 @@
+################################################################################
+## pygaki — 카메라 (화면 전체나 그림 하나를 옮기고, 키우고, 돌리고, 흔들기)
+##
+## 이 파일은 고칠 필요가 없습니다.
+##
+## ui_kit/camera/ 폴더의 .cam 파일 하나가 움직임 하나입니다(팬, 줌인, 회전, 흔들기...).
+## 파일에는 아래 값들의 기본값만 적고, 움직임은 이 파일 하나가 계산합니다.
+## 대본 편집기도 같은 계산으로 미리 보여 줍니다(pykaki src/camera.ts).
+##
+##     $ cam_fx.move("zoomin")                         화면 전체 줌인 (파일의 시간·값으로)
+##     $ cam_fx.move("zoomin", 3.0, zoom=40)           3초 동안 40% 더 가까이
+##     $ cam_fx.move("rotate", 2.0, tag="mina", px=0.5, py=0.2, angle=30)   그림 하나를 머리 근처 축으로 30도
+##     $ cam_fx.move("pan", 2.0, wait=False)           기다리지 않고 바로 다음 줄로 (움직이면서 대사)
+##     $ cam_fx.reset(1.0)                             원래대로
+##
+## 끝난 모습이 그대로 남습니다. 다음 움직임은 거기서 이어집니다.
+## 화면 전체 카메라는 scene으로 그림이 바뀌어도 남고(렌파이 camera), 그림 하나의 카메라는
+## 그 그림을 숨기면(hide, scene) 없어집니다. 표정을 바꿔 다시 보여도(show mina happy) 남습니다.
+##
+## wait (다음 줄로 가는 때)
+##   없음/"end"  움직임이 끝나면 (누르면 끝난 모습으로 건너뜀)
+##   False       바로 (움직이는 동안 다음 대사가 나옴)
+##   True        클릭할 때까지
+##   숫자        그 초 뒤 (누르면 건너뜀)
+##
+## 값 (x, y, zoom, angle은 지금 모습에서 더하는 양)
+##   x, y      카메라를 옮김 (화면·그림 폭/높이의 %). x 양수 = 카메라가 오른쪽으로(그림은 왼쪽으로)
+##   zoom      더 가까이 (%). 음수면 멀리
+##   angle     그림이 시계 방향으로 도는 도
+##   px, py    줌과 회전의 축 (0~1, 화면 전체면 화면, 그림 하나면 그 그림의 자리. 0.5, 0.5 가운데)
+##   shake     흔들림 폭(픽셀), count 횟수, decay 잦아듦, sdir 0 모두·1 가로·2 세로
+##   hand      손떨림 폭(픽셀, 끝나도 계속 흔들림. 0이면 멈춤), hspeed 빠르기
+##   ease      0 일정하게, 1 천천히 시작·멈춤, 2 천천히 시작, 3 천천히 멈춤
+##   cover     1이면 화면 전체 카메라에서 빈 곳이 안 보이게 알아서 키움 (그림 하나에는 안 씀)
+##   reset     1이면 원래 모습(옮김·배율·회전 없음, 손떨림 없음)에 위 값을 더한 모습으로, 지금 모습에서 서서히 감
+##
+## 이 플러그인이 만드는 이름:
+##   store.cam_fx                 함수가 들어 있는 이름공간
+##   cam_fx.screen                화면 전체 카메라의 지금 모습 (저장·되감기 됨)
+################################################################################
+
+init -9 python in cam_fx:
+
+    import math
+    import re
+
+    import store
+
+    ## 등록한 움직임: 이름 → { "name", "label", "time", "values", "params", "file" }
+    MOVES = { }
+
+    ## (이름, 한글 이름) 목록. 파일 이름 순서
+    ORDER = [ ]
+
+    ## 움직임 파일을 읽다가 만난 문제: (파일, 이유)
+    ERRORS = [ ]
+
+    ## 없는 움직임을 알린 이름 (한 번씩만)
+    MISSING = set()
+
+    ## 값 이름과 기본값. 파일의 @set, move()의 값은 이 이름만 씁니다 (pykaki src/camera.ts CAM_DEFAULTS와 같음)
+    DEFAULTS = dict(
+        x=0.0, y=0.0, zoom=0.0, angle=0.0, px=0.5, py=0.5,
+        shake=0.0, count=6.0, decay=1.0, sdir=0.0,
+        hand=None, hspeed=1.0,
+        ease=1.0, cover=1.0, reset=0.0,
+        )
+
+    ## ── 움직임 파일 읽기 ──────────────────────────────────────────────────────
+
+    def parse(text):
+        """.cam 파일 → 움직임 목록. pykaki src/camera.ts의 parseCam과 같은 규칙입니다.
+        @camera 이름 한글이름 / @time 초 / @set 이름 값 / @param 이름 최소 최대 한글이름. // 줄은 설명."""
+        out = [ ]
+        cur = None
+        for raw in text.replace("﻿", "").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("//") or line.startswith("#"):
+                continue
+            if not line.startswith("@"):
+                raise Exception("@로 시작하지 않는 줄: " + line)
+            word = line.split(None, 1)
+            head = word[0]
+            rest = word[1].strip() if len(word) > 1 else ""
+            if head == "@camera":
+                bits = rest.split(None, 1)
+                if not bits:
+                    raise Exception("@camera 뒤에 이름이 없습니다")
+                if not re.match(r"^[a-z][a-z0-9_]*$", bits[0]):
+                    raise Exception("이름은 영어 소문자, 숫자, _만 씁니다: " + bits[0])
+                cur = dict(name=bits[0], label=bits[1].strip() if len(bits) > 1 else bits[0], time=1.0, values={ }, params=[ ])
+                out.append(cur)
+                continue
+            if cur is None:
+                raise Exception("@camera 줄보다 먼저 나온 줄: " + line)
+            if head == "@time":
+                cur["time"] = float(rest)
+            elif head == "@set":
+                bits = rest.split()
+                if len(bits) != 2:
+                    raise Exception("@set 이름 값: " + line)
+                if bits[0] not in DEFAULTS:
+                    raise Exception("모르는 값 이름: {} (쓸 수 있는 이름: {})".format(bits[0], ", ".join(sorted(DEFAULTS))))
+                cur["values"][bits[0]] = float(bits[1])
+            elif head == "@param":
+                bits = rest.split(None, 3)
+                if len(bits) < 3 or bits[0] not in DEFAULTS:
+                    raise Exception("@param 이름 최소 최대 한글이름: " + line)
+                cur["params"].append((bits[0], float(bits[1]), float(bits[2]), bits[3].strip() if len(bits) > 3 else bits[0]))
+            else:
+                raise Exception("모르는 표시: " + head)
+        return out
+
+    def _folder():
+        """ui_kit/camera/ 폴더 (text_effects.glsl이 있는 engine 폴더 옆)의 .cam 파일들."""
+        try:
+            main = store.say_style._tfx_find()
+        except Exception:
+            main = "ui_kit/engine/text_effects.glsl"
+        base = main.rsplit("/", 2)[0] + "/camera/" if main.count("/") >= 2 else "camera/"
+        return sorted(fn for fn in store.renpy.list_files() if fn.startswith(base) and fn.endswith(".cam"))
+
+    def _load():
+        MOVES.clear()
+        del ORDER[:]
+        del ERRORS[:]
+        for fn in _folder():
+            try:
+                with store.renpy.open_file(fn, encoding="utf-8") as f:
+                    found = parse(f.read())
+                for m in found:
+                    if m["name"] in MOVES or m["name"] == "reset_all":
+                        raise Exception("이미 있는 이름입니다: " + m["name"])
+                for m in found:
+                    m["file"] = fn
+                    MOVES[m["name"]] = m
+                    ORDER.append((m["name"], m["label"]))
+            except Exception as ex:
+                ERRORS.append((fn, str(ex)))
+
+    _load()
+
+    def listed(keep=None):
+        """고르는 목록에 내놓을 움직임 [(이름, 한글 이름)]. effects_off.txt에 적은 이름은 빠집니다."""
+        try:
+            return store.say_style.tfx_listed(ORDER, keep)
+        except Exception:
+            return list(ORDER)
+
+    ## ── 계산 (pykaki src/camera.ts와 같음) ───────────────────────────────────
+
+    def _ease(kind, e):
+        e = min(1.0, max(0.0, e))
+        k = int(round(kind))
+        if k == 1:
+            return e * e * (3.0 - 2.0 * e)
+        if k == 2:
+            return e * e
+        if k == 3:
+            return 1.0 - (1.0 - e) * (1.0 - e)
+        return e
+
+    def _rot(a, x, y):
+        r = math.radians(a)
+        c, s = math.cos(r), math.sin(r)
+        return (c * x - s * y, s * x + c * y)
+
+    class Look(object):
+        """카메라의 한 모습: 그림 칸(가로 w, 세로 h)의 점 q가 c + (tx, ty) + zoom·회전(q - c)로 갑니다. c는 칸 가운데."""
+
+        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0):
+            self.zoom = zoom
+            self.angle = angle
+            self.tx = tx
+            self.ty = ty
+            self.hand = hand
+            self.hspeed = hspeed
+
+    class Move(object):
+        """움직임 하나. 시작 모습(start)에서 값만큼 시간(time) 동안. 화면 전체면 screen이 참."""
+
+        def __init__(self, start, values, time, w, h, screen):
+            self.start = start
+            self.v = values
+            self.time = max(0.0, float(time))
+            self.w = float(w)
+            self.h = float(h)
+            self.screen = screen
+            self.done = self.time <= 0
+            self.final = self.look(1.0)
+
+        def look(self, e):
+            """진행 e(0~1, 이징 전)의 모습."""
+            v = self.v
+            s = self.start
+            p = _ease(v["ease"], e)
+            if v.get("reset"):
+                ## 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 감 (한 번에 튀지 않게)
+                end = self._apply(Look(), v, 1.0)
+                mix = lambda a, b: a + (b - a) * p
+                return Look(s.zoom * math.pow(end.zoom / s.zoom, p), mix(s.angle, end.angle), mix(s.tx, end.tx), mix(s.ty, end.ty), end.hand, end.hspeed)
+            return self._apply(s, v, p)
+
+        def _apply(self, s, v, p):
+            """시작 모습 s에 값 v를 이징 뒤 진행 p만큼 붙인 모습."""
+            z1 = max(0.01, s.zoom + v["zoom"] / 100.0)
+            k = 1.0 + (z1 / s.zoom - 1.0) * p
+            phi = v["angle"] * p
+            cx, cy = self.w / 2.0, self.h / 2.0
+            px, py = v["px"] * self.w, v["py"] * self.h
+            ## g(x) = p + k·R(φ)(x - p) 를 지금 모습 뒤에 붙임
+            rx, ry = _rot(phi, cx + s.tx - px, cy + s.ty - py)
+            tx = px - cx + k * rx - v["x"] / 100.0 * self.w * p
+            ty = py - cy + k * ry - v["y"] / 100.0 * self.h * p
+            hand = v["hand"] if v.get("hand") is not None else s.hand
+            hs = v["hspeed"] if v.get("hand") is not None else s.hspeed
+            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs)
+
+        def shake(self, e):
+            v = self.v
+            a = v["shake"]
+            if a <= 0 or e >= 1.0:
+                return (0.0, 0.0)
+            f = a * math.pow(1.0 - e, max(0.0, v["decay"]))
+            w = 2.0 * math.pi * v["count"] * e
+            d = int(round(v["sdir"]))
+            dx = f * math.sin(w) if d != 2 else 0.0
+            dy = f * math.sin(w * 1.37 + 1.0) if d != 1 else 0.0
+            return (dx, dy)
+
+        def state(self, st):
+            """st초의 (모습, 흔들림 dx, dy, 더 그려야 하는지)."""
+            if self.done or self.time <= 0 or st >= self.time:
+                self.done = True
+                lk = self.final
+                dx = dy = 0.0
+                more = False
+            else:
+                e = st / self.time
+                lk = self.look(e)
+                dx, dy = self.shake(e)
+                more = True
+            if lk.hand > 0:
+                t = st * lk.hspeed
+                dx += lk.hand * (0.6 * math.sin(1.3 * t) + 0.4 * math.sin(2.9 * t + 1.7))
+                dy += lk.hand * (0.6 * math.sin(1.7 * t + 0.6) + 0.4 * math.sin(3.3 * t + 2.3))
+                more = True
+            return lk, dx, dy, more
+
+        def __call__(self, trans, st, at):
+            lk, dx, dy, more = self.state(st)
+            z = lk.zoom
+            tx, ty = lk.tx + dx, lk.ty + dy
+            trans.transform_anchor = True
+            trans.rotate_pad = False
+            trans.subpixel = True
+            if self.screen:
+                if self.v.get("cover", 1.0) >= 0.5:
+                    z = cover_zoom(z, lk.angle, tx, ty, self.w, self.h)
+                trans.xpos = 0.5
+                trans.ypos = 0.5
+                trans.xanchor = 0.5
+                trans.yanchor = 0.5
+                trans.xoffset = tx
+                trans.yoffset = ty
+            else:
+                ## 그림의 자리·기준점(stage.pos, at left 등)은 안쪽 변형에서 물려받음. 렌파이는 그 기준점을 축으로 돌림
+                w, h = self.w, self.h
+                cs = getattr(trans, "child_size", None)
+                if cs and cs[0] > 0 and cs[1] > 0:
+                    w, h = float(cs[0]), float(cs[1])
+                ax, ay = 0.5, 1.0
+                try:
+                    pl = trans.child.get_placement()
+                    ax = _frac(pl[2], w, 0.5)
+                    ay = _frac(pl[3], h, 1.0)
+                except Exception:
+                    pass
+                ## 가운데 기준 모습을 기준점 기준으로: 옮김 + (1 - zR)(c - a)
+                cx, cy = w / 2.0 - ax * w, h / 2.0 - ay * h
+                rx, ry = _rot(lk.angle, cx, cy)
+                ## 칸 크기가 움직임을 만들 때와 다르면 옮김은 비율로 맞춤
+                sx = w / self.w if self.w else 1.0
+                sy = h / self.h if self.h else 1.0
+                trans.xoffset = tx * sx + cx - z * rx
+                trans.yoffset = ty * sy + cy - z * ry
+            trans.zoom = z
+            trans.rotate = lk.angle if abs(lk.angle) > 1e-6 else None
+            return 0 if more else None
+
+    def _frac(a, size, default):
+        if a is None:
+            return default
+        if isinstance(a, float):
+            return a
+        try:
+            return float(a) / size if size else default
+        except Exception:
+            return default
+
+    def cover_zoom(z, angle, tx, ty, w, h):
+        """화면 네 모서리가 그림 밖으로 안 나가는 가장 작은 배율 (가운데를 축으로 키움)."""
+        need = z
+        for sx in (0.0, w):
+            for sy in (0.0, h):
+                ux, uy = _rot(-angle, sx - w / 2.0 - tx, sy - h / 2.0 - ty)
+                need = max(need, abs(ux) / (w / 2.0), abs(uy) / (h / 2.0))
+        return need
+
+    ## ── 원고에 적는 함수 ──────────────────────────────────────────────────────
+
+    def _find(tag, layer):
+        """그림 tag에 걸린 카메라 움직임 (없으면 None)."""
+        al = store.renpy.get_at_list(tag, layer)
+        for t in al or [ ]:
+            if isinstance(getattr(t, "function", None), Move):
+                return t.function
+        return None
+
+    def keep(tag, layer, at_list):
+        """stage가 show 때 부름: 새 at 목록에도 그 그림의 카메라를 이어 붙임 (표정을 바꿔 다시 보여도 남게)."""
+        try:
+            if any(isinstance(getattr(t, "function", None), Move) for t in at_list or [ ]):
+                return at_list
+            old = store.renpy.get_at_list(tag, layer)
+            m = _find(tag, layer)
+        except Exception:
+            return at_list
+        if m is None:
+            return at_list
+        ## at 없이 다시 보이면(show mina happy) 렌파이는 at 목록을 비워 버리므로 예전 목록을 그대로 넘김
+        if not at_list:
+            return list(old)
+        return list(at_list) + [ store.Transform(function=m) ]
+
+    def _values(name, values):
+        e = MOVES.get(name)
+        v = dict(DEFAULTS)
+        if e is not None:
+            v.update(e["values"])
+        for k in values:
+            if k not in DEFAULTS:
+                raise Exception("cam_fx.move({!r}): {!r}라는 값이 없습니다. 쓸 수 있는 이름: {}".format(
+                    name, k, ", ".join(sorted(DEFAULTS))))
+        v.update(values)
+        return e, v
+
+    def move(name, time=None, tag=None, layer=None, wait="end", **values):
+        """카메라 움직임. 원고에서는 $ 줄로 적습니다.
+            $ cam_fx.move("zoomin")
+            $ cam_fx.move("rotate", 2.0, tag="mina", angle=30)"""
+        e, v = _values(name, values)
+        if e is None and name != "reset_all":
+            if store.config.developer and name not in MISSING:
+                MISSING.add(name)
+                store.renpy.notify("카메라 움직임 {!r}이 camera 폴더에 없어서 값만으로 움직였어요".format(name))
+        t = float(time if time is not None else (e["time"] if e else 1.0))
+        if tag:
+            tag = str(tag).split()[0]
+            lay = store.renpy.default_layer(layer, tag)
+            if store.renpy.get_at_list(tag, lay) is None:
+                if store.config.developer:
+                    store.renpy.notify("카메라: {!r} 그림이 화면에 없어요".format(tag))
+                return
+            old = _find(tag, lay)
+            if old is not None:
+                start, w, h = old.final, old.w, old.h
+            else:
+                start = Look()
+                b = store.renpy.get_image_bounds(tag, layer=lay)
+                w, h = (b[2], b[3]) if b else (store.config.screen_width, store.config.screen_height)
+            m = Move(start, v, t, w, h, False)
+            al = [ x for x in (store.renpy.get_at_list(tag, lay) or [ ]) if not isinstance(getattr(x, "function", None), Move) ]
+            ## 지금 보이는 그림을 그대로 다시 보여 주며 카메라만 바꿈
+            attrs = store.renpy.get_attributes(tag, lay) or ()
+            store.renpy.show((tag,) + tuple(attrs), at_list=al + [ store.Transform(function=m) ], layer=lay)
+        else:
+            old = store.cam_fx.screen
+            start = old.final if old is not None else Look()
+            m = Move(start, v, t, store.config.screen_width, store.config.screen_height, True)
+            store.cam_fx.screen = m
+            store.renpy.show_layer_at([ store.Transform(function=m) ], layer=layer or "master", camera=True)
+        _wait(m, wait)
+
+    def reset(time=1.0, tag=None, layer=None, wait="end"):
+        """원래대로 (옮김·배율·회전·손떨림 없음)."""
+        e = MOVES.get("reset")
+        if e is not None:
+            return move("reset", time, tag=tag, layer=layer, wait=wait)
+        return move("reset_all", time, tag=tag, layer=layer, wait=wait, reset=1.0, hand=0.0)
+
+    def _wait(m, wait):
+        if wait is False or wait is None:
+            return
+        if wait is True:
+            store.renpy.pause()
+            return
+        t = m.time if wait == "end" else float(wait)
+        if t <= 0:
+            return
+        store.renpy.pause(t)
+        ## 눌러서 건너뛰었거나(건너뛰기 포함) 시간이 다 됐으면 끝난 모습으로
+        if wait == "end":
+            m.done = True
+            store.renpy.restart_interaction()
+
+default cam_fx.screen = None
