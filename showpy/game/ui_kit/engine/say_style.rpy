@@ -315,3 +315,13 @@ init 990 python in say_style:
         store.config.say_arguments_callback = say_arguments
 
     apply_layout()
+
+    ## 기본 대사창 배경(gui/textbox.png, 검은 반투명 띠)을 뺍니다 (say_style.clear_textbox, 기본 True).
+    ## 그림 위에 대사를 띄우면 띠가 그림을 가렸습니다. 대사창 모양이 필요하면 글 상자(box=)를 씁니다.
+    ## gui의 style 문은 언어를 정할 때 다시 적용되므로(config.defer_styles), 스타일을 다시 만들기 바로 전마다 뺍니다.
+    def _clear_textbox():
+        if globals().get("clear_textbox", True):
+            store.style.window.background = None
+
+    if _clear_textbox not in store.config.build_styles_callbacks:
+        store.config.build_styles_callbacks.append(_clear_textbox)

@@ -928,9 +928,57 @@ init -8 python in ui_editor:
             self._undo_drag = None
             self._undo_last = None
 
+        def _hit_polys(self):
+            """게임 화면에서 누를 수 있는 개체 [(고칠 것, 화면 네 모서리)], 위에 그려진 것부터.
+            글을 그림에 묶은 줄은 글·이름·그림이 한 장이라 글을 눌러도 그림(묶음 전체)을 고름"""
+            rv = [ ]
+            if self.line() is None:
+                return rv
+            ss = self.ss()
+            media = self.media_ok()[0]
+            linked = media and self.media_link() is not None
+            if self.name_ok()[0] and not self.name_linked():
+                geom, o = self._name_geom()
+                if geom is not None:
+                    rv.append(("name", [ (o[0] + p[0], o[1] + p[1]) for p in ss.geom_text_corners(geom) ]))
+            geom, o = self._geom()
+            if geom is not None:
+                if geom.get("free") or media:
+                    rv.append(("media" if linked else "what", [ (o[0] + p[0], o[1] + p[1]) for p in ss.geom_text_corners(geom) ]))
+                if media and not geom.get("free"):
+                    rv.append(("media", [ (o[0] + p[0], o[1] + p[1]) for p in ss.geom_media_corners(geom) ]))
+            return rv
+
+        def _on_own_handle(self, x, y):
+            """(x, y)가 지금 고른 것의 회전 손잡이·변 점·모서리 점 위인지"""
+            f = self._frame()
+            if f is not None:
+                h = frame_rot_handle(f)
+                if abs(x - h[0]) <= px(self.ROT_GRAB) and abs(y - h[1]) <= px(self.ROT_GRAB):
+                    return True
+                if frame_edge_at(f, x, y) is not None:
+                    return True
+            for cx, cy, _c in self.corner_dots():
+                if abs(cx - x) <= px(10) and abs(cy - y) <= px(10):
+                    return True
+            return False
+
+        def pick_at(self, x, y):
+            """게임 화면을 누른 자리의 개체(이름, 대사 글, 그림)를 고름. 지금 고른 것의 손잡이나 안을 누르면 그대로"""
+            if self.line() is None or self._on_own_handle(x, y):
+                return False
+            hits = [ t for t, pts in self._hit_polys() if poly_hit(pts, x, y) ]
+            if not hits or self.target in hits:
+                return False
+            self.target = hits[0]
+            msg("")
+            self.refresh()
+            return True
+
         def _drag_begin(self, x, y):
             if not self._check_target():
                 return None
+            self.pick_at(x, y)
             ## 집는 차례: 회전 손잡이 → 변 가운데 점 → 모서리 점 → 고른 것 옮기기
             f = self._frame()
             if f is not None:

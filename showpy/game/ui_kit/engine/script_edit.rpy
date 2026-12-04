@@ -745,12 +745,22 @@ init -19 python in script_edit:
         return None
 
     def _pk_mark(lines, n, head):
-        """n번째 줄의 표시 값 (줄 끝에 붙은 것, 없으면 바로 윗줄의 표시)."""
+        """n번째 줄의 표시 값 (줄 끝에 붙은 것, 없으면 바로 윗줄의 표시).
+        음성이 붙은 대사는 대본 편집기가 표시를 그 대사 줄이 쓴 첫 문장인 voice 줄에 붙이므로 (LINK.md 2장),
+        바로 위가 voice 줄이면 그 줄의 표시(줄 끝 또는 그 위 표시 줄)를 씁니다."""
         if 1 <= n <= len(lines):
             v = _pk_end(lines[n - 1], head)
             if v is not None:
                 return v
-        return _pk_above(lines, n, head)
+        v = _pk_above(lines, n, head)
+        if v is not None or head != "# @l:" or n < 2 or n - 2 >= len(lines):
+            return v
+        if lines[n - 2].strip().startswith("voice "):
+            v = _pk_end(lines[n - 2], head)
+            if v is not None:
+                return v
+            return _pk_above(lines, n - 1, head)
+        return None
 
     def _pk_strip(text):
         """줄 끝에 붙은 표시(# @l:, # @end:, # @node:)를 뗀 글자."""
@@ -889,6 +899,10 @@ init -19 python in script_edit:
                     if _pk_end(lines[n - 1], "# @l:" if lid else "# @end:") is None:
                         e.linenumber = n - 1
                         e.expect = None
+                        ## 음성이 붙은 대사: voice 줄(과 그 위 표시 줄) 위에 넣음
+                        if lid and n >= 2 and lines[n - 2].strip().startswith("voice ") and _pk_above(lines, n, "# @l:") is None:
+                            if _pk_end(lines[n - 2], "# @l:") is None and _pk_above(lines, n - 1, "# @l:") is not None:
+                                e.linenumber = n - 2
                 else:
                     if lid is None:
                         e.reason = _PK_OLD

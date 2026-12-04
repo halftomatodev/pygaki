@@ -1164,6 +1164,17 @@ init -9 python in ui_editor:
         except Exception:
             return (False, False)
 
+    def poly_hit(pts, x, y):
+        """(x, y)가 점 목록(네 모서리 등)으로 둘러싼 안이면 True"""
+        inside = False
+        n = len(pts)
+        for i in range(n):
+            ax, ay = pts[i]
+            bx, by = pts[(i + 1) % n]
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                inside = not inside
+        return inside
+
     def frame_local(f, lx, ly, zx=None, zy=None):
         """기준점에서 (lx, ly) (크기·회전 전 픽셀) 떨어진 자리를 기울기·배율·회전대로 옮긴 화면 자리에서 기준점을 뺀 것"""
         zx = f[2] if zx is None else zx
