@@ -21,7 +21,7 @@ init -10 python in hotkeys:
     import store
     from store import python_object
 
-    VERSION = "2.0-beta2"     # pygaki 판 (예전 판은 1.3 같은 번호)
+    VERSION = "2.0-beta3"     # pygaki 판 (예전 판은 1.3 같은 번호)
 
     DEFAULTS = dict(
         bindings=[ ],

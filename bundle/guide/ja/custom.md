@@ -1,7 +1,7 @@
-<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 6852adef3a -->
+<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 98184c64bd -->
 # pygaki プラグイン カスタムガイド
 
-2026-11-25 · pygaki v2.0-beta2(バージョンごとの変更は `READ_ME_FIRST.md` と `CHANGELOG.md`)
+2026-11-25 · pygaki v2.0-beta3(バージョンごとの変更は `READ_ME_FIRST.md` と `CHANGELOG.md`)
 
 ## この文書の見方
 

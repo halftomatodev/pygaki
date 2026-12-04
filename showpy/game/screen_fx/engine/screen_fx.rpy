@@ -43,7 +43,7 @@ init -110 python in screen_fx:
 
     import store
 
-    VERSION = "2.0-beta2"     # pygaki 판 (예전 판은 5.9 같은 번호)
+    VERSION = "2.0-beta3"     # pygaki 판 (예전 판은 5.9 같은 번호)
 
     ## ── 플러그인 폴더 위치 ──
     ## 이 파일은 <플러그인 폴더>/engine/screen_fx.rpy 에 있습니다.
