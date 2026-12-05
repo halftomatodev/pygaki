@@ -79,6 +79,29 @@ export function changeThenFocus(change: () => void, elId: string) {
   if (!focusNow(elId)) focusField(elId);
 }
 
+// Delete로 줄 하나 지우기 (2026-12-04 사용자: 빈 줄이나 글 칸이 없는 줄에서만). 실행 취소 한 번으로 돌아온다.
+// 상자의 마지막 줄은 남긴다 (Delete를 누르고 있어도 상자가 비지 않게. 줄 방울 ✕로는 지울 수 있음)
+export function deleteLine(lineId: string) {
+  const s = useStore.getState();
+  const b = s.project.nodes.find((n) => n.lines.some((l) => l.id === lineId));
+  if (!b) return false;
+  const shown = b.lines.filter((l) => l.type !== 'hud');
+  const i = shown.findIndex((l) => l.id === lineId);
+  if (shown.length <= 1) {
+    s.say(`상자의 마지막 줄은 Delete로 지우지 않아요. 상자를 지우려면 ${keyOf('deleteBox')}`);
+    return false;
+  }
+  const next = shown[i + 1] ?? shown[i - 1];
+  changeThenFocus(() => {
+    s.update((p) => {
+      const x = ops.findBox(p, b.id);
+      if (x) x.lines = x.lines.filter((l) => l.id !== lineId);
+    });
+    useStore.setState({ activeLine: next.id });
+  }, 'in-' + next.id);
+  return true;
+}
+
 // 상자 더블클릭: 상자 안에서 바로 편집. 누른 곳(제목/대사 줄/선택지)의 입력칸으로 커서를 옮긴다
 export function editBox(boxId: string, part: string | null) {
   const s = useStore.getState();

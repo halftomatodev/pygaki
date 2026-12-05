@@ -349,6 +349,34 @@ ipcMain.handle('pygaki:voiceRename', (e, pairs) => {
   }
   return list.length;
 });
+// 그림 고르기 창의 이름 바꾸기: game/images·game/movies 안 그림·영상 파일만, 같은 폴더 안에서 이름만 (확장자는 그대로).
+// pairs는 [[전, 뒤], …] (game 기준, 짝 영상 이름_loop도 같이 옴). 새 이름에 다른 파일이 있으면 아무것도 안 바꾼다.
+// 대소문자만 바꾸는 것도 되게(윈도우는 같은 파일로 봄) 임시 이름을 거친다
+const MEDIA_FILE = /^game\/(images|movies)\/(?:[^/]+\/)*[^/]+\.(png|jpe?g|webp|avif|webm)$/i;
+const mediaPath = (project, rel) => {
+  const full = inside(project, path.join('game', rel ?? ''));
+  const where = path.relative(project, full).split(path.sep).join('/');
+  if (!MEDIA_FILE.test(where)) throw new Error('images, movies 폴더의 그림·영상만 이름을 바꿀 수 있어요: ' + rel);
+  return full;
+};
+ipcMain.handle('pygaki:renameMedia', (e, pairs) => {
+  const project = projectOf(e);
+  const list = pairs.map(([a, b]) => [mediaPath(project, a), mediaPath(project, b)]);
+  const froms = new Set(list.map(([a]) => a.toLowerCase()));
+  for (const [a, b] of list) {
+    if (path.dirname(a) !== path.dirname(b) || path.extname(a).toLowerCase() !== path.extname(b).toLowerCase()) throw new Error('같은 폴더 안에서 이름만 바꿀 수 있어요');
+    if (!fs.existsSync(a)) throw new Error('파일이 없어요: ' + path.basename(a));
+    if (fs.existsSync(b) && !froms.has(b.toLowerCase())) throw new Error('같은 이름의 파일이 이미 있어요: ' + path.basename(b));
+  }
+  const tag = '.pygaki-ren-' + Date.now().toString(36);
+  const moved = [];
+  for (const [a, b] of list) {
+    fs.renameSync(a, a + tag);
+    moved.push([a + tag, b]);
+  }
+  for (const [t, b] of moved) fs.renameSync(t, b);
+  return list.length;
+});
 // 소리 파일을 game/audio/voice/<name>으로 복사해 넣는다. 원본은 pickFile로 고른 밖의 파일(token)이나 game 안 파일(rel, game 기준)
 ipcMain.handle('pygaki:voicePut', (e, src, rel) => {
   const project = projectOf(e);

@@ -3,13 +3,15 @@
 // 위쪽 막대: 찾기 칸, 캐릭터 드롭다운(고르면 그 캐릭터 그림만, "모든 그림"이면 캐릭터별로 묶어 차례대로),
 // [배경] 토글(bg 그림만), [목록 | 갤러리] 보기(이 컴퓨터에 기억), [📂 파일 고르기].
 // 찾기 칸에 커서가 있는 채로 ↑↓←→로 고르고 Enter로 넣는다. Esc는 닫기
+// 그림 칸의 ✎(또는 F2)로 그림 이름(= 파일 이름)을 바꾼다 (2026-12-04, imageRename.ts). 렌파이에 안 맞는 이름의 파일을 고르면 바로 이름 칸이 열린다
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { pictureOf, useGameFolder } from './gameFolder';
+import { pictureOf, scanFolder, useGameFolder } from './gameFolder';
 import { useStore } from './store';
 import { imageGroup } from './stage';
 import { desktop } from './desktop';
 import { imageOfPath, pickGameFile } from './StageCards';
+import { imageNameProblem, renameImage, suggestImageName } from './imageRename';
 
 type View = 'list' | 'gallery';
 const VIEW_KEY = 'pygaki.imagePickerView';
@@ -31,10 +33,14 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
   const [who, setWho] = useState<string>(first && typeof first === 'object' ? first.char : '');
   const [cur, setCur] = useState<string | null>(value || null);
   const search = useRef<HTMLInputElement>(null);
+  // 이름 바꾸기: 바꾸는 그림, 칸의 글, 안 되는 까닭, 바꾼 뒤 바로 넣을지 (파일 고르기에서 왔을 때)
+  const [ren, setRen] = useState<{ name: string; draft: string; err: string | null; thenPick: boolean; busy?: boolean } | null>(null);
   const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => localStorage.setItem(VIEW_KEY, view), [view]);
   useLayoutEffect(() => search.current?.focus(), []);
+  // 열 때 폴더를 다시 읽는다 (탐색기로 넣거나 바꾼 그림도 보이게)
+  useEffect(() => void (linked && scanFolder().catch(() => {})), []);
 
   const sections = useMemo<Section[]>(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -86,6 +92,10 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
       return onClose();
     }
     if (e.nativeEvent.isComposing) return;
+    if (e.key === 'F2' && cur && desktop?.renameMedia) {
+      e.preventDefault();
+      return startRen(cur);
+    }
     const i = Math.max(0, flat.findIndex((it) => it.name === cur));
     const step: Record<string, number> = { ArrowDown: cols(), ArrowUp: -cols() };
     if (view === 'gallery') Object.assign(step, { ArrowRight: 1, ArrowLeft: -1 });
@@ -97,7 +107,35 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
       pick(cur);
     }
   };
-  const fromFile = () => void pickGameFile('image').then((rel) => rel && pick(imageOfPath(rel)));
+  const startRen = (name: string, thenPick = false) => {
+    const draft = imageNameProblem(name, name, []) ? suggestImageName(name) : name;
+    setCur(name);
+    setRen({ name, draft, err: imageNameProblem(draft, name, images), thenPick });
+  };
+  const endRen = () => (setRen(null), setTimeout(() => search.current?.focus(), 0));
+  const commitRen = async () => {
+    if (!ren || ren.busy) return;
+    const next = ren.draft.trim().replace(/\s+/g, ' ');
+    const err = next === ren.name ? null : imageNameProblem(next, ren.name, images);
+    if (err) return setRen({ ...ren, err });
+    setRen({ ...ren, busy: true });
+    const fail = await renameImage(ren.name, next);
+    if (fail) return setRen({ ...ren, err: fail, busy: false });
+    setCur(next);
+    if (ren.thenPick) return pick(next);
+    endRen();
+  };
+  const fromFile = () =>
+    void pickGameFile('image').then((rel) => {
+      if (!rel) return;
+      const n = imageOfPath(rel);
+      // 렌파이에 안 맞는 이름이면 넣기 전에 이름부터 바꾸게 한다
+      if (!desktop?.renameMedia || !imageNameProblem(n, n, [])) return pick(n);
+      setQ('');
+      setWho('');
+      setBgOnly(false);
+      startRen(n, true);
+    });
 
   const hasChar = (id: string) => images.some((n) => n.split(' ')[0] === id);
   const empty = !linked
@@ -163,9 +201,41 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
             <section key={s.key}>
               {sections.length > 1 || (!who && !bgOnly) ? <h4 className="ip-head">{s.title} <span>{s.items.length}</span></h4> : null}
               <div className={view === 'gallery' ? 'ip-grid' : 'ip-rows'} role="listbox" aria-label={s.title}>
-                {s.items.map((it) => (
+                {s.items.map((it) =>
+                  ren?.name === it.name ? (
+                    <div key={it.name} className="ip-cell">
+                      <div className={'ip-item cur ip-renaming'} data-name={it.name}>
+                        <Thumb name={it.name} />
+                        <input
+                          className="ip-ren-in"
+                          autoFocus
+                          value={ren.draft}
+                          disabled={ren.busy}
+                          spellCheck={false}
+                          aria-label="새 그림 이름"
+                          aria-invalid={!!ren.err}
+                          onFocus={(e) => e.currentTarget.select()}
+                          onChange={(e) => setRen({ ...ren, draft: e.target.value, err: imageNameProblem(e.target.value, ren.name, images) })}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.nativeEvent.isComposing) return;
+                            if (e.key === 'Enter') (e.preventDefault(), void commitRen());
+                            else if (e.key === 'Escape') (e.preventDefault(), ren.thenPick ? pick(ren.name) : endRen());
+                          }}
+                          onBlur={() => !ren.busy && !ren.thenPick && endRen()}
+                        />
+                        <span className={'ip-ren-tip' + (ren.err ? ' bad' : '')}>
+                          {ren.err ??
+                            (ren.draft.trim().split(/\s+/)[0] === 'bg'
+                              ? '배경 그림이 돼요. Enter 바꾸기 · Esc 그만'
+                              : '배경으로 쓰려면 bg로 시작 (예: bg room). Enter 바꾸기 · Esc 그만')}
+                        </span>
+                        {ren.thenPick && <span className="ip-ren-tip">이 이름은 렌파이에 안 맞아서 파일 이름을 바꿔 넣어요 (Esc면 그대로 넣음)</span>}
+                      </div>
+                    </div>
+                  ) : (
+                  <div key={it.name} className="ip-cell">
                   <button
-                    key={it.name}
                     type="button"
                     role="option"
                     data-name={it.name}
@@ -181,12 +251,19 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
                     {view === 'list' && <code className="ip-code">{it.name}</code>}
                     {it.once && <em className="ip-tag">한 번 → 반복</em>}
                   </button>
-                ))}
+                  {desktop?.renameMedia && (
+                    <button type="button" className="ip-ren" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => startRen(it.name)} title="그림 이름(파일 이름) 바꾸기 (F2). 이 이름을 쓰던 대본 줄도 같이 고쳐요" aria-label={it.name + ' 이름 바꾸기'}>
+                      ✎
+                    </button>
+                  )}
+                  </div>
+                  ),
+                )}
               </div>
             </section>
           ))}
         </div>
-        <div className="ip-help">↑↓←→ 고르기 · Enter 넣기 · Esc 닫기{value ? ` · 지금: ${value}` : ''}</div>
+        <div className="ip-help">↑↓←→ 고르기 · Enter 넣기 · F2 이름 바꾸기 · Esc 닫기{value ? ` · 지금: ${value}` : ''}</div>
       </div>
     </div>,
     document.body,

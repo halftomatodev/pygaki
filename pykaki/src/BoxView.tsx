@@ -5,7 +5,7 @@ import * as ops from './ops';
 import type { BoxNode, BoxShader, LabelGroup, Line, MenuAsk } from './types';
 import { shaderLabel } from './shader';
 import { isLight, uid } from './util';
-import { changeThenFocus } from './actions';
+import { changeThenFocus, deleteLine } from './actions';
 import { FlowMenu } from './FlowMenu';
 import { StagePick } from './StageCards';
 import { ExitSide } from './ExitSide';
@@ -430,6 +430,11 @@ function Lines({ b, editing, active, setActive }: { b: BoxNode; editing: boolean
     else if (hit(e, 'newLine')) {
       e.preventDefault();
       addAfter(i, l);
+    }
+    // 빈 글 칸에서 Delete면 그 줄을 지움 (글이 있으면 원래대로 글자 지움). 글 칸이 없는 줄은 App.tsx Keys가 받음
+    else if ((e.target as HTMLElement).tagName === 'TEXTAREA' && !l.text && !e.nativeEvent.isComposing && hit(e, 'deleteLine')) {
+      e.preventDefault();
+      deleteLine(l.id);
     }
   };
 

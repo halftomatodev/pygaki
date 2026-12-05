@@ -10,6 +10,7 @@ import { keyOf } from './prefs';
 import { getLang, LANGS, setLang, type Lang } from './i18n';
 import { desktop, isDesktop } from './desktop';
 import { useLive } from './showpyLive';
+import { runHere } from './PickPos';
 import { Redo2, Undo2 } from 'lucide-react';
 
 // 화면 바꾸기: 대본 편집 / GUI 편집(데스크톱 앱에서만) / 화면 / 효과 / 셰이더 / 글꼴·폴더 관리·이미지 편집(앱에서만)
@@ -190,6 +191,8 @@ function RunItems() {
   const link = useStore((s) => s.project.settings.renpyLink);
   const name = useGameFolder((g) => g.name);
   const [on, setOn] = useState(followLine);
+  // 현재 위치가 있는지 (PickPos.tsx hereOf와 같은 규칙: 쓰는 줄, 없으면 고른 상자)
+  const here = useStore((s) => !!s.activeLine || s.project.nodes.some((n) => n.id === s.selectedIds[0]));
   const follow = !!link && !!name;
   if (!isDesktop && !follow) return null;
   return (
@@ -204,6 +207,20 @@ function RunItems() {
         >
           <span>렌파이에서 실행</span>
           <span className="ctx-state">{running ? '실행 중' : ''}</span>
+        </button>
+      )}
+      {isDesktop && (
+        <button
+          className="ctx-item"
+          disabled={!here}
+          onClick={() => void runHere()}
+          title={
+            !here ? '상자를 고르거나 줄을 누르면 눌러요'
+            : running ? '게임을 지금 쓰는 줄(없으면 고른 상자의 첫 줄)로 옮겨요'
+            : '지금 대본을 내보내고 게임을 켜서, 지금 쓰는 줄(없으면 고른 상자의 첫 줄)로 옮겨요'
+          }
+        >
+          <span>현재 위치에서 실행</span>
         </button>
       )}
       {follow && (

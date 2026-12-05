@@ -29,6 +29,8 @@ export interface Media {
   // 커서와 클릭 대기 표시의 그림 묶음: 그림이 든 폴더 하나가 한 묶음 (gui/ctc, gui/ctc/heart …). first는 첫 그림 (작은 그림용)
   frames?: { ctc: FrameSet[]; cursor: FrameSet[] };
 }
+// stage_layout.rpy의 stage.pos(x, y, zoom=, angle=, xzoom=, yzoom=) 한 칸 (게임 픽셀, 기준점 아래 가운데. LINK.md 4장)
+export interface StagePlace { x: number; y: number; zoom: number; xzoom: number; yzoom: number; angle: number }
 export interface FrameSet { dir: string; first: string; n: number }
 
 // 플레이 화면을 게임처럼 그리는 데 쓰는 값. gui.rpy 등에서 읽고, 없으면 렌파이 기본값 (1280x720)
@@ -49,7 +51,7 @@ export interface GameLook {
   textCps: number; // 0이면 한 번에
   textbox: string | null; // gui/textbox.png
   namebox: string | null; // gui/namebox.png
-  placed: Record<string, [number, number]>; // stage_layout.rpy. "태그" 또는 "상자|태그"
+  placed: Record<string, StagePlace>; // stage_layout.rpy. "태그" 또는 "상자|태그"
   pixel: boolean; // 레트로 해상도 (game/pixel_perfect.rpy의 pixel_perfect = True): 게임은 정수 배율로 각진 픽셀 그대로 키움
 }
 
@@ -192,6 +194,8 @@ export async function fileUrl(path: string): Promise<string | null> {
 
 // 이 그림 이름이 movies 폴더의 영상인지 ("다 틀고 나서"를 고를 수 있게)
 export const isVideoImage = (name: string) => !!pictures.get(name)?.video;
+// 그림 이름 → game 폴더 기준 파일 경로 (이름 바꾸기에 씀)
+export const picturePath = (name: string) => pictures.get(name)?.path ?? null;
 
 export async function pictureOf(name: string) {
   const p = pictures.get(name);
@@ -245,6 +249,38 @@ const num = (src: string, key: string, def: number) => {
 };
 const quoted = (src: string, key: string) => new RegExp(`^define\\s+gui\\.${key}\\s*=\\s*"([^"]+)"`, 'm').exec(src)?.[1] ?? null;
 
+// stage_layout.rpy의 stage.placed (LINK.md 4장). 플러그인은 repr로 써서 보통 작은따옴표,
+// 손으로 고친 큰따옴표도 받는다 (따옴표 짝은 맞춤)
+function readPlaced(layout: string, sw: number, sh: number) {
+  const placed: GameLook['placed'] = {};
+  const placeRe = /(?:(["'])(\w+)\1|\(\s*(["'])([^"']+)\3\s*,\s*(["'])(\w+)\5\s*\))\s*:\s*(["'])stage\.pos\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)((?:(?!\7).)*)/g;
+  for (const m of layout.matchAll(placeRe)) {
+    const kw = (k: string) => {
+      const v = new RegExp('\\b' + k + '\\s*=\\s*(-?[\\d.]+)').exec(m[10]);
+      return v ? Number(v[1]) : null;
+    };
+    // 소수는 화면 비율 (stage.pos와 같음)
+    const px = (v: string, size: number) => (v.includes('.') ? Number(v) * size : Number(v));
+    placed[m[2] ?? m[4] + '|' + m[6]] = { x: px(m[8], sw), y: px(m[9], sh), zoom: kw('zoom') ?? 1, xzoom: kw('xzoom') ?? 1, yzoom: kw('yzoom') ?? 1, angle: kw('angle') ?? 0 };
+  }
+  return placed;
+}
+
+// 게임 안 pygaki editor가 그림 자리를 저장한 뒤 앱으로 돌아오면 그 자리만 다시 읽는다 (폴더 전체 다시 읽기는 무거움)
+let layoutText: string | null = null;
+export async function refreshPlaced() {
+  if (!dir) return;
+  const uiKit = await sub(dir, 'ui_kit').catch(() => null);
+  const layout = uiKit ? (await readText(uiKit, 'stage_layout.rpy')) ?? '' : '';
+  if (layout === layoutText) return;
+  layoutText = layout;
+  const g = useGameFolder.getState();
+  g.set({ look: { ...g.look, placed: readPlaced(layout, g.look.width, g.look.height) } });
+}
+
+// 시험(smoke.cjs)이 읽은 그림 자리를 본다
+if (typeof window !== 'undefined') (window as any).pykakiPlaced = () => useGameFolder.getState().look.placed;
+
 // 게임의 설정 파일을 읽는다. 게임 안의 코드는 실행하지 않고 값만 찾는다
 async function readLook(): Promise<GameLook> {
   const d = DEFAULT_LOOK;
@@ -256,12 +292,12 @@ async function readLook(): Promise<GameLook> {
   const uiKit = await sub(dir, 'ui_kit');
   const uiConfig = uiKit ? (await readText(uiKit, 'custom_ui_config.rpy')) ?? '' : '';
   const layout = uiKit ? (await readText(uiKit, 'stage_layout.rpy')) ?? '' : '';
+  layoutText = layout;
   const pixelRpy = (await readText(dir, 'pixel_perfect.rpy')) ?? '';
   const cps = /^define\s+custom_ui\.text_cps\s*=\s*(\d+)/m.exec(uiConfig) ?? /^default\s+preferences\.text_cps\s*=\s*(\d+)/m.exec(options);
 
-  const placed: GameLook['placed'] = {};
-  for (const m of layout.matchAll(/(?:"(\w+)"|\(\s*"([^"]+)"\s*,\s*"(\w+)"\s*\))\s*:\s*"stage\.pos\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)/g))
-    placed[m[1] ?? m[2] + '|' + m[3]] = [Number(m[4]), Number(m[5])];
+  const sw = size ? Number(size[1]) : d.width, sh = size ? Number(size[2]) : d.height;
+  const placed = readPlaced(layout, sw, sh);
 
   return {
     width: size ? Number(size[1]) : d.width,

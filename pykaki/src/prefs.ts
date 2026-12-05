@@ -3,7 +3,7 @@ import { create } from 'zustand';
 // Pretendard (SIL OFL 1.1, licenses/OFL-Pretendard.txt). 굵기를 고를 수 있는 가변 글꼴 하나를 파일 안에 넣는다
 import pretendardUrl from 'pretendard/dist/web/variable/woff2/PretendardVariable.woff2?url';
 
-export type ActionId = 'focus' | 'nextBox' | 'flowMenu' | 'tagBox' | 'save' | 'saveAs' | 'export' | 'undo' | 'redo' | 'newBox' | 'duplicate' | 'newLine' | 'lineType' | 'tagBold' | 'tagItalic' | 'tagUnderline' | 'gamePanel' | 'gameBands' | 'find' | 'bubbles';
+export type ActionId = 'focus' | 'nextBox' | 'flowMenu' | 'tagBox' | 'save' | 'saveAs' | 'export' | 'undo' | 'redo' | 'newBox' | 'duplicate' | 'newLine' | 'lineType' | 'tagBold' | 'tagItalic' | 'tagUnderline' | 'gamePanel' | 'gameBands' | 'find' | 'bubbles' | 'deleteLine' | 'deleteBox';
 
 // 키는 e.code(자판 위치)로 적는다. 한글 입력 상태에서도 같은 키로 동작한다
 export const ACTIONS: { id: ActionId; label: string; def: string }[] = [
@@ -23,6 +23,9 @@ export const ACTIONS: { id: ActionId; label: string; def: string }[] = [
   { id: 'redo', label: '다시 실행', def: 'Ctrl+KeyY' },
   { id: 'newBox', label: '새 상자', def: 'Alt+KeyN' },
   { id: 'duplicate', label: '고른 상자 복제 (복사는 Ctrl+C, 붙여넣기는 Ctrl+V)', def: 'Ctrl+KeyD' },
+  // 2026-12-04 사용자: Delete는 줄 하나, 상자는 Shift+Delete (상자를 잘못 지우지 않게)
+  { id: 'deleteLine', label: '줄 지우기 (상자 안에서 빈 줄이나 연출 줄일 때. 글이 있으면 글자만 지움)', def: 'Delete' },
+  { id: 'deleteBox', label: '고른 상자·선 지우기', def: 'Shift+Delete' },
   { id: 'tagBold', label: '대사 굵게 {b} (글 칸에서)', def: 'Ctrl+KeyB' },
   { id: 'tagItalic', label: '대사 기울임 {i} (글 칸에서)', def: 'Ctrl+KeyI' },
   { id: 'tagUnderline', label: '대사 밑줄 {u} (글 칸에서)', def: 'Ctrl+KeyU' },

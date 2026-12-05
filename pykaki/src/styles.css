@@ -1282,7 +1282,7 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .sc-used button { text-align: left; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
 .sc-row-top { display: flex; align-items: center; gap: 2px; }
 .sc-row-top .sc-go { flex: 1; min-width: 0; }
-.sc-used .move-pos, .sc-used .go-here { flex-shrink: 0; font-size: 11px; color: var(--accent); }
+.sc-used .move-pos { flex-shrink: 0; font-size: 11px; color: var(--accent); }
 .sc-n { display: inline-block; min-width: 18px; color: var(--muted); font-size: 11px; }
 .sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; max-height: 220px; overflow: auto; margin-bottom: 6px; }
 .sc-grid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; background: var(--faint); border-radius: 8px; min-width: 0; }
@@ -1298,7 +1298,7 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .sc-add input { flex: 1; min-width: 0; }
 
 /* [게임에서 위치 고르기] (PickPos.tsx) */
-.line-top .go-here, .line-top .move-pos { font-size: 11px; color: var(--accent); }
+.line-top .move-pos { font-size: 11px; color: var(--accent); }
 .line > .pick-pos { margin: 2px 6px 6px; }
 .pick-pos { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
 .pick-pos > button.primary { background: var(--accent-soft); font-weight: 600; }
@@ -1338,6 +1338,18 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .tp-item:hover:not(:disabled) { background: var(--faint); }
 .tp-item.on { background: var(--accent-soft); font-weight: 600; }
 .tp-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 설명이 붙은 고르기 (DescSelect.tsx): 단추 + 항목마다 이름과 한 줄 설명. 열고 닫는 모양은 .tp-pop과 같음 */
+.dsel-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; white-space: nowrap; text-align: left; }
+.dsel-btn.invalid { color: var(--danger, #d33); }
+.dsel-caret { font-size: 10px; color: var(--muted); }
+.dsel-pop { position: fixed; z-index: 150; width: 300px; display: flex; flex-direction: column; gap: 1px; overflow: auto; padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .22); }
+.dsel-item { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px 6px 6px; border-radius: 8px; cursor: pointer; }
+.dsel-item.cur { background: var(--faint); }
+.dsel-item.on .dsel-label { font-weight: 600; color: var(--accent); }
+.dsel-label { display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
+.dsel-check { width: 14px; flex-shrink: 0; text-align: center; font-size: 11px; color: var(--accent); }
+.dsel-desc { padding-left: 18px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.dsel-foot { margin-top: 3px; padding: 5px 6px 1px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--muted); }
 .sc-pickfile { display: block; width: 100%; margin: 2px 0 6px; background: var(--faint); font-weight: 600; }
 
 /* 좌우 칸을 캔버스 위에 띄움 (세션 35): 카드만 불투명하고, 카드 사이·접힌 카드 아래 빈 곳은 비쳐서 뒤 대본이 보이고 눌림도 캔버스로 간다 */
@@ -1371,7 +1383,7 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .main .react-flow__minimap.top.left { left: var(--lw); top: 30px; margin: 0 0 0 32px; border-radius: 10px; overflow: hidden; }
 .main .react-flow__panel.left { left: var(--lw); }
 .main .react-flow__panel.right { right: var(--rw); }
-/* 대사 카드 줄의 [위치 옮기기] [여기로 이동]: 카드 왼쪽 바깥에 작은 팝업 (PickPos.tsx useSidePop) */
+/* 대사 카드 줄의 [위치 옮기기]: 카드 왼쪽 바깥에 작은 팝업 (PickPos.tsx useSidePop) */
 .side-pop { position: fixed; z-index: 60; transform: translateX(-100%); display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 3px; background: var(--panel); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
 .side-pop button { font-size: 11px; padding: 2px 7px; color: var(--accent); white-space: nowrap; text-align: left; }
 .pick-pos > button { font-size: 12px; }
@@ -2288,7 +2300,7 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .sc-sound.on .sc-sname { color: var(--accent); font-weight: 600; }
 .sc-places { display: flex; gap: 6px; margin-top: 4px; }
 .sc-places:empty { display: none; }
-.sc-places .move-pos, .sc-places .go-here { font-size: 11px; color: var(--accent); }
+.sc-places .move-pos { font-size: 11px; color: var(--accent); }
 
 /* 다음 흐름 오른쪽 칸 (ExitSide.tsx): 선택지 질문·플래그·글 뒤 그림, 정답 입력, 부를 화면 */
 .side-xs { width: 280px; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 4px; padding: 6px 8px; }
@@ -2347,6 +2359,21 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .ip-tag { font-style: normal; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .ip-help { padding: 6px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .modal-bg.ip-bg { z-index: 500; }
+/* 그림 이름 바꾸기 (2026-12-04): 칸 오른쪽 위 ✎, 누르면 그 칸이 이름 칸으로 */
+.ip-cell { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.ip-cell > .ip-item { flex: 1; }
+.ip-ren { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; line-height: 1; opacity: 0; transition: opacity var(--dur-hover) var(--ease); }
+.ip-rows .ip-ren { top: 50%; transform: translateY(-50%); }
+.ip-cell:hover .ip-ren, .ip-cell:has(.cur) .ip-ren, .ip-ren:focus-visible { opacity: 1; }
+.ip-ren:hover { border-color: var(--accent); }
+.ip-rows .ip-item:not(.ip-renaming) { padding-right: 34px; }
+.ip-renaming { border-color: var(--accent); background: var(--accent-soft); }
+.ip-rows .ip-renaming { flex-wrap: wrap; }
+.ip-ren-in { min-width: 0; width: 100%; font-family: var(--mono, monospace); font-size: 12px; }
+.ip-rows .ip-ren-in { flex: 1 1 200px; width: auto; }
+.ip-ren-in[aria-invalid='true'] { border-color: var(--danger, #e5484d); }
+.ip-ren-tip { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+.ip-ren-tip.bad { color: var(--danger, #e5484d); }
 
 /* 글자 효과 카드의 효과 고르기 단추와 창 (FxPicker.tsx, 2026-12-03). 그림 고르기 창(.ip-*) 틀에 [효과] 탭 갤러리 카드(.gal-card) */
 .fx-head .fx-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
@@ -2434,7 +2461,9 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .cam-knob > input[type='range'] { width: 100%; min-width: 60px; }
 .cam-knob > .sf-num { width: 5em; }
 .cam-pv { position: relative; width: 192px; height: 108px; flex: none; overflow: hidden; border-radius: 6px; background: #111; cursor: crosshair; box-shadow: inset 0 0 0 1px var(--line, rgba(127, 127, 127, 0.3)); }
-.cam-pv-stage { position: absolute; inset: 0; background: #1b1b22 center / cover no-repeat; transform-origin: 50% 50%; }
+.cam-pv-stage { position: absolute; inset: 0; background: #1b1b22; transform-origin: 50% 50%; }
+.cam-pv-stage:has(.cam-pv-bg) { background: #000; }
+.cam-pv-bg { position: absolute; max-width: none; pointer-events: none; }
 .cam-pv-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px); background-size: 24px 24px; }
 .cam-pv-img { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
 .cam-pv-img img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }

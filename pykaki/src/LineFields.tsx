@@ -18,6 +18,8 @@ import { freeFlagName } from './flagRecipes';
 import { canInput, flagUi, uiMax, uiMin } from './flagUi';
 import { FontSelect } from './FontSelect';
 import { CamFields } from './CamFields';
+import { DescSelect, type DescItem } from './DescSelect';
+import { Hint } from './Help';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
@@ -715,29 +717,32 @@ function NextPick({ l, set, nd }: { l: Line; set: SetLine; nd: string }) {
   const audio = l.type === 'music' || l.type === 'sound';
   const v = waitKind(l.wait);
   const endOk = linked && canWaitEnd(l) && (audio || isVideoImage(lineImage(l)));
-  const items: [string, string][] = [['', '바로'], ['click', '클릭할 때까지'], ['secs', '몇 초 뒤']];
-  if (endOk || v === 'end') items.push(['end', audio ? '다 틀고 나서' : '영상 다 틀고 나서']);
+  // 항목마다 설명이 보이는 고르기 (DescSelect, 카메라 [다음으로]와 같은 꼴. 2026-12-05 사용자)
+  const items: DescItem[] = [
+    { k: '', label: '바로', desc: '기다리지 않고 다음 줄로. 보통은 다음 대사에서 기다려요' },
+    { k: 'click', label: '클릭할 때까지', desc: '누를 때까지 멈춰요' },
+    { k: 'secs', label: '몇 초 뒤', desc: '그 초만큼 멈춰요. 누르면 넘어가요' },
+  ];
+  if (endOk || v === 'end')
+    items.push({ k: 'end', label: audio ? '다 틀고 나서' : '영상 다 틀고 나서', desc: endOk ? '끝까지 틀면 다음 줄로 (반복 재생이면 한 바퀴). 누르면 넘어가요' : 'pygaki 플러그인 연결을 켜야 하고, 이어 틀기·멈추기에는 없어요' });
   return (
     <>
-      <span className="tip">다음으로</span>
-      <select
-        className={nd + (v === 'end' && !endOk ? ' invalid' : '')}
+      <span className="tip">다음으로<Hint text="이 줄을 보여 주거나 튼 뒤 다음 줄로 언제 넘어갈지 정해요" /></span>
+      <DescSelect
+        className={nd}
+        invalid={v === 'end' && !endOk}
         value={v}
-        title={`이 줄 다음으로 언제 갈지.\n바로: 기다리지 않아요 (보통은 다음 대사에서 기다려요)\n클릭할 때까지: 멈춰요 (pause)\n몇 초 뒤: 그 초만큼 멈추고, 클릭해도 넘어가요\n다 틀고 나서: 영상·효과음·음악이 끝나면 (반복 재생이면 한 바퀴), 클릭해도 넘어가요. pygaki 플러그인 연결을 켜야 하고, 이어 틀기·멈추기에는 없어요`}
-        onChange={(e) =>
+        items={items}
+        label="다음으로"
+        onPick={(k) =>
           set((x) => {
-            const k = e.target.value;
             if (k === 'click') x.wait = true;
             else if (k === 'secs') x.wait = typeof x.wait === 'number' ? x.wait : 2;
             else if (k === 'end') x.wait = 'end';
             else delete x.wait;
           })
         }
-      >
-        {items.map(([k, t]) => (
-          <option key={k} value={k}>{t}</option>
-        ))}
-      </select>
+      />
       {typeof l.wait === 'number' && (
         <>
           <input

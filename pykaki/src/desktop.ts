@@ -21,6 +21,7 @@ interface PygakiApi {
   // [더빙] 탭: game/audio/voice 안 소리 파일만. 경로는 프로젝트 기준 (game/audio/voice/…)
   voiceTrash?(rels: string[]): Promise<number>; // 휴지통으로 보냄. 보낸 수
   voiceRename?(pairs: [string, string][]): Promise<number>; // 한꺼번에 이름 바꾸기 (겹쳐도 됨)
+  renameMedia?(pairs: [string, string][]): Promise<number>; // game/images·movies 그림·영상 이름 바꾸기 (game 기준, 같은 폴더·확장자)
   voicePut?(src: { token: string } | { rel: string }, rel: string): Promise<boolean>; // 밖에서 고른 파일(token)이나 game 안 파일(rel, game 기준)을 복사해 넣기
   // 투명 영상 만들기 (maskVideo): 원본을 여러 개 고르고(그림 연속), 읽기만 한다
   pickMaskSource?(): Promise<{ name: string; token: string; size: number }[] | null>;

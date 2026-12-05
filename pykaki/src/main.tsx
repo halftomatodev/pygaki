@@ -4,7 +4,7 @@ import './styles.css';
 import { App } from './App';
 import { useStore } from './store';
 import { AUTO_MEMO, kvGet, kvSet, snapAuto } from './persist';
-import { INBOX_FILE, pullInbox, restoreFolder, useGameFolder } from './gameFolder';
+import { INBOX_FILE, pullInbox, refreshPlaced, restoreFolder, useGameFolder } from './gameFolder';
 import { createEmpty, createSample, normalizeProject } from './sample';
 import { desktop, flowFile, isDesktop, projectInfo } from './desktop';
 import { autoExport, checkExternal, saveQuiet, setProjectFile, warnNewer } from './files';
@@ -78,6 +78,8 @@ async function bootDesktop() {
   desktop!.onChange((rel) => rel === 'game/' + INBOX_FILE && pull());
   window.addEventListener('focus', pull);
   pull();
+  // 게임에서 그림 자리를 저장하고 돌아오면 카메라 미리보기도 그 자리로 (stage_layout.rpy는 하위 폴더라 지켜보기에 안 걸림)
+  window.addEventListener('focus', () => void refreshPlaced().catch(() => {}));
 
   // 대본 파일이 밖(다른 창, 다른 프로그램)에서 바뀌면 다시 읽을지 묻는다
   let extTimer: ReturnType<typeof setTimeout> | undefined;

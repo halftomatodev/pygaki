@@ -48,6 +48,9 @@ async function untilAsync(what, fn, ms = 10000) {
   // 줄 끝 표시를 읽는 플러그인인 것처럼: 이 이름이 있으면 표시를 줄 끝에 붙여 내보낸다 (LINK.md 2장)
   fs.mkdirSync(path.join(proj, 'game', 'ui_kit', 'engine'), { recursive: true });
   fs.writeFileSync(path.join(proj, 'game', 'ui_kit', 'engine', 'script_edit.rpy'), 'init -19 python in script_edit:\n    PK_END_MARKS = True\n');
+  // 게임 안 pygaki editor가 쓴 그림 자리 (repr라 작은따옴표, LINK.md 4장)
+  const layoutFile = path.join(proj, 'game', 'ui_kit', 'stage_layout.rpy');
+  fs.writeFileSync(layoutFile, "define stage.placed = {\n    ('n01', 'emma'): 'stage.pos(1319, 823, zoom=0.46, angle=15)',\n    \"ghost\": \"stage.pos(0.5, 1.0, xzoom=-1)\",\n}\n");
 
   process.env.RENPY_SDK = ''; // 시험하다가 이 컴퓨터의 렌파이로 진짜 게임을 켜지 않게
   // 화면 글로 단추를 찾으니 PC 언어(리눅스 CI는 영어)와 상관없이 한국어로 켬 (i18n.ts는 고른 적 없으면 PC 언어)
@@ -123,6 +126,23 @@ async function untilAsync(what, fn, ms = 10000) {
   const outside = await page.evaluate(() => window.pygaki.write('../pykaki-smoke-outside.txt', 'x').then(() => 'written', (e) => 'blocked: ' + e.message));
   if (outside === 'written' || fs.existsSync(path.join(path.dirname(proj), 'pykaki-smoke-outside.txt'))) fail('프로젝트 밖에 쓸 수 있음');
   console.log('밖에 쓰기:', outside.slice(0, 40));
+
+  // 그림 자리 읽기: 작은따옴표·큰따옴표 둘 다, 창으로 돌아오면 다시 읽음 (카메라 미리보기, LINK.md 4장)
+  let placed = await page.evaluate(() => window.pykakiPlaced());
+  if (placed['n01|emma']?.angle !== 15 || placed['n01|emma']?.zoom !== 0.46 || placed['n01|emma']?.x !== 1319) fail('작은따옴표 그림 자리를 못 읽음: ' + JSON.stringify(placed));
+  if (placed.ghost?.x !== 640 || placed.ghost?.y !== 720 || placed.ghost?.xzoom !== -1) fail('큰따옴표 그림 자리를 못 읽음: ' + JSON.stringify(placed));
+  fs.writeFileSync(layoutFile, "define stage.placed = {\n    ('n01', 'emma'): 'stage.pos(100, 200, angle=-7.5)',\n}\n");
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await untilAsync('창으로 돌아와도 그림 자리를 다시 안 읽음', async () => (await page.evaluate(() => window.pykakiPlaced()))['n01|emma']?.angle === -7.5);
+  placed = await page.evaluate(() => window.pykakiPlaced());
+  if (placed.ghost) fail('지운 그림 자리가 남음');
+  console.log('그림 자리 읽기: 됨');
+
+  // [현재 위치에서 실행]: 처음에는 쓰는 줄도 고른 상자도 없어서 꺼짐
+  const hereBtn = page.locator('button.ctx-item', { hasText: '현재 위치에서 실행' });
+  await hereBtn.waitFor({ timeout: 10000 });
+  if (!(await hereBtn.isDisabled())) fail('줄도 상자도 안 골랐는데 [현재 위치에서 실행]이 켜져 있음');
+  console.log('현재 위치에서 실행 (고른 것 없음): 꺼짐');
 
   // 효과 관리 (효과 탭 2단계, src/effectsLib.ts): 모음에서 넣기 → 틀린 파일 막기 → 끄기/켜기 → 쓰인 줄 세기 → 바꾸고 빼기
   const fx = (fn, ...args) => page.evaluate(([f, a]) => window.pykakiEffects[f](...a), [fn, args]);
@@ -465,16 +485,18 @@ async function untilAsync(what, fn, ms = 10000) {
   await page.locator('.sp-picker .sp-pick-grid button').nth(1).click();
   await until('그림 칸 값을 보내지 않음', () => got.some((m) => m.cmd === 'custom_ui.set' && m.key === 'ctc_frames' && m.value?.[0] === 'gui/ctc/ctc2.png'));
   console.log('커서/대사 소리 칸: 됨');
-  // 상자 카드 [렌파이에서 여기로 이동]: 원고의 그 상자 첫 줄로 goto (PyKaki 안 플레이는 없앰)
+  // 툴바 [현재 위치에서 실행] (2026-12-04, 줄마다 있던 [여기로 이동]을 대신함): 게임이 켜져 있으면 그 상자 첫 줄로 goto만
   await page.locator('.view-tabs [role=tab]').nth(0).click();
   await page.locator('.react-flow__node-box').first().click();
-  const goBtn = page.locator('.insp button.go-here', { hasText: '렌파이에서 여기로 이동' });
+  if (await page.locator('.go-here').count()) fail('[여기로 이동] 단추가 남아 있음');
+  const goBtn = page.locator('button.ctx-item', { hasText: '현재 위치에서 실행' });
   await goBtn.waitFor({ timeout: 10000 });
-  if (await goBtn.isDisabled()) fail('게임과 이어졌는데 [렌파이에서 여기로 이동]을 못 누름');
+  if (await goBtn.isDisabled()) fail('상자를 골랐는데 [현재 위치에서 실행]을 못 누름');
+  const nGoto = got.filter((m) => m.cmd === 'goto').length;
   await goBtn.click();
-  await until('[렌파이에서 여기로 이동]이 goto를 보내지 않음', () => got.some((m) => m.cmd === 'goto' && m.where === 'line' && m.file === 'game/script_flow.rpy' && m.line > 0));
+  await until('[현재 위치에서 실행]이 goto를 보내지 않음', () => got.filter((m) => m.cmd === 'goto').length > nGoto && got.some((m) => m.cmd === 'goto' && m.where === 'line' && m.file === 'game/script_flow.rpy' && m.line > 0));
   if (await page.locator('.tb-ctx button', { hasText: /^▶ 플레이/ }).count()) fail('PyKaki 안 [▶ 플레이]가 남아 있음');
-  console.log('렌파이에서 여기로 이동: 됨');
+  console.log('현재 위치에서 실행 (켜져 있음): 됨');
   // [📂 파일 고르기]: 창은 시험에서 못 띄우니 함수와 단추가 있는지, 고르지 않은 파일은 복사하지 못하는지만
   if ((await page.evaluate(() => typeof window.pygaki.pickFile)) !== 'function') fail('pickFile이 없음');
   const imp = await page.evaluate(() => window.pygaki.importFile('nope', 'images').then(() => 'copied', (e) => 'blocked: ' + e.message));
@@ -628,6 +650,44 @@ async function untilAsync(what, fn, ms = 10000) {
     if (!(await page.locator('.wm .mask-done canvas').count())) fail('webm 제작기 결과 미리보기가 없음');
     console.log('이미지 편집 탭:', (await page.locator('.wm .mask-alert').innerText()).slice(0, 60));
     fs.rmSync(blue, { force: true });
+
+    // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만
+    const ren = (pairs) => page.evaluate((p) => window.pygaki.renameMedia(p).then(() => 'ok', (e) => 'blocked: ' + e.message), pairs);
+    if ((await ren([['script_flow.rpy', 'x.rpy']])) === 'ok') fail('images 밖 파일 이름을 바꿈');
+    if ((await ren([['images/zz_red.png', 'movies/zz_red.png']])) === 'ok') fail('다른 폴더로 옮김');
+    if ((await ren([['images/zz_red.png', 'images/zz_red.jpg']])) === 'ok') fail('확장자를 바꿈');
+    // 그림 고르기 창: zz_red를 줄에 넣고, 다시 열어 F2로 "bg zz red"로 바꾸면 파일과 줄이 같이 바뀜
+    await page.locator('.view-tabs [role=tab]', { hasText: '대본 편집' }).click();
+    {
+      const box = page.locator('.react-flow__node-box').first();
+      await box.locator('.box-head').dblclick();
+      await page.locator('.box.editing').waitFor({ timeout: 5000 }).catch(() => fail('상자 안 편집이 안 열림 (이름 바꾸기)'));
+      const ta = page.locator('.box.editing textarea.pl-text').first();
+      await ta.click();
+      await page.keyboard.press('Alt+ArrowLeft');
+      await page.locator('.lt-opt', { hasText: /이미지 넣기$/ }).first().click();
+      await box.locator('.ip-open').first().click();
+      await page.locator('.ip-modal .ip-item[data-name="zz_red"]').waitFor({ timeout: 5000 }).catch(() => fail('그림 고르기 창에 zz_red가 없음'));
+      await page.locator('.ip-modal .ip-item[data-name="zz_red"]').click();
+      await page.locator('.ip-modal').waitFor({ state: 'detached', timeout: 5000 });
+      await box.locator('.ip-open').first().click();
+      await page.locator('.ip-modal .ip-item.cur[data-name="zz_red"]').waitFor({ timeout: 5000 }).catch(() => fail('넣은 그림이 골라져 있지 않음'));
+      await page.keyboard.press('F2');
+      const inp = page.locator('.ip-modal .ip-ren-in');
+      await inp.waitFor({ timeout: 5000 }).catch(() => fail('F2로 이름 칸이 안 열림'));
+      await inp.fill('Bad 이름');
+      if (!(await page.locator('.ip-modal .ip-ren-tip.bad').count())) fail('안 되는 이름을 짚지 않음');
+      await inp.fill('bg zz red');
+      await inp.press('Enter');
+      await until('파일 이름이 안 바뀜', () => fs.existsSync(path.join(imgDir, 'bg zz red.png')) && !fs.existsSync(path.join(imgDir, 'zz_red.png')));
+      await page.locator('.ip-modal .ip-item[data-name="bg zz red"]').waitFor({ timeout: 5000 }).catch(() => fail('바꾼 이름이 창에 안 보임'));
+      await page.keyboard.press('Escape');
+      await page.locator('.ip-modal').waitFor({ state: 'detached', timeout: 5000 });
+      const lineName = await box.locator('.ip-open').first().evaluate((b) => b.parentElement?.querySelector('input')?.value ?? '');
+      if (lineName !== 'bg zz red') fail('줄의 그림 이름이 안 바뀜: ' + lineName);
+      await page.locator('.react-flow__pane').click({ position: { x: 5, y: 5 } });
+      console.log('그림 이름 바꾸기: 됨');
+    }
   }
 
   if (errors.length) fail('화면 오류: ' + errors.join(' / '));

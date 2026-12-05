@@ -149,6 +149,14 @@ export function CamStage({ move, values, time, target, bg, img, live, round = 0,
   const bgUrl = bg || sampleBg(Math.min(960, sw), Math.round((Math.min(960, sw) * sh) / sw));
   const figUrl = img || sampleFigure(Math.min(540, sh));
   const cover = target === 'screen' && (v.cover ?? 1) >= 0.5;
+  // 진짜 배경은 게임처럼 원래 크기로 아래 가운데 (렌파이는 늘리지 않음). 샘플·크기 읽기 전은 꽉 채움
+  const [bgNat, setBgNat] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => setBgNat(null), [bg]);
+  const bgStyle = bg && bgNat && k ? { inset: 'auto', width: bgNat.w * k, height: bgNat.h * k, left: ((sw - bgNat.w) / 2) * k, top: (sh - bgNat.h) * k, objectFit: 'fill' as const } : undefined;
+  const bgLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const el = e.currentTarget;
+    if (bg && el.naturalWidth && (bgNat?.w !== el.naturalWidth || bgNat?.h !== el.naturalHeight)) setBgNat({ w: el.naturalWidth, h: el.naturalHeight });
+  };
   const frame = (st: number) => {
     const e = t > 0 ? Math.min(1, st / t) : 1;
     const lk = camLook(s0, v, e, w, h);
@@ -188,12 +196,12 @@ export function CamStage({ move, values, time, target, bg, img, live, round = 0,
       } : undefined}>
       {target === 'screen' ? (
         <div className="cam-st-layer" ref={mover}>
-          <img className="cam-st-bg" src={bgUrl} alt="" draggable={false} />
+          <img className="cam-st-bg" src={bgUrl} alt="" draggable={false} style={bgStyle} onLoad={bgLoad} />
           <img className="cam-st-fig" src={figUrl} alt="" draggable={false} style={fig} />
         </div>
       ) : (
         <>
-          <div className="cam-st-layer"><img className="cam-st-bg" src={bgUrl} alt="" draggable={false} /></div>
+          <div className="cam-st-layer"><img className="cam-st-bg" src={bgUrl} alt="" draggable={false} style={bgStyle} onLoad={bgLoad} /></div>
           <div className="cam-st-figbox" ref={mover} style={fig}>
             <img src={figUrl} alt="" draggable={false} />
           </div>

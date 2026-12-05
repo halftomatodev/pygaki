@@ -27,7 +27,7 @@
 ##   x, y      카메라를 옮김 (화면·그림 폭/높이의 %). x 양수 = 카메라가 오른쪽으로(그림은 왼쪽으로)
 ##   zoom      더 가까이 (%). 음수면 멀리
 ##   angle     그림이 시계 방향으로 도는 도
-##   px, py    줌과 회전의 축 (0~1, 화면 전체면 화면, 그림 하나면 그 그림의 자리. 0.5, 0.5 가운데)
+##   px, py    줌과 회전의 축 (0~1, 화면 전체면 화면, 그림 하나면 줄이거나 기울이기 전 그 그림의 자리. 0.5, 0.5 가운데)
 ##   shake     흔들림 폭(픽셀), count 횟수, decay 잦아듦, sdir 0 모두·1 가로·2 세로
 ##   hand      손떨림 폭(픽셀, 끝나도 계속 흔들림. 0이면 멈춤), hspeed 빠르기
 ##   ease      0 일정하게, 1 천천히 시작·멈춤, 2 천천히 시작, 3 천천히 멈춤
@@ -264,39 +264,91 @@ init -9 python in cam_fx:
                 trans.xoffset = tx
                 trans.yoffset = ty
             else:
-                ## 그림의 자리·기준점(stage.pos, at left 등)은 안쪽 변형에서 물려받음. 렌파이는 그 기준점을 축으로 돌림
-                w, h = self.w, self.h
-                cs = getattr(trans, "child_size", None)
-                if cs and cs[0] > 0 and cs[1] > 0:
-                    w, h = float(cs[0]), float(cs[1])
-                ax, ay = 0.5, 1.0
-                try:
-                    pl = trans.child.get_placement()
-                    ax = _frac(pl[2], w, 0.5)
-                    ay = _frac(pl[3], h, 1.0)
-                except Exception:
-                    pass
-                ## 가운데 기준 모습을 기준점 기준으로: 옮김 + (1 - zR)(c - a)
-                cx, cy = w / 2.0 - ax * w, h / 2.0 - ay * h
-                rx, ry = _rot(lk.angle, cx, cy)
-                ## 칸 크기가 움직임을 만들 때와 다르면 옮김은 비율로 맞춤
-                sx = w / self.w if self.w else 1.0
-                sy = h / self.h if self.h else 1.0
-                trans.xoffset = tx * sx + cx - z * rx
-                trans.yoffset = ty * sy + cy - z * ry
+                ## 그림 하나: 모습은 원래 그림 크기(self.w, self.h) 기준. 그림의 자리·기준점·배율·회전
+                ## (stage.pos, at left, 게임 안 편집으로 줄이고 기울인 것)은 안쪽 변형에서 읽어서,
+                ## 카메라를 그 위에 겹침. 그림 가운데가 갈 화면 자리를 직접 정하고 가운데를 축으로 키우고 돌림
+                cx, cy = _inner_center(trans.child, self.w, self.h, lk.tx, lk.ty)
+                trans.xpos = _abs(cx + dx)
+                trans.ypos = _abs(cy + dy)
+                trans.xanchor = 0.5
+                trans.yanchor = 0.5
+                trans.xoffset = 0
+                trans.yoffset = 0
             trans.zoom = z
             trans.rotate = lk.angle if abs(lk.angle) > 1e-6 else None
             return 0 if more else None
 
-    def _frac(a, size, default):
-        if a is None:
-            return default
-        if isinstance(a, float):
-            return a
+    def _abs(n):
+        """픽셀 자리 (렌파이 absolute. 소수를 화면 비율로 읽지 않게)."""
+        a = getattr(store, "absolute", None)
+        return a(n) if a is not None else int(round(n))
+
+    def _pixels(v, size, default):
+        """자리·기준점 값 → 픽셀. 정수·absolute는 픽셀, 소수는 size의 비율, position은 둘을 더함."""
+        if v is None:
+            v = default
+        a = getattr(store, "absolute", None)
+        if a is not None and isinstance(v, a):
+            return float(v)
+        if hasattr(v, "absolute") and hasattr(v, "relative"):
+            return float(v.absolute) + float(v.relative) * size
+        if isinstance(v, float):
+            return v * size
         try:
-            return float(a) / size if size else default
+            return float(v)
         except Exception:
-            return default
+            return default * size
+
+    def _inner_center(child, w, h, tx, ty):
+        """안쪽 변형(stage.pos 등)으로 놓인 그림(원래 크기 w×h)에서, 카메라로 옮긴(tx, ty) 그림 가운데가 갈 화면 자리.
+        안쪽 변형은 기준점 A를 자리 P에 두고 A를 축으로 배율 Z·회전 R: 점 q → P + R·Z(q - A)."""
+        z = xz = yz = 1.0
+        ang = 0.0
+        c = child
+        while isinstance(c, store.Transform):
+            try:
+                z *= c.zoom if c.zoom is not None else 1.0
+                xz *= c.xzoom if c.xzoom is not None else 1.0
+                yz *= c.yzoom if c.yzoom is not None else 1.0
+                ang += c.rotate or 0.0
+            except Exception:
+                pass
+            c = c.child
+        try:
+            pl = list(child.get_placement())
+        except Exception:
+            pl = [ None ] * 7
+        ## transform_anchor를 켠 변형의 get_placement는 기준점을 돌린 뒤 상자의 픽셀로 돌려주므로(그리기 전엔 0)
+        ## 자리·기준점은 변형에 적은 값을 먼저 씀
+        if isinstance(child, store.Transform):
+            for i, k in enumerate(("xpos", "ypos", "xanchor", "yanchor", "xoffset", "yoffset")):
+                try:
+                    mine = getattr(child, k)
+                except Exception:
+                    mine = None
+                if mine is not None:
+                    pl[i] = mine
+        sw, sh = float(store.config.screen_width), float(store.config.screen_height)
+        px = _pixels(pl[0], sw, 0.5) + (pl[4] or 0)
+        py = _pixels(pl[1], sh, 1.0) + (pl[5] or 0)
+        ax = _pixels(pl[2], w, 0.5)
+        ay = _pixels(pl[3], h, 1.0)
+        rx, ry = _rot(ang, (w / 2.0 + tx - ax) * z * xz, (h / 2.0 + ty - ay) * z * yz)
+        return px + rx, py + ry
+
+    def _raw_size(tag, layer):
+        """그림의 원래 크기 (변형 전). 못 재면 화면에 보이는 크기."""
+        try:
+            attrs = store.renpy.get_attributes(tag, layer) or ()
+            d = store.renpy.displayable(" ".join((tag,) + tuple(attrs)))
+            rv = store.renpy.render(d, store.config.screen_width, store.config.screen_height, 0, 0)
+            w, h = rv.get_size()
+            if w > 0 and h > 0:
+                return float(w), float(h)
+        except Exception:
+            pass
+        b = store.renpy.get_image_bounds(tag, layer=layer)
+        return (b[2], b[3]) if b else (store.config.screen_width, store.config.screen_height)
 
     def cover_zoom(z, angle, tx, ty, w, h):
         """화면 네 모서리가 그림 밖으로 안 나가는 가장 작은 배율 (가운데를 축으로 키움)."""
@@ -367,8 +419,7 @@ init -9 python in cam_fx:
                 start, w, h = old.final, old.w, old.h
             else:
                 start = Look()
-                b = store.renpy.get_image_bounds(tag, layer=lay)
-                w, h = (b[2], b[3]) if b else (store.config.screen_width, store.config.screen_height)
+                w, h = _raw_size(tag, lay)
             m = Move(start, v, t, w, h, False)
             al = [ x for x in (store.renpy.get_at_list(tag, lay) or [ ]) if not isinstance(getattr(x, "function", None), Move) ]
             ## 지금 보이는 그림을 그대로 다시 보여 주며 카메라만 바꿈

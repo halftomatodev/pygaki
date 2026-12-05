@@ -81,6 +81,17 @@ const LINES = ['안녕, 나는 앨리스야.', '오늘은 "따옴표"도 넣어 
   await page.keyboard.press('Control+Enter');
   await page.waitForFunction(() => document.querySelectorAll('textarea.pl-text').length === 2 && document.activeElement === document.querySelectorAll('textarea.pl-text')[1], null, { timeout: 5000 }).catch(() => fail('Ctrl+Enter로 새 줄이 안 생기거나 새 줄로 안 옮겨감'));
   await page.keyboard.type(LINES[1]);
+  // Delete (2026-12-04): 글이 있는 줄은 글자만, 빈 줄은 줄째 지우고 윗줄로
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Delete');
+  const nLines = () => page.evaluate(() => document.querySelectorAll('textarea.pl-text').length);
+  if ((await nLines()) !== 2) await fail('글이 있는 줄에서 Delete로 줄이 지워짐');
+  await page.keyboard.type(LINES[1].slice(0, 1));
+  await page.keyboard.press('Control+Enter');
+  await page.waitForFunction(() => document.querySelectorAll('textarea.pl-text').length === 3, null, { timeout: 5000 }).catch(() => fail('세 번째 줄이 안 생김'));
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(() => document.querySelectorAll('textarea.pl-text').length === 2 && document.activeElement === document.querySelectorAll('textarea.pl-text')[1], null, { timeout: 5000 }).catch(() => fail('빈 줄에서 Delete로 줄이 안 지워지거나 윗줄로 안 옮겨감'));
+  console.log('3-1. Delete 줄 지우기: 됨');
   await page.keyboard.press('Escape');
   await box.locator('textarea.pl-text').first().waitFor({ state: 'detached', timeout: 5000 });
   const shown = await box.locator('.box-lines').innerText();
@@ -112,6 +123,18 @@ const LINES = ['안녕, 나는 앨리스야.', '오늘은 "따옴표"도 넣어 
   }
   console.log('4. 내보냄:', path.relative(proj, rpy));
 
+  // 4-1. 상자 지우기는 Shift+Delete (Delete로는 안 지워짐), Ctrl+Z로 돌아옴
+  await box.locator('.box-lines').click();
+  await page.waitForFunction((id) => document.querySelector(`.react-flow__node[data-id="${id}"]`)?.classList.contains('selected'), boxId, { timeout: 5000 }).catch(() => fail('상자가 안 골라짐'));
+  await page.keyboard.press('Delete');
+  await page.waitForTimeout(400);
+  if (!(await box.count())) await fail('Delete로 상자가 지워짐');
+  await page.keyboard.press('Shift+Delete');
+  await box.waitFor({ state: 'detached', timeout: 5000 }).catch(() => fail('Shift+Delete로 상자가 안 지워짐'));
+  await page.keyboard.press('Control+z');
+  await box.waitFor({ timeout: 5000 }).catch(() => fail('Ctrl+Z로 지운 상자가 안 돌아옴'));
+  console.log('4-1. Shift+Delete 상자 지우기: 됨');
+
   if (errors.length) await fail('페이지 오류: ' + errors.join(' | '));
   if (dialogs.length) await fail('뜻밖의 확인 창: ' + dialogs.join(' | '));
   await app.close();
@@ -127,6 +150,7 @@ const LINES = ['안녕, 나는 앨리스야.', '오늘은 "따옴표"도 넣어 
     if (r.status !== 0 || !out.includes('lint report') || /^game\/\S+:\d+ /m.test(out)) await fail('렌파이 lint 실패 (' + r.status + '):\n' + out);
     console.log('5. 렌파이 lint: 통과');
   } else console.log('5. 렌파이 lint: 건너뜀 (FLOW_LINT_SDK 없음)');
+
 
   fs.rmSync(proj, { recursive: true, force: true });
   console.log('핵심 흐름 시험 통과');

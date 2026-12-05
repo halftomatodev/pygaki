@@ -253,7 +253,8 @@ export function Canvas() {
         }}
         onPaneClick={() => useStore.setState({ inlineEdit: null, shaderOf: null, hudOf: null })}
         zoomOnDoubleClick={false}
-        deleteKeyCode={['Delete']}
+        // 상자·선 지우기는 App.tsx Keys의 deleteBox(기본 Shift+Delete, [설정]에서 바꿈). Delete는 줄 지우기
+        deleteKeyCode={null}
         multiSelectionKeyCode={['Control', 'Meta', 'Shift']}
         minZoom={0.1}
         maxZoom={2}
@@ -286,7 +287,7 @@ export function Canvas() {
       {/* 왼쪽 위: [캔버스 조작] ⓘ 옆에 가로 캡슐 확대·축소·모두 보기 (세션 78. React Flow 기본 Controls 대신) */}
       <div className="canvas-hint">
         <span className="canvas-hint-t">
-          캔버스 조작<Hint text="빈 곳 더블클릭: 새 상자 · 상자 더블클릭: 글 쓰기 · 선을 빈 곳에 놓기: 새 상자로 연결 · 선 더블클릭: jump↔call · Shift+드래그: 여러 개 선택 · Delete: 삭제" topic="흐름 잇기" />
+          캔버스 조작<Hint text="빈 곳 더블클릭: 새 상자 · 상자 더블클릭: 글 쓰기 · 선을 빈 곳에 놓기: 새 상자로 연결 · 선 더블클릭: jump↔call · Shift+드래그: 여러 개 선택 · Shift+Delete: 고른 상자·선 삭제 · Delete: 상자 안의 빈 줄 삭제" topic="흐름 잇기" />
         </span>
         <span className="zoom-btns" role="group" aria-label="확대·축소">
           <button aria-label="확대" title="확대" onClick={() => rf.zoomIn({ duration: 200 })}><Plus size={14} strokeWidth={2.2} aria-hidden /></button>

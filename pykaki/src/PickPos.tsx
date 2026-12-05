@@ -1,13 +1,13 @@
-// 대본 편집에서 게임으로 가는 단추 (데스크톱 앱 + 게임 연결일 때만).
-// [렌파이에서 여기로 이동]: 원고를 내보내고 게임을 그 줄(상자면 상자의 첫 줄)로 옮긴다.
-// [위치 옮기기]: 거기에 더해 게임 안 GUI 편집기의 대사(선택지, 이미지/영상) 탭을 연다.
+// 대본 편집에서 게임으로 가는 단추 (데스크톱 앱).
+// 툴바 [현재 위치에서 실행] (runHere): 원고를 내보내고 게임을 쓰는 줄(상자면 상자의 첫 줄)로 옮긴다. 꺼져 있으면 켜서.
+// [위치 옮기기]: 게임과 연결됐을 때 그 줄로 옮기고 게임 안 GUI 편집기의 대사(선택지, 이미지/영상) 탭을 연다.
 // 게임 창에서 끌어서 옮기고 저장하면 지금처럼 showpy_inbox.json으로 받아 적는다 (LINK.md 3장, 9장).
 import { Hint } from './Help';
 import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { create } from 'zustand';
-import { isDesktop } from './desktop';
-import { exportedBoxLineOf, exportedLineOf } from './files';
+import { desktop, isDesktop } from './desktop';
+import { editingLineId, exportedBoxLineOf, exportedLineOf, exportRpyFile } from './files';
 import { RPY_FILE } from './gameFolder';
 import { liveSend, panelCmd, useLive } from './showpyLive';
 import { useStore } from './store';
@@ -33,8 +33,43 @@ async function goto(w: Where): Promise<number | null> {
   return line;
 }
 
-export async function gotoInGame(w: Where) {
-  if ((await goto(w)) != null) useStore.getState().say('게임을 이 자리로 옮겼어요');
+// 툴바 [현재 위치에서 실행] (2026-12-04 사용자, 줄마다 있던 [여기로 이동]을 대신함).
+// 현재 위치 = 쓰는 줄, 없으면 고른 상자의 첫 줄 (files.ts editingLineId, 자동 내보내기의 게임 줄 따라가기와 같은 규칙).
+// 게임이 켜져 있으면 옮기기만 ([설정]의 "이미 켜져 있으면"과 상관없이). 꺼져 있으면 내보내고 켠 뒤,
+// 게임이 연결되면 goto를 한 번 보낸다 (플러그인은 pykaki_goto.json을 처음 켤 때는 안 읽음, LINK.md 7-1)
+export const hereOf = (): Where | null => {
+  const s = useStore.getState();
+  const line = editingLineId();
+  if (line) return { line };
+  return s.selectedIds[0] && s.project.nodes.some((n) => n.id === s.selectedIds[0]) ? { box: s.selectedIds[0] } : null;
+};
+
+let waitLive: (() => void) | null = null;
+export async function runHere() {
+  const s = useStore.getState();
+  const w = hereOf();
+  if (!w) return s.say('쓰는 줄이나 고른 상자가 없어요. 상자를 고르거나 줄을 누른 뒤 눌러요');
+  if (useLive.getState().on) {
+    if ((await goto(w)) != null) s.say('게임을 지금 위치로 옮겼어요');
+    return;
+  }
+  if (!desktop?.runGame) return s.say('이 판의 앱에서는 게임을 켤 수 없어요. 렌파이 런처에서 실행해 주세요');
+  await exportRpyFile(true);
+  const r = await desktop.runGame(false).catch(() => 'failed' as const);
+  if (r === 'no-sdk') return s.say('렌파이를 찾지 못했어요. 렌파이 런처에서 [프로젝트 실행]으로 켜 주세요');
+  if (r === 'failed') return s.say('게임을 켜지 못했어요. 렌파이 런처에서 실행해 주세요');
+  s.say('렌파이에서 게임을 켜는 중이에요. 연결되면 지금 위치로 옮겨요');
+  // 연결될 때까지 기다린다 (2분). 다시 누르면 앞의 기다림은 버림
+  waitLive?.();
+  const stop = () => (clearTimeout(timer), unsub(), (waitLive = null));
+  const timer = setTimeout(stop, 120000);
+  const unsub = useLive.subscribe((l) => {
+    if (!l.on) return;
+    stop();
+    // 연결 직후에는 게임이 첫 화면을 그리는 중일 수 있어 조금 뒤에
+    setTimeout(() => void goto(w).then((n) => n != null && useStore.getState().say('게임을 지금 위치로 옮겼어요')), 800);
+  });
+  waitLive = stop;
 }
 
 export async function pickInGame(w: Where, tab: PickTab) {
@@ -46,17 +81,6 @@ export async function pickInGame(w: Where, tab: PickTab) {
   // 이미지/영상 탭은 그 줄을 골라 달라고 줄 번호도 보낸다 (. 예전 판은 line을 모르고 그냥 연다)
   const extra = tab === 'stage' ? { file: RPY_FILE, line } : {};
   setTimeout(() => liveSend({ cmd: 'editor', open: true, tab, ...extra }), 700);
-}
-
-// [렌파이에서 여기로 이동]. short면 줄마다 붙는 짧은 이름
-export function GoHere({ where, short }: { where: Where; short?: boolean }) {
-  const ready = useGameReady();
-  if (short && !ready) return null;
-  return (
-    <button className="go-here" disabled={!ready} onClick={() => gotoInGame(where)} title={ready ? '게임을 이 자리로 옮겨요' : GAME_OFF_TIP}>
-      {short ? '여기로 이동' : '렌파이에서 여기로 이동'}
-    </button>
-  );
 }
 
 // [위치 옮기기]. 연결 안 됐으면 숨긴다
@@ -87,7 +111,7 @@ export function PickBand({ where, tab, what }: { where: Where; tab: PickTab; wha
   );
 }
 
-// 줄에 마우스를 올리면 카드 왼쪽 바깥에 작게 튀어나오는 단추 묶음 ([위치 옮기기] [여기로 이동]).
+// 줄에 마우스를 올리면 카드 왼쪽 바깥에 작게 튀어나오는 단추 묶음 ([위치 옮기기]).
 // 줄 안에 두면 화자 이름이 잘려서 밖으로 뺀다. 칸이 스크롤로 잘리지 않게 body에 붙인다
 export function useSidePop() {
   const ready = useGameReady();
@@ -113,5 +137,5 @@ export function useSidePop() {
 export function GameOffTip({ what }: { what: string }) {
   const ready = useGameReady();
   if (ready || !isDesktop) return null;
-  return <p className="tip">게임 연결 안 됨<Hint text={`게임과 연결하면 ${what} 줄마다 [여기로 이동] [위치 옮기기]가 생겨요`} topic="렌파이에서 여기로" /></p>;
+  return <p className="tip">게임 연결 안 됨<Hint text={`게임과 연결하면 ${what} 줄마다 [위치 옮기기]가 생겨요. 게임을 이 줄로 옮기려면 툴바 [현재 위치에서 실행]`} topic="렌파이에서 여기로" /></p>;
 }

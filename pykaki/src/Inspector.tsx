@@ -9,7 +9,7 @@ import { ShaderPanel } from './ShaderPanel';
 import { VoiceCard } from './VoiceCard';
 import { useLive } from './showpyLive';
 import { CursorCard } from './UiPanel';
-import { GameOffTip, GoHere, MoveBtn, PickBand } from './PickPos';
+import { GameOffTip, MoveBtn, PickBand } from './PickPos';
 
 export type Upd = (fn: (b: BoxNode, p: Project) => void, key?: string) => void;
 
@@ -108,7 +108,6 @@ function BoxInspector({ b }: { b: BoxNode }) {
       <div className="row">
         {g?.entry !== b.id && <button onClick={() => update((p) => void (p.labels.find((l) => l.id === b.group)!.entry = b.id))}>label의 첫 상자로</button>}
         {project.project.startNode !== b.id && <button onClick={() => update((p) => void (p.project.startNode = b.id))}>시작 상자로</button>}
-        <GoHere where={{ box: b.id }} />
         <button onClick={() => useStore.setState({ showTrace: b.id })} title="이 상자부터 플래그 값과 갈래를 따라가 봐요 (플래그는 처음 값부터)">▶ 따라가 보기</button>
         <button className="danger" onClick={() => (update((p) => ops.deleteBoxes(p, [b.id])), useStore.getState().select([]))}>삭제</button>
       </div>
@@ -119,10 +118,9 @@ function BoxInspector({ b }: { b: BoxNode }) {
       {lookLine && (
         <Card id="i-look" title="글자 효과" className={'look-panel ' + use('i-look')}>
           <LineLook l={lookLine} set={(fn, key) => upd((x) => fn(x.lines.find((l) => l.id === lookLine.id)!), key)} />
-          {/* 대사 줄의 [위치 옮기기] [렌파이에서 여기로 이동] (예전 대사 카드의 줄마다 단추). 소리·속도는 상자 안 글꼴 버블 */}
+          {/* 대사 줄의 [위치 옮기기] (예전 대사 카드의 줄마다 단추). 게임을 이 줄로 옮기기는 툴바 [현재 위치에서 실행]. 소리·속도는 상자 안 글꼴 버블 */}
           <div className="row">
             <MoveBtn where={{ line: lookLine.id }} tab="say" what="대사" />
-            <GoHere where={{ line: lookLine.id }} short />
           </div>
           <PickBand where={{ line: lookLine.id }} tab="say" what="대사" />
           <GameOffTip what="대사" />

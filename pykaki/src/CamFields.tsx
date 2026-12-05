@@ -7,7 +7,9 @@ import { useMediaPic } from './ScreensView';
 import { imageName, lineImage } from './stage';
 import type { Line, Project } from './types';
 import { CamPicker } from './CamGallery';
-import { CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCss, camLook, camMove, camMoves, camTime, camValues, camWobble, type CamLook, type CamParam } from './camera';
+import { DescSelect, type DescItem } from './DescSelect';
+import { Hint } from './Help';
+import { CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCss, camLook, camPlaceInverse, camPlacePoint, camPlacedCss, type CamPlace, camMove, camMoves, camTime, camValues, camWobble, type CamLook, type CamParam } from './camera';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
@@ -27,16 +29,17 @@ function imageTags(p: Project) {
 // 카메라 줄 앞에서 보이던 그림 (미리보기 바탕): 같은 상자에서 이 줄 앞의 마지막 배경, 그림 하나면 그 태그의 마지막 보이기
 function shownBefore(p: Project, lineId: string, tag?: string) {
   const box = p.nodes.find((n) => n.lines.some((l) => l.id === lineId));
-  if (!box) return { bg: '', img: '', before: [] as Line[] };
+  if (!box) return { bg: '', img: '', imgLine: null as Line | null, box: '', before: [] as Line[] };
   const before = box.lines.slice(0, box.lines.findIndex((l) => l.id === lineId));
   let bg = '', img = '';
+  let imgLine: Line | null = null;
   for (const l of before) {
     if (l.type === 'scene' || (l.type === 'show' && l.kind === 'bg')) bg = lineImage(l);
-    if (l.type === 'scene') img = ''; // scene은 다른 그림을 지움
-    if (tag && l.type === 'show' && imageName(l).split(' ')[0] === tag) img = imageName(l);
-    if (tag && l.type === 'hide' && (l.who === tag || (l.image ?? '').split(' ')[0] === tag)) img = '';
+    if (l.type === 'scene') (img = ''), (imgLine = null); // scene은 다른 그림을 지움
+    if (tag && l.type === 'show' && imageName(l).split(' ')[0] === tag) (img = imageName(l)), (imgLine = l);
+    if (tag && l.type === 'hide' && (l.who === tag || (l.image ?? '').split(' ')[0] === tag)) (img = ''), (imgLine = null);
   }
-  return { bg, img, before };
+  return { bg, img, imgLine, box: box.id, before };
 }
 
 // 이 줄 앞의 같은 대상 카메라 줄들을 이어서 시작 모습을 만든다 (게임에서 앞 움직임이 끝난 모습에서 이어지는 것과 같게)
@@ -51,6 +54,7 @@ function startLook(before: Line[], tag: string | undefined, w: number, h: number
 }
 
 const W = 192, H = 108; // 미리보기 칸 (16:9)
+const dotAt = ([x, y]: [number, number], k: number) => ({ left: x * k, top: y * k });
 
 export function CamFields({ l, set, nd, firstId }: { l: Line; set: SetLine; nd: string; firstId?: string }) {
   const project = useStore((s) => s.project);
@@ -157,26 +161,25 @@ export function CamFields({ l, set, nd, firstId }: { l: Line; set: SetLine; nd: 
 }
 const stepOf = (p: CamParam) => (p.max - p.min > 20 ? 1 : 0.05);
 
-// 다음으로: 기본은 움직임이 끝나면 (사용자 2026-12-04)
+// 다음으로: 기본은 움직임이 끝나면 (사용자 2026-12-04). 항목마다 설명이 보이는 고르기 (DescSelect)
+const CAM_WAITS: DescItem[] = [
+  { k: '', label: '움직임이 끝나면', desc: '다 움직인 뒤 다음 줄로. 누르면 끝 모습으로 건너뛰어요' },
+  { k: 'now', label: '바로', desc: '움직이는 동안 다음 대사가 같이 나와요' },
+  { k: 'click', label: '클릭할 때까지', desc: '움직임을 보여 주고 누를 때까지 멈춰요' },
+  { k: 'secs', label: '몇 초 뒤', desc: '그 초만큼 멈춰요. 누르면 넘어가요' },
+];
 function CamWait({ l, set, nd }: { l: Line; set: SetLine; nd: string }) {
   const k = l.wait === undefined || l.wait === 'end' ? '' : l.wait === false ? 'now' : l.wait === true ? 'click' : 'secs';
   return (
     <>
-      <span className="tip">다음으로</span>
-      <select className={nd} value={k}
-        title={'이 줄 다음으로 언제 갈지.\n움직임이 끝나면: 움직이는 동안은 대사가 안 나오고, 다 움직인 뒤 다음 줄로. 누르면 끝난 모습으로 건너뛰어요\n바로: 움직이는 동안 다음 대사가 나와요\n클릭할 때까지: 움직임을 보여 주고 누를 때까지 멈춰요\n몇 초 뒤: 그 초만큼 멈추고, 누르면 넘어가요'}
-        onChange={(e) => set((x) => {
-          const t = e.target.value;
+      <span className="tip">다음으로<Hint text="카메라가 움직이는 동안과 끝난 뒤, 다음 줄(대사)로 언제 넘어갈지 정해요" /></span>
+      <DescSelect className={nd} value={k} items={CAM_WAITS} label="다음으로"
+        onPick={(t) => set((x) => {
           if (t === 'now') x.wait = false;
           else if (t === 'click') x.wait = true;
           else if (t === 'secs') x.wait = typeof x.wait === 'number' ? x.wait : 2;
           else delete x.wait;
-        })}>
-        <option value="">움직임이 끝나면</option>
-        <option value="now">바로</option>
-        <option value="click">클릭할 때까지</option>
-        <option value="secs">몇 초 뒤</option>
-      </select>
+        })} />
       {typeof l.wait === 'number' && (
         <>
           <input type="number" className={nd + ' sf-num sf-sec'} min={0.1} max={600} step={0.1} value={l.wait} title="멈출 초. 누르면 넘어가요"
@@ -201,14 +204,26 @@ function CamPreview({ l, pivot }: { l: Line; pivot?: (px: number, py: number) =>
   const look = useGameFolder((s) => s.look);
   const sw = look.width || 1920, sh = look.height || 1080;
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  // 그림 하나: 그림 칸 크기 (게임 픽셀). 그림을 못 읽으면 화면 높이의 3/4 정사각
+  const [bgBox, setBgBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => setBgBox(null), [bg?.url]);
+  // 그림 하나: 그림 칸 크기 (게임 픽셀, 원래 그림 크기). 그림을 못 읽으면 화면 높이의 3/4 정사각
   const iw = box?.w ?? sh * 0.75, ih = box?.h ?? sh * 0.75;
+  // 그림 하나의 자리 (2026-12-04): 게임 안 편집이 stage_layout.rpy에 적은 자리·크기·기울임을 그대로 그린다.
+  // 정하는 순서는 게임과 같음: 원고의 at(왼쪽·오른쪽) → (이 상자, 태그) → (태그) → 아래 가운데
+  const place: CamPlace = useMemo(() => {
+    const at = shown.imgLine?.at;
+    const base = { zoom: 1, xzoom: 1, yzoom: 1, angle: 0, y: sh };
+    if (at === 'left') return { ...base, x: iw / 2 };
+    if (at === 'right') return { ...base, x: sw - iw / 2 };
+    const p = tag ? (look.placed[shown.box + '|' + tag] ?? look.placed[tag]) : undefined;
+    return p ?? { ...base, x: sw / 2 };
+  }, [shown.imgLine, shown.box, tag, look.placed, sw, sh, iw]);
   const w = tag ? iw : sw, h = tag ? ih : sh;
   const v = camValues(l);
   const time = camTime(l);
   const start = useMemo(() => startLook(shown.before, tag, w, h), [shown.before, tag, w, h]);
-  // 그림 하나: 미리보기 칸 높이에 맞춰 줄인 그림 칸. 렌파이처럼 아래 가운데에 섬
-  const k = tag ? (H * 0.8) / ih : W / w;
+  // 미리보기 칸 = 게임 화면을 줄인 것. 그림 하나도 게임과 같은 크기·자리
+  const k = W / sw;
   const ref = useRef<HTMLDivElement>(null);
   const [t0, setT0] = useState(() => performance.now());
   const key = JSON.stringify([l.cam, w, h]);
@@ -223,7 +238,7 @@ function CamPreview({ l, pivot }: { l: Line; pivot?: (px: number, py: number) =>
       const lk = camLook(start, v, e, w, h);
       const [dx, dy] = camWobble(v, lk, e, t);
       const el = ref.current;
-      if (el) el.style.transform = camCss(lk, dx, dy, w, h, !tag && (v.cover ?? 1) >= 0.5, k);
+      if (el) el.style.transform = tag ? camPlacedCss(lk, dx, dy, w, h, place, k) : camCss(lk, dx, dy, w, h, (v.cover ?? 1) >= 0.5, k);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -234,20 +249,29 @@ function CamPreview({ l, pivot }: { l: Line; pivot?: (px: number, py: number) =>
     <div className="cam-pv" title={pivot ? '누르면 그 자리를 줌·회전의 축으로' : '미리보기 (이 줄 앞의 배경으로)'}
       onClick={(e) => {
         if (!pivot) return;
-        const r = (tag ? (e.currentTarget.querySelector('.cam-pv-img') as HTMLElement) : e.currentTarget).getBoundingClientRect();
-        const target = tag ? (e.currentTarget.querySelector('.cam-pv-img') as HTMLElement) : null;
-        // 그림 하나: 돌아가기 전의 그림 칸 기준 (offsetLeft/Top·크기)
-        const ox = target ? e.currentTarget.getBoundingClientRect().left + target.offsetLeft : r.left;
-        const oy = target ? e.currentTarget.getBoundingClientRect().top + target.offsetTop : r.top;
-        const ow = target ? target.offsetWidth : r.width, oh = target ? target.offsetHeight : r.height;
+        const r = e.currentTarget.getBoundingClientRect();
         const round = (n: number) => Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
-        pivot(round((e.clientX - ox) / ow), round((e.clientY - oy) / oh));
+        if (!tag) return pivot(round((e.clientX - r.left) / r.width), round((e.clientY - r.top) / r.height));
+        // 그림 하나: 줄이거나 기울이기 전 그림 안의 자리 (카메라 없이 놓인 그림 기준)
+        const kk = r.width / sw;
+        const [u, uv] = camPlaceInverse(place, iw, ih, (e.clientX - r.left) / kk, (e.clientY - r.top) / kk);
+        pivot(round(u), round(uv));
       }}>
-      <div className="cam-pv-stage" ref={tag ? undefined : ref} style={{ backgroundImage: bg && !bg.video ? `url("${bg.url}")` : undefined }}>
+      <div className="cam-pv-stage" ref={tag ? undefined : ref}>
+        {/* 배경은 게임처럼 원래 크기로 화면 아래 가운데 (렌파이는 늘리지 않음. 배경 태그는 게임 안 편집 자리도 안 씀).
+            크기를 읽기 전에는 칸에 꽉 채워 둠 */}
+        {bg && !bg.video && (
+          <img className="cam-pv-bg" src={bg.url} alt=""
+            style={bgBox ? { width: bgBox.w * k, height: bgBox.h * k, left: ((sw - bgBox.w) / 2) * k, top: (sh - bgBox.h) * k } : { inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+            onLoad={(e) => {
+              const t = e.currentTarget;
+              if (t.naturalWidth && (bgBox?.w !== t.naturalWidth || bgBox?.h !== t.naturalHeight)) setBgBox({ w: t.naturalWidth, h: t.naturalHeight });
+            }} />
+        )}
         {!bg && !tag && <span className="cam-pv-grid" />}
       </div>
       {tag && (
-        <div className="cam-pv-img" ref={ref} style={{ width: iw * k, height: ih * k, left: (W - iw * k) / 2, top: H - ih * k, transformOrigin: '50% 50%' }}>
+        <div className="cam-pv-img" ref={ref} style={{ width: iw * k, height: ih * k, left: 0, top: 0, transformOrigin: '50% 50%' }}>
           {img && !img.video ? (
             <img src={img.url} alt="" onLoad={(e) => {
               const t = e.currentTarget;
@@ -256,7 +280,7 @@ function CamPreview({ l, pivot }: { l: Line; pivot?: (px: number, py: number) =>
           ) : <span className="cam-pv-ph">{tag}</span>}
         </div>
       )}
-      {pivot && <span className="cam-pv-dot" style={tag ? { left: (W - iw * k) / 2 + px * iw * k, top: H - ih * k + py * ih * k } : { left: px * W, top: py * H }} />}
+      {pivot && <span className="cam-pv-dot" style={tag ? dotAt(camPlacePoint(place, iw, ih, px, py), k) : { left: px * W, top: py * H }} />}
     </div>
   );
 }

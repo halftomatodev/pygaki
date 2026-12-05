@@ -16,7 +16,7 @@ import { HelpModal, HintTip, openHelp } from './Help';
 import { EditCaret } from './Caret';
 import { useStore } from './store';
 import { exportRpyFile, saveProject } from './files';
-import { addBoxCenter, focusField, goNextBox, toggleFocus } from './actions';
+import { addBoxCenter, deleteLine, focusField, goNextBox, toggleFocus } from './actions';
 import { hit } from './prefs';
 import { Resizer } from './Resizer';
 import { isTyping } from './util';
@@ -94,6 +94,11 @@ function Keys() {
       else if (hit(e, 'export')) run(() => exportRpyFile(true));
       else if (hit(e, 'newBox')) run(() => addBoxCenter(rf));
       else if (!isTyping(e.target) && hit(e, 'duplicate')) run(() => duplicateBoxes());
+      // 고른 상자·선 지우기 (React Flow가 onNodesDelete·onEdgesDelete를 부름). 상자 안에서 고치는 중이면 안 함
+      else if (!isTyping(e.target) && !s.inlineEdit && hit(e, 'deleteBox'))
+        run(() => void rf.deleteElements({ nodes: rf.getNodes().filter((n) => n.selected && n.type === 'box'), edges: rf.getEdges().filter((x) => x.selected) }));
+      // 줄 지우기: 상자 안에서 글 칸 밖(연출 줄 등)에 있을 때. 글 칸 안의 빈 줄은 BoxView가 받음
+      else if (!isTyping(e.target) && s.inlineEdit && s.activeLine && hit(e, 'deleteLine')) run(() => deleteLine(s.activeLine!));
       // 대본 입력칸 안에서도 앱의 실행 취소를 쓴다 (React 칸은 브라우저 되돌리기가 잘 안 먹음)
       else if (appUndo(e.target) && hit(e, 'undo')) run(s.undo);
       else if (appUndo(e.target) && hit(e, 'redo')) run(s.redo);

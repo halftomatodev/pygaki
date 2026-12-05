@@ -191,8 +191,9 @@ function KeyPrefs() {
       const c = comboOf(e);
       if (!c) return;
       if (e.code === 'F1' && !e.ctrlKey && !e.altKey && !e.metaKey) return setMsg('F1은 도움말이라 쓸 수 없어요.');
-      const fn = /^F\d+$/.test(e.code);
-      if (!fn && !e.ctrlKey && !e.metaKey && !e.altKey) return setMsg('글자를 칠 때 겹치지 않게 Ctrl이나 Alt를 함께 눌러 주세요 (F2~F12는 혼자 써도 돼요).');
+      // 글자를 치지 않는 키(F2~F12, Delete, Insert)는 혼자나 Shift와 써도 된다 (줄 지우기 Delete, 상자 지우기 Shift+Delete)
+      const fn = /^F\d+$/.test(e.code) || e.code === 'Delete' || e.code === 'Insert';
+      if (!fn && !e.ctrlKey && !e.metaKey && !e.altKey) return setMsg('글자를 칠 때 겹치지 않게 Ctrl이나 Alt를 함께 눌러 주세요 (F2~F12, Delete, Insert는 혼자 써도 돼요).');
       const next = { ...usePrefs.getState().keys, [rec]: c };
       const other = ACTIONS.find((a) => a.id !== rec && next[a.id] === c);
       if (other) next[other.id] = '';
@@ -209,7 +210,7 @@ function KeyPrefs() {
 
   return (
     <>
-      <h4>단축키<Hint text="누르고 새 키를 눌러 바꿔요. Esc, Delete는 못 바꿔요" topic="단축키" /></h4>
+      <h4>단축키<Hint text="누르고 새 키를 눌러 바꿔요. Esc는 못 바꿔요" topic="단축키" /></h4>
       <table className="keys">
         <tbody>
           {ACTIONS.map((a) => (

@@ -245,6 +245,30 @@ export function coverZoom(z: number, angle: number, tx: number, ty: number, w: n
     }
   return need;
 }
+// 그림 하나 카메라 + 게임 안 편집으로 놓은 자리 (camera.rpy _inner_center와 같은 계산, 2026-12-04).
+// 그림(원래 크기 w×h)의 기준점 A(아래 가운데)를 화면 (x, y)에 두고 A를 축으로 배율·회전한 위에 카메라를 겹친다.
+// 카메라로 옮긴(tx, ty) 그림 가운데가 갈 화면 자리: P + R·Z(c + t - A)
+export interface CamPlace { x: number; y: number; zoom: number; xzoom: number; yzoom: number; angle: number }
+const AX = 0.5, AY = 1.0; // stage.pos 기본 기준점
+export function camPlaceCenter(pl: CamPlace, w: number, h: number, tx: number, ty: number): [number, number] {
+  const [rx, ry] = rot(pl.angle, (w / 2 + tx - AX * w) * pl.zoom * pl.xzoom, (h / 2 + ty - AY * h) * pl.zoom * pl.yzoom);
+  return [pl.x + rx, pl.y + ry];
+}
+// 그림 안 자리(0~1) → 화면 자리 (카메라 없이), 그 거꾸로
+export function camPlacePoint(pl: CamPlace, w: number, h: number, u: number, v: number): [number, number] {
+  const [rx, ry] = rot(pl.angle, (u - AX) * w * pl.zoom * pl.xzoom, (v - AY) * h * pl.zoom * pl.yzoom);
+  return [pl.x + rx, pl.y + ry];
+}
+export function camPlaceInverse(pl: CamPlace, w: number, h: number, x: number, y: number): [number, number] {
+  const [qx, qy] = rot(-pl.angle, x - pl.x, y - pl.y);
+  return [AX + qx / (w * pl.zoom * pl.xzoom || 1), AY + qy / (h * pl.zoom * pl.yzoom || 1)];
+}
+// 자리 잡은 그림의 CSS transform. 칸은 left 0, top 0에 원래 크기×scale, transform-origin 50% 50%
+export function camPlacedCss(look: CamLook, dx: number, dy: number, w: number, h: number, pl: CamPlace, scale = 1) {
+  const [cx, cy] = camPlaceCenter(pl, w, h, look.tx, look.ty);
+  const x = (cx + dx - w / 2) * scale, y = (cy + dy - h / 2) * scale;
+  return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${look.angle.toFixed(3)}deg) scale(${look.zoom.toFixed(4)}) rotate(${pl.angle.toFixed(3)}deg) scale(${(pl.zoom * pl.xzoom).toFixed(4)}, ${(pl.zoom * pl.yzoom).toFixed(4)})`;
+}
 // 모습 → CSS transform (칸의 가운데를 축으로: transform-origin 50% 50%). 화면 전체면 cover를 적용
 export function camCss(look: CamLook, dx: number, dy: number, w: number, h: number, cover: boolean, scale = 1) {
   const tx = look.tx + dx, ty = look.ty + dy;

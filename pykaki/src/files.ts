@@ -385,7 +385,7 @@ export function codeLineOf(code: string, lineId: string | null): number | null {
   return null;
 }
 
-function editingLineId(): string | null {
+export function editingLineId(): string | null {
   const s = useStore.getState();
   if (s.activeLine) return s.activeLine;
   const node = s.project.nodes.find((n) => n.id === s.selectedIds[0]);
@@ -462,7 +462,7 @@ export async function autoExport() {
   }
 }
 
-// [위치 옮기기], [렌파이에서 여기로 이동] (앱 + 게임 연결): 원고를 지금 대본으로 내보낸 뒤 그 줄의 원고 줄 번호를 돌려준다.
+// [위치 옮기기], [현재 위치에서 실행] (앱 + 게임 연결): 원고를 지금 대본으로 내보낸 뒤 그 줄의 원고 줄 번호를 돌려준다.
 // 원고가 다르거나 오류가 있으면 null (게임을 옮기지 않는다)
 export async function exportedLineOf(lineId: string): Promise<number | null> {
   await autoExport();

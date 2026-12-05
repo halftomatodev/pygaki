@@ -4,7 +4,7 @@ import { imageNameOf, movieNameOf, scanFolder, soundUrl, useGameFolder } from '.
 import { desktop } from './desktop';
 import { useStore } from './store';
 import type { Line } from './types';
-import { GoHere, MoveBtn, PickBand } from './PickPos';
+import { MoveBtn, PickBand } from './PickPos';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
@@ -15,13 +15,12 @@ export function StagePick({ l, set }: { l: Line; set: SetLine }) {
   return null;
 }
 
-// 보이기·배경 줄: [위치 옮기기] [여기로 이동] (게임과 연결했을 때)
+// 보이기·배경 줄: [위치 옮기기] (게임과 연결했을 때). 게임을 이 줄로 옮기기는 툴바 [현재 위치에서 실행]
 function Places({ l }: { l: Line }) {
   return (
     <>
       <div className="sc-places">
         <MoveBtn where={{ line: l.id }} tab="stage" what="이미지/영상" />
-        <GoHere where={{ line: l.id }} short />
       </div>
       <PickBand where={{ line: l.id }} tab="stage" what="그림" />
     </>
