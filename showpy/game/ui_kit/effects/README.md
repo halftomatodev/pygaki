@@ -41,6 +41,8 @@ pygaki 앱의 **[효과]** 화면에서는 효과를 샘플로 돌려 보고, **
 | `scramble.glsl` | 글자 | `scramble` 글자 해독 | 글자 자리에 흐린 무작위 기호(점 격자)가 빠르게 바뀌며 돌다가 왼쪽부터 차례로 제 글자로 자리 잡음. 빈칸은 비워 둠(`u__lead` 먼저 도는 글자 수, `u__churn`, `u__fps`, `u__dim`, `u__tint`·`u__color`) |
 | `bubble.glsl` | 글자 | `bubble` 말풍선 | 대사 글 전체를 만화 말풍선이 감싸고, 퐁 커지며 나온 뒤 글자가 나옴. 모양 넷(`u__shape` 0 둥근, 1 손그림, 2 외침, 3 집중선), 꼬리 길이와 방향(`u__tail`, `u__tail_dir`), 바탕색, 선 색, 글자 색 |
 | `chat.glsl` | 글자 | `chat` 메신저 말풍선 | 먼저 점 셋이 통통 튀는 작은 말풍선(말줄임표)이 나오고(`u__typing` 초), 그 말풍선이 그대로 늘어나 대사 말풍선이 된 뒤(`u__pop` 초) 글자가 나옴. 받은 쪽·보낸 쪽(`u__side` 0 왼쪽, 1 오른쪽에서 나와 늘어남), 쪽마다 바탕색·글자 색(`u__recv`, `u__recv_ink`, `u__send`, `u__send_ink`) |
+| `boiling.glsl` | 글자 | `boiling` 끓기 | 손으로 다시 그린 그림을 이어 붙인 것처럼 글자 선이 비틀린 모양 몇 벌(`u__frames`)을 1초에 몇 번(`u__fps`, 기본 10)씩 돌려 쓰며 울렁임. 폭(`u__amount` 픽셀), 비틀리는 덩어리 크기(`u__grain`). 외곽선도 같이 울렁임 |
+| `shaking.glsl` | 글자 | `shaking` 흔들 | 글자마다 통째로 조금씩 자리가 옮겨지고 기울며(`u__tilt`) 1초에 몇 번(`u__fps`)씩 뚝뚝 흔들림. 폭(`u__amount` 픽셀), 돌려 쓰는 모양 수(`u__frames`) |
 
 ```renpy
 e "아래에서 올라온다." (cps=30, effect="maskup")
@@ -75,6 +77,8 @@ e "まさか" (effect="bubble:u__shape=3:u__fill=#000000:u__ink=#ffffff")
 e "지금 어디야?" (cps=30, effect="chat")
 e "가는 중!" (cps=30, effect="chat:u__side=1")
 e "음..." (cps=30, effect="chat:u__typing=3:u__send=#0a84ff")
+e "돼지 저금통" (effect="boiling")
+e "덜덜" (effect="shaking")
 ```
 
 `marquee`는 그 대사 글의 폭 안에서 돕니다. 글이 짧으면 흐르는 폭도 짧아서, 넓게 흐르게 하려면 글 뒤에 빈칸을 넣습니다. 마우스를 올려도 멈추지 않습니다.

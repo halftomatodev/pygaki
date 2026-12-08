@@ -407,6 +407,8 @@ $ screen_fx.set_values("shards", count=80, colors=2, color="#d22", color2="#811"
 | `backbox.glsl` | 뒤에 상자 | 맨 뒤 겹(`u_text_depth == u_text_max_depth`, 외곽선이 없으면 본 글자 겹)에 상자를 칠함. 글자 네모가 빈틈없이 붙어 있어서(렌파이 8.5.3에서 확인) 이음매가 없음. 점마다 `a_text_time`(꼭짓점마다 다름, 글자 안에서 이어짐)이 지금 + `u__lead`보다 이르면 칠해서 끊기지 않고 길어짐. 앞뒤 여백 `u__pad_x`: 줄 끝 빈 글자(오른쪽으로 넓힘), 줄 앞 빈 글자(Text 왼쪽 끝에 붙은 것, 왼쪽으로 넓힘), 줄 앞 빈 글자의 폭이 0이면(왼쪽 정렬) 줄 첫 글자를 왼쪽으로 넓힘. 바깥 모서리 `u__round`, 위아래 `u__top`·`u__bottom` 비율로 잘라 줄 사이 틈. `u__hide` 0이면 글자를 한꺼번에(노래방과 겹칠 때) |
 | `karaoke.glsl` | 노래방 | 글자를 처음부터 다 보이고(`@cps`지만 숨기지 않음), `a_text_time`이 지금보다 이른 곳을 `u__color`(본 글자)·`u__outline`(외곽선 겹)으로 칠함. 경계 `u__soft`(글자 수), 경계 빛 `u__glow`, 안 칠한 글자 색 `u__base`·`u__base_amount`. `@outline 3 #000000 0 0`(대사에 외곽선이 없을 때). 상자와는 `backbox:u__grow=0:u__hide=0\|karaoke` |
 | `droplets.glsl` | 물방울 | `gl_Position`(그림 픽셀) 공간에서 칸마다 물방울 하나, 3x3 이웃의 메타볼 장(모양은 각도 사인으로 일렁임). 장이 1을 넘는 곳에서 기울기로 굴절, 가운데 확대, 가장자리 색 갈라짐과 어두운 테, 빛 맺힘(본 글자 겹만). 외곽선 겹도 같이 휨. 글자 네모 안에서만 보임 |
+| `boiling.glsl` | 끓기 | 1초에 `u__fps`번 바뀌는 번호(`u__frames`가 1 이상이면 그 수로 돌려 씀)를 씨앗으로, `fragment_340`에서 그림 픽셀 자리(`vertex_30`의 `gl_Position`) 값 노이즈(덩어리 `u__grain`)만큼 `v_tex_coord`를 밀어 읽음. 외곽선·그림자 겹도 같이(`u_text_main`을 안 봄). 글자/초대로 나옴(`a_text_min_time`) |
+| `shaking.glsl` | 흔들 | 같은 번호와 글자 번호로 정한 자리 옮김(`u__amount`)과 기울기(`u__tilt`, `@use ROTATE`)를 `vertex_30`에서. 기본 효과 `shake`(부드럽게 이어짐)와 달리 뚝뚝 바뀌고 몇 벌을 돌려 씀 |
 
 확인: 렌파이 8.5.3에서 `run_rpy.py`로 효과마다 그려 봄(전환은 고정 시간에 그려 진행 0.1~0.9), Lint 통과(템플릿, pygaki_branch), 대본 편집기 [효과]·[셰이더] 화면 갤러리에서 같은 코드로 그려짐. 소리(TV 지직)는 전환에 없음: `play sound`를 같이 적음.
 
