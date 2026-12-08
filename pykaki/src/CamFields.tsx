@@ -9,7 +9,8 @@ import type { Line, Project } from './types';
 import { CamPicker } from './CamGallery';
 import { DescSelect, type DescItem } from './DescSelect';
 import { Hint } from './Help';
-import { CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCss, camLook, camPlaceInverse, camPlacePoint, camPlacedCss, type CamPlace, camMove, camMoves, camTime, camValues, camWobble, type CamLook, type CamParam } from './camera';
+import { CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCss, camLook, camPlaceInverse, camPlacePoint, camPlacedCss, type CamPlace, camMove, camMoves, camTime, camValues, camWobble, isEnterMove, type CamLook, type CamParam } from './camera';
+import { camExtras, camExtrasDrop } from './camBoil';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
@@ -30,7 +31,15 @@ function imageTags(p: Project) {
 function shownBefore(p: Project, lineId: string, tag?: string) {
   const box = p.nodes.find((n) => n.lines.some((l) => l.id === lineId));
   if (!box) return { bg: '', img: '', imgLine: null as Line | null, box: '', before: [] as Line[] };
-  const before = box.lines.slice(0, box.lines.findIndex((l) => l.id === lineId));
+  const at = box.lines.findIndex((l) => l.id === lineId);
+  const before = box.lines.slice(0, at);
+  // 보이기 줄의 "움직이며 나오기": 그 줄이 보이는 그림 (배경은 그 앞 것)
+  const self = box.lines[at];
+  if (self.type === 'show') {
+    let bg = '';
+    for (const l of before) if (l.type === 'scene' || (l.type === 'show' && l.kind === 'bg')) bg = lineImage(l);
+    return { bg, img: imageName(self), imgLine: self, box: box.id, before };
+  }
   let bg = '', img = '';
   let imgLine: Line | null = null;
   for (const l of before) {
@@ -56,14 +65,19 @@ function startLook(before: Line[], tag: string | undefined, w: number, h: number
 const W = 192, H = 108; // 미리보기 칸 (16:9)
 const dotAt = ([x, y]: [number, number], k: number) => ({ left: x * k, top: y * k });
 
-export function CamFields({ l, set, nd, firstId }: { l: Line; set: SetLine; nd: string; firstId?: string }) {
+// 보이기 줄의 그림 태그 (움직이며 나오기는 이 그림에 건다)
+export const showTag = (l: Line) => imageName(l).split(' ')[0];
+
+// enter: 보이기 줄의 "움직이며 나오기" (FEATURE 46). 대상은 그 줄의 그림, 등장 움직임만, 다음으로는 보이기 줄 것
+export function CamFields({ l, set, nd, firstId, enter }: { l: Line; set: SetLine; nd: string; firstId?: string; enter?: boolean }) {
   const project = useStore((s) => s.project);
   useGameFolder((s) => s.fxSeq); // 게임 폴더를 다시 읽으면 움직임 목록이 바뀜
   const moves = camMoves();
   const mv = camMove(l.cam?.name);
   const tags = useMemo(() => imageTags(project), [project]);
-  const tag = l.cam?.tag;
+  const tag = enter ? showTag(l) : l.cam?.tag;
   const v = camValues(l);
+  const own = moves.filter((m) => isEnterMove(m) === !!enter);
   const setCam = (fn: (c: NonNullable<Line['cam']>) => void, key?: string) =>
     set((x) => {
       x.cam = { ...(x.cam ?? { name: '' }) };
@@ -91,10 +105,13 @@ export function CamFields({ l, set, nd, firstId }: { l: Line; set: SetLine; nd: 
         <button type="button" id={firstId} className={nd + ' sf-in cam-pickbtn' + (l.cam?.name ? '' : ' invalid')}
           title={(mv?.note ? mv.note + '\n' : '') + '누르면 움직임을 미리보기로 보며 골라요 (게임의 ui_kit/camera 폴더의 .cam 파일 하나가 움직임 하나)'}
           onClick={() => setPicking(true)}>
-          🎥 {mv ? mv.label : l.cam?.name ? `${l.cam.name} (파일 없음)` : moves.length ? '움직임 고르기' : '움직임 파일 없음'} <span className="cam-pick-caret">▾</span>
+          🎥 {mv ? mv.label : l.cam?.name ? `${l.cam.name} (파일 없음)` : own.length ? '움직임 고르기' : '움직임 파일 없음'} <span className="cam-pick-caret">▾</span>
         </button>
+        {enter && l.cam?.name && (
+          <button type="button" className={nd + ' fx-x'} title="움직이며 나오기를 빼요 (그냥 나타남)" onClick={() => set((x) => void delete x.cam)}>✕</button>
+        )}
         {picking && (
-          <CamPicker value={l.cam?.name ?? ''} target={tag ? 'image' : 'screen'} bg={bgPic && !bgPic.video ? bgPic.url : null} img={imgPic && !imgPic.video ? imgPic.url : null}
+          <CamPicker value={l.cam?.name ?? ''} target={tag ? 'image' : 'screen'} enter={enter} bg={bgPic && !bgPic.video ? bgPic.url : null} img={imgPic && !imgPic.video ? imgPic.url : null}
             onClose={() => setPicking(false)}
             onPick={(name) => name !== l.cam?.name && setCam((c) => {
               c.name = name;
@@ -102,23 +119,23 @@ export function CamFields({ l, set, nd, firstId }: { l: Line; set: SetLine; nd: 
               delete c.time;
             })} />
         )}
-        <select className={nd} value={tag ?? ''} title="화면 전체: 배경과 그림이 다 같이 움직여요(대사창은 그대로). 장면이 바뀌어도 남아요.&#10;그림 하나: 그 그림만 움직여요. 그 그림을 숨기면 없어져요"
+        {!enter && <select className={nd} value={tag ?? ''} title="화면 전체: 배경과 그림이 다 같이 움직여요(대사창은 그대로). 장면이 바뀌어도 남아요.&#10;그림 하나: 그 그림만 움직여요. 그 그림을 숨기면 없어져요"
           onChange={(e) => setCam((c) => void (e.target.value ? (c.tag = e.target.value) : delete c.tag))}>
           <option value="">화면 전체</option>
           {tags.map(([t, name]) => (
             <option key={t} value={t}>{name}</option>
           ))}
           {tag && !tags.some(([t]) => t === tag) && <option value={tag}>{tag}</option>}
-        </select>
-        <input type="number" className={nd + ' sf-num sf-sec'} min={0} max={120} step={0.1} placeholder={`${mv?.time ?? 1}초`} title="움직이는 시간 (초). 비우면 움직임 파일의 시간"
+        </select>}
+        {(!enter || mv) && <><input type="number" className={nd + ' sf-num sf-sec'} min={0} max={120} step={0.1} placeholder={`${mv?.time ?? 1}초`} title="움직이는 시간 (초). 비우면 움직임 파일의 시간"
           value={l.cam?.time ?? ''}
           onChange={(e) => setCam((c) => {
             const n = Number(e.target.value);
             if (e.target.value.trim() === '' || !Number.isFinite(n)) delete c.time;
             else c.time = Math.max(0, Math.min(120, Math.round(n * 100) / 100));
           }, 'camtime' + l.id)} />
-        <span className="tip">초</span>
-        <CamWait l={l} set={set} nd={nd} />
+        <span className="tip">초</span></>}
+        {!enter && <CamWait l={l} set={set} nd={nd} />}
       </div>
       {mv && (
         <div className="cam-body">
@@ -153,7 +170,7 @@ export function CamFields({ l, set, nd, firstId }: { l: Line; set: SetLine; nd: 
               </label>
             )}
           </div>
-          <CamPreview l={l} pivot={hasPivot ? (px, py) => setCam((c) => (c.v = { ...(c.v ?? {}), px, py })) : undefined} />
+          <CamPreview l={l} tag={tag} pivot={hasPivot ? (px, py) => setCam((c) => (c.v = { ...(c.v ?? {}), px, py })) : undefined} />
         </div>
       )}
     </div>
@@ -195,9 +212,8 @@ function CamWait({ l, set, nd }: { l: Line; set: SetLine; nd: string }) {
 }
 
 // 작은 미리보기: 이 줄 앞의 배경(그림 하나면 그 그림도)을 게임과 같은 계산으로 움직인다. 누르면 축을 그 자리로
-function CamPreview({ l, pivot }: { l: Line; pivot?: (px: number, py: number) => void }) {
+function CamPreview({ l, tag, pivot }: { l: Line; tag?: string; pivot?: (px: number, py: number) => void }) {
   const project = useStore((s) => s.project);
-  const tag = l.cam?.tag;
   const shown = useMemo(() => shownBefore(project, l.id, tag), [project, l.id, tag]);
   const bg = useMediaPic(shown.bg);
   const img = useMediaPic(shown.img);
@@ -238,12 +254,16 @@ function CamPreview({ l, pivot }: { l: Line; pivot?: (px: number, py: number) =>
       const lk = camLook(start, v, e, w, h);
       const [dx, dy] = camWobble(v, lk, e, t);
       const el = ref.current;
-      if (el) el.style.transform = tag ? camPlacedCss(lk, dx, dy, w, h, place, k) : camCss(lk, dx, dy, w, h, (v.cover ?? 1) >= 0.5, k);
+      if (el) {
+        el.style.transform = tag ? camPlacedCss(lk, dx, dy, w, h, place, k) : camCss(lk, dx, dy, w, h, (v.cover ?? 1) >= 0.5, k);
+        camExtras(el, lk, t, k);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   });
+  useEffect(() => () => camExtrasDrop(ref.current), []);
   const px = v.px ?? 0.5, py = v.py ?? 0.5;
   return (
     <div className="cam-pv" title={pivot ? '누르면 그 자리를 줌·회전의 축으로' : '미리보기 (이 줄 앞의 배경으로)'}

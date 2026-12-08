@@ -703,6 +703,13 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
     <div className="sf">
       <div className="sf-row">{body}</div>
       {(l.type === 'scene' || l.type === 'show' || l.type === 'hide') && picPanel}
+      {/* 움직이며 나오기 (FEATURE 46): 그 그림에 거는 등장 카메라. pygaki 플러그인의 cam_fx라 연결을 켰을 때만 (예전에 고른 것은 지울 수 있게 보임) */}
+      {l.type === 'show' && (linked || l.cam) && imageName(l) && (
+        <div className="sf-row sf-enter">
+          <span className="tip">움직이며 나오기<Hint text="이 그림이 줌인하거나 돌거나 떠오르면서 나타나요. 나타나는 방식(서서히 등)과 같이 쓸 수 있어요. 움직임은 게임의 ui_kit/camera 폴더의 등장 움직임 파일(@set enter 1)" /></span>
+          <CamFields l={l} set={set} nd={nd} enter />
+        </div>
+      )}
       <code className={'sf-code' + (code ? '' : ' todo')} title="내보낼 렌파이 명령">{code ?? problem}</code>
     </div>
   );

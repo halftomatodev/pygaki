@@ -13,13 +13,20 @@ export const CAM_DEFAULTS: Record<string, number | null> = {
   shake: 0, count: 6, decay: 1, sdir: 0,
   hand: null, hspeed: 1,
   ease: 1, cover: 1, reset: 0,
+  enter: 0, fade: 0,
+  boil: null, bfps: 10, bsize: 40,
 };
 // 값 막대의 한글 이름 (파일에 @param이 없을 때)
 export const CAM_VALUE_LABEL: Record<string, string> = {
   x: '옆으로 (%)', y: '위아래로 (%)', zoom: '가까이 (%)', angle: '각도 (도)', px: '축 가로', py: '축 세로',
   shake: '흔들림 폭', count: '횟수', decay: '잦아듦', sdir: '방향', hand: '손떨림 폭', hspeed: '빠르기',
   ease: '이징', cover: '빈 곳 가리기', reset: '처음 모습에서',
+  enter: '등장', fade: '서서히 나타나기', boil: '울렁거림 폭', bfps: '1초에 바뀌는 수', bsize: '무늬 크기',
 };
+// FEATURE 46에 더한 값 이름 (예전 camera.rpy는 모르는 이름이라 오류로 멈춤)
+export const NEW_CAM_KEYS = ['enter', 'fade', 'boil', 'bfps', 'bsize'];
+// 등장 움직임 (@set enter 1): 보이기 줄의 "움직이며 나오기"에서만 고르고, 카메라 줄 목록에서는 뺀다
+export const isEnterMove = (m?: CamMove) => !!m?.values.enter;
 export const EASES: [number, string][] = [[0, '일정하게'], [1, '천천히 시작·멈춤'], [2, '천천히 시작'], [3, '천천히 멈춤']];
 
 // .cam 파일 → 움직임 목록 (camera.rpy parse와 같은 규칙). 틀리면 던진다
@@ -179,8 +186,14 @@ function splitArgs(s: string) {
 }
 
 // ── 계산 (camera.rpy Move와 같음) ──
-export interface CamLook { zoom: number; angle: number; tx: number; ty: number; hand: number; hspeed: number }
-export const CAM_IDENTITY: CamLook = { zoom: 1, angle: 0, tx: 0, ty: 0, hand: 0, hspeed: 1 };
+// alpha 투명도(등장), hand 손떨림, boil 울렁거림(폭·bfps·bsize)은 끝나도 남는 값
+export interface CamLook { zoom: number; angle: number; tx: number; ty: number; hand: number; hspeed: number; alpha: number; boil: number; bfps: number; bsize: number }
+export const CAM_IDENTITY: CamLook = { zoom: 1, angle: 0, tx: 0, ty: 0, hand: 0, hspeed: 1, alpha: 1, boil: 0, bfps: 10, bsize: 40 };
+// 모습 s에서 end로 이징 뒤 진행 p만큼 (camera.rpy _toward)
+function toward(s: CamLook, end: CamLook, p: number): CamLook {
+  const mix = (a: number, b: number) => a + (b - a) * p;
+  return { ...end, zoom: s.zoom * Math.pow(end.zoom / s.zoom, p), angle: mix(s.angle, end.angle), tx: mix(s.tx, end.tx), ty: mix(s.ty, end.ty), alpha: mix(s.alpha, end.alpha) };
+}
 const ease = (k: number, e: number) => {
   e = Math.min(1, Math.max(0, e));
   const r = Math.round(k);
@@ -193,11 +206,15 @@ const rot = (a: number, x: number, y: number): [number, number] => {
 // 시작 모습 s에서 값 v로, 진행 e(0~1, 이징 전)의 모습. 칸 크기 w×h (화면 전체면 화면)
 export function camLook(s0: CamLook, v: Record<string, number | null>, e: number, w: number, h: number): CamLook {
   const p = ease(v.ease ?? 1, e);
+  if (v.enter) {
+    // 등장: 처음 모습에 값을 더한 모습(투명도 1 - fade)에서 처음 모습으로 돌아온다. 손떨림·울렁거림은 값대로 남음
+    const from = camLook(CAM_IDENTITY, { ...v, enter: 0, reset: 0, ease: 0 }, 1, w, h);
+    from.alpha = 1 - Math.min(1, Math.max(0, v.fade ?? 0));
+    return toward(from, { ...CAM_IDENTITY, hand: from.hand, hspeed: from.hspeed, boil: from.boil, bfps: from.bfps, bsize: from.bsize }, p);
+  }
   if (v.reset) {
     // 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 간다 (한 번에 튀지 않게)
-    const end = camLook(CAM_IDENTITY, { ...v, reset: 0 }, 1, w, h);
-    const mix = (a: number, b: number) => a + (b - a) * p;
-    return { zoom: s0.zoom * Math.pow(end.zoom / s0.zoom, p), angle: mix(s0.angle, end.angle), tx: mix(s0.tx, end.tx), ty: mix(s0.ty, end.ty), hand: end.hand, hspeed: end.hspeed };
+    return toward(s0, camLook(CAM_IDENTITY, { ...v, reset: 0, ease: 0 }, 1, w, h), p);
   }
   const s = s0;
   const z1 = Math.max(0.01, s.zoom + (v.zoom ?? 0) / 100);
@@ -208,7 +225,12 @@ export function camLook(s0: CamLook, v: Record<string, number | null>, e: number
   const [rx, ry] = rot(phi, cx + s.tx - px, cy + s.ty - py);
   const hand = v.hand ?? s.hand;
   const hspeed = v.hand != null ? (v.hspeed ?? 1) : s.hspeed;
+  const boiled = v.boil != null;
   return {
+    alpha: s.alpha,
+    boil: boiled ? v.boil! : s.boil,
+    bfps: boiled ? (v.bfps ?? 10) : s.bfps,
+    bsize: boiled ? (v.bsize ?? 40) : s.bsize,
     zoom: s.zoom * k,
     angle: s.angle + phi,
     tx: px - cx + k * rx - ((v.x ?? 0) / 100) * w * p,

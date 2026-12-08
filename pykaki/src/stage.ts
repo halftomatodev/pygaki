@@ -493,7 +493,14 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
       const z = l.zorder !== undefined ? ` zorder ${l.zorder}` : '';
       const bh = l.behind?.trim() ? ` behind ${l.behind.trim()}` : '';
       // 다음으로 (FEATURE 41, 42): 다음 줄에 pause 등. show는 기다리지 않고 바로 다음 문장으로 가서
-      return { code: `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}${w}` + waitCode(l), problem: null };
+      const head = `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}`;
+      // 움직이며 나오기 (FEATURE 46): 보인 그림에 등장 카메라를 걸고(기다리지 않음) 전환은 그 뒤 with 줄로.
+      // at에 넣지 않는 것은 게임 안 편집으로 정한 자리(원고에 at이 없을 때만 씀)를 그대로 쓰려고
+      if (l.cam?.name) {
+        const cam = camCode({ ...l, type: 'camera', cam: { ...l.cam, tag: n.split(' ')[0] }, wait: false }).code;
+        return { code: `${head}\n${cam}${l.trans ? `\nwith ${l.trans}` : ''}` + waitCode(l), problem: null };
+      }
+      return { code: `${head}${w}` + waitCode(l), problem: null };
     }
     case 'hide': {
       const k = l.kind ?? 'char';

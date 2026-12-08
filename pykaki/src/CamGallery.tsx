@@ -11,7 +11,8 @@ import { Card } from './Card';
 import { SegTabs } from './SegTabs';
 import { Resizer } from './Resizer';
 import { GalleryCard, GallerySwitch } from './FxGallery';
-import { CAM_DEFAULTS, CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCode, camCss, camLook, camMove, camMoves, camWobble, type CamLook, type CamMove, type CamParam } from './camera';
+import { CAM_DEFAULTS, CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCode, camCss, camLook, camMove, camMoves, camWobble, isEnterMove, type CamLook, type CamMove, type CamParam } from './camera';
+import { camExtras, camExtrasDrop } from './camBoil';
 import type { Line } from './types';
 
 // ── 샘플 그림 ──
@@ -157,11 +158,12 @@ export function CamStage({ move, values, time, target, bg, img, live, round = 0,
     const el = e.currentTarget;
     if (bg && el.naturalWidth && (bgNat?.w !== el.naturalWidth || bgNat?.h !== el.naturalHeight)) setBgNat({ w: el.naturalWidth, h: el.naturalHeight });
   };
-  const frame = (st: number) => {
+  const frame = (el: HTMLElement, st: number) => {
     const e = t > 0 ? Math.min(1, st / t) : 1;
     const lk = camLook(s0, v, e, w, h);
     const [dx, dy] = camWobble(v, lk, e, st);
-    return camCss(lk, dx, dy, w, h, cover, k);
+    el.style.transform = camCss(lk, dx, dy, w, h, cover, k);
+    camExtras(el, lk, st, k);
   };
   const key = JSON.stringify([v, t, w, h, k, round, target, s0]);
   useEffect(() => {
@@ -169,18 +171,18 @@ export function CamStage({ move, values, time, target, bg, img, live, round = 0,
     if (!el || !k) return;
     if (!live) {
       // 멈춘 한 장: 흔들림은 앞쪽, 나머지는 거의 끝난 모습
-      el.style.transform = frame((v.shake ?? 0) > 0 ? t * 0.15 : t * 0.75);
-      return;
+      frame(el, (v.shake ?? 0) > 0 ? t * 0.15 : t * 0.75);
+      return () => camExtrasDrop(el);
     }
     const t0 = performance.now();
     let raf = 0;
     const tick = () => {
       const loop = t + 0.9; // 끝난 모습을 잠깐 보여 주고 다시
-      el.style.transform = frame(((performance.now() - t0) / 1000) % loop);
+      frame(el, ((performance.now() - t0) / 1000) % loop);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => (cancelAnimationFrame(raf), camExtrasDrop(el));
   }, [key, live]);
   const px = v.px ?? 0.5, py = v.py ?? 0.5;
   // 그림 칸: 렌파이처럼 아래 가운데
@@ -284,7 +286,7 @@ export function CamEffects({ bar }: { bar: React.ReactNode }) {
     });
   const hasPivot = !!sel?.params.some((p) => p.name === 'px' || p.name === 'py');
   // 원고에 적는 법: 구경용 값 그대로
-  const code = sel ? camCode({ id: '', type: 'camera', cam: { name: sel.name, ...(times[sel.name] !== undefined ? { time: times[sel.name] } : {}), ...(target === 'image' ? { tag: project.characters[0]?.id || 'mina' } : {}), ...(Object.keys(mine).length ? { v: mine } : {}) } } as Line).code ?? '' : '';
+  const code = sel ? camCode({ id: '', type: 'camera', cam: { name: sel.name, ...(times[sel.name] !== undefined ? { time: times[sel.name] } : {}), ...(target === 'image' || isEnterMove(sel) ? { tag: project.characters[0]?.id || 'mina' } : {}), ...(Object.keys(mine).length ? { v: mine } : {}) } } as Line).code ?? '' : '';
   const uses = (m: CamMove) => camUses(lines.map((x) => ({ nodeId: x.nodeId, line: x.line })), m.name).length;
   const goTo = (nodeId: string, lineId: string) => {
     useLive.setState({ view: 'script' });
@@ -314,8 +316,8 @@ export function CamEffects({ bar }: { bar: React.ReactNode }) {
       onPick={() => (setPicked(m.name), setRound((r) => r + 1))}
       top={<span className="sp-badge">{m.time}초</span>}
       bottom={countBadge(m)}
-      still={<CamStage move={m} values={vals[m.name]} time={times[m.name]} target={target} live={false} />}
-      live={<CamStage move={m} values={vals[m.name]} time={times[m.name]} target={target} live />}
+      still={<CamStage move={m} values={vals[m.name]} time={times[m.name]} target={isEnterMove(m) ? 'image' : target} live={false} />}
+      live={<CamStage move={m} values={vals[m.name]} time={times[m.name]} target={isEnterMove(m) ? 'image' : target} live />}
     />
   );
   const selUses = sel ? lines.filter((x) => x.line.type === 'camera' && x.line.cam?.name === sel.name) : [];
@@ -348,7 +350,7 @@ export function CamEffects({ bar }: { bar: React.ReactNode }) {
           <>
             <Card id="cam-sample" title={<>{sel.label} <span className="fxv-name">{sel.name}</span></>}>
               {(sel.note || sel.file) && <p className="tip">{sel.note}{sel.file ? ` · ${sel.file}` : ''}</p>}
-              <CamStage key={sel.name} move={sel} values={mine} time={times[sel.name]} target={target} live round={round} dot={hasPivot}
+              <CamStage key={sel.name} move={sel} values={mine} time={times[sel.name]} target={isEnterMove(sel) ? 'image' : target} live round={round} dot={hasPivot}
                 pivot={hasPivot ? (px, py) => (setVal('px', px), setVal('py', py)) : undefined} />
               <div className="fxv-row">
                 <b>대상</b>
@@ -419,8 +421,9 @@ export function CamEffects({ bar }: { bar: React.ReactNode }) {
 
 // ── 대본 편집: 카메라 움직임 고르기 창 (FxPicker와 같은 틀) ──
 const COLS_KEY = 'pygaki.camPickerCols';
-export function CamPicker({ value, target, bg, img, onPick, onClose }: {
+export function CamPicker({ value, target, bg, img, enter, onPick, onClose }: {
   value: string;
+  enter?: boolean; // 보이기 줄의 "움직이며 나오기": 등장 움직임만 (아니면 등장 움직임은 뺌)
   target: 'screen' | 'image';
   bg?: string | null; // 그 줄 앞의 배경
   img?: string | null; // 그림 하나면 그 그림
@@ -431,7 +434,8 @@ export function CamPicker({ value, target, bg, img, onPick, onClose }: {
   const look = useGameFolder((s) => s.look);
   const [cols, setCols] = useState<2 | 3>(() => (localStorage.getItem(COLS_KEY) === '2' ? 2 : 3));
   const [q, setQ] = useState('');
-  const [cur, setCur] = useState(value || camMoves()[0]?.name || '');
+  const own = () => camMoves().filter((m) => isEnterMove(m) === !!enter);
+  const [cur, setCur] = useState(value || own()[0]?.name || '');
   const [hover, setHover] = useState<string | null>(null);
   const [round, setRound] = useState<Record<string, number>>({});
   const search = useRef<HTMLInputElement>(null);
@@ -446,7 +450,7 @@ export function CamPicker({ value, target, bg, img, onPick, onClose }: {
   }, [cols]);
   const items = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return camMoves().filter((m) => words.every((w) => (m.name + ' ' + m.label + ' ' + (m.note ?? '')).toLowerCase().includes(w)));
+    return own().filter((m) => words.every((w) => (m.name + ' ' + m.label + ' ' + (m.note ?? '')).toLowerCase().includes(w)));
   }, [q]);
   useLayoutEffect(() => {
     body.current?.querySelector(`[data-name="${CSS.escape(cur || '-')}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -486,9 +490,9 @@ export function CamPicker({ value, target, bg, img, onPick, onClose }: {
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="modal ip-modal fp-modal nodrag" role="dialog" aria-label="카메라 움직임 고르기" onKeyDown={onKey}>
+      <div className="modal ip-modal fp-modal nodrag" role="dialog" aria-label={enter ? '움직이며 나오기 고르기' : '카메라 움직임 고르기'} onKeyDown={onKey}>
         <div className="ip-bar">
-          <h3>카메라 움직임</h3>
+          <h3>{enter ? '움직이며 나오기' : '카메라 움직임'}</h3>
           <input ref={search} className="ip-search" value={q} placeholder="찾기 (이름)" onChange={(e) => setQ(e.target.value)} aria-label="움직임 찾기" />
           <span className="ip-seg" role="group" aria-label="칸 수">
             {([2, 3] as const).map((n) => (

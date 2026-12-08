@@ -3683,3 +3683,13 @@ ${l.cam.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
 이 줄을 보여 주거나 튼 뒤 다음 줄로 언제 넘어갈지 정해요	この行を表示・再生した後、いつ次の行に進むかを決めます	Sets when to go on to the next line after showing or playing this one
 끝까지 틀면 다음 줄로 (반복 재생이면 한 바퀴). 누르면 넘어가요	最後まで再生したら次の行へ (ループなら一周)。クリックで進みます	Goes on when playback ends (one loop if looping). Click to skip
 pygaki 플러그인 연결을 켜야 하고, 이어 틀기·멈추기에는 없어요	pygakiプラグイン連携をオンにする必要があり、続きから再生・停止にはありません	Needs the pygaki plugin link on; not available for resume or stop
+등장	登場	Entrance
+무늬 크기	模様の大きさ	Pattern size
+울렁거림 폭	揺らぎの幅	Boil amount
+서서히 나타나기	だんだん現れる	Fade in
+움직이며 나오기	動きながら登場	Move in
+움직이며 나오기 고르기	動きながら登場を選ぶ	Choose move in
+움직이며 나오기를 빼요 (그냥 나타남)	動きながら登場を外します (そのまま現れる)	Remove move in (appears as is)
+"움직이며 나오기"는 pygaki 플러그인 연결을 켜야 내보내요	「動きながら登場」は pygaki プラグイン連携をオンにすると書き出します	"Move in" is exported only with the pygaki plugin link on
+게임의 pygaki 플러그인이 예전 판이라 "움직이며 나오기"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームの pygaki プラグインが古いので「動きながら登場」を外して書き出しました。ランチャーの [プラグインを更新] で更新してください	The game's pygaki plugins are too old, so "Move in" was left out. Update them with [Update plugins] in the launcher
+이 그림이 줌인하거나 돌거나 떠오르면서 나타나요. 나타나는 방식(서서히 등)과 같이 쓸 수 있어요. 움직임은 게임의 ui_kit/camera 폴더의 등장 움직임 파일(@set enter 1)	この画像がズームイン・回転・浮かび上がりながら現れます。現れ方(ディゾルブなど)と一緒に使えます。動きはゲームの ui_kit/camera フォルダの登場ファイル(@set enter 1)	This image appears while zooming in, spinning or rising. Works together with the appearing style (dissolve etc.). Moves are the entrance files (@set enter 1) in the game's ui_kit/camera folder

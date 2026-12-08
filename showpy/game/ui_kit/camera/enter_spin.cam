@@ -1,0 +1,12 @@
+// enter_spin: 돌면서 나오기. 돌아간 채 작게 나타나 한 바퀴 돌며 제자리에 섬 (보이기 줄의 "움직이며 나오기"에서 고름)
+@camera enter_spin 돌면서 나오기
+@time 0.8
+@set enter 1
+@set angle -360
+@set zoom -60
+@set fade 1
+@set ease 3
+@param angle -720 720 처음 각도 (도)
+@param zoom -99 200 처음 크기 (%, 음수면 작게)
+@param fade 0 1 서서히 나타나기
+@param ease 0 3 이징

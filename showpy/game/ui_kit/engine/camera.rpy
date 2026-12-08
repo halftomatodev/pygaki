@@ -33,6 +33,11 @@
 ##   ease      0 일정하게, 1 천천히 시작·멈춤, 2 천천히 시작, 3 천천히 멈춤
 ##   cover     1이면 화면 전체 카메라에서 빈 곳이 안 보이게 알아서 키움 (그림 하나에는 안 씀)
 ##   reset     1이면 원래 모습(옮김·배율·회전 없음, 손떨림 없음)에 위 값을 더한 모습으로, 지금 모습에서 서서히 감
+##   enter     1이면 등장: 원래 모습에 위 값을 더한 모습에서 시작해 원래 모습으로 돌아옴 (방금 보인 그림에 씀)
+##             zoom=-70이면 작게 시작해 제 크기로(줌인하며 나옴), angle=-180이면 돌면서 나옴
+##   fade      등장할 때 처음 투명한 정도 (0 그대로 ~ 1 안 보임에서 서서히 나타남)
+##   boil      울렁거림 폭(픽셀). 그림이 노이즈 방향으로 조금씩 밀리며 뚝뚝 바뀜(손으로 한 장씩 그린 느낌).
+##             끝나도 계속 울렁임. 없으면 앞 모습 그대로, 0이면 멈춤. bfps 1초에 바뀌는 수, bsize 무늬 크기(픽셀)
 ##
 ## 이 플러그인이 만드는 이름:
 ##   store.cam_fx                 함수가 들어 있는 이름공간
@@ -64,6 +69,8 @@ init -9 python in cam_fx:
         shake=0.0, count=6.0, decay=1.0, sdir=0.0,
         hand=None, hspeed=1.0,
         ease=1.0, cover=1.0, reset=0.0,
+        enter=0.0, fade=0.0,
+        boil=None, bfps=10.0, bsize=40.0,
         )
 
     ## ── 움직임 파일 읽기 ──────────────────────────────────────────────────────
@@ -166,15 +173,31 @@ init -9 python in cam_fx:
         return (c * x - s * y, s * x + c * y)
 
     class Look(object):
-        """카메라의 한 모습: 그림 칸(가로 w, 세로 h)의 점 q가 c + (tx, ty) + zoom·회전(q - c)로 갑니다. c는 칸 가운데."""
+        """카메라의 한 모습: 그림 칸(가로 w, 세로 h)의 점 q가 c + (tx, ty) + zoom·회전(q - c)로 갑니다. c는 칸 가운데.
+        alpha 투명도(등장), hand 손떨림, boil 울렁거림은 끝나도 남는 값."""
 
-        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0):
+        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0, alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0):
             self.zoom = zoom
             self.angle = angle
             self.tx = tx
             self.ty = ty
             self.hand = hand
             self.hspeed = hspeed
+            self.alpha = alpha
+            self.boil = boil
+            self.bfps = bfps
+            self.bsize = bsize
+
+        def __setstate__(self, d):
+            ## 예전 판에서 저장한 모습 (alpha, boil 없음)
+            self.__dict__.update(dict(alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0))
+            self.__dict__.update(d)
+
+    def _toward(s, end, p):
+        """모습 s에서 end로 이징 뒤 진행 p만큼 (배율은 비율로, 각도·옮김·투명도는 고르게). 끝나도 남는 값은 end 것."""
+        mix = lambda a, b: a + (b - a) * p
+        return Look(s.zoom * math.pow(end.zoom / s.zoom, p), mix(s.angle, end.angle), mix(s.tx, end.tx), mix(s.ty, end.ty),
+            end.hand, end.hspeed, mix(s.alpha, end.alpha), end.boil, end.bfps, end.bsize)
 
     class Move(object):
         """움직임 하나. 시작 모습(start)에서 값만큼 시간(time) 동안. 화면 전체면 screen이 참."""
@@ -189,16 +212,25 @@ init -9 python in cam_fx:
             self.done = self.time <= 0
             self.final = self.look(1.0)
 
+        def __setstate__(self, d):
+            self.__dict__.update(d)
+            for k in ("enter", "fade", "boil", "bfps", "bsize"):
+                self.v.setdefault(k, DEFAULTS[k])
+
         def look(self, e):
             """진행 e(0~1, 이징 전)의 모습."""
             v = self.v
             s = self.start
             p = _ease(v["ease"], e)
+            if v.get("enter"):
+                ## 등장: 처음 모습에 값을 더한 모습(투명도 1 - fade)에서 처음 모습으로 돌아옴. 손떨림·울렁거림은 값대로 남음
+                frm = self._apply(Look(), v, 1.0)
+                frm.alpha = 1.0 - min(1.0, max(0.0, v.get("fade", 0.0)))
+                end = Look(hand=frm.hand, hspeed=frm.hspeed, boil=frm.boil, bfps=frm.bfps, bsize=frm.bsize)
+                return _toward(frm, end, p)
             if v.get("reset"):
                 ## 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 감 (한 번에 튀지 않게)
-                end = self._apply(Look(), v, 1.0)
-                mix = lambda a, b: a + (b - a) * p
-                return Look(s.zoom * math.pow(end.zoom / s.zoom, p), mix(s.angle, end.angle), mix(s.tx, end.tx), mix(s.ty, end.ty), end.hand, end.hspeed)
+                return _toward(s, self._apply(Look(), v, 1.0), p)
             return self._apply(s, v, p)
 
         def _apply(self, s, v, p):
@@ -214,7 +246,11 @@ init -9 python in cam_fx:
             ty = py - cy + k * ry - v["y"] / 100.0 * self.h * p
             hand = v["hand"] if v.get("hand") is not None else s.hand
             hs = v["hspeed"] if v.get("hand") is not None else s.hspeed
-            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs)
+            if v.get("boil") is not None:
+                boil, bfps, bsize = v["boil"], v.get("bfps", 10.0), v.get("bsize", 40.0)
+            else:
+                boil, bfps, bsize = s.boil, s.bfps, s.bsize
+            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs, s.alpha, boil, bfps, bsize)
 
         def shake(self, e):
             v = self.v
@@ -229,22 +265,26 @@ init -9 python in cam_fx:
             return (dx, dy)
 
         def state(self, st):
-            """st초의 (모습, 흔들림 dx, dy, 더 그려야 하는지)."""
+            """st초의 (모습, 흔들림 dx, dy, 다시 그릴 때까지 초 또는 None)."""
             if self.done or self.time <= 0 or st >= self.time:
                 self.done = True
                 lk = self.final
                 dx = dy = 0.0
-                more = False
+                more = None
             else:
                 e = st / self.time
                 lk = self.look(e)
                 dx, dy = self.shake(e)
-                more = True
+                more = 0
             if lk.hand > 0:
                 t = st * lk.hspeed
                 dx += lk.hand * (0.6 * math.sin(1.3 * t) + 0.4 * math.sin(2.9 * t + 1.7))
                 dy += lk.hand * (0.6 * math.sin(1.7 * t + 0.6) + 0.4 * math.sin(3.3 * t + 2.3))
-                more = True
+                more = 0
+            if lk.boil > 0 and more is None:
+                ## 울렁거림만 남았으면 다음 장으로 바뀔 때 다시 그림
+                f = max(0.1, lk.bfps)
+                more = max(0.0, (math.floor(st * f) + 1.0) / f - st)
             return lk, dx, dy, more
 
         def __call__(self, trans, st, at):
@@ -276,7 +316,69 @@ init -9 python in cam_fx:
                 trans.yoffset = 0
             trans.zoom = z
             trans.rotate = lk.angle if abs(lk.angle) > 1e-6 else None
-            return 0 if more else None
+            trans.alpha = min(1.0, max(0.0, lk.alpha))
+            _boil(trans, lk, st)
+            return more
+
+    ## ── 울렁거림 셰이더 ──────────────────────────────────────────────────────
+    ## 자리마다 노이즈로 정한 방향으로 boil 픽셀만큼 밀어서 그림. 노이즈 무늬는 1초에 bfps번 뚝뚝 바뀜.
+    ## 그림 하나면 둘레에 boil만큼 여백을 줘서 테두리도 밖으로 울렁임 (pykaki src/camera.ts boilFilter가 미리보기)
+
+    BOIL_SHADER = "pygaki.cam_boil"
+
+    _glsl = dict(glsl=100) if hasattr(store.renpy.config, "glsl_version") else { }
+    store.renpy.register_shader(BOIL_SHADER, **dict(_glsl,
+        variables="""
+            uniform sampler2D tex0;
+            uniform float u_lod_bias;
+            uniform vec2 u_model_size;
+            uniform float u_cam_boil;
+            uniform float u_cam_bsize;
+            uniform float u_cam_bframe;
+            attribute vec2 a_tex_coord;
+            varying vec2 v_tex_coord;
+        """,
+        fragment_functions="""
+            float cb_hash(vec2 p) {
+                p = fract(p * vec2(127.913, 311.719));
+                p += dot(p, p.yx + 23.17);
+                return fract((p.x + p.y) * p.y);
+            }
+            float cb_noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+                return mix(mix(cb_hash(i), cb_hash(i + vec2(1.0, 0.0)), f.x),
+                           mix(cb_hash(i + vec2(0.0, 1.0)), cb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+            }
+        """,
+        vertex_200="""
+            v_tex_coord = a_tex_coord;
+        """,
+        fragment_300="""
+            vec2 cb_size = max(u_model_size, vec2(1.0));
+            vec2 cb_p = v_tex_coord * cb_size;
+            vec2 cb_o = vec2(fract(u_cam_bframe * 0.7548777) * 173.0, fract(u_cam_bframe * 0.5698403) * 151.0);
+            float cb_a = cb_noise(cb_p / max(u_cam_bsize, 1.0) + cb_o) * 12.566371;
+            vec2 cb_q = (cb_p + vec2(cos(cb_a), sin(cb_a)) * u_cam_boil) / cb_size;
+            gl_FragColor = (cb_q == clamp(cb_q, 0.0, 1.0)) ? texture2D(tex0, cb_q, u_lod_bias) : vec4(0.0);
+        """))
+
+    def _boil(trans, lk, st):
+        if lk.boil <= 0:
+            if trans.shader == BOIL_SHADER:
+                trans.shader = None
+                trans.mesh = None
+                trans.mesh_pad = None
+            return
+        trans.mesh = True
+        trans.shader = BOIL_SHADER
+        ## 8.4 전 방식의 여백(오른쪽·아래로 밀림)이면 여백을 주지 않음 (테두리는 그림 안에서만 울렁임)
+        pad = int(math.ceil(lk.boil)) + 1
+        trans.mesh_pad = (pad, pad, pad, pad) if not getattr(store.config, "mesh_pad_compat", False) else None
+        trans.u_cam_boil = float(lk.boil)
+        trans.u_cam_bsize = float(max(1.0, lk.bsize))
+        trans.u_cam_bframe = float(math.floor(st * max(0.1, lk.bfps)) % 1000)
 
     def _abs(n):
         """픽셀 자리 (렌파이 absolute. 소수를 화면 비율로 읽지 않게)."""
@@ -434,11 +536,11 @@ init -9 python in cam_fx:
         _wait(m, wait)
 
     def reset(time=1.0, tag=None, layer=None, wait="end"):
-        """원래대로 (옮김·배율·회전·손떨림 없음)."""
+        """원래대로 (옮김·배율·회전·손떨림·울렁거림 없음)."""
         e = MOVES.get("reset")
         if e is not None:
             return move("reset", time, tag=tag, layer=layer, wait=wait)
-        return move("reset_all", time, tag=tag, layer=layer, wait=wait, reset=1.0, hand=0.0)
+        return move("reset_all", time, tag=tag, layer=layer, wait=wait, reset=1.0, hand=0.0, boil=0.0)
 
     def _wait(m, wait):
         if wait is False or wait is None:

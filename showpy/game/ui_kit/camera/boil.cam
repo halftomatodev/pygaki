@@ -1,0 +1,7 @@
+// boil: 울렁거림. 그림이 노이즈 방향으로 조금씩 밀리며 뚝뚝 바뀜 (손으로 한 장씩 그린 듯). 끝나도 계속 울렁임. 원래대로나 boil=0으로 멈춤
+@camera boil 울렁거림
+@time 0.3
+@set boil 2
+@param boil 0 12 폭 (픽셀, 0이면 멈춤)
+@param bfps 1 30 1초에 바뀌는 수
+@param bsize 4 200 무늬 크기 (픽셀)
