@@ -27,10 +27,14 @@
     varying float v__in;
 @vertex_30
     // 몇 번째 모양인지: 1초에 u__fps번 바뀌고, u__frames벌을 돌려 씀
+    // 0이면 매번 새 모양이지만 번호는 4096에서 다시 돎 (오래 틀어도 해시에 큰 수가 안 들어가게)
     float l__tick = floor(u_text_time * max(u__fps, 0.5));
     float l__nf = floor(u__frames + 0.5);
-    l__tick = l__nf >= 1.0 ? mod(l__tick, l__nf) : l__tick;
-    vec3 l__r = fract(sin(vec3(a_text_index * 7.31 + l__tick * 12.9898, a_text_index * 3.17 + l__tick * 78.233, a_text_index * 5.71 + l__tick * 37.719)) * 43758.5453) * 2.0 - 1.0;
+    l__tick = mod(l__tick, l__nf >= 1.0 ? l__nf : 4096.0);
+    // 해시는 Dave Hoskins "Hash without Sine" (MIT). sin을 안 써서 그래픽 카드마다 같은 모양
+    vec3 l__p3 = fract(vec3(a_text_index, l__tick, a_text_index * 0.37 + l__tick * 1.71) * vec3(0.1031, 0.1030, 0.0973));
+    l__p3 += dot(l__p3, l__p3.yxz + 33.33);
+    vec3 l__r = fract((l__p3.xxy + l__p3.yxx) * l__p3.zyx) * 2.0 - 1.0;
     float l__ang = radians(u__tilt) * l__r.z;
     float l__scale = 1.0;
 @use ROTATE
