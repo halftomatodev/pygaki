@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 96ef54c296 -->
+<!-- 원본: bundle/guide/parts/overview.md @ 73efdc728b -->
 # At a glance: where docs and files are
 
 What is where in the bundle you downloaded, in a game project you made, and in the repository. Look here when you wonder "can I delete this file?" or "where is my work saved?".
@@ -102,5 +102,6 @@ The repository's documents are in Korean. The Japanese and English versions of t
 | v2.0-beta2 | [Folders] and [Image tools] tabs in the app (file preview and sound playback, transparent movie, webm maker, pixel maker, icons), a 🖼 mark on canvas boxes for images behind text, row label widths in the [GUI] panel now match the game |
 | v2.0-beta3 | the same size and rotate handles for every object in the pygaki editor (separate width and height), a layers window (drag or ▲▼ to reorder, hide), undo and text size in the [Dialogue] tab, staging moved into bubbles inside the box in the app, [🖼 Choose image], voice and effect picker windows, a [Voice-over] tab, [Next] for image and sound lines |
 | v2.0-beta4 | camera lines in staging (whole screen or one image, a motion picker, a camera section in the [Effects] tab), renaming images, [Run from here], Delete removes a line and Shift+Delete a box, [Next] lists with descriptions |
+| v2.0-beta5 | a [Camera effect] tab in image effects (appear with any camera motion such as zoom in, pan, tilt, rotate; wobble), text effects boiling and shaking, [❤️ Choose image], Ken Burns removed |
 
 Details for each version are in `showpy/CHANGELOG.md`.

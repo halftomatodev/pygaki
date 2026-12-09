@@ -1,6 +1,6 @@
 # pygaki 플러그인 (먼저 읽기)
 
-pygaki v2.0-beta4
+pygaki v2.0-beta5
 
 예전 이름은 "렌파이 UI 플러그인 묶음"이었습니다.
 
@@ -21,6 +21,20 @@ pygaki v2.0-beta4
 - `screen_fx`는 예전의 `watermorph`, `vhs_crt` 두 플러그인을 합친 것입니다.
 - 합친 기능들은 각자 설정 파일의 스위치(`enabled`)로 따로 끌 수 있고, 끄면 렌파이 기본(효과 없음)과 똑같이 보입니다.
 - `screen_fx`는 넣자마자 VHS 덮개가 화면 전체에 켜집니다. 처음에는 깨끗한 화면으로 보고 싶다면 `screen_fx/screen_fx_config.rpy`의 `screen_fx.overlay`를 `False`로(평소엔 깨끗하고 `use()`나 `fx_overlay=True`로 켤 때만 효과), 타이틀 일렁임은 `screen_fx/screen_fx_config.rpy`의 `screen_fx.title_shaders`를 `("none", "none")`으로 바꾸세요(5.5부터. 예전 방식은 `watermorph_config.rpy`).
+
+## v2.0-beta5에서 바뀐 점
+
+**pygaki 플러그인**
+
+- **카메라 등장**: `$ cam_fx.move("zoomin", tag="emma", enter=1, fade=1, wait=False)`처럼 카메라 움직임으로 그림이 나타나고 제자리에서 멈춥니다. 그 그림을 다른 그림·표정으로 바꾸면 등장 카메라는 빠집니다.
+- 카메라 **울렁거림**(`boil.cam`). **켄 번스**(`kenburns.cam`)는 뺐습니다.
+- 글자 효과 **boiling**(끓기)·**shaking**(흔들), `ui_kit/effects/`에 파일 하나씩.
+
+**pygaki 앱 (대본 편집기)**
+
+- 보이기 줄 나타나는 방식 고르기 창에 **[카메라 효과]** 탭(플러그인 연결을 켰을 때). 값은 [세부 값] 안 카메라 효과 줄.
+- 이미지 넣기 줄 **[❤️ 그림 고르기]**.
+- 대본 파일 `FEATURE`는 45에서 46으로 올라갑니다. 옮기기는 런처 **[플러그인 올리기]**.
 
 ## v2.0-beta4에서 바뀐 점
 
