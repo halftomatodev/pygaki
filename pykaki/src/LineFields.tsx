@@ -591,18 +591,29 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
       }
       x.trans = formatImageFx(u);
     }, `pic${key}${l.id}`);
+  // 그림 효과의 [카메라 효과] (FEATURE 46): 보이기 줄의 그림에 거는 등장 카메라. pygaki 플러그인의 cam_fx라 연결을 켰을 때만 (예전에 고른 것은 지울 수 있게 보임)
+  const camOk = l.type === 'show' && (linked || !!l.cam) && !!imageName(l);
+  const camOn = camOk && !!l.cam?.name;
   const trans = (
     <>
-      <TransPicker className={nd} value={l.trans} onPick={(v) => set((x) => void (x.trans = v || undefined))} />
-      {picKnobs.length > 0 && (
-        <button className={nd + ' fx-more' + (picOpen ? ' on' : '')} title="이 그림 효과의 걸리는 시간과 세부 값을 막대로 고쳐요" onClick={() => setPicOpen(!picOpen)}>
-          세부 값{picChanged ? ` (${picChanged})` : ''}
+      <TransPicker className={nd} value={l.trans} onPick={(v) => set((x) => void (x.trans = v || undefined))}
+        cam={camOk ? { value: l.cam?.name, img: imgName, onPick: (n) => n !== (l.cam?.name ?? '') && set((x) => void (n ? (x.cam = { name: n }) : delete x.cam)) } : undefined} />
+      {(picKnobs.length > 0 || camOn) && (
+        <button className={nd + ' fx-more' + (picOpen ? ' on' : '')} title={'이 그림 효과의 걸리는 시간과 세부 값을 막대로 고쳐요' + (camOn ? ' (카메라 효과도)' : '')} onClick={() => setPicOpen(!picOpen)}>
+          세부 값{picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0) ? ` (${picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0)})` : ''}
         </button>
       )}
     </>
   );
-  const picPanel = picOpen && picKnobs.length > 0 && (
-    <div className={'fx-knobs sf-knobs ' + nd}>
+  const picPanel = picOpen && (picKnobs.length > 0 || camOn) && (
+    <>
+    {camOn && (
+      <div className="sf-row sf-enter">
+        <span className="tip">카메라 효과<Hint text="이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 그림 효과(서서히 등)와 같이 써요. 고르기는 그림 효과 고르기 창의 [카메라 효과] 탭" /></span>
+        <CamFields l={l} set={set} nd={nd} enter />
+      </div>
+    )}
+    {picKnobs.length > 0 && <div className={'fx-knobs sf-knobs ' + nd}>
       {picKnobs.map((k) => {
         const cur = picSet(k.key);
         const v = cur ?? k.def;
@@ -621,7 +632,8 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
           </label>
         );
       })}
-    </div>
+    </div>}
+    </>
   );
 
   let body;
@@ -703,13 +715,6 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
     <div className="sf">
       <div className="sf-row">{body}</div>
       {(l.type === 'scene' || l.type === 'show' || l.type === 'hide') && picPanel}
-      {/* 움직이며 나오기 (FEATURE 46): 그 그림에 거는 등장 카메라. pygaki 플러그인의 cam_fx라 연결을 켰을 때만 (예전에 고른 것은 지울 수 있게 보임) */}
-      {l.type === 'show' && (linked || l.cam) && imageName(l) && (
-        <div className="sf-row sf-enter">
-          <span className="tip">움직이며 나오기<Hint text="이 그림이 줌인하거나 돌거나 떠오르면서 나타나요. 나타나는 방식(서서히 등)과 같이 쓸 수 있어요. 움직임은 게임의 ui_kit/camera 폴더의 등장 움직임 파일(@set enter 1)" /></span>
-          <CamFields l={l} set={set} nd={nd} enter />
-        </div>
-      )}
       <code className={'sf-code' + (code ? '' : ' todo')} title="내보낼 렌파이 명령">{code ?? problem}</code>
     </div>
   );

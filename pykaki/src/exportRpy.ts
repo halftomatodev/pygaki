@@ -352,13 +352,13 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
             W.push({ level: 'warn', msg: S.renpyLink ? `게임의 pygaki 플러그인이 예전 판이라 "다 틀고 나서"를 "클릭할 때까지"로 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})` : `pygaki 플러그인 연결이 꺼져 있어서 "다 틀고 나서"를 "클릭할 때까지"로 내보냈어요 (${b.title || b.id})`, nodeId: b.id });
             l = { ...l, wait: true };
           }
-          // 움직이며 나오기 (FEATURE 46)도 플러그인의 cam_fx라, 연결이 꺼져 있거나 예전 플러그인이면 빼고 그냥 보임
+          // 그림 효과의 카메라 효과 (FEATURE 46)도 플러그인의 cam_fx라, 연결이 꺼져 있거나 예전 플러그인이면 빼고 그냥 보임
           if (l.type === 'show' && l.cam?.name && (!S.renpyLink || opts.oldCamera || opts.oldCamEnter)) {
-            W.push({ level: 'warn', msg: `${!S.renpyLink ? '"움직이며 나오기"는 pygaki 플러그인 연결을 켜야 내보내요' : '게임의 pygaki 플러그인이 예전 판이라 "움직이며 나오기"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요'} (${b.title || b.id})`, nodeId: b.id });
+            W.push({ level: 'warn', msg: `${!S.renpyLink ? '그림 효과의 "카메라 효과"는 pygaki 플러그인 연결을 켜야 내보내요' : '게임의 pygaki 플러그인이 예전 판이라 "카메라 효과"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요'} (${b.title || b.id})`, nodeId: b.id });
             l = { ...l, cam: undefined };
           }
           if (l.type === 'show' && l.cam?.name && !camMove(l.cam.name))
-            W.push({ level: 'warn', msg: `"움직이며 나오기"의 움직임 "${l.cam.name}"이 게임의 camera 폴더에 없어요. 값만으로 움직여요 (${b.title || b.id})`, nodeId: b.id });
+            W.push({ level: 'warn', msg: `카메라 효과의 움직임 "${l.cam.name}"이 게임의 camera 폴더에 없어요. 값만으로 움직여요 (${b.title || b.id})`, nodeId: b.id });
           const { code, problem } = stageCode(l, p.screens);
           if (problem) W.push({ level: 'warn', msg: `${problem} (${b.title || b.id})`, nodeId: b.id });
           const ip = imageProblem(l, opts.images ?? null);

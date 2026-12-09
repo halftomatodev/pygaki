@@ -421,9 +421,8 @@ export function CamEffects({ bar }: { bar: React.ReactNode }) {
 
 // ── 대본 편집: 카메라 움직임 고르기 창 (FxPicker와 같은 틀) ──
 const COLS_KEY = 'pygaki.camPickerCols';
-export function CamPicker({ value, target, bg, img, enter, onPick, onClose }: {
+export function CamPicker({ value, target, bg, img, onPick, onClose }: {
   value: string;
-  enter?: boolean; // 보이기 줄의 "움직이며 나오기": 등장 움직임만 (아니면 등장 움직임은 뺌)
   target: 'screen' | 'image';
   bg?: string | null; // 그 줄 앞의 배경
   img?: string | null; // 그림 하나면 그 그림
@@ -434,7 +433,7 @@ export function CamPicker({ value, target, bg, img, enter, onPick, onClose }: {
   const look = useGameFolder((s) => s.look);
   const [cols, setCols] = useState<2 | 3>(() => (localStorage.getItem(COLS_KEY) === '2' ? 2 : 3));
   const [q, setQ] = useState('');
-  const own = () => camMoves().filter((m) => isEnterMove(m) === !!enter);
+  const own = () => camMoves().filter((m) => !isEnterMove(m)); // 예전 등장 전용 파일은 뺌
   const [cur, setCur] = useState(value || own()[0]?.name || '');
   const [hover, setHover] = useState<string | null>(null);
   const [round, setRound] = useState<Record<string, number>>({});
@@ -490,9 +489,9 @@ export function CamPicker({ value, target, bg, img, enter, onPick, onClose }: {
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="modal ip-modal fp-modal nodrag" role="dialog" aria-label={enter ? '움직이며 나오기 고르기' : '카메라 움직임 고르기'} onKeyDown={onKey}>
+      <div className="modal ip-modal fp-modal nodrag" role="dialog" aria-label="카메라 움직임 고르기" onKeyDown={onKey}>
         <div className="ip-bar">
-          <h3>{enter ? '움직이며 나오기' : '카메라 움직임'}</h3>
+          <h3>카메라 움직임</h3>
           <input ref={search} className="ip-search" value={q} placeholder="찾기 (이름)" onChange={(e) => setQ(e.target.value)} aria-label="움직임 찾기" />
           <span className="ip-seg" role="group" aria-label="칸 수">
             {([2, 3] as const).map((n) => (

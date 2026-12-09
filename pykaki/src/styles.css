@@ -1333,6 +1333,10 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .tp-sample .fxv-pic { width: 100%; }
 .tp-nosample { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; background: #15171f; color: rgba(255, 255, 255, .6); border-radius: 6px; font-size: 12px; text-align: center; padding: 8px; }
 .tp-list { overflow: auto; padding: 4px 6px 6px; }
+.tp-tabs { display: flex; gap: 4px; padding: 6px 6px 0; flex-shrink: 0; }
+.tp-tabs button { flex: 1; font-size: 12px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); }
+.tp-tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.tp-cam { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: #15171f; }
 .tp-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin: 6px 2px 2px; }
 .tp-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 6px; text-align: left; padding: 4px 6px; font-size: 12px; background: none; }
 .tp-item:hover:not(:disabled) { background: var(--faint); }

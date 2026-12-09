@@ -25,8 +25,19 @@ export const CAM_VALUE_LABEL: Record<string, string> = {
 };
 // FEATURE 46에 더한 값 이름 (예전 camera.rpy는 모르는 이름이라 오류로 멈춤)
 export const NEW_CAM_KEYS = ['enter', 'fade', 'boil', 'bfps', 'bsize'];
-// 등장 움직임 (@set enter 1): 보이기 줄의 "움직이며 나오기"에서만 고르고, 카메라 줄 목록에서는 뺀다
+// 예전 등장 전용 움직임 파일 (@set enter 1, FEATURE 46 첫 판에만 있었음): 목록에서 뺀다
 export const isEnterMove = (m?: CamMove) => !!m?.values.enter;
+// 원래대로 (@set reset 1): 그림 효과의 [카메라 효과] 탭에서는 뺀다
+export const isResetMove = (m?: CamMove) => !!m?.values.reset;
+// 그림 효과의 [카메라 효과] (보이기 줄 cam): 그 움직임을 그대로 하고 제자리에서 멈춤. 기본은 서서히 나타나기
+export const CAM_ENTER: Record<string, number> = { enter: 1, fade: 1 };
+// 예전 등장 움직임 이름 → 같은 꼴의 보통 움직임 (판에 안 나간 FEATURE 46 첫 판 대본을 열 때)
+export const OLD_ENTER: Record<string, string> = { enter_zoom: 'zoomin', enter_spin: 'rotate', enter_rise: 'tilt' };
+// 등장에 쓰는 거꾸로 값: 옮김·각도는 반대로, 배율은 역수로 (camera.rpy _undo와 같음)
+export function camUndo(v: Record<string, number | null>): Record<string, number | null> {
+  const zoom = v.zoom ?? 0;
+  return { ...v, x: -(v.x ?? 0), y: -(v.y ?? 0), angle: -(v.angle ?? 0), zoom: (1 / Math.max(0.01, 1 + zoom / 100) - 1) * 100 };
+}
 export const EASES: [number, string][] = [[0, '일정하게'], [1, '천천히 시작·멈춤'], [2, '천천히 시작'], [3, '천천히 멈춤']];
 
 // .cam 파일 → 움직임 목록 (camera.rpy parse와 같은 규칙). 틀리면 던진다
@@ -109,7 +120,7 @@ export const camMove = (name?: string) => moves.find((m) => m.name === name);
 // ── 원고 ──
 // 줄의 값: 파일 기본값 위에 줄에 적은 값
 export function camValues(l: Line): Record<string, number | null> {
-  return { ...CAM_DEFAULTS, ...(camMove(l.cam?.name)?.values ?? {}), ...(l.cam?.v ?? {}) };
+  return { ...CAM_DEFAULTS, ...(camMove(l.cam?.name)?.values ?? {}), ...(l.type === 'show' ? CAM_ENTER : {}), ...(l.cam?.v ?? {}) };
 }
 export function camTime(l: Line) {
   return l.cam?.time ?? camMove(l.cam?.name)?.time ?? 1;
@@ -207,8 +218,8 @@ const rot = (a: number, x: number, y: number): [number, number] => {
 export function camLook(s0: CamLook, v: Record<string, number | null>, e: number, w: number, h: number): CamLook {
   const p = ease(v.ease ?? 1, e);
   if (v.enter) {
-    // 등장: 처음 모습에 값을 더한 모습(투명도 1 - fade)에서 처음 모습으로 돌아온다. 손떨림·울렁거림은 값대로 남음
-    const from = camLook(CAM_IDENTITY, { ...v, enter: 0, reset: 0, ease: 0 }, 1, w, h);
+    // 등장: 그 움직임을 그대로 하고 처음 모습에서 멈춘다. 값을 거꾸로 한 모습(투명도 1 - fade)에서 처음 모습으로. 손떨림·울렁거림은 값대로 남음
+    const from = camLook(CAM_IDENTITY, { ...camUndo(v), enter: 0, reset: 0, ease: 0 }, 1, w, h);
     from.alpha = 1 - Math.min(1, Math.max(0, v.fade ?? 0));
     return toward(from, { ...CAM_IDENTITY, hand: from.hand, hspeed: from.hspeed, boil: from.boil, bfps: from.bfps, bsize: from.bsize }, p);
   }

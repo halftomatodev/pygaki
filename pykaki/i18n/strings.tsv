@@ -3701,3 +3701,19 @@ pygaki 플러그인 연결을 켜야 하고, 이어 틀기·멈추기에는 없�
 돌려 쓰는 모양 수	繰り返すコマ数	Frames to cycle
 흔들리는 폭	揺れの幅	Shake amount
 기우는 각도	傾く角度	Tilt angle
+카메라 효과	カメラ効果	Camera effect
+(카메라 효과도)	(カメラ効果も)	(camera effect too)
+🎥 카메라 효과	🎥 カメラ効果	🎥 Camera effect
+(게임에 없는 움직임)	(ゲームにない動き)	(move not in the game)
+카메라 움직임 없이 나타나요	カメラの動きなしで登場します	Appears without a camera move
+카메라 효과를 빼요 (그림 효과만)	カメラ効果を外します(画像エフェクトだけ)	Remove the camera effect (picture effect only)
+${cam.value} (파일 없음)	{0} (ファイルなし)	{0} (no file)
+${l.cam?.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
+카메라 움직임을 하며 나타나기 · 끝나면 제자리	カメラの動きをしながら登場 · 終わると元の位置	Appear with a camera move · ends in place
+움직임에 마우스를 올리면 이 그림이 그렇게 움직이며 나타나요	動きにマウスを乗せると、この画像がその動きで登場します	Hover a move to see this picture appear with it
+게임의 ui_kit/camera 폴더에 움직임 파일이 없어요.	ゲームの ui_kit/camera フォルダに動きファイルがありません。	There are no move files in the game's ui_kit/camera folder.
+그림 효과의 "카메라 효과"는 pygaki 플러그인 연결을 켜야 내보내요	画像エフェクトの「カメラ効果」は pygaki プラグイン連携をオンにすると書き出します	The picture effect's "Camera effect" is exported only with the pygaki plugin link on
+. [카메라 효과] 탭에서는 줌·팬·틸트·회전 같은 카메라 움직임을 하며 나타나게 해요	。[カメラ効果] タブでは、ズーム・パン・チルト・回転などのカメラの動きをしながら登場させます	. The [Camera effect] tab makes it appear with a camera move such as zoom, pan, tilt, or rotate
+게임의 pygaki 플러그인이 예전 판이라 "카메라 효과"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームの pygaki プラグインが古い版なので「カメラ効果」を外して書き出しました。ランチャーの [プラグインを更新] で更新してください	The game's pygaki plugin is an old version, so "Camera effect" was left out. Update it with [Update plugins] in the launcher
+카메라 효과의 움직임 "${l.cam.name}"이 게임의 camera 폴더에 없어요. 값만으로 움직여요 (${b.title || b.id})	カメラ効果の動き「{0}」がゲームの camera フォルダにありません。値だけで動きます ({1})	The camera effect move "{0}" isn't in the game's camera folder. It moves by its values only ({1})
+이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 그림 효과(서서히 등)와 같이 써요. 고르기는 그림 효과 고르기 창의 [카메라 효과] 탭	この画像が選んだカメラの動きをしながら登場し、終わると元の位置に止まります。画像エフェクト(ディゾルブなど)と一緒に使えます。選ぶのは画像エフェクト選択画面の [カメラ効果] タブ	This picture appears with the chosen camera move and stops in place. Works together with a picture effect (dissolve etc.). Pick it in the [Camera effect] tab of the picture effect picker

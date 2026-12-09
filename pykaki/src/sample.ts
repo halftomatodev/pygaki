@@ -3,6 +3,7 @@ import { fixEntries, newChoice } from './ops';
 import { PALETTE, uid } from './util';
 import { normalizeFlags } from './flags';
 import { normalizeScreens } from './screens';
+import { OLD_ENTER } from './camera';
 
 const defaults = (): Project => ({
   format: 'renpy-flow',
@@ -128,6 +129,8 @@ export function normalizeProject(raw: any): Project {
     n.lines ??= [];
     for (const l of n.lines) {
       if (typeof l.text !== 'string') l.text = '';
+      // FEATURE 46 첫 판(판에 안 나감)의 등장 전용 움직임 → 같은 꼴의 보통 움직임 (값은 뜻이 달라져서 버림)
+      if (l.type === 'show' && l.cam && l.cam.name in OLD_ENTER) l.cam = { name: OLD_ENTER[l.cam.name], ...(l.cam.time !== undefined ? { time: l.cam.time } : {}) };
       // FEATURE 30의 이름 입력 줄 글자 수(length)는 FEATURE 31부터 플래그의 입력칸(ui.len)에
       if (l.type === 'input' && l.length !== undefined) {
         const f = p.variables.find((v) => v.id === l.flag);

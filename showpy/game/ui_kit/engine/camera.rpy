@@ -33,8 +33,8 @@
 ##   ease      0 일정하게, 1 천천히 시작·멈춤, 2 천천히 시작, 3 천천히 멈춤
 ##   cover     1이면 화면 전체 카메라에서 빈 곳이 안 보이게 알아서 키움 (그림 하나에는 안 씀)
 ##   reset     1이면 원래 모습(옮김·배율·회전 없음, 손떨림 없음)에 위 값을 더한 모습으로, 지금 모습에서 서서히 감
-##   enter     1이면 등장: 원래 모습에 위 값을 더한 모습에서 시작해 원래 모습으로 돌아옴 (방금 보인 그림에 씀)
-##             zoom=-70이면 작게 시작해 제 크기로(줌인하며 나옴), angle=-180이면 돌면서 나옴
+##   enter     1이면 등장: 그 움직임을 그대로 하고 원래 모습에서 멈춤 (방금 보인 그림에 씀. 어느 움직임 파일에나)
+##             줌인(zoom=30)이면 작게 시작해 제 크기로, 팬(x=15)이면 옆에서 미끄러져 들어옴, 회전이면 돌면서 자리에 섬
 ##   fade      등장할 때 처음 투명한 정도 (0 그대로 ~ 1 안 보임에서 서서히 나타남)
 ##   boil      울렁거림 폭(픽셀). 그림이 노이즈 방향으로 조금씩 밀리며 뚝뚝 바뀜(손으로 한 장씩 그린 느낌).
 ##             끝나도 계속 울렁임. 없으면 앞 모습 그대로, 0이면 멈춤. bfps 1초에 바뀌는 수, bsize 무늬 크기(픽셀)
@@ -193,6 +193,13 @@ init -9 python in cam_fx:
             self.__dict__.update(dict(alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0))
             self.__dict__.update(d)
 
+    def _undo(v):
+        """등장에 쓰는 거꾸로 값: 옮김·각도는 반대로, 배율은 역수로 (축은 그대로). pykaki src/camera.ts camUndo와 같음."""
+        w = dict(v)
+        w["x"], w["y"], w["angle"] = -v["x"], -v["y"], -v["angle"]
+        w["zoom"] = (1.0 / max(0.01, 1.0 + v["zoom"] / 100.0) - 1.0) * 100.0
+        return w
+
     def _toward(s, end, p):
         """모습 s에서 end로 이징 뒤 진행 p만큼 (배율은 비율로, 각도·옮김·투명도는 고르게). 끝나도 남는 값은 end 것."""
         mix = lambda a, b: a + (b - a) * p
@@ -223,8 +230,9 @@ init -9 python in cam_fx:
             s = self.start
             p = _ease(v["ease"], e)
             if v.get("enter"):
-                ## 등장: 처음 모습에 값을 더한 모습(투명도 1 - fade)에서 처음 모습으로 돌아옴. 손떨림·울렁거림은 값대로 남음
-                frm = self._apply(Look(), v, 1.0)
+                ## 등장: 그 움직임을 그대로 하고 원래 모습에서 멈춤. 그래서 값을 거꾸로 한 모습(투명도 1 - fade)에서 시작해
+                ## 원래 모습으로 감 (팬 오른쪽이면 그림이 왼쪽으로 미끄러져 들어옴, 줌인이면 작게 시작). 손떨림·울렁거림은 값대로 남음
+                frm = self._apply(Look(), _undo(v), 1.0)
                 frm.alpha = 1.0 - min(1.0, max(0.0, v.get("fade", 0.0)))
                 end = Look(hand=frm.hand, hspeed=frm.hspeed, boil=frm.boil, bfps=frm.bfps, bsize=frm.bsize)
                 return _toward(frm, end, p)

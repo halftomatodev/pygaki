@@ -73,7 +73,7 @@ interface F {
   mediaBox: boolean | null; // 대사·선택지 뒤 그림/영상을 아는지 (text_box.rpy BOX_KINDS의 "media"). 플러그인이 없거나 폴더를 안 열었으면 null
   mediaGroup: boolean | null; // 글 상자 묶기·네 점 변형·그림 효과를 아는지 (text_box.rpy의 def link_base). 모르면 null
   camera: boolean | null; // 카메라 줄(cam_fx, FEATURE 45)을 아는지 (engine/camera.rpy가 있는지). 모르면 null
-  camEnter: boolean | null; // 움직이며 나오기·울렁거림(FEATURE 46, camera.rpy DEFAULTS의 enter·boil)을 아는지. 모르면 null
+  camEnter: boolean | null; // 그림 효과의 카메라 효과·울렁거림(FEATURE 46, camera.rpy DEFAULTS의 enter·boil)을 아는지. 모르면 null
   camErrors: [string, string][]; // camera 폴더에서 못 읽은 파일과 이유
   waitEnd: boolean | null; // "다 틀고 나서"(stage.wait_end, FEATURE 42)를 아는지 (stage.rpy의 def wait_end). 모르면 null
   textShape: boolean | null; // 글 상자 없는 글의 크기·회전·네 점 변형(text_zoom 등)을 아는지 (text_box.rpy의 def free_box). 모르면 null

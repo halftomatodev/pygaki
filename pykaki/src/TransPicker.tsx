@@ -1,5 +1,6 @@
 // 배경·보이기·숨기기 줄의 "나타나는 방식" 고르기 창 (세션 34).
 // [효과] 화면의 그림 효과와 같은 목록(effectCatalog)에 샘플을 붙여 보여 준다. 게임의 효과 폴더에 있는 것만 (숨긴 것은 빠짐).
+// 보이기 줄이면 [카메라 효과] 탭도 (FEATURE 46): 카메라 움직임 하나를 등장으로 (그 움직임을 하고 제자리에서 멈춤). 그림 효과와 같이 쓸 수 있음
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GooMenu } from './GooMenu';
@@ -8,6 +9,9 @@ import { PictureSample, SOURCE_LABEL } from './EffectsView';
 import { shaderEffect } from './fx/textShaders';
 import { imageFxCode, parseImageFx } from './stage';
 import { useGameFolder } from './gameFolder';
+import { CAM_ENTER, camMove, camMoves, isEnterMove, isResetMove } from './camera';
+import { CamStage } from './CamGallery';
+import { useMediaPic } from './ScreensView';
 
 const BASIC: [string, string, string][] = [
   ['', '바로', '전환 없이 바로 나와요'],
@@ -21,13 +25,22 @@ interface Props {
   className?: string;
   // 글 상자 그림 효과(FEATURE 28)처럼 렌파이 기본 전환을 못 쓰는 곳: 기본은 [없음] 하나만
   noBasic?: boolean;
+  // 보이기 줄의 [카메라 효과] 탭 (플러그인 연결을 켰을 때만). img는 그 줄의 그림 이름 (샘플에 씀)
+  cam?: { value: string | undefined; img: string; onPick(name: string): void };
 }
 
 const NONE: [string, string, string][] = [['', '없음', '효과 없이 바로 나와요']];
 
-export function TransPicker({ value, onPick, className = '', noBasic = false }: Props) {
+export function TransPicker({ value, onPick, className = '', noBasic = false, cam }: Props) {
   const basic = noBasic ? NONE : BASIC;
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<'fx' | 'cam'>('fx');
+  const [camHover, setCamHover] = useState<string | null>(null);
+  const camPic = useMediaPic(open && cam ? cam.img : '');
+  const look = useGameFolder((s) => s.look);
+  const moves = open && cam ? camMoves().filter((m) => !isResetMove(m) && !isEnterMove(m)) : [];
+  const camNow = cam?.value ? camMove(cam.value) : undefined;
+  const camLabel = cam?.value ? (camNow?.label ?? `${cam.value} (파일 없음)`) : '';
   const [hover, setHover] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -62,9 +75,11 @@ export function TransPicker({ value, onPick, className = '', noBasic = false }: 
     const left = Math.max(8, Math.min(r.left, window.innerWidth - W - 8));
     const below = window.innerHeight - r.bottom - 12;
     const above = r.top - 12;
-    const maxH = Math.min(440, Math.max(below, above));
-    const top = below >= Math.min(440, above) ? r.bottom + 4 : Math.max(8, r.top - 4 - maxH);
+    const maxH = Math.min(520, Math.max(below, above));
+    const top = below >= Math.min(520, above) ? r.bottom + 4 : Math.max(8, r.top - 4 - maxH);
     setAt({ left, top, maxH });
+    setTab(cam?.value && !value ? 'cam' : 'fx');
+    setCamHover(null);
     setOpen(true);
   };
   const pick = (v: string) => {
@@ -72,6 +87,11 @@ export function TransPicker({ value, onPick, className = '', noBasic = false }: 
     setOpen(false);
   };
   const pickCard = (c: EffectCard) => pick(imageFxCode(c.name));
+  const pickCam = (name: string) => {
+    cam?.onPick(name);
+    setOpen(false);
+  };
+  const camShow = camMove(camHover ?? cam?.value);
 
   // 샘플: 마우스를 올린 효과, 없으면 지금 고른 효과
   const show = hover ?? cur ?? null;
@@ -85,12 +105,45 @@ export function TransPicker({ value, onPick, className = '', noBasic = false }: 
 
   return (
     <div className={'tp ' + className} ref={box}>
-      <button ref={btn} className="tp-btn" title="나타나는 방식: 눌러서 [효과] 화면의 그림 효과 가운데서 골라요" onClick={toggle}>
-        {curLabel} ▾
+      <button ref={btn} className="tp-btn" title={'나타나는 방식: 눌러서 [효과] 화면의 그림 효과 가운데서 골라요' + (cam ? '. [카메라 효과] 탭에서는 줌·팬·틸트·회전 같은 카메라 움직임을 하며 나타나게 해요' : '')} onClick={toggle}>
+        {curLabel}{camLabel ? ` + 🎥 ${camLabel}` : ''} ▾
       </button>
       {open && at && createPortal(
         <div className="tp-pop" ref={pop} style={{ left: at.left, top: at.top, maxHeight: at.maxH }} onMouseLeave={() => setHover(null)}>
           <GooMenu anchor={btn.current} ready />
+          {cam && (
+            <div className="tp-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={tab === 'fx'} className={tab === 'fx' ? 'on' : ''} onClick={() => setTab('fx')}>그림 효과</button>
+              <button type="button" role="tab" aria-selected={tab === 'cam'} className={tab === 'cam' ? 'on' : ''} onClick={() => setTab('cam')}>🎥 카메라 효과</button>
+            </div>
+          )}
+          {tab === 'cam' && cam ? (
+            <>
+              <div className="tp-sample">
+                {camShow ? (
+                  <div className="tp-cam" style={{ aspectRatio: `${look.width || 16} / ${look.height || 9}` }}>
+                    <CamStage key={camShow.name} move={camShow} values={CAM_ENTER} target="image" img={camPic && !camPic.video ? camPic.url : null} live />
+                  </div>
+                ) : (
+                  <div className="tp-nosample">움직임에 마우스를 올리면 이 그림이 그렇게 움직이며 나타나요</div>
+                )}
+              </div>
+              <div className="tp-list" onMouseLeave={() => setCamHover(null)}>
+                <button className={'tp-item' + (!cam.value ? ' on' : '')} title="카메라 움직임 없이 나타나요" onMouseEnter={() => setCamHover(null)} onClick={() => pickCam('')}>
+                  <span className="tp-label">없음</span>
+                </button>
+                <div className="tp-sub">카메라 움직임을 하며 나타나기 · 끝나면 제자리</div>
+                {!moves.length && <p className="tip">게임의 ui_kit/camera 폴더에 움직임 파일이 없어요.</p>}
+                {moves.map((m) => (
+                  <button key={m.name} className={'tp-item' + (cam.value === m.name ? ' on' : '')} title={m.note ?? m.name} onMouseEnter={() => setCamHover(m.name)} onClick={() => pickCam(m.name)}>
+                    <span className="tp-label">{m.label}</span>
+                    <span className="sp-badge">{m.time}초</span>
+                  </button>
+                ))}
+                {cam.value && !camNow && <p className="tip">지금 값: {cam.value} (게임에 없는 움직임)</p>}
+              </div>
+            </>
+          ) : (<>
           <div className="tp-sample">
             {fx?.kind === 'transition' ? (
               <PictureSample key={fx.name} effect={fx} args={{}} time={fx.time} picture={null} onReplay={() => setHover((h) => h)} />
@@ -106,6 +159,7 @@ export function TransPicker({ value, onPick, className = '', noBasic = false }: 
             {ready.map((c) => row(c.name, c.label, SOURCE_LABEL[c.source], cur === c.name, () => pickCard(c), c.name, c.name))}
             {value && !basic.some(([k]) => k === value) && !cur && <p className="tip">지금 값: {value}</p>}
           </div>
+          </>)}
         </div>,
         document.body,
       )}
