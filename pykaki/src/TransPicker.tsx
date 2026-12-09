@@ -14,7 +14,7 @@ import { CamStage } from './CamGallery';
 import { useMediaPic } from './ScreensView';
 
 const BASIC: [string, string, string][] = [
-  ['', '바로', '전환 없이 바로 나와요'],
+  ['', '효과 없음', '전환 없이 바로 나와요'],
   ['dissolve', '서서히', '렌파이 기본 dissolve'],
   ['fade', '검게 페이드', '렌파이 기본 fade: 검게 됐다가 나와요'],
 ];
@@ -106,7 +106,8 @@ export function TransPicker({ value, onPick, className = '', noBasic = false, ca
   return (
     <div className={'tp ' + className} ref={box}>
       <button ref={btn} className="tp-btn" title={'나타나는 방식: 눌러서 [효과] 화면의 그림 효과 가운데서 골라요' + (cam ? '. [카메라 효과] 탭에서는 줌·팬·틸트·회전 같은 카메라 움직임을 하며 나타나게 해요' : '')} onClick={toggle}>
-        {curLabel}{camLabel ? ` + 🎥 ${camLabel}` : ''} ▾
+        {/* 아무 효과도 안 골랐으면 [효과], 카메라만 골랐으면 [🎥 팬] (2026-12-09 사용자: '바로' 대신 '효과') */}
+        {!value ? (camLabel ? `🎥 ${camLabel}` : '효과') : curLabel + (camLabel ? ` + 🎥 ${camLabel}` : '')} ▾
       </button>
       {open && at && createPortal(
         <div className="tp-pop" ref={pop} style={{ left: at.left, top: at.top, maxHeight: at.maxH }} onMouseLeave={() => setHover(null)}>

@@ -9,7 +9,7 @@ import { MoveBtn, PickBand } from './PickPos';
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
 
 export function StagePick({ l, set }: { l: Line; set: SetLine }) {
-  // 그림 고르기는 이미지 넣기 줄의 [🖼 그림 고르기] 창(ImagePicker.tsx)으로 옮김 (2026-12-03)
+  // 그림 고르기는 이미지 넣기 줄의 [❤️ 그림 고르기] 창(ImagePicker.tsx)으로 옮김 (2026-12-03)
   if (l.type === 'scene' || l.type === 'show') return <Places l={l} />;
   if ((l.type === 'sound' || l.type === 'music') && !l.stop && l.seek === undefined) return <SoundPick l={l} set={set} />;
   return null;

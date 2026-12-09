@@ -152,6 +152,7 @@ init python:
         "ui_kit/effects/popin.glsl", "ui_kit/effects/drip.glsl",          # v1.4 만드는 중에 지운 효과
         "screen_fx/editor/editor_flow.rpy", "screen_fx/editor/editor_flow.rpyc",     # 줄기표 없앰
         "ui_kit/camera/kenburns.cam",                                    # v2.0-beta5에 켄 번스 뺌
+        "ui_kit/camera/enter_zoom.cam", "ui_kit/camera/enter_spin.cam", "ui_kit/camera/enter_rise.cam",   # 만드는 중에 그림 효과의 카메라 효과 탭으로 바뀜
     )
     ## pygaki 판 (플러그인 폴더마다 따로 매기지 않고 pygaki 판 하나. 예전 판은 폴더마다 4.19, 5.9 같은 번호였음)
     PYGAKI_VERSION_FILE = "ui_kit/engine/ui_kit.rpy"

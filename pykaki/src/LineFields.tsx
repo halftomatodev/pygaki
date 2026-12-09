@@ -527,7 +527,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   );
   const kindSel = pick([['char', '캐릭터'], ['bg', '배경'], ['etc', '기타']], kind, (x, v) => void (x.kind = v as ImageKind), '이미지 종류');
   // 이미지 넣기(2026-12-03): 배경 줄(scene)과 보이기 줄(show)을 렌파이 그림 이름 하나로 고친다. 종류는 이름이 정한다(stage.ts putLineImage).
-  // 그림은 [🖼 그림 고르기] 창(ImagePicker.tsx)에서 고르고, 이름 칸에 직접 적어도 된다. 배경이면 [다른 그림 지우기](scene ↔ show bg)
+  // 그림은 [❤️ 그림 고르기] 창(ImagePicker.tsx)에서 고르고, 이름 칸에 직접 적어도 된다. 배경이면 [다른 그림 지우기](scene ↔ show bg)
   const charIds = chars.map((c) => c.id);
   const imgName = lineImage(l);
   const isBg = l.type === 'scene' || kind === 'bg';
@@ -535,7 +535,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
     <>
       <ImageNameIn id={firstId} nd={nd} value={imgName} list={listId('img')} images={media.images} invalid={l.type === 'show' && !imgName} onCommit={(v) => set((x) => putLineImage(x, v, charIds))} />
       <button type="button" className={'ip-open ' + nd} onClick={() => setPickOpen(true)} title="게임 폴더의 그림을 큰 창에서 골라요 (캐릭터별, 배경만, 목록·갤러리)">
-        🖼 그림 고르기
+        ❤️ 그림 고르기
       </button>
       {kind === 'char' && l.type === 'show' && l.who && <span className="tip">{chars.find((c) => c.id === l.who)?.name ?? '? ' + l.who}{l.attr ? ' · ' + l.attr : ''}</span>}
       {isBg && (

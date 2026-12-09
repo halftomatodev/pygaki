@@ -386,7 +386,7 @@ init -10 python in stage:
             return at_list
         try:
             t = tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0])
-            return cam.keep(t, store.renpy.default_layer(layer, t), at_list)
+            return cam.keep(t, store.renpy.default_layer(layer, t), at_list, name=name)
         except Exception:
             return at_list
 

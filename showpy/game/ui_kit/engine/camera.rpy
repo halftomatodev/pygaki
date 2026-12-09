@@ -479,8 +479,10 @@ init -9 python in cam_fx:
                 return t.function
         return None
 
-    def keep(tag, layer, at_list):
-        """stage가 show 때 부름: 새 at 목록에도 그 그림의 카메라를 이어 붙임 (표정을 바꿔 다시 보여도 남게)."""
+    def keep(tag, layer, at_list, name=None):
+        """stage가 show 때 부름: 새 at 목록에도 그 그림의 카메라를 이어 붙임 (표정을 바꿔 다시 보여도 남게).
+        그림 효과로 건 등장 카메라(enter)는 다른 그림으로 바뀌면(같은 캐릭터의 다른 표정도) 원래대로 돌아감.
+        name은 새로 보일 그림 이름 (같은 그림을 다시 보이면 남김)."""
         try:
             if any(isinstance(getattr(t, "function", None), Move) for t in at_list or [ ]):
                 return at_list
@@ -490,10 +492,25 @@ init -9 python in cam_fx:
             return at_list
         if m is None:
             return at_list
+        if m.v.get("enter") and not _same_image(tag, layer, name):
+            if at_list:
+                return at_list
+            return [ t for t in old or [ ] if not isinstance(getattr(t, "function", None), Move) ]
         ## at 없이 다시 보이면(show mina happy) 렌파이는 at 목록을 비워 버리므로 예전 목록을 그대로 넘김
         if not at_list:
             return list(old)
         return list(at_list) + [ store.Transform(function=m) ]
+
+    def _same_image(tag, layer, name):
+        """새로 보일 그림(name)이 지금 그 tag의 그림과 같은지. 모르면 다른 그림으로 봄."""
+        if name is None:
+            return False
+        try:
+            parts = tuple(name) if isinstance(name, (tuple, list)) else tuple(str(name).split())
+            now = store.renpy.get_attributes(tag, layer) or ()
+        except Exception:
+            return False
+        return bool(parts) and parts[0] == tag and set(parts[1:]) == set(now)
 
     def _values(name, values):
         e = MOVES.get(name)

@@ -3388,7 +3388,7 @@ call screen 상점\nif _return == "buy":\n    jump 산다\nelse:\n    jump 나�
 그림 찾기	画像を検索	Search images
 그림 고르기	画像を選ぶ	Choose image
 목록으로 보기	リストで表示	Show as list
-🖼 그림 고르기	🖼 画像を選ぶ	🖼 Choose image
+❤️ 그림 고르기	❤️ 画像を選ぶ	❤️ Choose image
 다른 그림 지우기	他の画像を消す	Clear other images
 큰 그림으로 보기	大きな画像で表示	Show as gallery
 찾는 그림이 없어요.	該当する画像がありません。	No matching images.
