@@ -1,10 +1,10 @@
-// grungy: 스프레이: 스프레이로 뿌린 것처럼 글자 둘레에 넓게 흩어진 작은 점들이 모여들며 글자가 되고, 끝에는 가장자리가 오돌토돌한 거친 글자로 남음
+// spray: 스프레이: 스프레이로 뿌린 것처럼 글자 둘레에 넓게 흩어진 작은 점들이 모여들며 글자가 되고, 끝에는 가장자리가 오돌토돌한 거친 글자로 남음
 // u__duration: 모이는 시간 (글자 수). u__spread: 처음 흩어진 폭 (픽셀)
 // u__dot: 점 크기 (픽셀). u__keep: 다 나온 뒤 남는 거친 정도 (0이면 깨끗한 글자로)
 // u__fps: 뿌리는 동안 점이 1초에 바뀌는 번
 // 글자 네모를 흩어진 폭만큼 넓혀 그리고, 제 글자만 읽어서 아직 안 나온 옆 글자가 비치지 않음
-// 쓰는 법:  e "SPRAY" (cps=15, effect="grungy")      e "낙서" (effect="grungy:u__keep=0.8:u__dot=2")
-@effect grungy 스프레이
+// 쓰는 법:  e "SPRAY" (cps=15, effect="spray")      e "낙서" (effect="spray:u__keep=0.8:u__dot=2")
+@effect spray 스프레이
 @cps
 @slow u__duration
 @set u__duration 14.0

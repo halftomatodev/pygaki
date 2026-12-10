@@ -3737,7 +3737,6 @@ ${l.cam?.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
 점이 바뀌는 번	粒の切り替え回数	Grain changes per second
 금 가기	ひび割れ	Crack
 연기 속에서	煙の中から	From the smoke
-유리 너머로	ガラス越しに	Through glass
 금 가는 때	ひびが入るタイミング	Crack moment
 조각 크기	破片の大きさ	Shard size
 어긋나는 폭	ずれ幅	Shift
@@ -3752,3 +3751,4 @@ ${l.cam?.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
 띠 폭	帯の幅	Slice width
 굴절 세기	屈折の強さ	Refraction strength
 남는 굴절	残る屈折	Leftover refraction
+효과에 마우스를 올리면 이 그림으로 샘플이 돌아요	エフェクトにマウスを乗せると、この画像でサンプルが動きます	Hover an effect to play its sample on this picture

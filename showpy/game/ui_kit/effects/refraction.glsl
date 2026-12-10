@@ -1,10 +1,10 @@
-// refraction: 유리 너머로: 세로로 잘린 유리 띠 너머로 보는 것처럼 글자가 띠마다 어긋나 여러 겹으로 보이다가, 띠가 풀리며 제자리로 맞춰짐
+// refraction: 굴절: 세로로 잘린 유리 띠 너머로 보는 것처럼 글자가 띠마다 어긋나 여러 겹으로 보이다가, 띠가 풀리며 제자리로 맞춰짐
 // 띠는 줄 전체에 이어져 있어서 글자와 글자를 넘어 같은 자리에서 끊김. 띠 가장자리에 빛 갈라짐(색 번짐)이 살짝 생김
 // u__duration: 맞춰지는 시간 (글자 수). u__slice: 띠 폭 (픽셀). u__power: 굴절 세기
 // u__chroma: 색 번짐. u__keep: 끝에 남는 굴절 (0이면 깨끗한 글자)
 // 글자 네모를 어긋나는 폭만큼 넓혀 그리고, 제 글자만 읽어서 아직 안 나온 옆 글자가 비치지 않음
 // 쓰는 법:  e "PANTER" (cps=20, effect="refraction")      e "유리 너머" (effect="refraction:u__slice=24:u__keep=0.3")
-@effect refraction 유리 너머로
+@effect refraction 굴절
 @cps
 @slow u__duration
 @set u__duration 24.0

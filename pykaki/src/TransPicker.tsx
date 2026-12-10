@@ -1,11 +1,12 @@
 // 배경·보이기·숨기기 줄의 "나타나는 방식" 고르기 창 (세션 34).
 // [효과] 화면의 그림 효과와 같은 목록(effectCatalog)에 샘플을 붙여 보여 준다. 게임의 효과 폴더에 있는 것만 (숨긴 것은 빠짐).
+// 샘플은 늘 보임: 그 줄의 그림(img)이 있으면 그 그림으로, 없으면 견본 그림. 효과에 마우스를 올리면 그 그림으로 효과가 돎 (2026-12-10 사용자)
 // 보이기 줄이면 [카메라 효과] 탭도 (FEATURE 46): 카메라 움직임 하나를 등장으로 (그 움직임을 하고 제자리에서 멈춤). 그림 효과와 같이 쓸 수 있음
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GooMenu } from './GooMenu';
 import { effectCatalog, type EffectCard } from './effectsLib';
-import { PictureSample, SOURCE_LABEL } from './EffectsView';
+import { PictureSample, SAMPLE_WIDTH, SOURCE_LABEL, samplePicture } from './EffectsView';
 import { shaderEffect } from './fx/textShaders';
 import { imageFxCode, parseImageFx } from './stage';
 import { useGameFolder } from './gameFolder';
@@ -27,17 +28,47 @@ interface Props {
   noBasic?: boolean;
   // 보이기 줄의 [카메라 효과] 탭 (플러그인 연결을 켰을 때만). img는 그 줄의 그림 이름 (샘플에 씀)
   cam?: { value: string | undefined; img: string; onPick(name: string): void };
+  // 그 줄의 그림 이름: 그림 효과 샘플을 이 그림으로 보임 (없으면 견본 그림)
+  img?: string;
+}
+
+// 그림 주소를 다 읽은 그림으로 (효과 샘플 캔버스에 그리려고)
+function useLoadedImage(url: string | null): HTMLImageElement | null {
+  const [el, setEl] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    if (!url) return setEl(null);
+    let live = true;
+    const im = new Image();
+    im.onload = () => live && setEl(im);
+    im.onerror = () => live && setEl(null);
+    im.src = url;
+    return () => void (live = false);
+  }, [url]);
+  return el;
 }
 
 const NONE: [string, string, string][] = [['', '없음', '효과 없이 바로 나와요']];
 
-export function TransPicker({ value, onPick, className = '', noBasic = false, cam }: Props) {
+export function TransPicker({ value, onPick, className = '', noBasic = false, cam, img }: Props) {
   const basic = noBasic ? NONE : BASIC;
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'fx' | 'cam'>('fx');
   const [camHover, setCamHover] = useState<string | null>(null);
-  const camPic = useMediaPic(open && cam ? cam.img : '');
+  const camPic = useMediaPic(open ? (cam?.img ?? img ?? '') : '');
+  const picUrl = camPic && !camPic.video ? camPic.url : null;
+  const picEl = useLoadedImage(picUrl);
   const look = useGameFolder((s) => s.look);
+  // 아무 효과도 안 돌 때 보이는 멈춘 그림 (그림이 없으면 견본 그림)
+  const still = useMemo(
+    () => (open ? picUrl ?? samplePicture(SAMPLE_WIDTH, Math.round((SAMPLE_WIDTH * (look.height || 9)) / (look.width || 16)), true, null).toDataURL() : ''),
+    [open, picUrl, look.width, look.height],
+  );
+  const stillBox = (note: string) => (
+    <div className="tp-cam tp-still" style={{ aspectRatio: `${look.width || 16} / ${look.height || 9}` }}>
+      {still && <img src={still} alt="" />}
+      <span className="tp-note">{note}</span>
+    </div>
+  );
   const moves = open && cam ? camMoves().filter((m) => !isResetMove(m) && !isEnterMove(m)) : [];
   const camNow = cam?.value ? camMove(cam.value) : undefined;
   const camLabel = cam?.value ? (camNow?.label ?? `${cam.value} (파일 없음)`) : '';
@@ -123,10 +154,10 @@ export function TransPicker({ value, onPick, className = '', noBasic = false, ca
               <div className="tp-sample">
                 {camShow ? (
                   <div className="tp-cam" style={{ aspectRatio: `${look.width || 16} / ${look.height || 9}` }}>
-                    <CamStage key={camShow.name} move={camShow} values={CAM_ENTER} target="image" img={camPic && !camPic.video ? camPic.url : null} live />
+                    <CamStage key={camShow.name} move={camShow} values={CAM_ENTER} target="image" img={picUrl} live />
                   </div>
                 ) : (
-                  <div className="tp-nosample">움직임에 마우스를 올리면 이 그림이 그렇게 움직이며 나타나요</div>
+                  stillBox('움직임에 마우스를 올리면 이 그림이 그렇게 움직이며 나타나요')
                 )}
               </div>
               <div className="tp-list" onMouseLeave={() => setCamHover(null)}>
@@ -147,9 +178,9 @@ export function TransPicker({ value, onPick, className = '', noBasic = false, ca
           ) : (<>
           <div className="tp-sample">
             {fx?.kind === 'transition' ? (
-              <PictureSample key={fx.name} effect={fx} args={{}} time={fx.time} picture={null} onReplay={() => setHover((h) => h)} />
+              <PictureSample key={fx.name} effect={fx} args={{}} time={fx.time} picture={picEl} onReplay={() => setHover((h) => h)} />
             ) : (
-              <div className="tp-nosample">{show === null ? '효과에 마우스를 올리면 샘플이 돌아요' : '렌파이 기본 전환이에요'}</div>
+              stillBox(show === null ? '효과에 마우스를 올리면 이 그림으로 샘플이 돌아요' : '렌파이 기본 전환이에요')
             )}
           </div>
           <div className="tp-list">

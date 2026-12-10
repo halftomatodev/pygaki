@@ -10,7 +10,7 @@
 @set u__duration 24.0
 @set u__spread 14.0
 @set u__grain 22.0
-@set u__color #8fe9ff
+@set u__color #ffffff
 @set u__smoke 0.9
 @set u__glow 0.5
 @param u__duration 4 60 걷히는 시간

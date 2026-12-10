@@ -596,7 +596,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   const camOn = camOk && !!l.cam?.name;
   const trans = (
     <>
-      <TransPicker className={nd} value={l.trans} onPick={(v) => set((x) => void (x.trans = v || undefined))}
+      <TransPicker className={nd} value={l.trans} img={imgName} onPick={(v) => set((x) => void (x.trans = v || undefined))}
         cam={camOk ? { value: l.cam?.name, img: imgName, onPick: (n) => n !== (l.cam?.name ?? '') && set((x) => void (n ? (x.cam = { name: n }) : delete x.cam)) } : undefined} />
       {(picKnobs.length > 0 || camOn) && (
         <button className={nd + ' fx-more' + (picOpen ? ' on' : '')} title={'이 그림 효과의 걸리는 시간과 세부 값을 막대로 고쳐요' + (camOn ? ' (카메라 효과도)' : '')} onClick={() => setPicOpen(!picOpen)}>
