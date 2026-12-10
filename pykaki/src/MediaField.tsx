@@ -184,7 +184,7 @@ export function MediaGroupFields({ g, place, onChange, old }: { g: MediaGroup; p
             const v = c ?? k.def;
             return (
               <label key={k.key} className={c !== undefined ? 'set' : ''}>
-                <span className="fx-kn" title={k.key}>{k.label}</span>
+                <span className="fx-kn" title={k.label + ' · ' + k.key}>{k.label}</span>
                 {k.kind === 'color' ? (
                   <input type="color" value={v.slice(0, 7)} onChange={(e) => putKnob(k.key, e.target.value)} />
                 ) : (

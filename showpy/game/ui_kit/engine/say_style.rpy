@@ -112,13 +112,41 @@ init -10 python in say_style:
                 return False
             node = store.renpy.game.script.lookup(store.renpy.game.context().current)
             what = getattr(node, "what", None)
-            if not isinstance(what, str) or "{shader=" not in what:
+            if not isinstance(what, str) or ("{shader=" not in what and "{hscale=" not in what):
                 return False
             if who is None:
                 who = store.narrator
             return not getattr(who, "what_args", { }).get("textshader")
         except Exception:
             return False
+
+    ## ── 장평 (글자 가로 비율) ──
+    ##     e "보통 글 {hscale=0.8}좁은 글{/hscale} 보통 글"      (대본 편집기 글 고르기 [장평], FEATURE 47)
+    ## 렌파이 글에는 가로 비율이 없어서, 고른 글을 {size=*0.8}로 줄이고(가로 간격은 렌파이가 그 크기로 다시 짬, 영문도 맞음)
+    ## 셰이더(pygaki_hscale, text_effects.rpy)로 세로만 기준선에서 1/0.8배 늘여 원래 높이로 되돌립니다.
+    ## 렌파이의 {shader=} 태그는 그 글의 등장 효과를 갈아 끼우므로, 이 줄의 효과(HSCALE_FX)와 "pygaki_hscale|효과"로 합칩니다.
+    ## 안에 든 {shader=이름}도 같이 합칩니다. 대사 글에만 씁니다(등장 효과가 없는 글에서는 렌파이가 멈춤)
+    HSCALE_FX = [ None ]
+
+    def _hscale_tag(tag, argument, contents):
+        try:
+            w = float(argument)
+        except Exception:
+            return contents
+        w = max(0.3, min(3.0, w))
+        if abs(w - 1.0) < 0.001 or not HSCALE_FX[0]:
+            return contents
+        TT = store.renpy.TEXT_TAG
+        sh = "pygaki_hscale:u__h=%g|" % (1.0 / w)
+        out = [ (TT, "size=*%g" % w), (TT, "shader=" + sh + HSCALE_FX[0]) ]
+        for kind, text in contents:
+            if kind == TT and text.startswith("shader="):
+                text = "shader=" + sh + text[len("shader="):]
+            out.append((kind, text))
+        out += [ (TT, "/shader"), (TT, "/size") ]
+        return out
+
+    store.config.custom_text_tags["hscale"] = _hscale_tag
 
     def _line_what():
         try:
@@ -245,6 +273,10 @@ init -10 python in say_style:
         ## 오류로 멈춥니다. 줄에도 캐릭터에도 효과가 없으면 한 글자씩 나오기(typewriter)를 넣어 줍니다.
         if "what_textshader" not in kwargs and _needs_textshader(who):
             kwargs["what_textshader"] = "typewriter"
+
+        ## 장평 {hscale=}: 그 글에 거는 셰이더를 이 줄의 등장 효과와 합치려고 줄 효과를 적어 둡니다 (_hscale_tag)
+        hfx = kwargs.get("what_textshader") or getattr(who if who is not None else store.narrator, "what_args", { }).get("textshader") or store.config.default_textshader
+        HSCALE_FX[0] = hfx if isinstance(hfx, str) else None
 
         ## 루비({rb}글{/rb}{rt}읽는 법{/rt})가 있는 줄: 루비 스타일을 이 줄에 맞게 만들어 줍니다 (_ruby_style).
         if "what_ruby_style" not in kwargs:

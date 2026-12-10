@@ -190,7 +190,7 @@ export function ShaderPanel() {
           const v = cur ?? k.def;
           return (
             <label key={k.key} className={cur !== undefined ? 'set' : ''}>
-              <span className="fx-kn" title={k.key}>{k.label}</span>
+              <span className="fx-kn" title={k.label + ' · ' + k.key}>{k.label}</span>
               {k.kind === 'color' ? (
                 <input type="color" value={String(v).slice(0, 7)} onChange={(e) => putIv(fxName, k.key, e.target.value)} />
               ) : (

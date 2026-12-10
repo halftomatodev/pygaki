@@ -342,7 +342,7 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const knobRef = useRef(knob); // 놓은 뒤 blur가 또 와도 한 번만 넣게
   knobRef.current = knob;
   const [tip, setTip] = useState<string | null>(null); // 툴팁을 띄운 단추
-  const [liveV, setLiveV] = useState<{ cps?: number; linecps?: number; alpha?: number; k?: number; ruby?: number }>({}); // 막대를 끄는 중인 값 (툴팁 견본에 바로)
+  const [liveV, setLiveV] = useState<{ cps?: number; linecps?: number; alpha?: number; k?: number; hscale?: number; ruby?: number }>({}); // 막대를 끄는 중인 값 (툴팁 견본에 바로)
   const tipTimer = useRef<ReturnType<typeof setTimeout>>();
   const media = useGameFolder((f) => f.media);
   const labels = useStore((s) => s.project.labels);
@@ -433,7 +433,7 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
       setTip(null);
     },
   });
-  const live = (name: 'cps' | 'linecps' | 'alpha' | 'k' | 'ruby') => (v: number | null) => setLiveV((o) => ({ ...o, [name]: v ?? undefined }));
+  const live = (name: 'cps' | 'linecps' | 'alpha' | 'k' | 'hscale' | 'ruby') => (v: number | null) => setLiveV((o) => ({ ...o, [name]: v ?? undefined }));
   // 대사 소리 줄, 줄 전체 속도 줄 (대사·내레이션 줄에서만)
   const say = sayLine && isSay(sayLine) ? sayLine.say ?? {} : null;
   const sayLines = sayBox?.lines.filter(isSay) ?? [];
@@ -668,16 +668,20 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
   const alphaV = curAlpha >= 0 && curAlpha <= 1 ? curAlpha : undefined;
   const curK = at.has('k') ? Number(at.get('k')) : NaN;
   const kV = Number.isFinite(curK) ? curK : undefined;
+  const curH = at.has('hscale') ? Number(at.get('hscale')) : NaN;
+  const hV = curH > 0 ? curH : undefined;
   // 막대 툴팁은 지금 값(끄는 중이면 그 값)으로 견본을 돌린다
   const cpsNow = liveV.cps ?? cpsFixed ?? DEMO_BASE;
   const lineNow = liveV.linecps ?? say?.cps ?? autoCps ?? 30;
   const alphaNow = liveV.alpha ?? alphaV ?? 1;
   const kNow = liveV.k ?? kV ?? 0;
+  const hNow = liveV.hscale ?? hV ?? 1;
   const slideTips: Record<string, Tip> = {
     cps: { label: '속도', code: `{cps=${fmt(cpsNow)}}`, desc: `고른 글만 1초에 ${fmt(cpsNow)}글자로 나와요. 대사 칸의 텍스트 속도와 같은 단위예요. [보통]을 누르면 태그를 빼요`, demo: `1초에 ${DEMO_BASE}글자로 나오다가 {cps=${cpsNow}}이 부분은 ${fmt(cpsNow)}글자{/cps} 다시 보통` },
     linecps: { label: '이 대사 속도', code: '', desc: `이 대사 전체가 1초에 ${fmt(lineNow)}글자로 나와요${lineNow === 0 ? ' (한 번에)' : ''}. 글을 고르고 움직이면 고른 글에만 {cps=N}을 걸어요. [보통]을 누르면 캐릭터 → 게임 처음 값을 따라요`, demo: lineNow === 0 ? '{fast}이 대사가 한 번에 나와요' : `{cps=${lineNow}}이 대사가 1초에 ${fmt(lineNow)}글자로 나와요{/cps}` },
     alpha: { label: '투명도', code: `{alpha=${fmt(alphaNow)}}`, desc: '고른 글을 흐리게 해요. 왼쪽으로 갈수록 흐려요. 1에 놓으면 태그를 빼요', demo: `보통 글 {alpha=${alphaNow}}흐리게 한 글{/alpha} 보통 글` },
     k: { label: '자간', code: `{k=${fmt(kNow)}}`, desc: '고른 글의 글자 사이를 그만큼(픽셀) 넓혀요. 음수는 좁게. 0에 놓으면 태그를 빼요', demo: `보통 글 {k=${kNow}}자간을 바꾼 글{/k}` },
+    hscale: { label: '장평', code: `{hscale=${fmt(hNow)}}`, desc: '고른 글의 글자 너비를 그 배율로 바꿔요. 높이는 그대로예요. 1보다 작으면 좁게, 크면 넓게. 1에 놓으면 태그를 빼요. 대사 글에서만 돼요(pygaki 플러그인)', demo: `보통 글 {hscale=${hNow}}장평을 바꾼 글{/hscale}` },
   };
   const tipInfo = tip ? TIPS[tip] ?? slideTips[tip] : null;
 
@@ -763,6 +767,10 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
               <span className="tb-chip">자간</span>
               <Slide cur={kV} def={0} min={-10} max={30} step={0.5} unit="px" title="고른 글의 자간 {k=}" onLive={live('k')} onCommit={(v) => putOrDrop('k', '자간', v === 0 ? null : fmt(v))} />
             </div>
+            <div className="tb-row" {...tipOn('hscale')}>
+              <span className="tb-chip">장평</span>
+              <Slide cur={hV} def={1} min={0.5} max={2} step={0.05} unit="배" title="고른 글의 장평 {hscale=}" onLive={live('hscale')} onCommit={(v) => putOrDrop('hscale', '장평', v === 1 ? null : fmt(v))} />
+            </div>
             <div className="tb-row">
               <span className="tb-chip">외곽선</span>
               <button
@@ -806,7 +814,7 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
                   const v = drag ?? set ?? k.def;
                   return (
                     <label key={k.key} className={set !== undefined ? 'set' : ''}>
-                      <span className="fx-kn" title={k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
+                      <span className="fx-kn" title={k.label + ' · ' + k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
                       {k.kind === 'color' ? (
                         <ColorKnob value={v.slice(0, 7)} onPick={(c) => putKnob(i, k.key, c)} />
                       ) : k.toggle ? (

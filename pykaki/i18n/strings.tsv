@@ -3752,3 +3752,23 @@ ${l.cam?.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
 굴절 세기	屈折の強さ	Refraction strength
 남는 굴절	残る屈折	Leftover refraction
 효과에 마우스를 올리면 이 그림으로 샘플이 돌아요	エフェクトにマウスを乗せると、この画像でサンプルが動きます	Hover an effect to play its sample on this picture
+섞기	シャッフル	Shuffle
+색 4	色 4	Color 4
+밑 조각	下の紙片	Under scrap
+종이 결	紙の質感	Paper grain
+찢긴 폭	破れ幅	Tear width
+붙는 시간	貼る時間	Stick time
+쓸 색 수	使う色の数	Colors used
+종이 여백	紙の余白	Paper margin
+찢은 조각	破いた紙片	Torn scraps
+협박 편지	脅迫状	Ransom note
+붙을 때 크기	貼る時の大きさ	Stick scale
+위아래 어긋남	上下のずれ	Vertical offset
+크기 들쭉날쭉	大きさのばらつき	Size variation
+보낸 쪽 (0 받은 쪽)	送信側 (0 受信側)	Sent side (0 received)
+장평	長体・平体	Char width
+고른 글의 장평 {hscale=}	選んだ文字の文字幅 {hscale=}	Character width {hscale=}
+${where}: 장평 {hscale=}은 대사 글에만 쓸 수 있어요. 여기에 쓰면 렌파이가 멈춰요 (${b.title || b.id})	{0}: 文字幅 {hscale=}はセリフの文にだけ使えます。ここで使うとRen'Pyが止まります ({1})	{0}: Character width {hscale=} works only in dialogue. Ren'Py stops here ({1})
+대사: 장평 {hscale=}은 pygaki 플러그인이 있어야 해요. 없는 게임에서는 그 줄에서 렌파이가 멈춰요 (${b.title || b.id})	セリフ: 文字幅 {hscale=}にはpygakiプラグインが必要です。ないゲームではその行でRen'Pyが止まります ({0})	Dialogue: character width {hscale=} needs the pygaki plugin. Without it Ren'Py stops on that line ({0})
+고른 글의 글자 너비를 그 배율로 바꿔요. 높이는 그대로예요. 1보다 작으면 좁게, 크면 넓게. 1에 놓으면 태그를 빼요. 대사 글에서만 돼요(pygaki 플러그인)	選んだ文字の幅をその倍率にします。高さはそのまま。1より小さいと細く、大きいと太く。1でタグを外します。セリフの文でだけ使えます(pygakiプラグイン)	Scales the width of the selected letters; height stays. Below 1 narrows, above 1 widens. 1 removes the tag. Dialogue only (pygaki plugin)
+게임의 pygaki 플러그인이 예전 판이라 장평 {hscale=}을 몰라요. 그 줄에서 렌파이가 멈추니 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})	ゲームのpygakiプラグインが古い版なので文字幅 {hscale=}を知りません。その行でRen'Pyが止まるので、ランチャーの[プラグインを更新]で更新してください ({0})	The game's pygaki plugin is an older version and doesn't know character width {hscale=}. Ren'Py stops on that line; update it with [Update plugins] in the launcher ({0})

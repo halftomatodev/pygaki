@@ -145,7 +145,7 @@ export function SayFields({ l, set }: { l: Line; set: SetLine }) {
               const v = set ?? k.def;
               return (
                 <label key={k.key} className={set !== undefined ? 'set' : ''}>
-                  <span className="fx-kn" title={k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
+                  <span className="fx-kn" title={k.label + ' · ' + k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
                   {k.kind === 'color' ? (
                     <input type="color" value={v.slice(0, 7)} onChange={(e) => putArg(i, k.key, e.target.value)} />
                   ) : k.toggle ? (
@@ -619,7 +619,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
         const v = cur ?? k.def;
         return (
           <label key={k.key} className={cur !== undefined ? 'set' : ''}>
-            <span className="fx-kn" title={k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
+            <span className="fx-kn" title={k.label + ' · ' + k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
             {k.kind === 'color' ? (
               <input type="color" value={v.slice(0, 7)} onChange={(e) => putPic(k.key, e.target.value)} />
             ) : (

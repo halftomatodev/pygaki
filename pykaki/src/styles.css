@@ -782,7 +782,8 @@ fieldset.plain:disabled { opacity: 0.4; }
 .fx-knobs { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .fx-knobs label { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
 .fx-knobs label.set { color: inherit; }
-.fx-kn { flex: 0 0 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 이름이 길면 두 줄까지 보이고, 그보다 길면 잘림 (전체 이름은 툴팁) */
+.fx-kn { flex: 0 0 68px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 /* 렌파이 8.6부터 되는 값 표시 */
 .fx-86 { flex: none; margin: 0 2px 0 -2px; padding: 0 3px; border-radius: 4px; background: #eef0f6; color: var(--muted); font-size: 9px; vertical-align: 1px; }
 .fx-knobs input[type='range'] { flex: 1; min-width: 40px; }

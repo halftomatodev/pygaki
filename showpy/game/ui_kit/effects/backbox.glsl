@@ -8,15 +8,15 @@
 @effect backbox 뒤에 상자
 @cps
 @slow 1.0
-@set u__color #101010
-@set u__alpha 0.85
+@set u__color #ffa55c
+@set u__alpha 0.82
 @set u__pad_x 14.0
-@set u__top 0.06
-@set u__bottom 0.06
-@set u__lead 1.5
-@set u__round 4.0
-@set u__grow 1.0
-@set u__hide 1.0
+@set u__top 0.0
+@set u__bottom 0.0
+@set u__lead 0.0
+@set u__round 0.0
+@set u__grow 0.8
+@set u__hide 0.81
 @param u__color 0 0 상자 색
 @param u__alpha 0 1 상자 진하기
 @param u__pad_x 0 60 앞뒤 여백

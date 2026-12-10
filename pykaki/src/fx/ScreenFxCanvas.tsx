@@ -241,7 +241,7 @@ export function ScreenFxKnobs({ info, values, onChange }: { info: ShaderInfo; va
     } else return null;
     return (
       <label key={key} className={set ? 'set' : ''}>
-        <span className="fx-kn" title={key}>{String(r[1])}</span>
+        <span className="fx-kn" title={String(r[1]) + ' · ' + key}>{String(r[1])}</span>
         {field}
         <button className="fx-x" style={{ visibility: set ? 'visible' : 'hidden' }} title="기본값으로" onClick={(e) => (e.preventDefault(), onChange(key, undefined))}>↺</button>
       </label>

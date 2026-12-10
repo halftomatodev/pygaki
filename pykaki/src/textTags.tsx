@@ -68,6 +68,11 @@ export function parseTagged(text: string, tagsOn: boolean, fontOf: (path: string
     else if (name === 'alpha') push({ opacity: Number(val.replace(/^[*+-]/, '')) || undefined });
     else if (name === 'font') push({ fontFamily: fontOf(val) });
     else if (name === 'k') push({ letterSpacing: Number(val) || undefined });
+    else if (name === 'hscale') {
+      // 장평: 렌파이처럼 글자를 배율만큼 줄이고({size=*배}) 세로만 기준선 가까이에서 되돌린다
+      const w = Math.min(3, Math.max(0.3, Number(val) || 1));
+      push(w === 1 ? {} : { fontSize: w + 'em', display: 'inline-block', transform: `scaleY(${1 / w})`, transformOrigin: '50% 80%' });
+    }
     else if (name === 'rt') push({ fontSize: '0.5em', verticalAlign: 'super' }); // 루비는 위에 올리지 못하고 작은 글로만
     else if (name === 'rb') push({});
     else if (name === 'shader') stack.push({ name, style: {}, shader: val.trim() });

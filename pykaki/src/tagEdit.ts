@@ -6,6 +6,7 @@ const RENPY_TAGS: Record<string, boolean> = {
   alpha: true, alt: true, art: true, axis: true, done: false, instance: true, image: false, p: false, w: false, fast: false,
   feature: true, b: true, i: true, u: true, a: true, plain: true, font: true, color: true, outlinecolor: true, size: true,
   noalt: true, nw: false, s: true, shader: true, rt: true, rb: true, k: true, cps: true, space: false, vspace: false,
+  hscale: true, // pygaki 플러그인의 장평 {hscale=0.8} (say_style.rpy, FEATURE 47)
   clear: false, // 렌파이에서는 NVL 화면 지우기. PyKaki에서는 [지우고 이어서]: 내보낼 때 그 자리에서 대사를 나눈다 (splitClear)
 };
 

@@ -153,6 +153,8 @@ init python:
         "screen_fx/editor/editor_flow.rpy", "screen_fx/editor/editor_flow.rpyc",     # 줄기표 없앰
         "ui_kit/camera/kenburns.cam",                                    # v2.0-beta5에 켄 번스 뺌
         "ui_kit/camera/enter_zoom.cam", "ui_kit/camera/enter_spin.cam", "ui_kit/camera/enter_rise.cam",   # 만드는 중에 그림 효과의 카메라 효과 탭으로 바뀜
+        "ui_kit/effects/grungy.glsl",                                    # spray로 이름 바뀜
+        "ui_kit/effects/bubble.glsl",                                    # 말풍선 글자 효과 뺌 (글 상자 box="bubble"은 그대로)
     )
     ## pygaki 판 (플러그인 폴더마다 따로 매기지 않고 pygaki 판 하나. 예전 판은 폴더마다 4.19, 5.9 같은 번호였음)
     PYGAKI_VERSION_FILE = "ui_kit/engine/ui_kit.rpy"

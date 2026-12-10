@@ -417,6 +417,13 @@ init -10 python in say_style:
 
     _tfx_safe_parse()
 
+    ## 장평 {hscale=}의 세로 늘이기 (say_style.rpy _hscale_tag): 글자 꼭짓점을 그 글자의 기준선(a_text_center.y)에서 u__h배.
+    ## 효과 목록에는 안 나오고, 태그가 줄의 효과와 "pygaki_hscale:u__h=…|효과"로 합쳐 씁니다
+    store.renpy.register_textshader("pygaki_hscale", include_default=False,
+        variables="uniform float u__h;\nattribute vec2 a_text_center;\n",
+        vertex_15="gl_Position.y = a_text_center.y + (gl_Position.y - a_text_center.y) * u__h;\n",
+        u__h=1.0, **_TFX_GLSL)
+
     ## 색 잔상의 복사본 (외곽선 굵기 0, 색, 가로, 세로). 예전 이름이라 남겨 둡니다
     ECHO_OUTLINES = TFX_OUTLINES.get("echo", [ ])
 

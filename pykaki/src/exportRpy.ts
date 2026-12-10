@@ -122,7 +122,7 @@ function tailSafe(row: string) {
 // images: 연결한 게임의 그림 목록. 있으면 배경·보이기 줄의 없는 그림을 경고한다 (내보내기는 막지 않음)
 // oldMedia: 게임의 플러그인이 대사·선택지 뒤 그림/영상을 모름 (전). 쓰면 게임이 그 줄에서 멈춰서 알린다
 // oldGroup: 글 상자 묶기·네 점 변형·그림 효과를 모름 (전). 그 값은 적지 않고 알린다
-export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
+export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldHscale?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
   const endMarks = !!opts.endMarks && p.settings.renpyLink;
   const W: Warn[] = [];
   const out: string[] = [];
@@ -297,6 +297,12 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           W.push(S.escapeBrackets
             ? { level: 'warn', msg: `${where}의 [${n}]: "${n}"는 플래그가 아니라 글자 그대로 보여요. 값을 보이려면 플래그 카드에 만들어 주세요 (${b.title || b.id})`, nodeId: b.id }
             : { level: 'warn', msg: `${where}의 [${n}]: "${n}"는 플래그 카드에 없는 이름이에요. 게임에 없으면 렌파이가 멈춰요 (${b.title || b.id})`, nodeId: b.id });
+        // 장평 {hscale=}은 pygaki 플러그인의 태그라 연결을 끄면 렌파이가 모르는 태그로 멈추고, 대사 글이 아니면 셰이더가 없어 멈춘다
+        if (S.allowTextTags && /\{hscale=/.test(t)) {
+          if (where !== '대사') W.push({ level: 'error', msg: `${where}: 장평 {hscale=}은 대사 글에만 쓸 수 있어요. 여기에 쓰면 렌파이가 멈춰요 (${b.title || b.id})`, nodeId: b.id });
+          else if (!S.renpyLink) W.push({ level: 'warn', msg: `대사: 장평 {hscale=}은 pygaki 플러그인이 있어야 해요. 없는 게임에서는 그 줄에서 렌파이가 멈춰요 (${b.title || b.id})`, nodeId: b.id });
+          else if (opts.oldHscale) W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 장평 {hscale=}을 몰라요. 그 줄에서 렌파이가 멈추니 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})`, nodeId: b.id });
+        }
         if (S.allowTextTags && where !== '대사' && shaderTags(t).length) W.push({ level: 'error', msg: `${where}: {shader=}는 대사 글에만 쓸 수 있어요. 여기에 쓰면 렌파이가 멈춰요 (${b.title || b.id})`, nodeId: b.id });
       };
       // 표시 붙이기: at부터 새로 쓴 줄 가운데 첫 문장(없으면 첫 줄) 끝에, 붙일 수 없으면 예전처럼 그 윗줄에

@@ -39,7 +39,6 @@ pygaki 앱의 **[효과]** 화면에서는 효과를 샘플로 돌려 보고, **
 | `spring.glsl` | 글자 | `spring` 튕기며 자리 잡기 | 글자가 아래에서 작게 튀어 올라와 제자리를 조금 지나쳤다가 되돌아오며, 몇 번 작게 흔들린 뒤 멈춤(`u__bounce`, `u__wobble`, `u__lift`, `u__grow`) |
 | `marquee.glsl` | 글자 | `marquee` 옆으로 흐르기 | 줄이 처음부터 다 보이고 오른쪽에서 왼쪽으로 끝없이 흘러감. 양 끝은 흐려짐(`u__speed`, `u__gap`, `u__dir`, `u__fade`) |
 | `scramble.glsl` | 글자 | `scramble` 글자 해독 | 글자 자리에 흐린 무작위 기호(점 격자)가 빠르게 바뀌며 돌다가 왼쪽부터 차례로 제 글자로 자리 잡음. 빈칸은 비워 둠(`u__lead` 먼저 도는 글자 수, `u__churn`, `u__fps`, `u__dim`, `u__tint`·`u__color`) |
-| `bubble.glsl` | 글자 | `bubble` 말풍선 | 대사 글 전체를 만화 말풍선이 감싸고, 퐁 커지며 나온 뒤 글자가 나옴. 모양 넷(`u__shape` 0 둥근, 1 손그림, 2 외침, 3 집중선), 꼬리 길이와 방향(`u__tail`, `u__tail_dir`), 바탕색, 선 색, 글자 색 |
 | `chat.glsl` | 글자 | `chat` 메신저 말풍선 | 먼저 점 셋이 통통 튀는 작은 말풍선(말줄임표)이 나오고(`u__typing` 초), 그 말풍선이 그대로 늘어나 대사 말풍선이 된 뒤(`u__pop` 초) 글자가 나옴. 받은 쪽·보낸 쪽(`u__side` 0 왼쪽, 1 오른쪽에서 나와 늘어남), 쪽마다 바탕색·글자 색(`u__recv`, `u__recv_ink`, `u__send`, `u__send_ink`) |
 | `boiling.glsl` | 글자 | `boiling` 끓기 | 손으로 다시 그린 그림을 이어 붙인 것처럼 글자 선이 비틀린 모양 몇 벌(`u__frames`)을 1초에 몇 번(`u__fps`, 기본 10)씩 돌려 쓰며 울렁임. 폭(`u__amount` 픽셀), 비틀리는 덩어리 크기(`u__grain`). 외곽선도 같이 울렁임 |
 | `popup.glsl` | 그림 | `popup` 툭 튀어나오기 | 아무것도 없던 자리에서 점처럼 작게 나와 크게 부풀었다가 제 크기로 통통 자리 잡음. 커질 때 세로로 늘고 줄 때 납작해짐(`squash`). `only=1`(기본)이면 새로 나온 그림(캐릭터 등)의 자리를 찾아 그 아래 끝(`base=0`이면 가운데)에서 튀어나오고 배경은 그대로, `only=0`이면 새 화면을 통째로(`x`, `y` 중심). `bounce` 지나치는 정도, `wobble` 흔들림 횟수 |
@@ -50,6 +49,7 @@ pygaki 앱의 **[효과]** 화면에서는 효과를 샘플로 돌려 보고, **
 | `crack.glsl` | 글자 | `crack` 금 가기 | 글자가 나온 뒤 쾅 하고 금이 가서 비스듬한 조각들로 갈라져, 조금씩 어긋나고 기운 채 남음. 금은 글자와 글자를 넘어 이어지고, 갈라질 때 틈이 잠깐 하얗게 번쩍임(`u__shard` 조각 크기, `u__shift` 어긋나는 폭, `u__tilt` 기울기, `u__gap` 틈 폭, `u__hit` 금 가는 때, `u__keep` 남는 정도, 0이면 도로 붙음, `u__flash` 번쩍임) |
 | `fume.glsl` | 글자 | `fume` 연기 속에서 | 글자 자리에 빛나는 연기가 피어올라 흘러가며 걷히고, 그 속에서 흐린 글자가 또렷해져 은은히 빛나는 채 남음. 한 글자씩 나오면 연기가 글자를 따라 지나감. 어두운 배경에서 잘 보임(`u__color` 연기와 빛 색, `u__spread` 퍼짐, `u__grain` 덩어리 크기, `u__smoke` 진하기, `u__glow` 남는 빛) |
 | `refraction.glsl` | 글자 | `refraction` 굴절 | 세로로 잘린 유리 띠 너머로 보는 것처럼 글자가 띠마다 어긋나 여러 겹으로 보이다가, 띠가 풀리며 제자리로 맞춰짐. 띠 가장자리에 색이 살짝 갈라짐(`u__slice` 띠 폭, `u__power` 굴절 세기, `u__chroma` 색 번짐, `u__keep` 남는 굴절) |
+| `blackmail.glsl` | 글자 | `blackmail` 협박 편지 | 신문·잡지에서 오려 붙인 것처럼 글자마다 종이 조각(가위로 자른 네모, 손으로 찢은 조각)이 깔리고 글자가 툭 붙음. 조각 색은 팔레트 네 색(`u__c1`~`u__c4`)에서 글자마다 고르고, 글자 색은 같은 팔레트의 반대쪽 색. 몇몇 글자는 다른 색 조각이 한 장 더 밑에(`u__under`), 찢은 비율 `u__torn` |
 | `shaking.glsl` | 글자 | `shaking` 흔들 | 글자마다 통째로 조금씩 자리가 옮겨지고 기울며(`u__tilt`) 1초에 몇 번(`u__fps`)씩 뚝뚝 흔들림. 폭(`u__amount` 픽셀), 돌려 쓰는 모양 수(`u__frames`) |
 
 ```renpy
@@ -79,9 +79,6 @@ e "튕긴다!" (cps=20, effect="spring")
 e "오늘의 소식: 비가 옵니다." (effect="marquee:u__speed=60")
 e "접속을 확인합니다." (cps=20, effect="scramble")
 e "ACCESS GRANTED" (cps=15, effect="scramble:u__lead=30:u__tint=1")
-e "괜찮아?" (cps=25, effect="bubble")
-e "앗! 뭐야!!" (effect="bubble:u__shape=2")
-e "まさか" (effect="bubble:u__shape=3:u__fill=#000000:u__ink=#ffffff")
 e "지금 어디야?" (cps=30, effect="chat")
 e "가는 중!" (cps=30, effect="chat:u__side=1")
 e "음..." (cps=30, effect="chat:u__typing=3:u__send=#0a84ff")
@@ -95,21 +92,16 @@ e "SPRAY" (cps=15, effect="spray:u__keep=0.6")
 e "BREAK" (cps=15, effect="crack")
 e "FOG" (cps=8, effect="fume")
 e "PANTER" (cps=20, effect="refraction")
+e "돈을 준비해라" (cps=12, effect="blackmail")
+e "다 알고 있다" (effect="blackmail:u__torn=1:u__under=0.8:u__c2=#a0302a")
 ```
 
 `boiling`은 글자 네모 안에서만 그려서, 폭(`u__amount`)을 3픽셀보다 크게 하면 네모 끝에서 획이 곧게 잘립니다. 덩어리(`u__grain`)가 작을 때 폭을 키우면 글자가 찢어져 보입니다.
 
 `popup`, `rollin`은 새로 나온 그림의 자리를 화면을 가로 16, 세로 9칸으로 나눠 찾습니다. 그보다 작은 그림(아이콘 등)은 못 찾을 수 있어서, 그때는 `only=0`으로 씁니다. 같은 때 두 그림이 함께 나오면 둘을 감싼 네모를 한 덩어리로 봅니다.
-`inkbleed`, `spray`, `crack`, `fume`, `refraction`은 글자 네모를 번진(어긋난) 폭만큼 넓혀 그리므로 `boiling`과 달리 획이 잘리지 않습니다.
+`inkbleed`, `spray`, `crack`, `fume`, `refraction`, `blackmail`은 글자 네모를 번진(어긋난) 폭만큼 넓혀 그리므로 `boiling`과 달리 획이 잘리지 않습니다.
 
 `marquee`는 그 대사 글의 폭 안에서 돕니다. 글이 짧으면 흐르는 폭도 짧아서, 넓게 흐르게 하려면 글 뒤에 빈칸을 넣습니다. 마우스를 올려도 멈추지 않습니다.
-
-`bubble`은 글 크기에 맞춰 말풍선을 그리므로 대사 글보다 크게, 대사 창 밖으로 조금 나갈 수 있습니다. 글자 외곽선은 말풍선에 가려 그리지 않고, 글자 색은 `u__ink`(기본 검정)로 바꿉니다(`u__recolor=0`이면 원래 색).
-모양을 그림으로 바꿔 끼울 수도 있습니다. `u__image`에 그림 파일, `u__image_on=1`이면 셰이더로 그린 모양 대신 그 그림을 글 크기에 맞춰 깝니다. 모서리(`u__slice` 그림의 비율, `u__slice_px` 화면 픽셀)는 늘리지 않아서, 글이 길어져도 선 굵기와 해상도가 그대로입니다. 꼬리나 집중선이 그려진 그림은 `u__image_out`(픽셀)만큼 글 둘레보다 크게 깝니다. 그림을 바꾸려면 파일만 바꾸면 되고, 대사마다 다른 그림도 됩니다. 대본 편집기 미리보기에서는 셰이더로 그린 모양으로 보입니다.
-
-```renpy
-e "그림 말풍선." (effect="bubble:u__image=gui/bubble.png:u__image_on=1:u__slice=0.3:u__slice_px=36:u__image_out=14")
-```
 
 `chat`은 대사 글 자리를 감싸므로 말풍선이 화면 어느 쪽에 나오는지는 대사 창의 글 자리를 따릅니다. `u__side`는 말줄임표가 어느 쪽 위 끝에서 나와 늘어나는지와 색을 정합니다. 말줄임표가 나와 있는 동안 누르면 건너뛰고 바로 다 나옵니다. `u__hide=0`이면 말풍선과 함께 글 전체가 한 번에 나오는데, 그때는 글자/초를 크게(예: `cps=200`) 해야 다 나온 뒤에 한 번 더 눌러야 하는 일이 없습니다.
 

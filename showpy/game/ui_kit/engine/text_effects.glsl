@@ -647,13 +647,13 @@
 @effect glyphbox 글자마다 상자
 @cps
 @slow u__duration
-@set u__duration 6.0
+@set u__duration 14.0
 @set u__box #ffffff
 @set u__ink #111111
-@set u__pad 2.0
-@set u__round 4.0
-@set u__jitter 4.0
-@set u__pop 0.4
+@set u__pad 0.0
+@set u__round 0.0
+@set u__jitter 10.5
+@set u__pop 0.58
 @variables
     uniform float u__duration;
     uniform vec4 u__box;

@@ -385,7 +385,7 @@ export function EffectsView() {
                           const v = set ?? k.def;
                           return (
                             <label key={k.key} className={set !== undefined ? 'set' : ''}>
-                              <span className="fx-kn" title={k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
+                              <span className="fx-kn" title={k.label + ' · ' + k.key}>{k.label}</span>{k.r86 && <span className="fx-86" title={R86_TIP}>8.6</span>}
                               {k.kind === 'color' ? (
                                 <input type="color" value={v.slice(0, 7)} onChange={(e) => putArg(k.key, e.target.value)} />
                               ) : k.toggle ? (

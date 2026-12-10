@@ -19,16 +19,16 @@
 @set u__recv_ink #000000
 @set u__send #34c759
 @set u__send_ink #ffffff
-@set u__typing 1.5
-@set u__pop 0.35
-@set u__dot 0.8
-@set u__dot_speed 0.7
-@set u__radius 21.0
-@set u__pad_x 18.0
+@set u__typing 0.5
+@set u__pop 0.22
+@set u__dot 0.99
+@set u__dot_speed 1.06
+@set u__radius 40.0
+@set u__pad_x 6.0
 @set u__pad_y 10.0
 @set u__hide 1.0
 @set u__recolor 1.0
-@param u__side 0 1 쪽 (0 받은 쪽 왼쪽, 1 보낸 쪽 오른쪽)
+@param u__side 0 1 보낸 쪽 (0 받은 쪽)
 @param u__recv 0 0 받은 쪽 바탕색
 @param u__recv_ink 0 0 받은 쪽 글자 색
 @param u__send 0 0 보낸 쪽 바탕색

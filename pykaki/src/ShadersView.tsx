@@ -92,7 +92,7 @@ export function TvKnobs({ values, onChange }: { values: Record<string, number>; 
         const v = values[key] ?? def;
         return (
           <label key={key} className={set ? 'set' : ''}>
-            <span className="fx-kn" title={key}>{label}</span>
+            <span className="fx-kn" title={label + ' · ' + key}>{label}</span>
             <input type="range" min={min} max={max} step={step} value={v} onChange={(e) => onChange(key, Number(e.target.value))} />
             <span className="fx-kv">{v.toFixed(dp)}</span>
             <button className="fx-x" style={{ visibility: set ? 'visible' : 'hidden' }} title="기본값으로" onClick={(e) => (e.preventDefault(), onChange(key, undefined))}>↺</button>
