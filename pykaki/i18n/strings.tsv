@@ -3735,3 +3735,20 @@ ${l.cam?.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
 흩어진 폭	散らばる幅	Spray width
 남는 거친 정도	残るざらつき	Leftover grit
 점이 바뀌는 번	粒の切り替え回数	Grain changes per second
+금 가기	ひび割れ	Crack
+연기 속에서	煙の中から	From the smoke
+유리 너머로	ガラス越しに	Through glass
+금 가는 때	ひびが入るタイミング	Crack moment
+조각 크기	破片の大きさ	Shard size
+어긋나는 폭	ずれ幅	Shift
+틈 폭	すき間の幅	Gap width
+남는 정도	残る度合い	Leftover amount
+걷히는 시간	晴れる時間	Clear time
+연기 퍼짐	煙の広がり	Smoke spread
+연기 색	煙の色	Smoke color
+연기 진하기	煙の濃さ	Smoke density
+남는 빛	残る光	Leftover glow
+맞춰지는 시간	そろう時間	Settle time
+띠 폭	帯の幅	Slice width
+굴절 세기	屈折の強さ	Refraction strength
+남는 굴절	残る屈折	Leftover refraction
