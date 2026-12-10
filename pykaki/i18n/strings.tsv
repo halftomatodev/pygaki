@@ -3717,3 +3717,21 @@ ${l.cam?.name} (파일 없음)	{0} (ファイルなし)	{0} (no file)
 게임의 pygaki 플러그인이 예전 판이라 "카메라 효과"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームの pygaki プラグインが古い版なので「カメラ効果」を外して書き出しました。ランチャーの [プラグインを更新] で更新してください	The game's pygaki plugin is an old version, so "Camera effect" was left out. Update it with [Update plugins] in the launcher
 카메라 효과의 움직임 "${l.cam.name}"이 게임의 camera 폴더에 없어요. 값만으로 움직여요 (${b.title || b.id})	カメラ効果の動き「{0}」がゲームの camera フォルダにありません。値だけで動きます ({1})	The camera effect move "{0}" isn't in the game's camera folder. It moves by its values only ({1})
 이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 그림 효과(서서히 등)와 같이 써요. 고르기는 그림 효과 고르기 창의 [카메라 효과] 탭	この画像が選んだカメラの動きをしながら登場し、終わると元の位置に止まります。画像エフェクト(ディゾルブなど)と一緒に使えます。選ぶのは画像エフェクト選択画面の [カメラ効果] タブ	This picture appears with the chosen camera move and stops in place. Works together with a picture effect (dissolve etc.). Pick it in the [Camera effect] tab of the picture effect picker
+툭 튀어나오기	ポンと飛び出す	Pop up
+돌며 나오기	回転して登場	Rolling
+잉크 번짐	インクにじみ	Ink bleed
+스프레이	スプレー	Spray
+말랑함	やわらかさ	Squash
+커지는 기준 (0 가운데, 1 아래)	大きくなる基準 (0 中央、1 下)	Grow from (0 center, 1 bottom)
+통째로일 때 가로 중심	全体のときの横の中心	Center X (whole screen)
+통째로일 때 세로 중심	全体のときの縦の中心	Center Y (whole screen)
+도는 바퀴 수	回転数	Rolls
+방향 (0 번갈아, 1 아래로, 2 위로)	向き (0 交互、1 下へ、2 上へ)	Direction (0 alternate, 1 down, 2 up)
+멈추는 때의 차이	止まるタイミングのずれ	Stagger
+도는 시간	回る時間	Roll time
+오므라드는 시간	縮まる時間	Shrink time
+번진 폭	にじみの幅	Bleed width
+모이는 시간	集まる時間	Gather time
+흩어진 폭	散らばる幅	Spray width
+남는 거친 정도	残るざらつき	Leftover grit
+점이 바뀌는 번	粒の切り替え回数	Grain changes per second

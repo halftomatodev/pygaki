@@ -42,6 +42,11 @@ pygaki 앱의 **[효과]** 화면에서는 효과를 샘플로 돌려 보고, **
 | `bubble.glsl` | 글자 | `bubble` 말풍선 | 대사 글 전체를 만화 말풍선이 감싸고, 퐁 커지며 나온 뒤 글자가 나옴. 모양 넷(`u__shape` 0 둥근, 1 손그림, 2 외침, 3 집중선), 꼬리 길이와 방향(`u__tail`, `u__tail_dir`), 바탕색, 선 색, 글자 색 |
 | `chat.glsl` | 글자 | `chat` 메신저 말풍선 | 먼저 점 셋이 통통 튀는 작은 말풍선(말줄임표)이 나오고(`u__typing` 초), 그 말풍선이 그대로 늘어나 대사 말풍선이 된 뒤(`u__pop` 초) 글자가 나옴. 받은 쪽·보낸 쪽(`u__side` 0 왼쪽, 1 오른쪽에서 나와 늘어남), 쪽마다 바탕색·글자 색(`u__recv`, `u__recv_ink`, `u__send`, `u__send_ink`) |
 | `boiling.glsl` | 글자 | `boiling` 끓기 | 손으로 다시 그린 그림을 이어 붙인 것처럼 글자 선이 비틀린 모양 몇 벌(`u__frames`)을 1초에 몇 번(`u__fps`, 기본 10)씩 돌려 쓰며 울렁임. 폭(`u__amount` 픽셀), 비틀리는 덩어리 크기(`u__grain`). 외곽선도 같이 울렁임 |
+| `popup.glsl` | 그림 | `popup` 툭 튀어나오기 | 아무것도 없던 자리에서 점처럼 작게 나와 크게 부풀었다가 제 크기로 통통 자리 잡음. 커질 때 세로로 늘고 줄 때 납작해짐(`squash`). `only=1`(기본)이면 새로 나온 그림(캐릭터 등)의 자리를 찾아 그 아래 끝(`base=0`이면 가운데)에서 튀어나오고 배경은 그대로, `only=0`이면 새 화면을 통째로(`x`, `y` 중심). `bounce` 지나치는 정도, `wobble` 흔들림 횟수 |
+| `rollin.glsl` | 그림 | `rollin` 돌며 나오기 | 새 그림을 세로 띠 몇 개(`count`)로 나눠 띠마다 슬롯머신 릴처럼 위아래로 돌다가(`rolls` 바퀴) 차례로(`stagger`) 제자리에 멈춤. 빠를 때는 세로로 번짐(`blur`). `dir` 0 띠마다 번갈아, 1 아래로, 2 위로. `only`는 `popup`과 같음 |
+| `rolling.glsl` | 글자 | `rolling` 돌며 나오기 | 글자마다 제 칸 안에서 슬롯머신 릴처럼 위아래로 돌다가 천천히 멈춰 자리 잡음(`u__rolls` 바퀴, `u__dir` 0 번갈아·1 아래로·2 위로, `u__blur` 번짐). 외곽선도 같이 돎 |
+| `inkbleed.glsl` | 글자 | `inkbleed` 잉크 번짐 | 젖은 종이에 떨어진 잉크처럼 둥글게 번진 덩어리로 나와, 꿈틀대며 오므라들어 또렷한 글자가 됨(`u__spread` 번진 폭, `u__goo` 울퉁불퉁, `u__grain` 덩어리 크기) |
+| `grungy.glsl` | 글자 | `grungy` 스프레이 | 스프레이로 뿌린 것처럼 글자 둘레에 흩어진 작은 점들이 모여들며 글자가 되고, 끝에는 군데군데 바래고 가장자리가 오돌토돌한 거친 글자로 남음(`u__spread` 흩어진 폭, `u__dot` 점 크기, `u__keep` 남는 거친 정도, 0이면 깨끗한 글자) |
 | `shaking.glsl` | 글자 | `shaking` 흔들 | 글자마다 통째로 조금씩 자리가 옮겨지고 기울며(`u__tilt`) 1초에 몇 번(`u__fps`)씩 뚝뚝 흔들림. 폭(`u__amount` 픽셀), 돌려 쓰는 모양 수(`u__frames`) |
 
 ```renpy
@@ -79,9 +84,17 @@ e "가는 중!" (cps=30, effect="chat:u__side=1")
 e "음..." (cps=30, effect="chat:u__typing=3:u__send=#0a84ff")
 e "돼지 저금통" (effect="boiling")
 e "덜덜" (effect="shaking")
+show mina with img_fx.use("popup")
+show mina with img_fx.use("rollin", 1.0, count=6)
+e "PANTHER" (cps=20, effect="rolling")
+e "잉크가 번진다." (cps=20, effect="inkbleed")
+e "SPRAY" (cps=15, effect="grungy:u__keep=0.6")
 ```
 
 `boiling`은 글자 네모 안에서만 그려서, 폭(`u__amount`)을 3픽셀보다 크게 하면 네모 끝에서 획이 곧게 잘립니다. 덩어리(`u__grain`)가 작을 때 폭을 키우면 글자가 찢어져 보입니다.
+
+`popup`, `rollin`은 새로 나온 그림의 자리를 화면을 가로 16, 세로 9칸으로 나눠 찾습니다. 그보다 작은 그림(아이콘 등)은 못 찾을 수 있어서, 그때는 `only=0`으로 씁니다. 같은 때 두 그림이 함께 나오면 둘을 감싼 네모를 한 덩어리로 봅니다.
+`inkbleed`, `grungy`는 글자 네모를 번진 폭만큼 넓혀 그리므로 `boiling`과 달리 획이 잘리지 않습니다.
 
 `marquee`는 그 대사 글의 폭 안에서 돕니다. 글이 짧으면 흐르는 폭도 짧아서, 넓게 흐르게 하려면 글 뒤에 빈칸을 넣습니다. 마우스를 올려도 멈추지 않습니다.
 
