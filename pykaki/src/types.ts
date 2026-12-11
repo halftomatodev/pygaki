@@ -285,7 +285,8 @@ export interface BoxShader {
 }
 
 // 상자에 거는 커서·클릭 대기 그림 (pygaki 플러그인  custom_ui.scene, LINK.md 2장).
-// 값마다 따로: 상자에 없으면 게임 처음 값(GUI 편집 → 게임 처음 값). 앞 상자 것을 이어받지 않는다.
+// 값마다 따로: 상자에 없으면 대본 전체 값(Settings.ui, [모든 상자]) → 게임 처음 값. 앞 상자 것을 이어받지 않는다.
+// 상자의 값이 ''이면 이 상자는 없음 (FEATURE 49)
 // 대사 소리와 속도는 대사 줄마다(SayStyle.sound, cps). FEATURE 9까지의 상자·label cps, sound와 label ui는
 // 열 때 normalizeProject가 줄과 상자로 옮겨 적는다 (sample.ts moveUi)
 export interface BoxUi {
@@ -378,6 +379,7 @@ export interface Settings {
   escapePercent: boolean; // % → %%
   renpyLink: boolean; // showpy 연결: 상자마다 label, 줄 표시, 플러그인 문법을 내보낸다
   voice?: boolean; // 음성 쓰기 (FEATURE 16): 대사마다 음성 번호를 매기고 voice 줄을 내보낸다
+  ui?: BoxUi; // 대본 전체의 커서·클릭 대기 (FEATURE 49, 상자 칸 [모든 상자]). 원고 define custom_ui.script_ui = {...}: 게임 로고부터
 }
 
 export interface Project {

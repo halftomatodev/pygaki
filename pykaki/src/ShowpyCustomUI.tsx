@@ -1,10 +1,10 @@
-// showpy 화면의 "커서, 클릭 대기(CTC), 대사 소리" 칸 (게임 안 편집기의 custom_ui 탭).
+// showpy 화면의 "커서, 클릭 대기(CTC)" 칸 (게임 안 편집기의 custom_ui 탭. 대사 소리·텍스트 속도·퀵메뉴는 게임 안 탭에만).
 // 값은 게임이 갖고 있고 여기서는 custom_ui.set으로 보내기만 한다. 저장은 게임이 custom_ui_layout.rpy에.
 // 그림 미리보기는 앱이 프로젝트의 game 폴더에서 그림을 직접 읽어 24fps로 돌린다.
 import { Hint } from './Help';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { desktop } from './desktop';
-import { liveSend, useLive, type CursorLines, type CustomUIState, type CustomUIValues, type GameFiles } from './showpyLive';
+import { liveSend, useLive, type CustomUIState, type CustomUIValues, type GameFiles } from './showpyLive';
 
 type Key = keyof CustomUIValues;
 type AnimKey = 'ctc' | 'cursor';
@@ -44,47 +44,10 @@ export function CustomUIPanel({ cu }: { cu: CustomUIState | null | undefined }) 
     <div className="sp-cu">
       <section>
         <div className="sp-cu-head">
-          <b>텍스트 속도</b>
-          <Mark k="text_cps" />
+          <b>미리보기</b>
+          <span className="tip">게임 화면과 같은 비율, 같은 속도로 돌려요. 커서는 화면 위에 마우스를 올려 봐요</span>
         </div>
-        <div className="sp-row">
-          <Range value={cu.cps ?? 0} min={0} max={100} step={1} onSet={(n) => set('text_cps', Math.round(n))} />
-          <span className="sp-cu-val">{cpsLabel(v.text_cps, cu.cps ?? 0)}</span>
-          <button disabled={v.text_cps === null} onClick={() => set('text_cps', null)} title="options.rpy 값을 그대로 써요">
-            기본값
-          </button>
-        </div>
-      </section>
-
-      <section>
-        <div className="sp-cu-head">
-          <b>대사 소리</b>
-          <Mark k="typing_sound" />
-          <Mark k="typing_volume" />
-        </div>
-        <div className="sp-row">
-          <select className="grow" value={v.typing_sound ?? ''} onChange={(e) => set('typing_sound', e.target.value || null)}>
-            <option value="">(없음)</option>
-            {v.typing_sound && !files?.audio.includes(v.typing_sound) && <option value={v.typing_sound}>{v.typing_sound}</option>}
-            {files?.audio.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-          {cu.playing ? (
-            <button onClick={() => liveSend({ cmd: 'custom_ui.stop' })}>멈추기</button>
-          ) : (
-            <button disabled={!v.typing_sound} onClick={() => liveSend({ cmd: 'custom_ui.listen' })} title="게임에서 1.5초 들려줘요">
-              들어보기
-            </button>
-          )}
-        </div>
-        <div className="sp-row">
-          <span className="sp-cu-lab">음량</span>
-          <Range value={v.typing_volume} min={0} max={1} step={0.05} onSet={(n) => set('typing_volume', Math.round(n * 100) / 100)} />
-          <span className="sp-cu-val">{Math.round(v.typing_volume * 100)}%</span>
-        </div>
+        <Preview v={v} cps={cu.cps ?? 0} fps={fps} screen={cu.screen ?? [1280, 720]} />
       </section>
 
       {(['ctc', 'cursor'] as AnimKey[]).map((key) => {
@@ -112,7 +75,7 @@ export function CustomUIPanel({ cu }: { cu: CustomUIState | null | undefined }) 
                 2프레임마다
               </button>
             </div>
-            <p className="tip">{speedLabel(frames.length, hold, fps)}</p>
+            <p className="tip">{speedLabel(frames.length, hold, key === 'cursor' && v.cursor_mode === 'hardware' ? HW_FPS : fps)}</p>
             {key === 'cursor' && (
               <>
                 <div className="sp-seg">
@@ -194,60 +157,14 @@ export function CustomUIPanel({ cu }: { cu: CustomUIState | null | undefined }) 
         );
       })}
 
-      <section>
-        <div className="sp-cu-head">
-          <label className="sp-check strong">
-            <input type="checkbox" checked={v.quick_menu} onChange={(e) => set('quick_menu', e.target.checked)} />
-            퀵메뉴 (새 게임에서 보임)
-          </label>
-          <Mark k="quick_menu" />
-        </div>
-      </section>
-
-      {cu.cursor_lines && <CursorLinesPanel cl={cu.cursor_lines} />}
-
-      <section>
-        <div className="sp-cu-head">
-          <b>미리보기</b>
-        </div>
-        <Preview v={v} cps={cu.cps ?? 0} fps={fps} />
-      </section>
-
       {needReload && <p className="sp-warn">저장하면 게임을 다시 불러온 뒤 적용돼요.</p>}
     </div>
   );
 }
 
-function cpsLabel(raw: number | null, cps: number) {
-  const s = cps === 0 ? '한 번에' : `1초에 ${cps}글자`;
-  return raw === null ? `options.rpy 값 (${s})` : s;
-}
-
 function speedLabel(n: number, hold: number, fps: number) {
   if (!n) return '그림 없음';
   return `초당 ${+(fps / hold).toFixed(2)}장, 한 바퀴 ${((n * hold) / fps).toFixed(2)}초`;
-}
-
-// 끄는 동안은 게임에서 오는 값으로 덮지 않는다 (0.1초마다 상태가 와서 손잡이가 튀지 않게)
-function Range({ value, min, max, step, onSet }: { value: number; min: number; max: number; step: number; onSet: (n: number) => void }) {
-  const [drag, setDrag] = useState<number | null>(null);
-  return (
-    <input
-      type="range"
-      className="grow"
-      min={min}
-      max={max}
-      step={step}
-      value={drag ?? Math.min(max, Math.max(min, value))}
-      onPointerUp={() => setDrag(null)}
-      onBlur={() => setDrag(null)}
-      onChange={(e) => {
-        const n = parseFloat(e.target.value);
-        setDrag(n);
-        onSet(n);
-      }}
-    />
-  );
 }
 
 function SmallNum({ value, onSet }: { value: number; onSet: (n: number) => void }) {
@@ -376,103 +293,61 @@ function Picker(props: {
   );
 }
 
-// ── 커서와 셰이더 '여기에서부터': 셰이더 칸처럼 줄을 골라 그 줄부터 ──
 
-function CursorLinesPanel({ cl }: { cl: CursorLines }) {
-  const send = (c: Record<string, unknown>) => liveSend({ cmd: 'custom_ui.cursor', ...c });
-  // 칸을 떠나면 미리 보기를 끝냄
-  useEffect(() => () => liveSend({ cmd: 'custom_ui.cursor', do: 'leave' }), []);
-  const label = (m: string) => cl.choices.find((c) => c[0] === m)?.[1] ?? m;
-  return (
-    <section>
-      <div className="sp-cu-head">
-        <b>커서와 셰이더 (여기에서부터)</b>
-        <span className="tip">커서가 셰이더를 받을지 줄마다 정해요. 소프트웨어 커서일 때만 보여요.</span>
-      </div>
-      <div className="sp-seg">
-        {cl.choices.map(([m, l]) => (
-          <button key={m} className={cl.now === m ? 'on' : ''} onClick={() => send({ do: 'mode', mode: m })}>
-            {l}
-          </button>
-        ))}
-      </div>
-      <div className="sp-row">
-        <button onClick={() => send({ do: 'step', n: -1 })}>◀ 앞 줄</button>
-        <button onClick={() => send({ do: 'step', n: 1 })}>뒤 줄 ▶</button>
-        {!cl.follow && <button onClick={() => send({ do: 'here' })}>지금 줄로</button>}
-        <span className="tip">{cl.line ? `고른 줄: ${cl.line}번째${cl.follow ? ' (지금 줄을 따라감)' : ''}` : '고른 줄 없음'}</span>
-      </div>
-      <div className="sp-lines">
-        {cl.rows.map((r) => (
-          <button
-            key={r.line}
-            className={'sp-line' + (r.sel ? ' on' : '') + (r.here ? ' here' : '')}
-            title="이 줄을 고르고 게임도 이 줄로 옮겨요"
-            onClick={() => cl.file && send({ do: 'pick', file: cl.file, line: r.line })}
-          >
-            <span className="mark">{r.here ? '▶' : ''}</span>
-            <span className="ln">{r.line}</span>
-            {r.dirty ? '* ' : ''}
-            {r.text}
-          </button>
-        ))}
-      </div>
-      <div className="sp-row">
-        <button className="primary" onClick={() => send({ do: 'apply' })} title="고른 줄 바로 위에 커서 줄을 넣어요 (저장하면 원고에)">
-          여기에서부터 적용: {label(cl.now)}
-        </button>
-        <button disabled={!cl.have.length && !cl.pending} onClick={() => send({ do: 'remove' })}>
-          이 줄 위의 커서 줄 지우기
-        </button>
-      </div>
-      {cl.have.length > 0 && <p className="tip">지금 들어 있음: {cl.have.join(' / ')}</p>}
-      <p className="tip">{cl.changes.length ? `커서가 바뀌는 줄 (이 파일 ${cl.changes.length}곳)` : '이 파일에는 커서가 바뀌는 줄이 없어요. (처음 값은 설정 screen_fx.cursor)'}</p>
-      {cl.changes.map((r) => (
-        <div key={r.line} className="sp-row">
-          <button onClick={() => send({ do: 'pick', file: r.target[0], line: r.target[1] })}>
-            {r.pending ? '* ' : ''}
-            {r.line}
-          </button>
-          <span>
-            {r.label}
-            {r.kind === 'say' ? ' (대사 괄호)' : ''}
-          </span>
-        </div>
-      ))}
-    </section>
-  );
-}
+// ── 미리보기: 게임 화면 비율의 판에 대사 상자, 클릭 대기 표시, 커서 ──
+// [▶ 플레이]를 누르면 글자가 게임의 지금 속도로 나오고, 다 나오면 클릭 대기 표시가 돌고, 커서도 돈다.
+// 그림은 게임 화면에서와 같은 크기 비율로 그린다 (판 가로 / 게임 가로). 기본 커서는 렌파이처럼 초당 20프레임.
 
-// ── 미리보기: 글자 속도와 클릭 대기 표시, 커서 (게임과 같은 24fps) ──
+const SAMPLE = '클릭 대기 표시와 커서가 게임에서 이렇게 돌아요. 가나다라마바사.';
+const HW_FPS = 20;
 
-function useFrame(n: number, hold: number, fps: number) {
+function useFrame(n: number, hold: number, fps: number, on: boolean) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (n < 2) return setI(0);
+    if (!on || n < 2) return setI(0);
     const t0 = performance.now();
     const id = setInterval(() => setI(Math.floor(((performance.now() - t0) / 1000) * (fps / hold)) % n), 1000 / fps);
     return () => clearInterval(id);
-  }, [n, hold, fps]);
+  }, [n, hold, fps, on]);
   return n ? i % n : 0;
 }
 
-function Anim({ frames, hold, fps }: { frames: string[]; hold: number; fps: number }) {
-  const i = useFrame(frames.length, hold, fps);
-  if (!frames.length) return <span className="tip">(그림 없음)</span>;
+// 그림의 원래 크기 × scale
+function ScaledImg({ path, scale, style }: { path: string; scale: number; style?: React.CSSProperties }) {
+  const url = useImage(path);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  if (!url) return null;
   return (
-    <span className="sp-anim">
-      <Thumb path={frames[i]} />
-    </span>
+    <img
+      src={url}
+      alt=""
+      draggable={false}
+      onLoad={(e) => setSize([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
+      style={{ ...style, width: size ? size[0] * scale : undefined, height: size ? size[1] * scale : undefined, visibility: size ? 'visible' : 'hidden' }}
+    />
   );
 }
 
-const SAMPLE = '텍스트 속도와 클릭 대기 표시를 미리 봅니다. 가나다라마바사.';
+function Preview({ v, cps, fps, screen }: { v: CustomUIValues; cps: number; fps: number; screen: [number, number] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const [sw, sh] = screen[0] > 0 && screen[1] > 0 ? screen : [1280, 720];
+  const scale = w / sw;
+  const h = w * (sh / sw);
 
-function Preview({ v, cps, fps }: { v: CustomUIValues; cps: number; fps: number }) {
+  const [play, setPlay] = useState(false);
   const [run, setRun] = useState(0);
   const [shown, setShown] = useState(SAMPLE.length);
   useEffect(() => {
-    if (!cps) return setShown(SAMPLE.length);
+    if (!play || !cps) return setShown(SAMPLE.length);
     setShown(0);
     const t0 = performance.now();
     const id = setInterval(() => {
@@ -481,25 +356,77 @@ function Preview({ v, cps, fps }: { v: CustomUIValues; cps: number; fps: number 
       if (n >= SAMPLE.length) clearInterval(id);
     }, 20);
     return () => clearInterval(id);
-  }, [cps, run]);
+  }, [cps, run, play]);
   const done = shown >= SAMPLE.length;
-  // 흰 그림도 보이게 바탕을 고름 (대사창은 보통 어두움)
-  const [dark, setDark] = useState(true);
+
+  const hw = v.cursor_mode === 'hardware';
+  const ctcI = useFrame(v.ctc_frames.length, v.ctc_hold === 1 ? 1 : 2, fps, play && v.ctc && done);
+  const curI = useFrame(v.cursor_frames.length, v.cursor_hold === 1 ? 1 : 2, hw ? HW_FPS : fps, play && v.cursor);
+  const [mouse, setMouse] = useState<[number, number] | null>(null);
+  const showCursor = v.cursor && v.cursor_frames.length > 0;
+  const cur = mouse ?? [w * 0.62, h * 0.38];
+  // 기본 커서는 운영체제가 그려서 게임 화면 크기와 상관없이 그림 그대로의 크기
+  const curScale = hw ? 1 : scale;
+  const ctcFrame = v.ctc && v.ctc_frames.length ? v.ctc_frames[ctcI] : null;
+
   return (
-    <div className={'sp-preview' + (dark ? ' dark' : '')}>
-      <div className="sp-preview-text">
-        {SAMPLE.slice(0, shown)}
-        {done && v.ctc && <Anim frames={v.ctc_frames} hold={v.ctc_hold} fps={fps} />}
+    <div className="sp-stage-wrap">
+      <div
+        ref={box}
+        className={'sp-stage' + (showCursor ? ' no-cursor' : '')}
+        style={{ height: h || undefined }}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setMouse([e.clientX - r.left, e.clientY - r.top]);
+        }}
+        onPointerLeave={() => setMouse(null)}
+        onClick={() => {
+          setPlay(true);
+          setRun((r) => r + 1);
+        }}
+        title="누르면 글자를 처음부터 다시 보여줘요"
+      >
+        {w > 0 && (
+          <div className="sp-stage-box" style={{ height: h * 0.26, padding: `${h * 0.045}px ${w * 0.2}px 0 ${w * 0.2}px`, fontSize: h * 0.034 }}>
+            <span className="sp-stage-who" style={{ left: w * 0.2, top: -h * 0.06, fontSize: h * 0.04 }}>
+              이름
+            </span>
+            {SAMPLE.slice(0, shown)}
+            {done && ctcFrame && <ScaledImg path={ctcFrame} scale={scale} style={{ verticalAlign: 'text-bottom' }} />}
+          </div>
+        )}
+        {w > 0 && showCursor && (
+          <ScaledImg
+            path={v.cursor_frames[curI]}
+            scale={curScale}
+            style={{ position: 'absolute', left: cur[0] - v.cursor_hotspot[0] * curScale, top: cur[1] - v.cursor_hotspot[1] * curScale, pointerEvents: 'none' }}
+          />
+        )}
+        {!play && <span className="sp-stage-hint">▶ 플레이를 누르면 돌아요</span>}
       </div>
       <div className="sp-row">
-        <button onClick={() => setRun((r) => r + 1)}>글자 다시 보기</button>
-        <span className="sp-seg">
-          <button className={!dark ? 'on' : ''} onClick={() => setDark(false)}>밝게</button>
-          <button className={dark ? 'on' : ''} onClick={() => setDark(true)}>어둡게</button>
+        {play ? (
+          <button onClick={() => setPlay(false)}>■ 멈추기</button>
+        ) : (
+          <button
+            className="primary"
+            onClick={() => {
+              setPlay(true);
+              setRun((r) => r + 1);
+            }}
+          >
+            ▶ 플레이
+          </button>
+        )}
+        <button disabled={!play} onClick={() => setRun((r) => r + 1)}>
+          글자 다시
+        </button>
+        <span className="tip">
+          {sw}×{sh} 화면 · 글자 {cps ? `1초에 ${cps}글자` : '한 번에'}
+          {!v.ctc && ' · 클릭 대기 표시 꺼짐'}
+          {!v.cursor && ' · 커서 꺼짐'}
+          {v.cursor && hw && ' · 기본 커서는 초당 20프레임, 그림 크기 그대로'}
         </span>
-        <span className="grow" />
-        <span className="sp-cu-lab">커서</span>
-        {v.cursor ? <Anim frames={v.cursor_frames} hold={v.cursor_hold} fps={fps} /> : <span className="tip">(끔)</span>}
       </div>
     </div>
   );

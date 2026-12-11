@@ -149,7 +149,7 @@ define screen_fx.cursor = "effect"
 ##     define screen_fx.menu_shaders = ("gameboy", "vhs_crt")    # ESC 메뉴에 게임보이 + VHS
 ## 편집기(F9) "타이틀 셰이더", "게임 내 메뉴 셰이더" 탭에서 고르고 저장하면 screen_fx_layout.rpy에 들어갑니다.
 ## 효과마다 세부 값(휘어짐, 글자 크기 …)은 인게임과 같이 씁니다 (<이름>_config.rpy).
-define screen_fx.title_shaders = ("ripple", "none")   # 타이틀에 일렁임 (5.5. 예전 "타이틀 일렁임")
+define screen_fx.title_shaders = ("none", "none")   # 처음에는 아무것도 안 씌움. 일렁임은 ("ripple", "none")
 define screen_fx.menu_shaders = ("none", "none")
 
 ## pygaki editor(F9)를 연 동안에도 화면 효과를 보여줄지 

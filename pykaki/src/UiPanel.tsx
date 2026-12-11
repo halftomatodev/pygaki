@@ -1,9 +1,9 @@
 // 대본 편집 오른쪽 카드. 대사 소리와 속도는 상자 안 글꼴 버블(TagBar.tsx)로 옮김
-// - 커서와 클릭 대기(CTC): 상자 하나에 (boxUi.ts). 없으면 게임 처음 값
+// - 커서와 클릭 대기(CTC): 모든 상자(대본 전체) 또는 이 상자만 (boxUi.ts)
 // 카드 맨 아래 [⚠ 모든 상자에 적용] [⚠ 전부 삭제]는 셰이더 카드도 같이 쓴다 (AllRow)
 import { useEffect, useState } from 'react';
 import { Card } from './Card';
-import { applyAll, clearAll, dropKey, sceneSupported, uiCount, uiLabel, type UiKey } from './boxUi';
+import { applyAll, clearAll, dropKey, sceneSupported, scriptUiSupported, setLabel, setScriptUi, uiCount, usesScriptUi, type UiKey } from './boxUi';
 import { fileUrl, useGameFolder } from './gameFolder';
 import { useStore } from './store';
 import type { BoxNode, Project } from './types';
@@ -13,59 +13,76 @@ type Owner = { kind: 'box' | 'label'; id: string };
 const ownerOf = (p: Project, o: Owner) => (o.kind === 'box' ? p.nodes.find((n) => n.id === o.id) : p.labels.find((g) => g.id === o.id));
 
 
-// 커서와 클릭 대기: 상자 하나
+// 커서와 클릭 대기: [모든 상자] = 대본 전체 값(settings.ui, 원고 define custom_ui.script_ui: 게임 로고부터),
+// [이 상자만] = 이 상자 값(상자 첫 줄 $ custom_ui.scene). 칸 맨 왼쪽 [없음]: 모든 상자면 지움(기본 = 없음), 이 상자만이면 이 상자는 끔('')
 export function CursorCard({ b }: { b: BoxNode }) {
   const update = useStore((st) => st.update);
   const linked = useStore((st) => !!st.project.settings.renpyLink);
+  const all = useStore((st) => st.project.settings.ui) ?? {};
   const mine = b.ui ?? {};
   const old = linked && !sceneSupported();
-  const setK = (k: UiKey, v: string | undefined, key?: string) =>
+  const oldAll = linked && !scriptUiSupported();
+  const setBox = (k: UiKey, v: string | undefined, key?: string) =>
     update((p) => {
       const x = p.nodes.find((n) => n.id === b.id)!;
       if (v === undefined) dropKey(x, k);
       else x.ui = { ...(x.ui ?? {}), [k]: v };
     }, key);
-  const row = (k: UiKey, label: string) => (
-    <div className="ui-row">
-      <div className="row">
-        <label>{label}</label>
-        <div className="seg ui-seg">
-          <button className={k in mine ? '' : 'on'} title="모든 상자에 같은 게임 처음 값을 써요" onClick={() => k in mine && setK(k, undefined)}>모든 상자</button>
-          <button className={k in mine ? 'on' : ''} onClick={() => !(k in mine) && setK(k, useGameFolder.getState().media.frames?.[k][0]?.dir ?? `gui/${k}`)} title="이 상자에서만 다른 그림을 써요">이 상자만</button>
+  const setAll = (k: UiKey, v: string | undefined, key?: string) => update((p) => setScriptUi(p, k, v), key);
+  const row = (k: UiKey, label: string) => {
+    const own = k in mine;
+    const v = own ? mine[k] : all[k];
+    const set = (nv: string | undefined, key?: string) => (own ? setBox(k, nv ?? '', key && key + b.id) : setAll(k, nv, key && key + 'all'));
+    return (
+      <div className="ui-row">
+        <div className="row">
+          <label>{label}</label>
+          <div className="seg ui-seg">
+            <button className={own ? '' : 'on'} title="대본의 모든 상자에 걸려요. 게임을 켠 로고 화면부터 나와요" onClick={() => own && setBox(k, undefined)}>
+              모든 상자
+            </button>
+            <button className={own ? 'on' : ''} onClick={() => !own && setBox(k, all[k] ?? '')} title="이 상자에서만 다른 그림을 쓰거나 꺼요">
+              이 상자만
+            </button>
+          </div>
         </div>
+        <FramesField k={k} v={v} own={own} set={set} />
       </div>
-      {k in mine ? <FramesField k={k} v={mine[k]} set={(v, key) => setK(k, v, key && key + b.id)} /> : <p className="tip ui-now">지금: {uiLabel(undefined)}</p>}
-    </div>
-  );
+    );
+  };
   return (
-    <Card id="i-cursor" title="커서와 클릭 대기 (CTC)" hint="이 상자에서만 걸려요. 정하지 않은 상자는 게임 처음 값. game/gui/ctc, gui/cursor 안의 그림 폴더를 이름 차례로 돌려요" topic="대사 소리와 속도">
+    <Card id="i-cursor" title="커서와 클릭 대기 (CTC)" hint="[모든 상자]에서 고르면 게임을 켠 로고 화면부터 나오고, [이 상자만]은 이 상자에서만 바꿔요. 없음이면 꺼요. game/gui/ctc, gui/cursor 안의 그림 폴더를 이름 차례로 돌려요" topic="대사 소리와 속도">
       {row('ctc', '클릭 대기')}
       {row('cursor', '커서')}
       {old && <p className="tip warn-text">예전 플러그인이라 상자마다 못 바꿔요.</p>}
-      {!linked && b.ui && <p className="tip warn-text">pygaki 플러그인 연결을 켜야 내보내요.</p>}
-      <AllRow what="커서와 클릭 대기" keys={['ctc', 'cursor']} so={{ kind: 'box', id: b.id }} />
+      {!old && oldAll && <p className="tip warn-text">예전 플러그인이라 [모든 상자]와 없음은 안 걸려요. [플러그인 올리기]로 새 판을 넣어요.</p>}
+      {!linked && (b.ui || usesScriptUi(useStore.getState().project)) && <p className="tip warn-text">pygaki 플러그인 연결을 켜야 내보내요.</p>}
+      <AllRow what="상자마다 정한 커서와 클릭 대기" keys={['ctc', 'cursor']} so={{ kind: 'box', id: b.id }} noApply />
     </Card>
   );
 }
 
-function FramesField({ k, v, set }: { k: UiKey; v: string | undefined; set: (v: string, key?: string) => void }) {
+function FramesField({ k, v, own, set }: { k: UiKey; v: string | undefined; own: boolean; set: (v: string | undefined, key?: string) => void }) {
   const sets = useGameFolder((st) => st.media.frames?.[k] ?? []);
   const linked = useGameFolder((st) => !!st.name);
+  const none = !v;
   return (
     <>
-      {sets.length > 0 && (
-        <div className="ui-frames">
-          {sets.map((f) => (
-            <button key={f.dir} className={f.dir === v ? 'on' : ''} onClick={() => set(f.dir)} title={`${f.dir} (${f.n}장)`}>
-              <Thumb path={f.first} />
-              <span>{f.dir.replace(`gui/${k}`, '') || '기본'}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="ui-frames">
+        <button className={none ? 'on' : ''} onClick={() => set(undefined)} title={own ? '이 상자에서는 없음' : '없음 (기본)'}>
+          <i className="ui-none" />
+          <span>없음</span>
+        </button>
+        {sets.map((f) => (
+          <button key={f.dir} className={f.dir === v ? 'on' : ''} onClick={() => set(f.dir)} title={`${f.dir} (${f.n}장)`}>
+            <Thumb path={f.first} />
+            <span>{setLabel(k, f.dir)}</span>
+          </button>
+        ))}
+      </div>
       {!sets.length && <p className="tip">{linked ? `game/gui/${k} 안에 그림이 없어요.` : '프로젝트 연결 안 됨'}</p>}
       <div className="row">
-        <input placeholder={`그림 폴더 (예: gui/${k}/heart)`} value={v ?? ''} onChange={(e) => set(e.target.value.trim().replace(/\/+$/, ''), 'ui' + k)} />
+        <input placeholder={`그림 폴더 (예: gui/${k}/heart)`} value={v ?? ''} onChange={(e) => set(e.target.value.trim().replace(/\/+$/, '') || undefined, 'ui' + k)} />
       </div>
     </>
   );
@@ -83,8 +100,9 @@ function Thumb({ path }: { path: string }) {
 
 // 카드 맨 아래: 이 상자·label의 값을 대본 전체에 걸기 / 대본 전체에서 지우기. 되돌리기(↶)로 돌아온다
 // keys를 주면 상자의 커서·클릭 대기(모든 상자에), apply를 주면 셰이더(모든 label에)
-export function AllRow({ what, keys, so, apply, clear, count, has }: {
+export function AllRow({ what, keys, so, apply, clear, count, has, noApply }: {
   what: string;
+  noApply?: boolean; // [모든 상자에 적용]을 빼고 [전부 삭제]만 (커서·클릭 대기는 [모든 상자]가 그 일을 함)
   keys?: UiKey[];
   so: Owner;
   apply?: (p: Project) => void;
@@ -110,7 +128,10 @@ export function AllRow({ what, keys, so, apply, clear, count, has }: {
     useStore.getState().say(`${what}를 ${where}에 걸었어요`);
   };
   const doClear = () => {
-    if (!confirm(`대본 전체(${n}곳)에서 ${what}를 지울까요?\n게임 처음 값으로 돌아가요. (↶ 되돌리기로 돌아와요)`)) return;
+    const ask = noApply
+      ? `대본 전체(${n}곳)에서 ${what}를 지울까요?\n모든 상자 값으로 돌아가요. (↶ 되돌리기로 돌아와요)`
+      : `대본 전체(${n}곳)에서 ${what}를 지울까요?\n게임 처음 값으로 돌아가요. (↶ 되돌리기로 돌아와요)`;
+    if (!confirm(ask)) return;
     update((p) => {
       if (clear) return clear(p);
       for (const k of keys ?? []) clearAll(p, k);
@@ -119,9 +140,9 @@ export function AllRow({ what, keys, so, apply, clear, count, has }: {
   };
   return (
     <div className="all-row">
-      <button disabled={!mineHas} onClick={doApply} title={mineHas ? `이 값을 대본의 ${where}에 걸어요` : '먼저 이 상자나 label에 값을 정해요'}>
+      {!noApply && <button disabled={!mineHas} onClick={doApply} title={mineHas ? `이 값을 대본의 ${where}에 걸어요` : '먼저 이 상자나 label에 값을 정해요'}>
         <WarnIcon /> 모든 상자에 적용
-      </button>
+      </button>}
       <button className="danger" disabled={!n} onClick={doClear} title="대본 전체에서 이 값을 지워요">
         <WarnIcon /> 전부 삭제{n ? ` (${n})` : ''}
       </button>

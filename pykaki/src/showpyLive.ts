@@ -67,6 +67,7 @@ export interface CustomUIState {
   reload_keys?: string[];
   fps?: number;
   max_frames?: number;
+  screen?: [number, number]; // 게임 화면 크기 (미리보기 비율)
   playing?: boolean;
   cursor_lines?: CursorLines | null; // pygaki plugin pygaki 플러그인: 커서와 셰이더 '여기에서부터'
 }

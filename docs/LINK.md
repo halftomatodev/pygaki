@@ -143,11 +143,14 @@ with screen_fx.pending_with(dissolve)
 ```renpy
 $ custom_ui.scene(typing_sound="audio/soft.ogg", ctc="gui/ctc/heart", cursor="gui/cursor/hand")
 $ custom_ui.scene(typing_sound=None)   # 이 장면은 대사 소리 끔
-$ custom_ui.scene()                    # 모두 게임 처음 값으로
+$ custom_ui.scene(ctc="")               # 이 장면은 클릭 대기 표시 없음 (FEATURE 49)
+$ custom_ui.scene()                    # 모두 대본 전체 값 → 게임 처음 값으로
 ```
 
+**대본 전체의 커서, 클릭 대기** (`FEATURE` 49, 상자 칸 [모든 상자], 대본 `settings.ui` `{ ctc?, cursor? }`): 대본 편집기는 원고 맨 위(캐릭터 정의 다음)에 `define custom_ui.script_ui = {"ctc": "gui/ctc", "cursor": "gui/cursor"}`를 적습니다. init에서 읽히니 게임을 켠 로고 화면부터 걸립니다. 플러그인이 찾는 차례는 장면 값(`custom_ui.scene`) → 대본 전체 값 → 게임 처음 값(`custom_ui.ctc`, `custom_ui.cursor`를 켰을 때)이고, 게임 처음 값을 꺼 두어도 앞의 둘이 있으면 나옵니다(커서는 소프트웨어 커서로. 기본 커서 방식은 게임 처음 값만). 상자 값 `""`(대본 `BoxNode.ui.ctc = ""`)는 그 상자는 없음입니다. 대본 편집기는 연결한 게임의 `custom_ui.rpy`에 `def _script_ui(`가 있을 때만 이 둘을 적고, 없으면 검사 칸에 알립니다.
+
 - `typing_sound`: game 기준 소리 파일, `None`이면 끔, 안 적으면 게임 처음 값. 캐릭터에 정한 `cb_typing_sound`가 먼저입니다.
-- `ctc`, `cursor`: 그림이 든 폴더(game 기준). 플러그인은 그 폴더 바로 아래의 그림(`png` `webp` `jpg`)을 이름 차례(1, 2, 10)로 돌립니다. 그림이 없으면 게임 처음 값. 클릭 대기 표시와 커서는 게임 처음 값(`custom_ui_layout.rpy`)에서 켜 둔 것만 바뀌고, 커서는 소프트웨어 커서일 때만 바뀝니다.
+- `ctc`, `cursor`: 그림이 든 폴더(game 기준). 플러그인은 그 폴더 바로 아래의 그림(`png` `webp` `jpg`)을 이름 차례(1, 2, 10)로 돌립니다. 그림이 없으면 게임 처음 값. `""`이면 그 장면은 없음. 게임 처음 값을 꺼 두어도 나오고(FEATURE 49 플러그인부터. 그 전 판은 게임 처음 값에서 켜 둔 것만 바뀜), 커서는 소프트웨어 커서일 때만 바뀝니다.
 - 값은 `store.custom_ui_scene`에 두어 세이브와 되감기에 남습니다. 같은 값이면 아무것도 하지 않습니다.
 - **대사 소리와 텍스트 속도는 대사 줄마다** (`FEATURE` 10): 대사·내레이션 줄의 `say.sound`, `say.cps`. 괄호에 `cps=30`(플러그인 연결을 끄면 `what_slow_cps=`), `cb_typing_sound="audio/soft.ogg"`(끔은 `cb_typing_sound=None`)로 적습니다. `cb_typing_sound`는 렌파이 원래 이름이라 렌파이가 그 줄의 캐릭터 콜백에 `typing_sound=`로 넘기고, 플러그인 `custom_ui.typing_callback`이 받습니다(이 줄 → 캐릭터의 `cb_typing_sound` → `custom_ui.scene` → 게임 처음 값). 대사 소리는 연결을 켰을 때만 적습니다. 예전 대본의 상자·label `ui.cps`, `ui.sound`는 대본 편집기가 열 때 그 상자의 대사 줄로 옮깁니다.
 - 대본 편집기는 연결한 게임의 `ui_kit/engine/custom_ui.rpy`에 `def scene(`가 있을 때만 이 줄을 적고, 없으면 검사 칸에 알립니다(폴더를 연결하지 않았으면 적음). 이 줄도 받아 적기(3장) 대상이 아니고 내보낼 때마다 다시 만들어집니다.
@@ -373,7 +376,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
                           "rotate": -4, "skew": 0, "zoom": 1, "size": 36, "font": "...", "color": "#...",
                           "hover": { "offset": [10, 0], "rotate": -4, "skew": 0, "zoom": 1.15, "size": 36, "font": "...", "color": "#..." },
                           "edited": true } ] },
-  "custom_ui": { "ok": true, "why": "", "cps": 30, "fps": 24, "max_frames": 12, "playing": false,
+  "custom_ui": { "ok": true, "why": "", "cps": 30, "fps": 24, "max_frames": 12, "screen": [1280, 720], "playing": false,
                  "values": { "text_cps": null, "typing_sound": "audio/type.ogg", "typing_volume": 1.0,
                              "ctc": true, "ctc_frames": ["gui/ctc/ctc1.png"], "ctc_hold": 2,
                              "cursor": false, "cursor_frames": [], "cursor_hold": 2, "cursor_mode": "software", "cursor_hotspot": [0, 0],
@@ -383,7 +386,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
 ```
 
 - `where.file`은 프로젝트 폴더 기준 경로입니다(렌파이 `get_filename_line`). 앱이 그 파일을 읽어 `line` 앞뒤 줄을 보여줍니다.
-- `custom_ui`(3.15)는 편집기 "커서/대사 소리" 탭입니다. `values`는 편집 중인 값 → `custom_ui_layout.rpy` → 설정 파일 순서로 지금 쓰는 값이고, 이름은 `custom_ui.EDIT_KEYS`와 같습니다. `cps`는 `text_cps`가 `null`일 때 환경설정의 지금 값. `edited`는 저장 안 한 값 이름, `reload_keys`는 저장한 뒤 게임을 다시 불러와야 적용되는 값(저장할 때 게임이 저절로 다시 불러옴). 플러그인이 없으면 `null`, 꺼져 있으면 `{"ok": false, "why": "..."}`. 3.14 게임은 이 값이 없습니다.
+- `custom_ui`(3.15)는 편집기 "커서/대사 소리" 탭입니다. `values`는 편집 중인 값 → `custom_ui_layout.rpy` → 설정 파일 순서로 지금 쓰는 값이고, 이름은 `custom_ui.EDIT_KEYS`와 같습니다. `cps`는 `text_cps`가 `null`일 때 환경설정의 지금 값. `edited`는 저장 안 한 값 이름, `reload_keys`는 저장한 뒤 게임을 다시 불러와야 적용되는 값(저장할 때 게임이 저절로 다시 불러옴). 플러그인이 없으면 `null`, 꺼져 있으면 `{"ok": false, "why": "..."}`. 3.14 게임은 이 값이 없습니다. `screen`은 게임 화면 크기 [가로, 세로]로, 앱이 커서·클릭 대기 미리보기를 게임과 같은 비율로 그릴 때 씁니다(없는 예전 판이면 1280×720으로 봄).
 - `custom_ui.cursor_lines`(3.21)는 커서와 셰이더 '여기에서부터': `choices`([자리, 이름] `effect` 1번·2번 다 받음 / `overlay` 2번만 / `top` 안 받음), `now`(칸에 보일 자리), `picked`, `file`, `line`(고른 줄), `follow`, `here`([파일, 줄] 게임의 지금 줄), `rows`(고른 줄 주변 `{line, text, sel, here, dirty}`), `have`(고른 줄 위에 이미 있는 커서 줄), `pending`, `changes`(이 파일에서 커서가 바뀌는 줄 `{line, target, label, kind, pending}`). 셰이더 칸과 같은 줄 고르기를 씁니다.
 - `panel`(3.16)은 게임 안 편집기 패널을 통째로 옮긴 것입니다. 편집기가 열려 있으면 있고, 아니면 `null`. pygaki 플러그인 전에는 게임 안 패널이 숨어 있을 때(`panel` 명령 `hide: true`)만 있었습니다. 4.20부터는 게임 창 패널을 보이게 해도(`hide: false`) 게임 창에는 짧은 판(탭 줄에서 값만 고르는 탭을 빼고, 자리 줄과 조작 안내만)이 나오고 값 칸은 이 `panel`로 앱에 계속 옵니다. 고르기 창도 연결된 동안은 늘 앱에서 엽니다. 게임 패널에서 고르기 창을 열면(`popup_kind`가 생기면) 앱은 [GUI 편집]의 그 탭 칸으로 가고 창을 앞으로 가져오며, 게임 패널에는 "고르기 창은 pygaki 앱에 열었습니다" 안내가 나옵니다(그동안 게임 화면 입력은 막히고 Esc로 닫음). 게임이 패널(`ui_editor_panel_body`)과 고르기 창(글꼴, 색, 그림/영상, 프레임 그림)을 화면 밖에 그려 두고(`ui_editor_live_mirror` 스크린) 그 위젯을 나무 모양으로 보냅니다.
   ```json

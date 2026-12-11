@@ -991,6 +991,12 @@ fieldset.plain:disabled { opacity: 0.4; }
 .sp-pick-grid button.on { box-shadow: 0 0 0 2px var(--accent); }
 .sp-pick-grid button img { height: 48px; }
 .sp-pick-grid button > span:last-child { font-size: 10px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-stage-wrap { display: flex; flex-direction: column; gap: 6px; }
+.sp-stage { position: relative; overflow: hidden; border-radius: 8px; background: linear-gradient(160deg, #3a4660, #1c2130 70%); min-height: 120px; user-select: none; }
+.sp-stage.no-cursor, .sp-stage.no-cursor * { cursor: none; }
+.sp-stage-box { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: rgba(0, 0, 0, 0.62); color: #f2f2f2; line-height: 1.45; }
+.sp-stage-who { position: absolute; color: #ffd27a; font-weight: 600; }
+.sp-stage-hint { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); color: #ffffffb0; font-size: 13px; pointer-events: none; }
 .sp-preview { background: var(--faint); border-radius: 8px; padding: 8px 10px; }
 .sp-preview.dark { background: #1d1f27; color: #f2f2f2; }
 .sp-preview.dark .tip, .sp-preview.dark .sp-cu-lab { color: #b8bcc8; }
@@ -1306,6 +1312,7 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 .ui-frames button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; background: var(--faint); border-radius: 8px; }
 .ui-frames button.on { box-shadow: 0 0 0 2px var(--accent); }
 .ui-frames img, .ui-frames i { width: 32px; height: 32px; object-fit: contain; display: block; }
+.ui-frames i.ui-none { box-sizing: border-box; border: 1.5px dashed var(--muted); border-radius: 50%; background: linear-gradient(135deg, transparent 46%, var(--muted) 46%, var(--muted) 54%, transparent 54%); transform: scale(0.8); }
 .ui-frames span { font-size: 10.5px; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 카드 맨 아래 [⚠ 모든 상자에 적용] [⚠ 전부 삭제] */
 .all-row { display: flex; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }

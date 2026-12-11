@@ -105,7 +105,7 @@ pygaki는 상자와 선으로 대본을 쓰는 에디터입니다. pygaki 묶음
 
 ### 처음 한 번만 하는 준비
 
-1. pygaki 묶음의 `renpy.exe`로 런처를 켜고 **[+ Create New Project]**(새 프로젝트 만들기)에서 **Pygaki**를 골라 만듭니다. pygaki 플러그인과 커서·클릭 대기 샘플 그림이 처음부터 들어 있습니다. (이미 있는 프로젝트라면 플러그인 폴더들을 `game`에 넣습니다)
+1. pygaki 묶음의 `renpy.exe`로 런처를 켜고 **[+ Create New Project]**(새 프로젝트 만들기)에서 **Pygaki**를 골라 만듭니다. pygaki 플러그인과 커서·클릭 대기 샘플 그림이 처음부터 들어 있습니다(커서·클릭 대기는 처음에 꺼져 있음). (이미 있는 프로젝트라면 플러그인 폴더들을 `game`에 넣습니다)
 2. 프로젝트를 고르고 **[pygaki로 편집]**을 누릅니다.
 
 이것으로 끝입니다. 앱이 그 프로젝트의 대본(`프로젝트이름.flow.json`)을 열고, 고칠 때마다 저장하고, `game/script_flow.rpy`로 내보냅니다. 렌파이에서 실행하면 pygaki의 첫 상자부터 시작합니다.
@@ -1458,7 +1458,7 @@ $ custom_ui.scene(typing_sound="audio/beep.ogg", ctc="gui/ctc/heart", cursor="gu
 
 ## 타이틀 일렁임 — `screen_fx/watermorph_config.rpy` (예전 방식)
 
-5.5부터 타이틀 일렁임은 셰이더 `ripple`(`ripple_config.rpy`, 위 기본 효과 표)로 걸립니다. 새 프로젝트는 `screen_fx_config.rpy`의 `screen_fx.title_shaders = ("ripple", "none")`이 처음 값이고 `watermorph.enabled = False`입니다. 아래는 예전 방식을 그대로 쓸 때의 값입니다(둘을 같이 켜면 두 번 일렁임).
+5.5부터 타이틀 일렁임은 셰이더 `ripple`(`ripple_config.rpy`, 위 기본 효과 표)로 걸립니다. 새 프로젝트는 `screen_fx_config.rpy`의 `screen_fx.title_shaders = ("none", "none")`이 처음 값이고(일렁임은 `("ripple", "none")`으로 켬) `watermorph.enabled = False`입니다. 아래는 예전 방식을 그대로 쓸 때의 값입니다(둘을 같이 켜면 두 번 일렁임).
 
 | 값 | 배포 기본값 | 바꾸면 |
 | --- | --- | --- |

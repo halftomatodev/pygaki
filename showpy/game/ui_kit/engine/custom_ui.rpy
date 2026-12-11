@@ -95,15 +95,24 @@ init -10 python in custom_ui:
 
     def frame_at(frames, delay, st):
         delay = max(0.01, delay)
+        if not frames:
+            ## 이 장면에서는 없음: 빈 그림 (장면이 바뀌면 다시 봄)
+            return store.Null(), 0.25
         n = int(st / delay) % len(frames)
         return store.renpy.displayable(frames[n]), delay
 
     ## ── 상자·장면마다 바꾸는 값 (PyKaki가 상자 첫 줄에 적음. docs/LINK.md 2장) ──
     ##   $ custom_ui.scene(typing_sound="audio/soft.ogg", ctc="gui/ctc/heart", cursor="gui/cursor/hand")
-    ##   $ custom_ui.scene()     # 모두 게임 처음 값으로
+    ##   $ custom_ui.scene()     # 모두 대본 전체 값 → 게임 처음 값으로
+    ##   $ custom_ui.scene(ctc="")   # 이 장면은 클릭 대기 표시 없음
     ## typing_sound=None이면 그 장면에서 대사 소리를 끔. ctc, cursor는 그림이 든 폴더(game 기준)이고
-    ## 그 안의 그림을 이름 차례(1, 2, 10)로 돌림. 값은 세이브와 되감기에 남음(store.custom_ui_scene).
-    ## 클릭 대기 표시와 커서는 게임 처음 값에서 켜 둔 것만 바뀜. 커서는 소프트웨어 커서일 때만.
+    ## 그 안의 그림을 이름 차례(1, 2, 10)로 돌림. ""이면 그 장면은 없음. 값은 세이브와 되감기에 남음(store.custom_ui_scene).
+    ##
+    ## 대본 전체 값: pygaki 대본 편집기의 [모든 상자]는 원고에
+    ##   define custom_ui.script_ui = {"ctc": "gui/ctc", "cursor": "gui/cursor"}
+    ## 로 적음. init에서 읽히니 게임을 켠 로고 화면부터 걸림.
+    ## 찾는 차례: 장면 값 → 대본 전체 값 → 게임 처음 값(custom_ui.ctc, custom_ui.cursor를 켰을 때).
+    ## 게임 처음 값을 꺼 두어도 장면 값이나 대본 전체 값이 있으면 나옴. 커서는 소프트웨어 커서로 (기본 커서 방식은 게임 처음 값만).
 
     _SCENE_KEEP = object()
     _frames_cache = { }
@@ -112,9 +121,9 @@ init -10 python in custom_ui:
         d = { }
         if typing_sound is not _SCENE_KEEP:
             d["typing_sound"] = str(typing_sound) if typing_sound else None
-        if ctc:
+        if ctc is not None:
             d["ctc"] = str(ctc)
-        if cursor:
+        if cursor is not None:
             d["cursor"] = str(cursor)
         if d != dict(getattr(store, "custom_ui_scene", None) or { }):
             store.custom_ui_scene = d
@@ -138,20 +147,32 @@ init -10 python in custom_ui:
         _frames_cache[folder] = out
         return out
 
+    def _script_ui():
+        """대본 전체 값 (원고의 define custom_ui.script_ui)."""
+        v = globals().get("script_ui", None)
+        return v if isinstance(v, dict) else { }
+
     def _frames(kind):
-        """지금 쓸 그림: 장면 값(폴더)에 그림이 있으면 그것, 아니면 게임 처음 값."""
-        folder = _scene().get(kind)
-        if folder:
-            fr = folder_frames(folder)
-            if fr:
-                return fr
-        return cfg(kind + "_frames")
+        """지금 쓸 그림: 장면 값 → 대본 전체 값 → 게임 처음 값. 없으면 빈 목록.
+        폴더 값이 ""이면 없음, 폴더에 그림이 없으면 다음 차례로."""
+        for src in (_scene(), _script_ui()):
+            if kind in src:
+                folder = src[kind]
+                if not folder:
+                    return [ ]
+                fr = folder_frames(folder)
+                if fr:
+                    return fr
+        if cfg(kind):
+            return cfg(kind + "_frames") or [ ]
+        return [ ]
 
     def _ctc_frame(st, at):
         return frame_at(_frames("ctc"), hold_delay(cfg("ctc_hold")), st)
 
     def _setup_ctc():
-        if not on() or not cfg("ctc") or not cfg("ctc_frames"):
+        ## 게임 처음 값이 꺼져 있어도 걸어 둠: 장면 값·대본 전체 값이 생기면 나오고, 없으면 빈 그림
+        if not on():
             return
 
         name = cfg("ctc_name")
@@ -176,12 +197,12 @@ init -10 python in custom_ui:
         return frame_at(_frames("cursor"), hold_delay(cfg("cursor_hold")), st)
 
     def _setup_cursor():
-        if not on() or not cfg("cursor") or not cfg("cursor_frames"):
+        if not on():
             return
 
         hx, hy = cfg("cursor_hotspot")
 
-        if cfg("cursor_mode") == "hardware":
+        if cfg("cursor") and cfg("cursor_frames") and cfg("cursor_mode") == "hardware":
             ## 렌파이 기본 커서: 운영체제가 그려서 반응이 가장 빠르지만 초당 20프레임으로만 돌아감
             repeat = max(1, int(cfg("cursor_hold") or 1))
             frames = [ ]
@@ -193,13 +214,25 @@ init -10 python in custom_ui:
             return
 
         ## 소프트웨어 커서: 렌파이가 화면에 직접 그림. 24fps가 정확하고 그림 크기 제한이 없음
+        ## 렌파이는 화면을 새로 그릴 때마다 config.mouse_displayable()을 물음: 지금 그릴 그림이 없으면 None(운영체제 커서)
         d = store.DynamicDisplayable(_cursor_frame)
-        store.config.mouse_displayable = _Mouse(d, hx, hy)
+        _mouse.d = _Mouse(d, hx, hy)
+        store.config.mouse_displayable = _mouse_now
 
         ## 화면 효과가 있으면 화면 효과 안에도 그릴 수 있게 넘겨줌 (screen_fx.cursor, 4.2)
         sfx = getattr(store, "screen_fx", None)
         if sfx is not None and hasattr(sfx, "set_cursor_source"):
             sfx.set_cursor_source(d, hx, hy)
+
+    class _MouseHolder(python_object):
+        d = None
+
+    _mouse = _MouseHolder()
+
+    def _mouse_now():
+        if _mouse.d is None or not _frames("cursor"):
+            return None
+        return _mouse.d
 
     def _inside_fx():
         """커서를 screen_fx가 화면 효과 안에 그리는 중인지."""

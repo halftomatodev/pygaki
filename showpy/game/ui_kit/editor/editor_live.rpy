@@ -354,6 +354,7 @@ init -8 python in ui_editor:
             cps=_js(t.cps()),
             reload_keys=list(t.RELOAD_KEYS),
             fps=getattr(cu, "FPS", 24), max_frames=t.max_frames(),
+            screen=[ int(store.config.screen_width), int(store.config.screen_height) ],
             playing=live.listen_until is not None,
             cursor_lines=_cursor_lines(),
             )

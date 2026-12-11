@@ -45,6 +45,7 @@ async function untilAsync(what, fn, ms = 10000) {
   fs.mkdirSync(path.join(proj, 'game', 'ui_kit'), { recursive: true });
   fs.writeFileSync(path.join(proj, 'game', 'gui.rpy'), 'init python:\n    gui.init(1280, 720)\n');
   fs.writeFileSync(path.join(proj, 'game', 'options.rpy'), '');
+  fs.cpSync(path.join(__dirname, '..', '..', 'showpy', 'samples', 'gui'), path.join(proj, 'game', 'gui'), { recursive: true });
   // 줄 끝 표시를 읽는 플러그인인 것처럼: 이 이름이 있으면 표시를 줄 끝에 붙여 내보낸다 (LINK.md 2장)
   fs.mkdirSync(path.join(proj, 'game', 'ui_kit', 'engine'), { recursive: true });
   fs.writeFileSync(path.join(proj, 'game', 'ui_kit', 'engine', 'script_edit.rpy'), 'init -19 python in script_edit:\n    PK_END_MARKS = True\n');
@@ -132,7 +133,6 @@ async function untilAsync(what, fn, ms = 10000) {
   if (placed['n01|emma']?.angle !== 15 || placed['n01|emma']?.zoom !== 0.46 || placed['n01|emma']?.x !== 1319) fail('작은따옴표 그림 자리를 못 읽음: ' + JSON.stringify(placed));
   if (placed.ghost?.x !== 640 || placed.ghost?.y !== 720 || placed.ghost?.xzoom !== -1) fail('큰따옴표 그림 자리를 못 읽음: ' + JSON.stringify(placed));
   fs.writeFileSync(layoutFile, "define stage.placed = {\n    ('n01', 'emma'): 'stage.pos(100, 200, angle=-7.5)',\n}\n");
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await untilAsync('창으로 돌아와도 그림 자리를 다시 안 읽음', async () => (await page.evaluate(() => window.pykakiPlaced()))['n01|emma']?.angle === -7.5);
   placed = await page.evaluate(() => window.pykakiPlaced());
   if (placed.ghost) fail('지운 그림 자리가 남음');
@@ -410,8 +410,9 @@ async function untilAsync(what, fn, ms = 10000) {
     title: null,
     custom_ui: {
       ok: true, why: '', cps: 30, fps: 24, max_frames: 12, playing: false, edited: [], reload_keys: ['cursor', 'ctc'],
-      values: { text_cps: null, typing_sound: null, typing_volume: 1, ctc: false, ctc_frames: ['gui/ctc/ctc1.png'], ctc_hold: 2,
-                cursor: false, cursor_frames: [], cursor_hold: 2, cursor_mode: 'software', cursor_hotspot: [0, 0], quick_menu: true },
+      screen: [1280, 720],
+      values: { text_cps: null, typing_sound: null, typing_volume: 1, ctc: true, ctc_frames: ['gui/ctc/ctc1.png', 'gui/ctc/ctc2.png', 'gui/ctc/ctc3.png'], ctc_hold: 2,
+                cursor: true, cursor_frames: ['gui/cursor/cursor1.png', 'gui/cursor/cursor2.png'], cursor_hold: 2, cursor_mode: 'software', cursor_hotspot: [0, 0], quick_menu: true },
     },
     // 게임 안 패널을 통째로 
     panel: {
@@ -475,16 +476,26 @@ async function untilAsync(what, fn, ms = 10000) {
   if (srv._conns?.length) await page.waitForFunction(() => localStorage.getItem('pygaki-game-panel') === 'hidden', null, { timeout: 5000 });
   await page.evaluate(() => localStorage.setItem('pygaki-game-panel', 'hidden'));
   console.log('게임 창 편집기 토글: 됨');
-  // 커서, 클릭 대기, 대사 소리 칸: 앱 칸이 나오고 값을 보내는지
+  // 커서, 클릭 대기 칸: 앱 칸이 나오고, 미리보기 [▶ 플레이]가 되고, 값을 보내는지 (대사 소리·속도·퀵메뉴는 2026-12-11에 뺌)
   await page.click('.sp-nav-item:has-text("커서, 클릭 대기")');
-  await page.waitForSelector('.sp-cu select', { timeout: 10000 });
-  await page.selectOption('.sp-cu select', 'audio/type.ogg');
-  await until('대사 소리 값을 보내지 않음', () => got.some((m) => m.cmd === 'custom_ui.set' && m.key === 'typing_sound' && m.value === 'audio/type.ogg'));
+  await page.waitForSelector('.sp-cu .sp-stage', { timeout: 10000 });
+  if (await page.locator('.sp-cu select').count()) throw new Error('커서, 클릭 대기 칸에 대사 소리가 남아 있음');
+  await page.locator('.sp-cu button', { hasText: '▶ 플레이' }).click();
+  await page.waitForSelector('.sp-cu button:has-text("■ 멈추기")', { timeout: 5000 });
+  // 샘플 그림(showpy/samples/gui)이 판에 그려지는지: 글자가 다 나오면 클릭 대기, 마우스를 올리면 커서
+  {
+    const st = page.locator('.sp-cu .sp-stage');
+    const bb = await st.boundingBox();
+    await page.mouse.move(bb.x + bb.width * 0.5, bb.y + bb.height * 0.3);
+    await page.waitForSelector('.sp-stage-box img', { state: 'visible', timeout: 8000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('.sp-stage > img')].some((i) => i.naturalWidth > 0 && i.style.visibility !== 'hidden'), null, { timeout: 5000 });
+    if (process.env.ZZ_CU_SHOT) await page.locator('.sp-cu').screenshot({ path: process.env.ZZ_CU_SHOT });
+  }
   await page.locator('.sp-cu .sp-slot').first().click();
   await page.waitForSelector('.sp-picker .sp-pick-grid button', { timeout: 10000 });
   await page.locator('.sp-picker .sp-pick-grid button').nth(1).click();
   await until('그림 칸 값을 보내지 않음', () => got.some((m) => m.cmd === 'custom_ui.set' && m.key === 'ctc_frames' && m.value?.[0] === 'gui/ctc/ctc2.png'));
-  console.log('커서/대사 소리 칸: 됨');
+  console.log('커서, 클릭 대기 칸: 됨');
   // 툴바 [현재 위치에서 실행] (2026-12-04, 줄마다 있던 [여기로 이동]을 대신함): 게임이 켜져 있으면 그 상자 첫 줄로 goto만
   await page.locator('.view-tabs [role=tab]').nth(0).click();
   await page.locator('.react-flow__node-box').first().click();
@@ -497,6 +508,26 @@ async function untilAsync(what, fn, ms = 10000) {
   await until('[현재 위치에서 실행]이 goto를 보내지 않음', () => got.filter((m) => m.cmd === 'goto').length > nGoto && got.some((m) => m.cmd === 'goto' && m.where === 'line' && m.file === 'game/script_flow.rpy' && m.line > 0));
   if (await page.locator('.tb-ctx button', { hasText: /^▶ 플레이/ }).count()) fail('PyKaki 안 [▶ 플레이]가 남아 있음');
   console.log('현재 위치에서 실행 (켜져 있음): 됨');
+  // 상자 칸 커서와 클릭 대기 (2026-12-11): [모든 상자]·[이 상자만] 둘 다 그림 칸, 맨 왼쪽 없음, gui/ctc는 "샘플", [모든 상자에 적용] 없음
+  {
+    const card = page.locator('.card', { has: page.locator('.card-title', { hasText: '커서와 클릭 대기' }) }).first();
+    await card.waitFor({ timeout: 10000 });
+    if (await card.evaluate((e) => e.classList.contains('folded'))) await card.locator('.card-head').click();
+    const ctcRow = card.locator('.ui-row').first();
+    await ctcRow.locator('.ui-frames button', { hasText: '없음' }).waitFor({ timeout: 10000 });
+    if ((await ctcRow.locator('.ui-frames button').first().innerText()).trim() !== '없음') fail('커서 칸 맨 왼쪽이 없음이 아님');
+    const sample = ctcRow.locator('.ui-frames button', { hasText: '샘플' });
+    await sample.waitFor({ timeout: 10000 });
+    await sample.click();
+    await page.waitForFunction(() => document.querySelector('.ui-row .ui-frames button.on')?.textContent?.includes('샘플'), null, { timeout: 5000 });
+    if (await card.locator('button', { hasText: '모든 상자에 적용' }).count()) fail('커서 칸에 [모든 상자에 적용]이 남아 있음');
+    await ctcRow.locator('.ui-seg button', { hasText: '이 상자만' }).click();
+    await ctcRow.locator('.ui-frames button', { hasText: '없음' }).click();
+    await page.waitForFunction(() => document.querySelector('.ui-row .ui-frames button.on')?.textContent?.includes('없음'), null, { timeout: 5000 });
+    if (process.env.ZZ_CU_SHOT) await card.screenshot({ path: process.env.ZZ_CU_SHOT.replace(/\.png$/, '_box.png') });
+    await ctcRow.locator('.ui-seg button', { hasText: '모든 상자' }).click();
+    console.log('상자 칸 커서와 클릭 대기: 됨');
+  }
   // [📂 파일 고르기]: 창은 시험에서 못 띄우니 함수와 단추가 있는지, 고르지 않은 파일은 복사하지 못하는지만
   if ((await page.evaluate(() => typeof window.pygaki.pickFile)) !== 'function') fail('pickFile이 없음');
   const imp = await page.evaluate(() => window.pygaki.importFile('nope', 'images').then(() => 'copied', (e) => 'blocked: ' + e.message));

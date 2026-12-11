@@ -82,6 +82,7 @@ interface F {
   shapeXY: boolean | null; // 가로·세로 따로인 배율과 이름 칸 모양(FEATURE 43)을 아는지 (text_box.rpy의 def name_wrap). 모르면 null
   layerOrder: boolean | null; // 앞뒤 layer_z·order·z(FEATURE 44)를 아는지 (engine/layer_order.rpy가 있는지). 플러그인이 없으면 null
   sceneUi: boolean | null; // custom_ui.scene이 있는지. 플러그인이 없거나 폴더를 안 열었으면 null
+  scriptUi: boolean | null; // 대본 전체 값 custom_ui.script_ui와 상자 값 ""(없음)을 아는지 (FEATURE 49, def _script_ui). 모르면 null
   imageBook: ImageBook | null; // 그림 이름 검사에 쓰는 그림 목록 (FEATURE 15). 폴더를 안 열었으면 null
   fxSeq: number; // 효과 목록이 바뀔 때마다 오른다 (목록을 쓰는 화면이 다시 그리게)
   fxFiles: string[]; // 효과 폴더에 있는 효과 파일 이름
@@ -113,6 +114,7 @@ export const useGameFolder = create<F>((set) => ({
   keep: null,
   camErrors: [],
   sceneUi: null,
+  scriptUi: null,
   imageBook: null,
   fxSeq: 0,
   fxFiles: [],
@@ -408,6 +410,7 @@ export async function scanFolder() {
   const newMark = /^\s*PK_NEW_MARK\s*=\s*True/m.test(seText);
   const cuText = engine ? await readText(engine, 'custom_ui.rpy') : null;
   const sceneUi = cuText === null ? null : /^\s*def scene\(/m.test(cuText);
+  const scriptUi = cuText === null ? null : /^\s*def _script_ui\(/m.test(cuText);
   const tbText = engine ? await readText(engine, 'text_box.rpy') : null;
   const mediaBox = tbText === null ? null : /BOX_KINDS\s*=\s*\([^)]*"media"/.test(tbText);
   const mediaGroup = tbText === null ? null : /^\s*def link_base\(/m.test(tbText);
@@ -433,7 +436,7 @@ export async function scanFolder() {
   const g = useGameFolder.getState();
   if (fxErrors.length && JSON.stringify(fxErrors) !== JSON.stringify(g.fxErrors))
     useStore.getState().say('효과 폴더에서 못 읽은 파일: ' + fxErrors.map(([f, why]) => `${f} (${why})`).join(' / '));
-  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, layerOrder, waitEnd, camera, camEnter, hscale, keep, camErrors, sceneUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
+  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, layerOrder, waitEnd, camera, camEnter, hscale, keep, camErrors, sceneUi, scriptUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
   setTimeout(() => oldUrls.forEach((u) => URL.revokeObjectURL(u)), 5000);
 }
 

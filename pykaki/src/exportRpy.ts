@@ -9,7 +9,7 @@ import { imageProblem, type ImageBook } from './imageCheck';
 import { voiceCode, voiceFile, voiceIndex } from './voice';
 import { actOf, boxRef, flagAction, hasAct, isDragged, isHud, screenNameProblem } from './screens';
 import { checkTags, shaderTags, splitClear } from './tagEdit';
-import { sceneCode, sceneSupported, uiOfBox, usesSceneUi } from './boxUi';
+import { sceneCode, sceneSupported, scriptUiCode, scriptUiSupported, uiOfBox, usesNoneUi, usesSceneUi, usesScriptUi } from './boxUi';
 import { exprNames, FLAG_SUB, flagNameProblem, flagRef, inputCode, parseAction, persistExpr, persistNames, persistSub, pyValue, subNames } from './flags';
 import { canInput, flagUi, inputLen, strOptions, uiMax, uiMin } from './flagUi';
 import { enterTransTv, imgTransSupported, isImgTrans, shaderCode, shaderOfBox, usesShaderValues, usesShaders, usesTvValues, valuesSupported } from './shader';
@@ -195,6 +195,12 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
   out.push('');
   for (const c of p.characters) out.push(`define ${c.id} = Character(${pyStr(persistSub(p, c.name))}${c.color ? `, color=${pyStr(c.color)}` : ''}, image=${pyStr(c.id)})`);
   if (p.characters.length) out.push('');
+  // 대본 전체의 커서·클릭 대기 ([모든 상자], FEATURE 49): define이라 init에서 읽혀 게임 로고 화면부터 걸린다
+  if (usesScriptUi(p)) {
+    if (!S.renpyLink) W.push({ level: 'warn', msg: '모든 상자의 커서, 클릭 대기는 pygaki 플러그인 연결을 켜야 내보내요' });
+    else if (!scriptUiSupported()) W.push({ level: 'warn', msg: '모든 상자의 커서, 클릭 대기는 새 pygaki 플러그인부터 돼요. 이 게임은 예전 판이라 내보내지 않아요' });
+    else out.push(scriptUiCode(p.settings.ui!), '');
+  }
   // 플래그의 처음 값. default라 세이브를 불러오면 세이브의 값이 이긴다
   for (const v of p.variables) out.push(`default ${v.persist ? 'persistent.' : ''}${v.name} = ${pyValue(v)}${v.note ? '  # ' + oneLine(v.note) : ''}`);
   if (p.variables.length) out.push('');
@@ -252,6 +258,8 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
   if (sceneWanted && S.renpyLink && !sceneSupported())
     W.push({ level: 'warn', msg: '상자의 커서, 클릭 대기는 새 pygaki 플러그인부터 돼요. 이 게임은 예전 판이라 내보내지 않아요' });
   const sceneUi = sceneWanted && S.renpyLink && sceneSupported();
+  const noneUi = scriptUiSupported();
+  if (sceneUi && !noneUi && usesNoneUi(p)) W.push({ level: 'warn', msg: '상자의 커서, 클릭 대기 "없음"은 새 pygaki 플러그인부터 돼요. 이 게임은 예전 판이라 그 상자는 모든 상자 값을 따라요' });
 
   const vIndex = voiceIndex(opts.audio ?? []);
   const I = '    ';
@@ -280,7 +288,7 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
       const enterSh = shaders && S.renpyLink ? shaderLine(b, true) : null;
       if (enterSh) body.push(enterSh.code);
       const bui = uiOfBox(b);
-      if (sceneUi) body.push(sceneCode(bui));
+      if (sceneUi) body.push(sceneCode(bui, noneUi));
       // label의 HUD (FEATURE 27): 상자마다 첫머리에. 상자가 같은 HUD를 정했으면 상자 것(그 hud 줄)만. 표시 없이 내보낼 때마다 다시 만듦
       for (const h of g.hud ?? []) {
         if (b.lines.some((l) => l.type === 'hud' && l.screen === h.screen)) continue;
@@ -640,7 +648,7 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           body.push(`call ${ref(e.target)}`);
           // 불러온 장면이 셰이더를 바꿨으면 돌아와서 이 상자 것으로 되돌린다
           if (shaders && S.renpyLink) body.push(shaderLine(b, false).code);
-          if (sceneUi) body.push(sceneCode(bui));
+          if (sceneUi) body.push(sceneCode(bui, noneUi));
           body.push(...(e.then ? flow(e.then) : ['return']));
         }
       } else if (e.type === 'screen') {

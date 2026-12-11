@@ -28,7 +28,8 @@ define custom_ui.enabled = True
 ## 그림을 넣는 폴더 (game 폴더 기준):
 ##   커서              game/gui/cursor/   cursor1.png, cursor2.png … 순서대로 재생
 ##   클릭 대기 표시     game/gui/ctc/      ctc1.png, ctc2.png …
-## pygaki로 만든 새 프로젝트에는 샘플 그림(64x64, 6장씩)이 들어 있습니다. 같은 이름으로 덮어쓰면 바로 바뀝니다.
+## pygaki로 만든 새 프로젝트에는 샘플 그림(64x64, 12장씩. 커서는 무지개 화살표, 클릭 대기는 반짝이는 별)이 들어 있지만
+## 처음에는 꺼져 있습니다(아래 = False). 같은 이름으로 덮어쓰면 바로 바뀝니다.
 ## 크기는 64x64를 권합니다. 투명 배경 PNG.
 
 define custom_ui.cursor = False
@@ -41,6 +42,12 @@ define custom_ui.cursor_frames = [
     "gui/cursor/cursor4.png",
     "gui/cursor/cursor5.png",
     "gui/cursor/cursor6.png",
+    "gui/cursor/cursor7.png",
+    "gui/cursor/cursor8.png",
+    "gui/cursor/cursor9.png",
+    "gui/cursor/cursor10.png",
+    "gui/cursor/cursor11.png",
+    "gui/cursor/cursor12.png",
 ]
 
 ## 그림 한 장을 보여줄 프레임 수 (24fps 기준): 1 또는 2
@@ -71,6 +78,12 @@ define custom_ui.ctc_frames = [
     "gui/ctc/ctc4.png",
     "gui/ctc/ctc5.png",
     "gui/ctc/ctc6.png",
+    "gui/ctc/ctc7.png",
+    "gui/ctc/ctc8.png",
+    "gui/ctc/ctc9.png",
+    "gui/ctc/ctc10.png",
+    "gui/ctc/ctc11.png",
+    "gui/ctc/ctc12.png",
 ]
 
 ## 그림 한 장을 보여줄 프레임 수 (24fps 기준): 1 또는 2

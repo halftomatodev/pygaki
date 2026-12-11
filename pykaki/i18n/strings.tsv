@@ -3809,3 +3809,25 @@ ${Math.min(cur, frames.length - 1) + 1} / ${frames.length}장	{0} / {1}枚	{0} /
 PNG는 투명하게 저장하고, WebM은 렌파이 투명 영상(mask_ 이름)으로 구워요. 반쯤 투명한 곳은 보임/안 보임 둘로 나눠요	PNGは透明で保存し、WebMはRen'Pyの透明動画(mask_ 名)で書き出します。半透明の所は見える/見えないの二つに分けます	PNG is saved transparent and WebM is baked as a Ren'Py transparent movie (mask_ name). Half-transparent pixels become fully shown or hidden
 , 투명 영상 ${OW * 2}×${OH}	、透明動画 {0}×{1}	, transparent movie {0}×{1}
 완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}${maskNote}). [WebM 저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4}{5})。[WebMを保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}{5}). Save with [Save WebM…].
+▶ 플레이	▶ 再生	▶ Play
+글자 다시	文字をもう一度	Replay text
+· 커서 꺼짐	· カーソルはオフ	· cursor off
+· 클릭 대기 표시 꺼짐	· クリック待ち表示はオフ	· click-wait indicator off
+▶ 플레이를 누르면 돌아요	▶ 再生を押すと動きます	Press ▶ Play to run it
+누르면 글자를 처음부터 다시 보여줘요	押すと文字を最初からもう一度表示します	Click to replay the text from the start
+· 기본 커서는 초당 20프레임, 그림 크기 그대로	· 標準カーソルは毎秒20フレーム、画像のサイズのまま	· hardware cursor runs at 20 fps, at the image's own size
+클릭 대기 표시와 커서가 게임에서 이렇게 돌아요. 가나다라마바사.	クリック待ち表示とカーソルはゲームでこう動きます。あいうえおかきくけこ。	This is how the click-wait indicator and cursor run in the game. The quick brown fox.
+게임 화면과 같은 비율, 같은 속도로 돌려요. 커서는 화면 위에 마우스를 올려 봐요	ゲーム画面と同じ比率、同じ速さで動かします。カーソルは画面の上にマウスを乗せてみてください	Runs at the game screen's ratio and speed. Hover over the screen to try the cursor
+화면 · 글자	画面 · 文字	screen · text
+없음 (기본)	なし(標準)	None (default)
+이 상자에서는 없음	このボックスではなし	None in this box
+상자마다 정한 커서와 클릭 대기	ボックスごとに決めたカーソルとクリック待ち	the cursor and click-wait set per box
+이 상자에서만 다른 그림을 쓰거나 꺼요	このボックスだけ別の画像を使うか、オフにします	Use a different image or turn it off in this box only
+대본의 모든 상자에 걸려요. 게임을 켠 로고 화면부터 나와요	スクリプトのすべてのボックスにかかります。ゲームを起動したロゴ画面から出ます	Applies to every box in the script. Shows from the logo screen when the game starts
+모든 상자의 커서, 클릭 대기는 pygaki 플러그인 연결을 켜야 내보내요	すべてのボックスのカーソル・クリック待ちは、pygakiプラグイン連携をオンにすると書き出します	The cursor and click-wait for all boxes are exported only with the pygaki plugin link on
+예전 플러그인이라 [모든 상자]와 없음은 안 걸려요. [플러그인 올리기]로 새 판을 넣어요.	古いプラグインなので[すべてのボックス]となしはかかりません。[プラグインを更新]で新しい版を入れてください。	The plugin is old, so [All boxes] and None don't apply. Put in the new version with [Update plugin].
+모든 상자의 커서, 클릭 대기는 새 pygaki 플러그인부터 돼요. 이 게임은 예전 판이라 내보내지 않아요	すべてのボックスのカーソル・クリック待ちは新しいpygakiプラグインから使えます。このゲームは古い版なので書き出しません	The cursor and click-wait for all boxes need the new pygaki plugin. This game has an old version, so they aren't exported
+상자의 커서, 클릭 대기 "없음"은 새 pygaki 플러그인부터 돼요. 이 게임은 예전 판이라 그 상자는 모든 상자 값을 따라요	ボックスのカーソル・クリック待ちの「なし」は新しいpygakiプラグインから使えます。このゲームは古い版なので、そのボックスはすべてのボックスの値に従います	"None" for a box's cursor and click-wait needs the new pygaki plugin. This game has an old version, so that box follows the all-boxes value
+대본 전체(${n}곳)에서 ${what}를 지울까요?\n모든 상자 값으로 돌아가요. (↶ 되돌리기로 돌아와요)	スクリプト全体({0}か所)で{1}を消しますか?\nすべてのボックスの値に戻ります。(↶ で戻せます)	Clear {1} in the whole script ({0} places)?\nIt falls back to the all-boxes value. (↶ to undo)
+[모든 상자]에서 고르면 게임을 켠 로고 화면부터 나오고, [이 상자만]은 이 상자에서만 바꿔요. 없음이면 꺼요. game/gui/ctc, gui/cursor 안의 그림 폴더를 이름 차례로 돌려요	[すべてのボックス]で選ぶとゲーム起動のロゴ画面から出て、[このボックスだけ]はこのボックスだけで変えます。なしならオフ。game/gui/ctc、gui/cursor の中の画像フォルダーを名前順に回します	Picked under [All boxes], it shows from the logo screen when the game starts; [This box only] changes it in this box only. None turns it off. Plays the image folders in game/gui/ctc and gui/cursor in name order
+모든 상자 값으로	すべてのボックスの値に	to the all-boxes value

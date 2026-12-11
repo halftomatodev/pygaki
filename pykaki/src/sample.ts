@@ -234,7 +234,8 @@ function moveUi(p: Project) {
     const ui: Record<string, string> = {};
     for (const k of ['ctc', 'cursor']) {
       const v = pick(k);
-      if (typeof v === 'string' && v) ui[k] = v;
+      // ''는 이 상자는 없음 (FEATURE 49, 상자 값만. label 값 ''는 버림). 그 전 대본의 ''는 입력 칸을 비운 것인데 게임 처음 값이 꺼짐이라 거의 같음
+      if (typeof v === 'string' && (v || k in m)) ui[k] = v;
     }
     if (Object.keys(ui).length) n.ui = ui;
     else delete n.ui;

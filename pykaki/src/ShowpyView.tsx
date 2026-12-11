@@ -30,7 +30,7 @@ const SECTIONS: Section[] = [
   { id: 'pause_fx', label: '게임 내 메뉴 셰이더', tab: 'pause_fx', app: false, mirror: true, note: 'ESC 메뉴와 거기서 연 화면에만 걸리는 셰이더 두 자리예요. 메뉴가 열려 있는 동안 뒤 게임 화면도 이 셰이더로 보여요.' },
   { id: 'screen_fx', label: '셰이더 기본 값', tab: 'screen_fx', app: false, mirror: true, note: '셰이더마다 처음 값(세부 값)을 게임 화면을 보면서 고쳐요. 타이틀, 게임 내 메뉴 셰이더와, 상자에서 값을 따로 정하지 않은 곳이 이 값을 써요. 상자마다 다른 값은 [대본 편집]에서 상자나 label의 ◐ 셰이더로 정해요.' },
   { id: 'quick', label: '퀵메뉴', tab: 'quick', app: false, mirror: true, note: '게임 중 화면 아래 퀵메뉴예요. 항목은 게임 창에서 끌어서 옮기고, 여기서 숨기기와 아래 줄로 돌리기, 뒤에 깔 그림·영상을 골라요. 퀵메뉴가 보이는 게임 중에 써요. 예전 pygaki 플러그인에는 없어요.' },
-  { id: 'custom_ui', label: '커서, 클릭 대기, 대사 소리', tab: 'custom_ui', app: true, note: '' },
+  { id: 'custom_ui', label: '커서, 클릭 대기', tab: 'custom_ui', app: true, note: '' },
   { id: 'say', label: '대사 상자', tab: 'say', app: false, mirror: true, note: '대사 상자의 처음 위치와 모양이에요. 줄마다 다른 위치는 [대본 편집] 대사 카드의 줄마다 있는 [위치 옮기기]로 정해요.' },
   { id: 'choice', label: '선택지', tab: 'choice', app: false, mirror: true, note: '선택지의 처음 위치와 모양이에요. 상자마다 다른 위치는 [대본 편집] 상자 안 선택지 칸 오른쪽의 [위치 옮기기]로 정해요.' },
   { id: 'stage', label: '그림, 영상 배치', tab: 'stage', app: false, mirror: true, note: '그림을 넣는 것은 [대본 편집] 상자 안 대사 버블의 [이미지 넣기] 줄에서 해요. 여기서는 게임 화면에서 자리를 끌어 정해요.' },
@@ -46,7 +46,8 @@ const GROUPS: { title: string; ids: string[] }[] = [
   { title: '게임 내 메뉴', ids: ['pause', 'pause_fx', 'quick'] },
   { title: '확인 창, UI 글', ids: ['ui_text'] },
   // 상자마다 바꾸는 것은 [대본 편집]으로 옮겼다(세션 32). 여기는 상자에서 정하지 않았을 때 쓰는 게임 처음 값만
-  { title: '게임 처음 값', ids: ['say', 'choice', 'stage', 'custom_ui'] },
+  // 대사 상자·선택지·그림 배치는 [대본 편집]의 [위치 옮기기]와 게임 안 pygaki editor(F9)로 고쳐서 목록에서 숨김 (2026-12-11). 게임이 그 탭을 열어 달라고 하면 SECTIONS로 그대로 열림
+  { title: '기타', ids: ['custom_ui'] },
 ];
 
 // 스플래시 기본 페이지는 우리말 이름, 사용자가 만든 페이지는 제목(없으면 id)
