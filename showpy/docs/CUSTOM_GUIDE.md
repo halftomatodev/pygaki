@@ -1,6 +1,6 @@
 # pygaki 플러그인 커스텀 가이드
 
-2026-11-25 · pygaki v2.0-beta5 (판마다 바뀐 것은 `READ_ME_FIRST.md`와 `CHANGELOG.md`)
+2026-11-25 · pygaki v2.0-beta6 (판마다 바뀐 것은 `READ_ME_FIRST.md`와 `CHANGELOG.md`)
 
 ## 이 문서 보는 법
 

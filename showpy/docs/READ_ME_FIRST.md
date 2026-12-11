@@ -1,6 +1,6 @@
 # pygaki 플러그인 (먼저 읽기)
 
-pygaki v2.0-beta5
+pygaki v2.0-beta6
 
 예전 이름은 "렌파이 UI 플러그인 묶음"이었습니다.
 
@@ -21,6 +21,23 @@ pygaki v2.0-beta5
 - `screen_fx`는 예전의 `watermorph`, `vhs_crt` 두 플러그인을 합친 것입니다.
 - 합친 기능들은 각자 설정 파일의 스위치(`enabled`)로 따로 끌 수 있고, 끄면 렌파이 기본(효과 없음)과 똑같이 보입니다.
 - `screen_fx`는 넣자마자 VHS 덮개가 화면 전체에 켜집니다. 처음에는 깨끗한 화면으로 보고 싶다면 `screen_fx/screen_fx_config.rpy`의 `screen_fx.overlay`를 `False`로(평소엔 깨끗하고 `use()`나 `fx_overlay=True`로 켤 때만 효과), 타이틀 일렁임은 `screen_fx/screen_fx_config.rpy`의 `screen_fx.title_shaders`를 `("none", "none")`으로 바꾸세요(5.5부터. 예전 방식은 `watermorph_config.rpy`).
+
+## v2.0-beta6에서 바뀐 점
+
+**pygaki 플러그인**
+
+- 그림 효과 **popup**(툭 튀어나오기)·**rollin**(돌며 나오기)·**boil**(울렁거림)·**bob**(둥둥), 지속판 **sorting**·**moshing**·**stretching**(픽셀소트·데이터모싱·테이프 늘어짐 (지속): 넣은 그림 한 장을 걸리는 시간 동안 깨뜨린 뒤 깨끗하게). `ui_kit/effects/`에 파일 하나씩.
+- 글자 효과 **rolling**·**inkbleed**·**spray**·**crack**·**fume**·**refraction**·**blackmail**(협박 편지)·**floating**(둥둥). `bubble` 글자 효과는 뺐습니다.
+- 장평 `{hscale=0.8}글{/hscale}`, 상자 끝까지 남기기 `retain=True`, 카메라 둥둥 `float.cam`(`bob`·`bobsec`).
+- 글 상자 말풍선·둥근 테두리 모양은 뺐습니다(예전 원고의 값은 상자 없이 나옴).
+- 타이틀 메뉴 '계속하기'(세이브가 있을 때만, 새 프로젝트에만 들어감), 타이틀·ESC 메뉴 배경과 스플래시 바탕·로고의 맞추기·자리·크기·회전(F9).
+
+**pygaki 앱 (대본 편집기)**
+
+- 커서·클릭 대기 **[모든 상자]**·없음, GUI 편집 [기타] 탭 미리보기.
+- 게임 내 메뉴 카드: ESC·퀵메뉴 항목 켜고 끄기, 게임 없이 타이틀 메뉴 고치기, 타이틀 배경·스플래시 바탕·로고 📂.
+- 글 고르기 [장평], 글꼴 버블 [📌 상자 끝까지], 대사 버블 [↩ return], 그림 효과 걸리는 시간 10초까지, pixel 제작기 webm·투명 바탕.
+- 대본 파일 `FEATURE`는 46에서 50으로 올라갑니다. 옮기기는 런처 **[플러그인 올리기]**.
 
 ## v2.0-beta5에서 바뀐 점
 
