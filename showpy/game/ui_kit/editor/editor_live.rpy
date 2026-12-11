@@ -734,7 +734,8 @@ init -8 python in ui_editor:
         info = [ ]
         if state.open and tab is not None and tab_available(tab)[0]:
             try:
-                info = [ str(i) for i in tab.info_lines() ]
+                ## 게임 화면용으로 [[ {{ 로 바꾼 글을 앱에는 원래 글자로
+                info = [ str(i).replace("[[", "[").replace("{{", "{") for i in tab.info_lines() ]
             except Exception:
                 info = [ ]
 

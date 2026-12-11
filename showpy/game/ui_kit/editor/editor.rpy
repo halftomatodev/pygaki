@@ -1543,9 +1543,10 @@ init -9 python in ui_editor:
         return "지금 줄: " + node_place(n)
 
     def short_path(fn):
+        """파일 이름을 화면 글로 (이름에 든 [ ] { }가 렌파이 변수·태그로 읽히지 않게)."""
         if not fn:
             return "(기본)"
-        return fn
+        return fn.replace("[", "[[").replace("{", "{{")
 
     _files_seen = [ 0.0 ]
 
