@@ -2,10 +2,12 @@
 // 휴대용 게임기 카메라처럼 4색(게임보이) 또는 15비트 색(게임보이 컬러)으로 디더링한다.
 // 팔레트(정해진 것 + 직접 입력 + 내 팔레트 저장·지우기 + 무작위 색), 디더링 3가지, 맞춤 3가지, 밝기·대비·윤곽 강조, 격자선.
 // [저장…]은 저장 창: 처음 자리는 game/images, 다른 폴더를 고르면 밖으로 내보내기. 원본 크기와 확대(가로 800) 둘
+// 여러 장을 넣으면 장면 줄(이름 차례, 끌기·◀▶로 순서)이 생기고 같은 설정으로 바꿔 webm으로 굽는다(encodeWebm.ts, 확대는 각지게)
 import { useEffect, useRef, useState } from 'react';
 import { desktop } from '../desktop';
 import { scanFolder } from '../gameFolder';
 import { useStore } from '../store';
+import { encodeWebm } from './encodeWebm';
 
 type Pal = [string, string, string, string];
 const DMG: Record<string, Pal> = {
@@ -141,6 +143,106 @@ function quant(v: Float32Array, levels: number, algo: string, W: number, H: numb
   return out;
 }
 
+type Src = CanvasImageSource & { width: number; height: number };
+interface Look {
+  W: number;
+  H: number;
+  fit: string;
+  bri: number;
+  con: number;
+  shp: number;
+  dith: string;
+  cols: Pal | null;
+}
+// 그림 하나를 W×H 픽셀 그림으로 바꿔 캔버스 o에 그린다 (미리보기와 webm 굽기가 같이 씀)
+function convert(o: HTMLCanvasElement, source: Src, p: Look) {
+  const { W, H, fit, bri, con, shp, dith, cols } = p;
+  if (o.width !== W || o.height !== H) (o.width = W), (o.height = H);
+  const octx = o.getContext('2d', { willReadFrequently: true })!;
+  const sw = source.width,
+    sh = source.height;
+  const sc = (fit === 'cover' ? Math.max : Math.min)(W / sw, H / sh),
+    dw = sw * sc,
+    dh = sh * sc;
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.fillStyle = fit === 'white' ? '#fff' : '#000';
+  octx.fillRect(0, 0, W, H);
+  octx.drawImage(source, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  const img = octx.getImageData(0, 0, W, H),
+    d = img.data,
+    N = W * H;
+  const b = bri * 2.55,
+    f = (259 * (con + 255)) / (255 * (259 - con)),
+    amt = shp / 10;
+  const adj = (a: Float32Array) => {
+    const r = new Float32Array(N);
+    for (let i = 0; i < N; i++) r[i] = clamp(f * (a[i] + b - 128) + 128, 0, 255);
+    return sharpen(r, amt, W, H);
+  };
+  if (cols) {
+    const g = new Float32Array(N);
+    for (let i = 0; i < N; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const a = adj(g),
+      v = new Float32Array(N);
+    for (let i = 0; i < N; i++) v[i] = (clamp(a[i], 0, 255) / 255) * 3;
+    const q = quant(v, 3, dith, W, H),
+      rgb = cols.map(hexRgb);
+    for (let i = 0; i < N; i++) {
+      const c = rgb[3 - q[i]];
+      d[i * 4] = c[0];
+      d[i * 4 + 1] = c[1];
+      d[i * 4 + 2] = c[2];
+      d[i * 4 + 3] = 255;
+    }
+  } else {
+    const ch = [0, 1, 2].map((kk) => {
+      const a = new Float32Array(N);
+      for (let i = 0; i < N; i++) a[i] = d[i * 4 + kk];
+      const bb = adj(a),
+        v = new Float32Array(N);
+      for (let i = 0; i < N; i++) v[i] = (clamp(bb[i], 0, 255) / 255) * 31;
+      return quant(v, 31, dith, W, H);
+    });
+    for (let i = 0; i < N; i++) {
+      for (let kk = 0; kk < 3; kk++) {
+        const l = ch[kk][i];
+        d[i * 4 + kk] = (l << 3) | (l >> 2);
+      }
+      d[i * 4 + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+}
+
+// 여러 장일 때: 한 장 = 한 장면
+interface Frame {
+  id: number;
+  img: HTMLImageElement;
+  url: string;
+  name: string;
+}
+let seq = 0;
+const MAX_FRAMES = 20000;
+const byName = (a: File, b: File) => a.name.localeCompare(b.name, undefined, { numeric: true });
+async function decodeAll(files: File[]): Promise<Frame[]> {
+  const got: Frame[] = [];
+  for (const f of [...files].filter((x) => x.type.startsWith('image/')).sort(byName)) {
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      continue;
+    }
+    got.push({ id: seq++, img, url, name: f.name });
+  }
+  return got;
+}
+const safeName = (n: string) => n.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_');
+
 export function PixelMaker() {
   const [mode, setMode] = useState<'dmg' | 'gbc'>('dmg');
   const [pal, setPal] = useState('클래식 그린');
@@ -157,8 +259,29 @@ export function PixelMaker() {
   const [grid, setGrid] = useState(false);
   const [msg, setMsg] = useState('');
   const [drop, setDrop] = useState(false);
-  const [source, setSource] = useState<CanvasImageSource & { width: number; height: number }>(demo);
+  const [demoSrc] = useState<Src>(demo);
+  const [frames, setFrames] = useState<Frame[]>([]);
+  const [cur, setCur] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [fps, setFps] = useState(8);
+  const [hold, setHold] = useState(1);
+  const [rep, setRep] = useState<'inf' | 'once'>('inf');
+  const [times, setTimes] = useState(1);
+  const [scale, setScale] = useState(0); // 0이면 가로 800
+  const [busy, setBusy] = useState(false);
+  const [prog, setProg] = useState({ done: 0, count: 1 });
+  const [movie, setMovie] = useState<{ bytes: Uint8Array; url: string; loop: boolean; w: number; h: number } | null>(null);
+  const [movieSaved, setMovieSaved] = useState<{ path: string; rel: string | null } | null>(null);
   const [srcName, setSrcName] = useState('pixel');
+  const [over, setOver] = useState(-1);
+  const dragI = useRef(-1);
+  const addIn = useRef<HTMLInputElement>(null);
+  const framesRef = useRef(frames);
+  framesRef.current = frames;
+  useEffect(() => () => framesRef.current.forEach((f) => URL.revokeObjectURL(f.url)), []);
+  useEffect(() => () => void (movie && URL.revokeObjectURL(movie.url)), [movie]);
+  const multi = frames.length >= 2;
+  const source: Src = frames.length ? frames[Math.min(cur, frames.length - 1)].img : demoSrc;
   const [boxW, setBoxW] = useState(600);
   const view = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -189,65 +312,11 @@ export function PixelMaker() {
     return () => ro.disconnect();
   }, []);
 
+  const look: Look = { W, H, fit, bri, con, shp, dith, cols };
   // 변환
   useEffect(() => {
     const o = off.current;
-    if (o.width !== W || o.height !== H) (o.width = W), (o.height = H);
-    const octx = o.getContext('2d', { willReadFrequently: true })!;
-    const sw = source.width,
-      sh = source.height;
-    const sc = (fit === 'cover' ? Math.max : Math.min)(W / sw, H / sh),
-      dw = sw * sc,
-      dh = sh * sc;
-    octx.imageSmoothingEnabled = true;
-    octx.imageSmoothingQuality = 'high';
-    octx.fillStyle = fit === 'white' ? '#fff' : '#000';
-    octx.fillRect(0, 0, W, H);
-    octx.drawImage(source, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    const img = octx.getImageData(0, 0, W, H),
-      d = img.data,
-      N = W * H;
-    const b = bri * 2.55,
-      f = (259 * (con + 255)) / (255 * (259 - con)),
-      amt = shp / 10;
-    const adj = (a: Float32Array) => {
-      const r = new Float32Array(N);
-      for (let i = 0; i < N; i++) r[i] = clamp(f * (a[i] + b - 128) + 128, 0, 255);
-      return sharpen(r, amt, W, H);
-    };
-    if (cols) {
-      const g = new Float32Array(N);
-      for (let i = 0; i < N; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
-      const a = adj(g),
-        v = new Float32Array(N);
-      for (let i = 0; i < N; i++) v[i] = (clamp(a[i], 0, 255) / 255) * 3;
-      const q = quant(v, 3, dith, W, H),
-        rgb = cols.map(hexRgb);
-      for (let i = 0; i < N; i++) {
-        const c = rgb[3 - q[i]];
-        d[i * 4] = c[0];
-        d[i * 4 + 1] = c[1];
-        d[i * 4 + 2] = c[2];
-        d[i * 4 + 3] = 255;
-      }
-    } else {
-      const ch = [0, 1, 2].map((kk) => {
-        const a = new Float32Array(N);
-        for (let i = 0; i < N; i++) a[i] = d[i * 4 + kk];
-        const bb = adj(a),
-          v = new Float32Array(N);
-        for (let i = 0; i < N; i++) v[i] = (clamp(bb[i], 0, 255) / 255) * 31;
-        return quant(v, 31, dith, W, H);
-      });
-      for (let i = 0; i < N; i++) {
-        for (let kk = 0; kk < 3; kk++) {
-          const l = ch[kk][i];
-          d[i * 4 + kk] = (l << 3) | (l >> 2);
-        }
-        d[i * 4 + 3] = 255;
-      }
-    }
-    octx.putImageData(img, 0, 0);
+    convert(o, source, look);
     // 화면에 크게
     const cv = view.current;
     if (!cv) return;
@@ -313,17 +382,110 @@ export function PixelMaker() {
     useCustom(c, true);
   };
 
-  const load = (file?: File) => {
-    if (!file || !file.type.startsWith('image/')) return;
-    const im = new Image();
-    im.onload = () => {
-      setSource(im);
-      setSrcName(file.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_') || 'pixel');
-      setMsg('');
-    };
-    im.onerror = () => setMsg('이 파일은 그림으로 열 수 없어요.');
-    im.src = URL.createObjectURL(file);
+  // 고른 그림으로 바꿈 (여러 장이면 이름 차례로 장면이 됨)
+  const load = async (files: File[]) => {
+    const got = await decodeAll(files);
+    if (!got.length) return setMsg(files.length > 1 ? '그림으로 열 수 있는 파일이 없어요.' : '이 파일은 그림으로 열 수 없어요.');
+    setPlaying(false);
+    framesRef.current.forEach((f) => URL.revokeObjectURL(f.url));
+    setFrames(got);
+    setCur(0);
+    setMovie(null);
+    setMovieSaved(null);
+    const nm = safeName(got[0].name);
+    setSrcName((got.length > 1 ? nm.replace(/[-_ ]?\d+$/, '') : nm) || 'pixel');
+    setMsg(got.length > 1 ? `${got.length}장을 이름 차례로 넣었어요. 아래에서 webm으로 만들 수 있어요.` : '');
   };
+  // 장면 줄 끝에 더함
+  const addMore = async (files: File[]) => {
+    const got = await decodeAll(files);
+    if (!got.length) return setMsg('그림으로 열 수 있는 파일이 없어요.');
+    setMsg('');
+    setFrames((o) => [...o, ...got]);
+  };
+  const mv = (a: number, b: number) => {
+    if (a < 0 || b < 0 || a >= frames.length || b >= frames.length || a === b) return;
+    const n = [...frames];
+    const [x] = n.splice(a, 1);
+    n.splice(b, 0, x);
+    setFrames(n);
+    setCur(b);
+  };
+  const remove = (i: number) => {
+    URL.revokeObjectURL(frames[i].url);
+    const n = frames.filter((_, kk) => kk !== i);
+    setFrames(n);
+    setCur((c) => Math.max(0, Math.min(c, n.length - 1)));
+    if (n.length < 2) setPlaying(false);
+  };
+
+  // 재생: 장면마다 hold 프레임씩
+  useEffect(() => {
+    if (!playing || frames.length < 2) return;
+    let f = 0;
+    const t = setInterval(() => setCur(Math.floor(f++ / hold) % frames.length), 1000 / fps);
+    return () => clearInterval(t);
+  }, [playing, fps, hold, frames.length]);
+
+  const mScale = scale || k;
+  const cycleN = frames.length * hold;
+  const total = rep === 'inf' ? cycleN : cycleN * Math.max(1, times);
+  const movieName = `${srcName || 'pixel'}.webm`;
+
+  const makeMovie = async () => {
+    if (!multi) return;
+    if (total > MAX_FRAMES) return setMsg(`프레임이 너무 많아요 (최대 ${MAX_FRAMES}).`);
+    setPlaying(false);
+    setBusy(true);
+    setMovieSaved(null);
+    setProg({ done: 0, count: total });
+    setMsg('굽는 중…');
+    const list = frames,
+      p = look,
+      OW = W * mScale,
+      OH = H * mScale;
+    try {
+      const small = document.createElement('canvas');
+      const out = document.createElement('canvas');
+      out.width = OW;
+      out.height = OH;
+      const ox = out.getContext('2d')!;
+      let last = -1;
+      const frame = (f: number) => {
+        const idx = Math.floor(f / hold) % list.length;
+        if (idx !== last) {
+          convert(small, list[idx].img, p);
+          ox.imageSmoothingEnabled = false;
+          ox.drawImage(small, 0, 0, OW, OH);
+          last = idx;
+        }
+        return out;
+      };
+      // 디더링 점무늬가 뭉개지지 않게 비트를 넉넉히
+      const { bytes, codec } = await encodeWebm({ w: OW, h: OH, fps, total, frame, bitsPerPixel: 1, onProg: (done) => setProg({ done, count: total }) });
+      setMovie({ bytes, url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'video/webm' })), loop: rep === 'inf', w: OW, h: OH });
+      setMsg(`완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}). [WebM 저장…]으로 저장해요.`);
+    } catch (e: any) {
+      setMsg('만들지 못했어요: ' + (e?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const saveMovie = async () => {
+    if (!movie || !desktop?.saveFile) return;
+    try {
+      const r = await desktop.saveFile('movies', movieName, 'webm', movie.bytes);
+      if (!r) return setMsg('저장을 취소했어요.');
+      setMovieSaved(r);
+      if (r.rel) await scanFolder().catch(() => {});
+      setMsg(r.rel ? `game/${r.rel}에 저장했어요.` : `${r.path}에 내보냈어요.`);
+      useStore.getState().say(r.rel ? `game/${r.rel}에 저장했어요` : `${r.path}에 내보냈어요`);
+    } catch (e: any) {
+      setMsg('저장하지 못했어요: ' + (e?.message ?? e));
+    }
+  };
+  const mtag = (movieSaved?.rel ?? movieName).replace(/^.*\//, '').replace(/\.webm$/i, '').replace(/[^A-Za-z0-9_]+/g, '_').toLowerCase() || 'pixel';
+  const rpy = movieSaved?.rel ? `image ${mtag} = Movie(play="${movieSaved.rel}", loop=${movie?.loop ? 'True' : 'False'})` : '';
 
   const save = async (scale: number) => {
     if (!desktop?.saveFile) return;
@@ -353,20 +515,62 @@ export function PixelMaker() {
       if (!e.dataTransfer.files.length) return;
       e.preventDefault();
       setDrop(false);
-      load(e.dataTransfer.files[0]);
+      if (!busy) void load([...e.dataTransfer.files]);
     }}>
       <div className="mask-head">
         <h3>pixel 제작기</h3>
       </div>
-      <p className="mask-lead">사진을 160×144 픽셀로 줄이고 게임보이 카메라처럼 디더링해요. 모든 처리는 이 앱 안에서만 해요.</p>
+      <p className="mask-lead">사진을 160×144 픽셀로 줄이고 게임보이 카메라처럼 디더링해요. 여러 장을 넣으면 같은 설정으로 바꿔 움직이는 webm으로 만들 수 있어요. 모든 처리는 이 앱 안에서만 해요.</p>
 
       <div className="wm-body px-body">
         <div className="wm-main">
           <div className="px-screen" ref={wrap}>
             <canvas ref={view} width={160} height={144} aria-label="변환 결과" />
           </div>
-          <button className={'wm-drop' + (drop ? ' on' : '')} onClick={() => fileIn.current?.click()}>사진을 여기에 놓거나 눌러서 고르기</button>
-          <input ref={fileIn} type="file" accept="image/*" hidden onChange={(e) => (load(e.target.files?.[0]), (e.target.value = ''))} />
+          {multi && (
+            <>
+              <div className="wm-bar">
+                <button disabled={busy} onClick={() => (setPlaying(false), setCur((c) => Math.max(0, c - 1)))} title="앞 장면">◀</button>
+                <button className="primary solid" disabled={busy} onClick={() => setPlaying((p) => !p)}>{playing ? '■ 정지' : '▶ 재생'}</button>
+                <button disabled={busy} onClick={() => (setPlaying(false), setCur((c) => Math.min(frames.length - 1, c + 1)))} title="다음 장면">▶</button>
+                <span className="mask-dim">{`${Math.min(cur, frames.length - 1) + 1} / ${frames.length}장`}</span>
+              </div>
+              <div className="wm-strip">
+                {frames.map((it, i) => (
+                  <div
+                    key={it.id}
+                    className={'wm-th' + (i === cur ? ' sel' : '') + (over === i ? ' ov' : '')}
+                    draggable
+                    onClick={() => (setPlaying(false), setCur(i))}
+                    onDragStart={(e) => ((dragI.current = i), e.dataTransfer.setData('text/plain', String(i)))}
+                    onDragOver={(e) => (e.preventDefault(), e.stopPropagation(), setOver(i))}
+                    onDragLeave={() => setOver(-1)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setOver(-1);
+                      if (busy) return;
+                      if (e.dataTransfer.files.length) return void addMore([...e.dataTransfer.files]);
+                      mv(dragI.current, i);
+                    }}
+                    title={it.name}
+                  >
+                    <img src={it.url} alt="" draggable={false} />
+                    <div className="wm-n">{i + 1}</div>
+                    <div className="wm-r">
+                      <button disabled={busy} onClick={(e) => (e.stopPropagation(), mv(i, i - 1))} title="앞으로">◀</button>
+                      <button disabled={busy} onClick={(e) => (e.stopPropagation(), mv(i, i + 1))} title="뒤로">▶</button>
+                      <button disabled={busy} onClick={(e) => (e.stopPropagation(), remove(i))} title="빼기">✕</button>
+                    </div>
+                  </div>
+                ))}
+                <button className="wm-th px-add" disabled={busy} onClick={() => addIn.current?.click()} title="장면을 끝에 더해요">＋ 더하기</button>
+              </div>
+            </>
+          )}
+          <button className={'wm-drop' + (drop ? ' on' : '')} disabled={busy} onClick={() => fileIn.current?.click()}>사진을 여기에 놓거나 눌러서 고르기 (여러 장이면 webm으로)</button>
+          <input ref={fileIn} type="file" accept="image/*" multiple hidden onChange={(e) => (void load([...(e.target.files ?? [])]), (e.target.value = ''))} />
+          <input ref={addIn} type="file" accept="image/*" multiple hidden onChange={(e) => (void addMore([...(e.target.files ?? [])]), (e.target.value = ''))} />
         </div>
 
         <div className="mask-side">
@@ -439,16 +643,78 @@ export function PixelMaker() {
             <div className="mask-row"><input type="range" min={0} max={30} value={shp} onChange={(e) => setShp(Number(e.target.value))} /><span className="mask-num">{(shp / 10).toFixed(1)}</span></div>
           </div>
           <label className="mask-check"><input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} /> 픽셀 격자선 보기</label>
+          {multi && (
+            <div className="mask-field px-movie">
+              <label>webm (여러 장)</label>
+              <div className="seg" role="radiogroup" aria-label="프레임 레이트">
+                {[6, 8, 12, 24].map((v) => (
+                  <button key={v} role="radio" aria-checked={fps === v} className={fps === v ? 'on' : ''} disabled={busy} onClick={() => setFps(v)}>{v}fps</button>
+                ))}
+              </div>
+              <div className="mask-row">
+                <span>한 장에</span>
+                <input type="number" className="sf-num" min={1} max={240} value={hold} disabled={busy} aria-label="한 장에 몇 프레임" onChange={(e) => setHold(clamp(Math.round(Number(e.target.value)) || 1, 1, 240))} />
+                <span>프레임</span>
+              </div>
+              <div className="mask-row">
+                <select value={rep} disabled={busy} aria-label="재생 방식" onChange={(e) => setRep(e.target.value as 'inf' | 'once')}>
+                  <option value="inf">무한 루프</option>
+                  <option value="once">n회 실행 후 종료</option>
+                </select>
+                {rep === 'once' && (
+                  <>
+                    <input type="number" className="sf-num" min={1} value={times} disabled={busy} aria-label="몇 번" onChange={(e) => setTimes(Math.max(1, Math.round(Number(e.target.value)) || 1))} />회
+                  </>
+                )}
+              </div>
+              <select value={scale} disabled={busy} aria-label="영상 크기" onChange={(e) => setScale(Number(e.target.value))}>
+                <option value={0}>{`${k}배 확대 (${W * k}×${H * k})`}</option>
+                {[1, 2, 4].filter((v) => v !== k).map((v) => <option key={v} value={v}>{`${v}배 (${W * v}×${H * v})`}</option>)}
+              </select>
+              <span className="mask-dim">{`${cycleN}프레임 · 1사이클 ${(cycleN / fps).toFixed(2)}초` + (rep === 'once' ? ` · 총 ${((cycleN * Math.max(1, times)) / fps).toFixed(2)}초` : '')}</span>
+              <div className="mask-row mask-name">
+                <input value={srcName} spellCheck={false} aria-label="webm 파일 이름" onChange={(e) => setSrcName(e.target.value.replace(/[\\/:*?"<>|]/g, '_'))} />
+                <span>.webm</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      {msg && <div className={'mask-alert' + (/못|없/.test(msg) ? ' err' : '')} role="status">{msg}</div>}
+      {msg && <div className={'mask-alert' + (/못|없|너무/.test(msg) ? ' err' : '')} role="status">{msg}</div>}
+
+      {movie && (
+        <div className="mask-done">
+          <div className="mask-done-view">
+            <video key={movie.url} src={movie.url} loop muted autoPlay playsInline style={{ maxWidth: 240, imageRendering: 'pixelated' }} />
+          </div>
+          <div>
+            <b>{movieSaved ? (movieSaved.rel ? '저장했어요' : '내보냈어요') : 'webm을 만들었어요 (아직 저장 안 함)'}</b>
+            {movieSaved && <code>{movieSaved.rel ? `game/${movieSaved.rel}` : movieSaved.path}</code>}
+            {rpy && <pre className="wm-rpy">{rpy}</pre>}
+            {movieSaved && !movieSaved.rel && <small>game 폴더 밖이라 원고 줄은 없어요. 게임에 쓰려면 game/movies에 저장해요.</small>}
+          </div>
+        </div>
+      )}
 
       <div className="mask-foot">
-        <span className="mask-dim">저장 창은 game/images에서 열려요. 다른 폴더를 고르면 밖으로 내보내요.</span>
-        <span className="sp" />
-        <button className="primary solid" onClick={() => void save(1)}>{`${W}×${H} PNG 저장…`}</button>
-        <button onClick={() => void save(k)}>{`${k}배 확대 PNG 저장… (${W * k}×${H * k})`}</button>
+        {busy ? (
+          <>
+            <div className="mask-prog" role="progressbar" aria-valuemin={0} aria-valuemax={prog.count} aria-valuenow={prog.done}>
+              <div style={{ width: `${(prog.done / Math.max(1, prog.count)) * 100}%` }} />
+            </div>
+            <span className="mask-num">{`${prog.done} / ${prog.count}`}</span>
+          </>
+        ) : (
+          <>
+            <span className="mask-dim">{multi ? 'PNG는 지금 고른 장면만 저장해요. webm은 game/movies에서 저장 창이 열려요.' : '저장 창은 game/images에서 열려요. 다른 폴더를 고르면 밖으로 내보내요.'}</span>
+            <span className="sp" />
+            <button className={multi ? '' : 'primary solid'} onClick={() => void save(1)}>{`${W}×${H} PNG 저장…`}</button>
+            <button onClick={() => void save(k)}>{`${k}배 확대 PNG 저장… (${W * k}×${H * k})`}</button>
+            {multi && <button className="primary solid" onClick={() => void makeMovie()}>{movie ? 'WebM 다시 만들기' : 'WebM 만들기'}</button>}
+            {multi && <button className="primary solid" disabled={!movie} onClick={() => void saveMovie()} title="저장 창이 game/movies에서 열려요. 다른 폴더를 고르면 밖으로 내보내요">WebM 저장…</button>}
+          </>
+        )}
       </div>
     </div>
   );

@@ -3238,7 +3238,7 @@ webm 제작기	webmメーカー	WebM maker
 빈 폴더예요.	空のフォルダーです。	This folder is empty.
 사용자 지정	ユーザー指定	Custom
 사진 맞춤	写真の合わせ方	Fit
-사진을 160×144 픽셀로 줄이고 게임보이 카메라처럼 디더링해요. 모든 처리는 이 앱 안에서만 해요.	写真を160×144ピクセルに縮小し、ゲームボーイカメラのようにディザリングします。処理はすべてこのアプリの中だけで行います。	Shrinks a photo to 160×144 pixels and dithers it like the Game Boy Camera. Everything is processed inside this app.
+사진을 160×144 픽셀로 줄이고 게임보이 카메라처럼 디더링해요. 여러 장을 넣으면 같은 설정으로 바꿔 움직이는 webm으로 만들 수 있어요. 모든 처리는 이 앱 안에서만 해요.	写真を160×144ピクセルに縮小し、ゲームボーイカメラのようにディザリングします。複数枚入れると同じ設定で変換し、動くwebmにできます。処理はすべてこのアプリの中だけで行います。	Shrinks a photo to 160×144 pixels and dithers it like the Game Boy Camera. Add several images to turn them into a moving WebM with the same settings. Everything is processed inside this app.
 사진을 여기에 놓거나 눌러서 고르기	ここに写真をドロップするか、押して選ぶ	Drop a photo here or click to choose
 사진을 작은 픽셀 그림으로 (게임보이 카메라 꼴)	写真を小さなピクセル画に (ゲームボーイカメラ風)	Turn a photo into a small pixel picture (Game Boy Camera look)
 시간 설정	時間を指定	Set time
@@ -3252,7 +3252,7 @@ webm 제작기	webmメーカー	WebM maker
 연두·주황	黄緑・オレンジ	Lime, orange
 연두·파랑	黄緑・青	Lime, blue
 연보라·남보라	薄紫・青紫	Lavender, indigo
-완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${mc === 'V_VP9' ? 'VP9' : 'VP8'}, ${OW}×${H}). [저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4})。[保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}). Save it with [Save…].
+완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${H}). [저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4})。[保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}). Save it with [Save…].
 왼쪽 색 + 오른쪽 투명도로 된 투명 영상이라 투명하게 합쳐서 보여 줘요.	左が色・右が透明度の透明動画なので、合成して透明に表示します。	This is a transparent movie (color left, transparency right), shown combined with transparency.
 유지 프레임 수	表示フレーム数	Frames to hold
 윤곽 강조	輪郭強調	Sharpen
@@ -3777,3 +3777,26 @@ ${where}: 장평 {hscale=}은 대사 글에만 쓸 수 있어요. 여기에 쓰�
 이 대사를 상자가 끝날 때까지 화면에 남겨요. 다음 대사가 나와도 그 자리에 등장 효과의 끝 모습 그대로 있어요 (원고 retain=True)	このセリフをボックスが終わるまで画面に残します。次のセリフが出ても、その位置に登場エフェクトの最後の姿のまま残ります (スクリプト retain=True)	Keeps this line on screen until the box ends. When the next line appears it stays in place, as its entry effect finished (script retain=True)
 게임의 pygaki 플러그인이 예전 판이라 "상자 끝까지" 남긴 대사가 화면 효과를 쓰는 게임에서 서로 덮을 수 있어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})	ゲームのpygakiプラグインが古い版なので、画面エフェクトを使うゲームでは「ボックスの終わりまで」残したセリフが重なって消えることがあります。ランチャーの[プラグインを更新]で更新してください ({0})	The game's pygaki plugin is an older version, so lines kept "until box ends" can replace each other in games that use screen effects. Update it with [Update plugins] in the launcher ({0})
 여기서 이 장면을 끝내요 (렌파이 return). 불러온(call) 장면이면 부른 자리로 돌아가고, 아니면 타이틀로 가요. 아래 줄은 실행되지 않아요	ここでこの場面を終えます (Ren'Py return)。呼び出された(call)場面なら呼んだ場所に戻り、そうでなければタイトルに戻ります。下の行は実行されません	Ends this scene here (Ren'Py return). If the scene was called, it goes back to where it was called from; otherwise it returns to the title. Lines below are not run
+몇 번	何回	How many times
+앞 장면	前の場面	Previous frame
+한 장에	1枚に	Each image:
+＋ 더하기	＋ 追加	＋ Add
+다음 장면	次の場面	Next frame
+영상 크기	動画サイズ	Video size
+WebM 저장…	WebMを保存…	Save WebM…
+장면을 끝에 더해요	場面を末尾に追加します	Add frames at the end
+한 장에 몇 프레임	1枚に何フレーム	Frames per image
+webm 파일 이름	webmファイル名	WebM file name
+webm (여러 장)	webm(複数枚)	WebM (several images)
+WebM 다시 만들기	WebMを作り直す	Make WebM again
+그림으로 열 수 있는 파일이 없어요.	画像として開けるファイルがありません。	None of these files can be opened as images.
+webm을 만들었어요 (아직 저장 안 함)	webmを作りました(まだ保存していません)	WebM made (not saved yet)
+${v}배 (${W * v}×${H * v})	{0}倍 ({1}×{2})	{0}× ({1}×{2})
+${k}배 확대 (${W * k}×${H * k})	{0}倍拡大 ({1}×{2})	{0}× zoom ({1}×{2})
+사진을 여기에 놓거나 눌러서 고르기 (여러 장이면 webm으로)	ここに写真をドロップするか、押して選ぶ(複数枚ならwebmに)	Drop photos here or click to choose (several make a WebM)
+${cycleN}프레임 · 1사이클 ${(cycleN / fps).toFixed(2)}초	{0}フレーム · 1サイクル {1}秒	{0} frames · 1 cycle {1}s
+${got.length}장을 이름 차례로 넣었어요. 아래에서 webm으로 만들 수 있어요.	{0}枚を名前順に入れました。下でwebmにできます。	Added {0} images in name order. You can make a WebM below.
+PNG는 지금 고른 장면만 저장해요. webm은 game/movies에서 저장 창이 열려요.	PNGは今選んでいる場面だけ保存します。webmはgame/moviesで保存ウィンドウが開きます。	PNG saves only the selected frame. The WebM save window opens in game/movies.
+· 총 ${((cycleN * Math.max(1, times)) / fps).toFixed(2)}초	· 合計 {0}秒	· total {0}s
+${Math.min(cur, frames.length - 1) + 1} / ${frames.length}장	{0} / {1}枚	{0} / {1}
+완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}). [WebM 저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4})。[WebMを保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}). Save it with [Save WebM…].

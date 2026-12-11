@@ -1,13 +1,13 @@
 // [이미지 편집] ② webm 제작기 (데스크톱 앱만). 그림 여러 장 → 움직이는 webm.
 // 그림을 끌어 놓거나 골라서 더하고, 아래 줄에서 끌기·◀▶로 순서를 바꾸고, 장마다 몇 프레임 보일지 정한다.
 // 8/12/24fps, 재생 방식(무한 루프 / 시간 정하기 / n번 틀고 끝), sidemask(왼쪽 색 + 오른쪽 투명도) 켜고 끄기.
-// 굽기는 WebCodecs VideoEncoder(VP9, 안 되면 VP8) + maskVideo/webm.ts (밖의 라이브러리나 통신 없음).
+// 굽기는 encodeWebm.ts (WebCodecs VideoEncoder VP9, 안 되면 VP8 + maskVideo/webm.ts, 밖의 라이브러리나 통신 없음).
 // [저장…]은 저장 창: 처음 자리는 game/movies, 다른 폴더를 고르면 밖으로 내보내기. game 안이면 원고 한 줄을 보여 줌
 import { useEffect, useRef, useState } from 'react';
 import { desktop } from '../desktop';
 import { scanFolder } from '../gameFolder';
 import { useStore } from '../store';
-import { muxWebm, type Chunk } from '../maskVideo/webm';
+import { encodeWebm } from './encodeWebm';
 import { MaskMovie } from '../maskVideo/MaskMovie';
 
 interface Item {
@@ -140,7 +140,6 @@ export function WebmMaker() {
 
   const make = async () => {
     if (!items.length) return setMsg('그림을 먼저 더해 주세요.');
-    if (!('VideoEncoder' in window)) return setMsg('이 앱에서는 영상을 만들 수 없어요 (WebCodecs 없음).');
     stop();
     const OW = side ? W * 2 : W;
     const seqs = cycle(items);
@@ -150,30 +149,11 @@ export function WebmMaker() {
     else if (loopKind === 'inf') (total = seqs.length), (loopForever = true);
     else total = Math.max(1, Math.round(secs * fps));
     if (total > MAX_FRAMES) return setMsg(`프레임이 너무 많아요 (최대 ${MAX_FRAMES}).`);
-    const cfg: VideoEncoderConfig = { codec: 'vp09.00.10.08', width: OW, height: H, bitrate: Math.round(Math.min(20e6, Math.max(2e6, OW * H * fps * 0.3))), framerate: fps };
-    let mc = 'V_VP9';
-    const ok = async () => !!(await VideoEncoder.isConfigSupported(cfg).then((r) => r.supported).catch(() => false));
-    if (!(await ok())) {
-      cfg.codec = 'vp8';
-      mc = 'V_VP8';
-      if (!(await ok())) return setMsg('이 크기로는 VP8/VP9 영상을 만들 수 없어요.');
-    }
     setBusy(true);
     setSaved(null);
     setProg({ done: 0, count: total });
     setMsg('굽는 중…');
-    const chunks: Chunk[] = [];
-    let failed: Error | null = null;
-    const enc = new VideoEncoder({
-      output: (c) => {
-        const data = new Uint8Array(c.byteLength);
-        c.copyTo(data);
-        chunks.push({ data, ms: c.timestamp / 1000, key: c.type === 'key' });
-      },
-      error: (e) => (failed = e as Error),
-    });
     try {
-      enc.configure(cfg);
       const src = document.createElement('canvas');
       src.width = W;
       src.height = H;
@@ -183,8 +163,7 @@ export function WebmMaker() {
       out.height = H;
       const ox = out.getContext('2d')!;
       let last = -1;
-      for (let f = 0; f < total; f++) {
-        if (failed) throw failed;
+      const frame = (f: number) => {
         const idx = seqs[f % seqs.length];
         if (idx !== last) {
           put(sx, items[idx].img, W, H);
@@ -212,25 +191,14 @@ export function WebmMaker() {
           }
           last = idx;
         }
-        const vf = new VideoFrame(out, { timestamp: Math.round((f * 1e6) / fps), duration: Math.round(1e6 / fps), alpha: 'discard' });
-        enc.encode(vf, { keyFrame: f % fps === 0 });
-        vf.close();
-        while (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 4));
-        if (f % 4 === 0) {
-          setProg({ done: f, count: total });
-          await new Promise((r) => setTimeout(r));
-        }
-      }
-      await enc.flush();
-      if (failed) throw failed;
-      chunks.sort((a, b) => a.ms - b.ms);
-      const bytes = muxWebm(chunks, OW, H, (total * 1000) / fps, fps, mc);
+        return out;
+      };
+      const { bytes, codec } = await encodeWebm({ w: OW, h: H, fps, total, frame, onProg: (done) => setProg({ done, count: total }) });
       setResult({ bytes, url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'video/webm' })), side, loop: loopForever, w: W, h: H });
-      setMsg(`완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${mc === 'V_VP9' ? 'VP9' : 'VP8'}, ${OW}×${H}). [저장…]으로 저장해요.`);
+      setMsg(`완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${H}). [저장…]으로 저장해요.`);
     } catch (e: any) {
       setMsg('만들지 못했어요: ' + (e?.message ?? e));
     } finally {
-      if (enc.state !== 'closed') enc.close();
       setBusy(false);
     }
   };

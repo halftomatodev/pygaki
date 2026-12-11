@@ -649,6 +649,18 @@ async function untilAsync(what, fn, ms = 10000) {
     if (!/^완료/.test(await wmMsg())) fail('webm 제작기 오류: ' + (await wmMsg()));
     if (!(await page.locator('.wm .mask-done canvas').count())) fail('webm 제작기 결과 미리보기가 없음');
     console.log('이미지 편집 탭:', (await page.locator('.wm .mask-alert').innerText()).slice(0, 60));
+    // pixel 제작기: 여러 장 → 장면 줄 → webm (2026-12-11)
+    await page.locator('.itl-item', { hasText: 'pixel 제작기' }).click();
+    await page.waitForSelector('.itl-pane .mask-head h3:text-is("pixel 제작기")', { timeout: 10000 });
+    await page.locator('.px input[type=file]').first().setInputFiles([path.join(imgDir, 'zz_red.png'), blue]);
+    await untilAsync('pixel 제작기에 장면 둘이 안 들어감', async () => (await page.locator('.px .wm-th:not(.px-add)').count()) === 2);
+    await page.locator('.px button', { hasText: 'WebM 만들기' }).click();
+    const pxMsg = () => page.locator('.px .mask-alert').innerText().catch(() => '');
+    await untilAsync('pixel 제작기가 webm을 다 굽지 못함', async () => /^완료|못/.test(await pxMsg()), 30000);
+    if (!/^완료/.test(await pxMsg())) fail('pixel 제작기 webm 오류: ' + (await pxMsg()));
+    if (!(await page.locator('.px .mask-done video').count())) fail('pixel 제작기 webm 결과 미리보기가 없음');
+    console.log('pixel 제작기 webm:', (await pxMsg()).slice(0, 60));
+    if (process.env.ZZ_PX_SHOT) await page.locator('.itl-pane.px').screenshot({ path: process.env.ZZ_PX_SHOT });
     fs.rmSync(blue, { force: true });
 
     // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만
