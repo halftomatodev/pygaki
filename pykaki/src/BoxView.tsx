@@ -20,6 +20,7 @@ import { hit, keyOf } from './prefs';
 import { TagBar, useTagTarget } from './TagBar';
 import { TagView } from './textTags';
 import { useFolded } from './Card';
+import { keptLine } from './exportRpy';
 
 // 볼 때와 글을 고칠 때 상자 모양이 같다. 고칠 때는 글자 자리가 입력칸으로 바뀌고,
 // 줄 종류·순서·삭제 단추는 상자 왼쪽 바깥에, 연출 입력칸은 오른쪽 바깥에 붙는다
@@ -650,6 +651,7 @@ function LineRow({ l, editing, active, cls, grip, onFocus, onKey, onText }: RowP
       {l.type === 'say' && l.attr && <span className="attr">({l.attr})</span>}
       {l.type === 'narration' && l.extend && <span className="who ext" title={EXTEND_HINT}>↳ 덧붙임</span>}
       {l.type === 'note' && <span className="mark">#</span>}
+      {keptLine(l) && <span className="keep-mark" title="상자 끝까지 남기기: 다음 대사가 나와도 이 글이 상자가 끝날 때까지 화면에 남아요 (글꼴 버블 [진행] 탭)">📌</span>}
       {isSayLine(l) && l.say?.box === 'media' && <MediaMark files={[['', l.say.media]]} />}
       {isSayLine(l) && l.say?.box === 'media' && l.say.media_link && <LinkMark />}
       {body}

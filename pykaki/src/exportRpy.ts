@@ -30,6 +30,9 @@ export function escapeText(t: string, s: Settings, subs?: Map<string, string>) {
 
 const pyStr = (s: string) => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+// 상자 끝까지 남기기 (FEATURE 48): 대사·내레이션 줄의 keep (앞 대사에 이어서 줄은 빼고). 렌파이 retain=True, 상자 끝에서 지움
+export const keptLine = (l: Line) => !!l.keep && (l.type === 'say' || (l.type === 'narration' && !l.extend));
+export const CLEAR_KEPT = '$ renpy.clear_retain(layer=config.say_layer)  # 상자 끝까지 남긴 대사 지우기';
 
 // label 안의 상자 순서: 첫 상자부터, "다음으로" 이어지는 상자는 바로 뒤에 붙인다
 export function orderGroup(p: Project, g: LabelGroup, byId: Map<string, BoxNode>): BoxNode[] {
@@ -122,7 +125,7 @@ function tailSafe(row: string) {
 // images: 연결한 게임의 그림 목록. 있으면 배경·보이기 줄의 없는 그림을 경고한다 (내보내기는 막지 않음)
 // oldMedia: 게임의 플러그인이 대사·선택지 뒤 그림/영상을 모름 (전). 쓰면 게임이 그 줄에서 멈춰서 알린다
 // oldGroup: 글 상자 묶기·네 점 변형·그림 효과를 모름 (전). 그 값은 적지 않고 알린다
-export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldHscale?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
+export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldHscale?: boolean; oldKeep?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
   const endMarks = !!opts.endMarks && p.settings.renpyLink;
   const W: Warn[] = [];
   const out: string[] = [];
@@ -425,6 +428,11 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
         if (S.renpyLink && opts.oldOrder && sayHasOrder(l.say)) W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 대사의 앞뒤(레이어 창에서 바꾼 것)를 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})`, nodeId: b.id });
         const fa = S.renpyLink ? [...fxArgs(l.fx), ...sayArgs(ls, false, tagText, !!opts.oldGroup, !!opts.oldText, !!opts.oldXY, !!opts.oldOrder)] : sayArgs(ls, true, tagText);
         const tail = fa.length ? ` (${fa.join(', ')})` : '';
+        // 상자 끝까지 남기기 (FEATURE 48): 렌파이 retain=True. {clear}로 나눈 줄은 마지막 조각만 남긴다
+        const kept = keptLine(l);
+        if (kept && S.renpyLink && opts.oldKeep) W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 "상자 끝까지" 남긴 대사가 화면 효과를 쓰는 게임에서 서로 덮을 수 있어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})`, nodeId: b.id });
+        const tailK = kept ? ` (${[...fa, 'retain=True'].join(', ')})` : tail;
+        const tailOf = (i: number, n: number) => (i === n - 1 ? tailK : tail);
         // {clear}(지우고 이어서): 그 자리에서 같은 화자의 대사 여러 줄로 나눈다. 클릭하면 앞 글이 지워지고 이어진다
         const parts = S.allowTextTags ? splitClear(l.text) : [l.text];
         // 음성 (FEATURE 16, 내레이션·extend도 FEATURE 40): 대사 바로 앞에 voice 줄. 직접 고른 파일, 아니면 audio/voice에서 이름 규칙으로 찾은 파일
@@ -439,12 +447,12 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           if (parts.length > 1) W.push({ level: 'warn', msg: `"앞 대사에 덧붙이기" 줄에서는 [지우고 이어서]를 빼고 내보내요 (${b.title || b.id})`, nodeId: b.id });
           return body.push('extend ' + q(parts.length > 1 ? l.text.replace(/\{clear\}/g, '') : l.text) + tail);
         }
-        if (l.type === 'narration') return parts.forEach((t) => body.push(q(t) + tail));
+        if (l.type === 'narration') return parts.forEach((t, i) => body.push(q(t) + tailOf(i, parts.length)));
         const c = l.who ? charById.get(l.who) : undefined;
         if (!c) {
           W.push({ level: 'error', msg: `등록되지 않은 화자 "${l.who ?? ''}" (${b.title || b.id})`, nodeId: b.id });
           body.push(`# 화자 없음: ${l.who ?? ''}`, ...parts.map(q));
-        } else parts.forEach((t) => body.push(`${c.id}${l.attr?.trim() ? ' ' + l.attr.trim() : ''} ${q(t)}${tail}`));
+        } else parts.forEach((t, i) => body.push(`${c.id}${l.attr?.trim() ? ' ' + l.attr.trim() : ''} ${q(t)}${tailOf(i, parts.length)}`));
       };
       // 그림 전환으로 셰이더를 바꾸면: 상자 첫머리의 그림 줄(배경, 보이기, 숨기기)을 전환 없이 그리고 나서
       // with screen_fx.pending_with(원래 전환)으로 앞 상자 마지막 화면 → 이 화면을 잇는다 (셰이더가 그대로면 원래 전환이 돈다)
@@ -472,6 +480,9 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
       const todo = 'return  # TODO: 연결 안 됨';
       const flow = (t: string | null) => (!t ? [todo] : t === nextId ? [] : [`jump ${ref(t)}`]);
       const e = b.exit;
+      // 상자 끝까지 남긴 대사 (FEATURE 48): 상자가 끝날 때 지운다. 선택지는 고른 뒤(선택지마다), 다음 상자로는 넘어가기 바로 전, 그 밖은 끝 줄 앞
+      const clr = b.lines.some(keptLine) ? [CLEAR_KEPT] : [];
+      if (e.type !== 'next' && e.type !== 'menu') body.push(...clr);
       const endAt = body.length;
       if (e.type === 'next') {
         if (!e.target) W.push({ level: 'warn', msg: `다음 흐름이 연결되지 않았어요 (${b.title || b.id})`, nodeId: b.id });
@@ -483,7 +494,7 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           while (k >= 0 && !wait.includes(b.lines[k].type) && !b.lines[k].wait && !(b.lines[k].type === 'camera' && b.lines[k].wait !== false)) k--;
           if (b.lines.slice(k + 1).some((l) => l.type === 'scene' || l.type === 'show')) body.push('pause  # 마지막 그림을 보여 주려고 (클릭하면 끝)');
         }
-        body.push(...flow(e.target));
+        body.push(...clr, ...flow(e.target));
       } else if (e.type === 'menu') {
         if (!e.choices.length) {
           W.push({ level: 'error', msg: `선택지가 비어 있어요 (${b.title || b.id})`, nodeId: b.id });
@@ -525,7 +536,7 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
               body.push(I + I + '$ ' + persistExpr(p, a));
             }
             if (!c.target) W.push({ level: 'warn', msg: `선택지 "${c.text}"가 연결되지 않았어요`, nodeId: b.id });
-            body.push(I + I + (c.target ? `jump ${ref(c.target)}` : todo));
+            body.push(...clr.map((x) => I + I + x), I + I + (c.target ? `jump ${ref(c.target)}` : todo));
           }
         }
       } else if (e.type === 'if') {

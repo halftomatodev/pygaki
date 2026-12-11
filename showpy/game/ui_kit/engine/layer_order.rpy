@@ -128,6 +128,22 @@ init -10 python in layer_order:
 
         @functools.wraps(gorig)
         def get_screen(name, layer=None, tag_only=False):
+            ## 상자 끝까지 남기는 대사(retain=True)는 "say"가 아니라 "_retain_번호" 태그로 뜸:
+            ## 그 줄을 보여 주는 동안은 그 화면을 "say"로 찾음 (안 그러면 이름으로 찾아 앞서 남긴 줄이 걸림, say_style.keep_tag)
+            ## 남긴 화면도 이름은 "say"라서, 태그로 먼저 찾고 이름으로 찾을 때는 남긴 화면을 빼야 함 (그림 층으로 옮긴 대사가 남긴 화면에 걸려 멈췄음)
+            if name == "say" and not tag_only:
+                kt = _keep_tag()
+                rv = gorig(name, layer, True)
+                if rv is None and layer != "master":
+                    rv = gorig(name, "master", True)
+                if rv is None and kt is not None:
+                    rv = gorig(kt, layer if layer is not None else store.config.say_layer, True)
+                if rv is None:
+                    for l in (layer, "master"):
+                        r = gorig(name, l, False)
+                        if r is not None and not str(getattr(r, "tag", "")).startswith("_retain_"):
+                            return r
+                return rv
             rv = gorig(name, layer, tag_only)
             if rv is None and layer != "master" and _movable_name(name):
                 rv = gorig(name, "master", tag_only)
@@ -137,6 +153,10 @@ init -10 python in layer_order:
         S.get_screen = get_screen
         if getattr(renpy.exports, "get_screen", None) is gorig:
             renpy.exports.get_screen = get_screen
+
+    def _keep_tag():
+        ss = getattr(store, "say_style", None)
+        return getattr(getattr(ss, "state", None), "keep_tag", None)
 
     def _movable_name(name):
         if isinstance(name, str):

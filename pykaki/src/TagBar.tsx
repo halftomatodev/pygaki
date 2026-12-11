@@ -856,6 +856,19 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
           {ins('{nw}', 'nw')}
           {ins('{fast}', 'fast')}
           {ins('{clear}', 'clear')}
+          {say && sayLine && !(sayLine.type === 'narration' && sayLine.extend) && (
+            <>
+              <span className="tb-sep" />
+              <button
+                className={'tb-btn' + (sayLine.keep ? ' on' : '')}
+                aria-pressed={!!sayLine.keep}
+                title="이 대사를 상자가 끝날 때까지 화면에 남겨요. 다음 대사가 나와도 그 자리에 등장 효과의 끝 모습 그대로 있어요 (원고 retain=True)"
+                onClick={() => setLine((x) => (x.keep ? delete x.keep : (x.keep = true)))}
+              >
+                📌 상자 끝까지
+              </button>
+            </>
+          )}
           {flags.length > 0 && (
             <>
               <span className="tb-sep" />

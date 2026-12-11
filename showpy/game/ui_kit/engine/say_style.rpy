@@ -72,6 +72,7 @@ init -10 python in say_style:
             self.line_edits = { }       # (파일, 줄) -> {짧은 이름: 값}  원고에 아직 안 쓴 값
             self.saved = { }            # (파일, 줄) -> {짧은 이름: 값}  원고에 썼지만 다시 불러오기 전인 값
             self.name_shape = None      # 지금 대사 이름 칸의 (배율 (가로, 세로), 회전, 네 점 변형). text_box.rpy가 이름 칸을 그릴 때 씀
+            self.keep_tag = None        # 지금 줄이 상자 끝까지 남는 대사(retain=True)면 그 화면 태그 "_retain_번호" (layer_order.rpy get_screen)
 
     state = _State()
 
@@ -237,6 +238,10 @@ init -10 python in say_style:
                         kwargs[k] = v
                 info.injected = True
 
+        ## 상자 끝까지 남기기 (retain=True, 렌파이 원래 값): 남길 화면 태그를 미리 알아 둡니다 (_keep_prepare)
+        if kwargs.get("retain"):
+            _keep_prepare()
+
         ## 이름 칸 크기·회전·네 점 변형(name_zoom, name_angle, name_quad)도 렌파이 속성이 아니라서 꺼냅니다 (text_box.rpy name_wrap)
         name_args = { k : kwargs.pop(k) for k in NAME_SHAPE_KEYS if k in kwargs }
         state.name_shape = name_shape(name_args, keep=state.editing) if is_on() else None
@@ -313,6 +318,53 @@ init -10 python in say_style:
 
         return args, kwargs
 
+    ## ── 상자 끝까지 남기기 (대본 편집기 글꼴 버블 [진행] 탭, FEATURE 48) ──
+    ##     e "금이 간다." (x=300, y=120, effect="crack", retain=True)
+    ##     e "연기 속에서." (x=700, y=400, effect="fume", retain=True)
+    ##     $ renpy.clear_retain(layer=config.say_layer)          # 상자 끝에서 대본 편집기가 적음
+    ## 렌파이의 retain(말풍선에 쓰는 것)을 그대로 씁니다: 그 줄의 대사 화면이 "say" 대신 "_retain_번호" 태그로 남아서
+    ## 다음 대사가 나와도 글(상자, 등장 효과의 끝 모습째)이 그 자리에 있고, renpy.clear_retain()까지 남습니다.
+    ## pygaki가 더하는 것:
+    ## - 남길 층: 렌파이는 "screens" 층에서만 빈 번호를 찾는데, 화면 효과(screen_fx)를 쓰면 대사가 다른 층(config.say_layer)에 뜸.
+    ##   그래서 bubble.retain_layer를 그 층으로 맞춥니다(안 그러면 늘 _retain_0이라 앞 줄을 덮음)
+    ## - 그 줄을 보여 주는 동안 renpy.get_displayable("say", …)이 그 화면을 찾게 (편집기·이름 칸 모양·앞뒤, layer_order.rpy)
+    ## - 다음 대사가 나오면 남긴 줄의 이름 칸은 지웁니다 (keep_name = True면 이름도 남김)
+    def _keep_prepare():
+        try:
+            b = getattr(store, "bubble", None)
+            if b is not None:
+                b.retain_layer = store.config.say_layer or "screens"
+            import renpy.character as _rc
+            state.keep_tag = _rc.allocate_retain_tag()
+        except Exception:
+            state.keep_tag = None
+
+    def _kept_screens():
+        import renpy as _r
+        out = [ ]
+        for layer in set([ store.config.say_layer or "screens", "screens" ]):
+            try:
+                tags = store.renpy.get_showing_tags(layer)
+            except Exception:
+                continue
+            for t in tags:
+                if t.startswith("_retain_"):
+                    sd = _r.display.screen.get_screen(t, layer, True)
+                    if sd is not None:
+                        out.append(sd)
+        return out
+
+    def _keep_statement(name):
+        state.keep_tag = None
+        if not name.startswith("say") or globals().get("keep_name", False):
+            return
+        for sd in _kept_screens():
+            try:
+                if sd.scope.get("who") is not None:
+                    sd.scope["who"] = None
+            except Exception:
+                pass
+
     ## 이름 칸의 크기(가로, 세로 따로도), 회전, 네 점 변형 (pygaki 2단계, 대본 편집기 FEATURE 43)
     ##     e "안녕." (name_zoom=(1.4, 1.0), name_angle=-8, name_quad=(0.1, 0, 0, 0, 0, 0, 0, 0))
     ## 이름 칸(배경 그림째) 가운데가 축. 네 점 변형 → 배율 → 회전 차례. 자리와 대사창 배치는 그대로
@@ -352,6 +404,9 @@ init 990 python in say_style:
         store.config.say_arguments_callback = say_arguments
 
     apply_layout()
+
+    if _keep_statement not in store.config.statement_callbacks:
+        store.config.statement_callbacks.append(_keep_statement)
 
     ## 기본 대사창 배경(gui/textbox.png, 검은 반투명 띠)을 뺍니다 (say_style.clear_textbox, 기본 True).
     ## 그림 위에 대사를 띄우면 띠가 그림을 가렸습니다. 대사창 모양이 필요하면 글 상자(box=)를 씁니다.
