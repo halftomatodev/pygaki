@@ -9,6 +9,7 @@ import { GAME_VIEW_LABEL, liveSend, nextGameView, panelCmd, toggleGamePanel, use
 import { keyOf } from './prefs';
 import { useStore } from './store';
 import { CustomUIPanel } from './ShowpyCustomUI';
+import { MenuToggles, MenusOfflineBar, patchMenus, useMenus, useMenusWatch } from './ShowpyMenus';
 import { MirrorPanel } from './ShowpyMirror';
 import { Card } from './Card';
 import { FontSelect } from './FontSelect';
@@ -26,10 +27,10 @@ const SECTIONS: Section[] = [
   { id: 'splash', label: '스플래시 페이지', tab: 'splash', app: false, mirror: true, note: '게임을 켰을 때 타이틀 전에 나오는 페이지예요. 여기서 고쳐요. 예전 판이면 splash/splash_config.rpy에서 고쳐요.' },
   { id: 'title', label: '타이틀 메뉴', tab: 'title', app: true, note: '' },
   { id: 'title_fx', label: '타이틀 셰이더', tab: 'title_fx', app: false, mirror: true, note: '타이틀에만 걸리는 셰이더 두 자리예요. 1번과 2번에 고른 것이 겹쳐요. 일렁임(예전 "타이틀 일렁임")도 여기서 골라요.' },
-  { id: 'pause', label: 'ESC 메뉴', tab: 'title', app: true, note: '' },
+  { id: 'pause', label: 'ESC 메뉴', tab: 'title', app: true, note: '게임 중 ESC나 오른쪽 클릭으로 여는 메뉴예요. 여기서는 항목을 켜고 끄기만 해요. 모양과 자리는 ESC 메뉴를 연 채로 게임 안 pygaki editor(F9)에서 고쳐요. 게임이 꺼져 있어도 고칠 수 있고, 게임을 켜면 저장돼요.' },
   { id: 'pause_fx', label: '게임 내 메뉴 셰이더', tab: 'pause_fx', app: false, mirror: true, note: 'ESC 메뉴와 거기서 연 화면에만 걸리는 셰이더 두 자리예요. 메뉴가 열려 있는 동안 뒤 게임 화면도 이 셰이더로 보여요.' },
   { id: 'screen_fx', label: '셰이더 기본 값', tab: 'screen_fx', app: false, mirror: true, note: '셰이더마다 처음 값(세부 값)을 게임 화면을 보면서 고쳐요. 타이틀, 게임 내 메뉴 셰이더와, 상자에서 값을 따로 정하지 않은 곳이 이 값을 써요. 상자마다 다른 값은 [대본 편집]에서 상자나 label의 ◐ 셰이더로 정해요.' },
-  { id: 'quick', label: '퀵메뉴', tab: 'quick', app: false, mirror: true, note: '게임 중 화면 아래 퀵메뉴예요. 항목은 게임 창에서 끌어서 옮기고, 여기서 숨기기와 아래 줄로 돌리기, 뒤에 깔 그림·영상을 골라요. 퀵메뉴가 보이는 게임 중에 써요. 예전 pygaki 플러그인에는 없어요.' },
+  { id: 'quick', label: '퀵메뉴', tab: 'quick', app: true, note: '게임 중 화면 아래 퀵메뉴예요. 여기서는 퀵메뉴와 항목을 켜고 끄기만 해요. 자리, 아래 줄로 돌리기, 뒤에 깔 그림·영상은 게임 안 pygaki editor(F9)의 퀵메뉴 탭에서 고쳐요. 게임이 꺼져 있어도 고칠 수 있고, 게임을 켜면 저장돼요. 예전 pygaki 플러그인에는 없어요.' },
   { id: 'custom_ui', label: '커서, 클릭 대기', tab: 'custom_ui', app: true, note: '' },
   { id: 'say', label: '대사 상자', tab: 'say', app: false, mirror: true, note: '대사 상자의 처음 위치와 모양이에요. 줄마다 다른 위치는 [대본 편집] 대사 카드의 줄마다 있는 [위치 옮기기]로 정해요.' },
   { id: 'choice', label: '선택지', tab: 'choice', app: false, mirror: true, note: '선택지의 처음 위치와 모양이에요. 상자마다 다른 위치는 [대본 편집] 상자 안 선택지 칸 오른쪽의 [위치 옮기기]로 정해요.' },
@@ -43,7 +44,8 @@ const SECTIONS: Section[] = [
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: '스플래시', ids: ['splash', 'hotkeys'] },
   { title: '타이틀 메뉴', ids: ['title', 'title_fx', 'screen_fx'] },
-  { title: '게임 내 메뉴', ids: ['pause', 'pause_fx', 'quick'] },
+  // 게임 내 메뉴 셰이더는 목록에서 숨김 (2026-12-11, 사용자). ESC 메뉴·퀵메뉴는 여기서 항목 켜고 끄기만, 모양은 게임 안 pygaki editor(F9)
+  { title: '게임 내 메뉴', ids: ['pause', 'quick'] },
   { title: '확인 창, UI 글', ids: ['ui_text'] },
   // 상자마다 바꾸는 것은 [대본 편집]으로 옮겼다(세션 32). 여기는 상자에서 정하지 않았을 때 쓰는 게임 처음 값만
   // 대사 상자·선택지·그림 배치는 [대본 편집]의 [위치 옮기기]와 게임 안 pygaki editor(F9)로 고쳐서 목록에서 숨김 (2026-12-11). 게임이 그 탭을 열어 달라고 하면 SECTIONS로 그대로 열림
@@ -56,6 +58,7 @@ const pageLabel = (p: { id: string; title: string }) => PAGE_NAMES[p.id] ?? (p.t
 
 export function ShowpyView() {
   const { on, st, section, err } = useLive();
+  useMenusWatch();
   const sec = SECTIONS.find((s) => s.id === section) ?? SECTIONS[1];
   const mirrorOk = !!st && st.panel !== undefined; // 게임의 showpy가 패널을 통째로 보낼 수 있음
   const inApp = (s: Section) => s.app || (!!s.mirror && mirrorOk);
@@ -64,7 +67,8 @@ export function ShowpyView() {
     useLive.setState({ section: s.id });
     if (!s.tab) return;
     // 편집기가 열려 있으면 게임 화면의 클릭과 키가 편집기로 간다. 앱 칸만으로 되는 곳은 열지 않음
-    if (s.id === 'custom_ui' && st?.custom_ui?.values) {
+    // ESC 메뉴·퀵메뉴는 앱에서 켜고 끄기만 (2026-12). 모양은 게임 안 pygaki editor(F9)에서 사용자가 엶
+    if ((s.id === 'custom_ui' && st?.custom_ui?.values) || ((s.id === 'pause' || s.id === 'quick') && st?.menus !== undefined)) {
       if (st.editor.open && st.editor.hide_panel) liveSend({ cmd: 'editor', open: false });
       return;
     }
@@ -212,7 +216,9 @@ export function ShowpyView() {
           <CustomUIPanel cu={st.custom_ui} />
         ) : (
           <Card id={'g-' + sec.id} title={sec.id === 'splash' && st.splash?.cur ? '스플래시: ' + pageLabel(st.splash.pages.find((p) => p.id === st.splash!.cur) ?? { id: st.splash.cur, title: '' }) : sec.label} hint={sec.note || undefined} topic="GUI 편집] 화면">
-            {sec.id === 'title' || sec.id === 'pause' ? (
+            {(sec.id === 'pause' || sec.id === 'quick') && st.menus !== undefined ? (
+              <MenuToggles which={sec.id} />
+            ) : sec.id === 'title' || sec.id === 'pause' ? (
               <TitlePanel st={st} want={sec.id} />
             ) : sec.mirror && mirrorOk ? (
               <MirrorSection st={st} sec={sec} />
@@ -221,6 +227,13 @@ export function ShowpyView() {
             )}
           </Card>
         ))}
+        {/* 게임이 꺼져 있어도 메뉴 값은 사본으로 고침 (2026-12) */}
+        {!on && (sec.id === 'title' || sec.id === 'pause' || sec.id === 'quick') && (
+          <Card id={'g-' + sec.id} title={sec.label} hint={sec.note || undefined} topic="GUI 편집] 화면">
+            <MenusOfflineBar />
+            {sec.id === 'title' ? <MenusTitleEditor /> : <MenuToggles which={sec.id} />}
+          </Card>
+        )}
       </div>
     </div>
   );
@@ -549,10 +562,22 @@ function TitlePanel({ st, want }: { st: GameState; want: 'title' | 'pause' }) {
       <div>
         {want === 'title' ? (
           <>
-            <p>게임이 타이틀 화면에 있어야 고칠 수 있어요.</p>
-            {!atTitle && (
-              <button onClick={() => confirm('타이틀로 갈까요? 진행 중인 게임은 끝나요.') && liveSend({ cmd: 'goto', where: 'title' })}>타이틀로 가기</button>
+            {st.menus ? (
+              <p className="tip">
+                타이틀 화면에 가지 않아도 아래에서 고쳐요. 게임 화면에서 끌어 옮기려면{' '}
+                {!atTitle && (
+                  <button onClick={() => confirm('타이틀로 갈까요? 진행 중인 게임은 끝나요.') && liveSend({ cmd: 'goto', where: 'title' })}>타이틀로 가기</button>
+                )}
+              </p>
+            ) : (
+              <>
+                <p>게임이 타이틀 화면에 있어야 고칠 수 있어요.</p>
+                {!atTitle && (
+                  <button onClick={() => confirm('타이틀로 갈까요? 진행 중인 게임은 끝나요.') && liveSend({ cmd: 'goto', where: 'title' })}>타이틀로 가기</button>
+                )}
+              </>
             )}
+            {st.menus && <MenusTitleEditor />}
           </>
         ) : (
           <>
@@ -644,11 +669,107 @@ function BackgroundField({ t }: { t: TitleState }) {
   );
 }
 
-function TitleFields({ t, it }: { t: TitleState; it: TitleItem }) {
+// 게임 없이 (또는 타이틀 화면이 아닐 때) 타이틀 메뉴 고치기 (2026-12). 값은 메뉴 사본, 고친 값은 menus.patch / 기다리는 파일
+function MenusTitleEditor() {
+  const { m } = useMenus();
+  const [sel, setSel] = useState(0);
+  const [mode, setMode] = useState<'base' | 'hover'>('base');
+  const [scope, setScope] = useState<'item' | 'all'>('item');
+  if (!m) return null;
+  if (!m.title) return <p className="sp-warn">타이틀 메뉴 기능(tmenu)이 없거나 꺼져 있어요.</p>;
+  const items = m.title.items;
+  const i = Math.min(sel, items.length - 1);
+  const it = items[i] as TitleItem | undefined;
+  const t: TitleState = { ok: true, menu: 'title', sel: i, mode, scope, items, common: m.common ?? {}, common_edited: false, background: m.title.background ?? null, effects: m.effects };
+  const onSet = (key: string, value: unknown) => {
+    if (!it) return;
+    if (it.kind === 'label') return void patchMenus({ title: { labels: { [it.id]: { [key]: value } } } });
+    if (key === 'x' || key === 'y') {
+      const x = Math.round(key === 'x' ? (value as number) : it.x);
+      const y = Math.round(key === 'y' ? (value as number) : it.y);
+      return void patchMenus({ title: { items: { [it.id]: { x, y, anchor: it.anchor } } } });
+    }
+    if (scope === 'all') return void patchMenus({ common: { [key]: value } });
+    void patchMenus({ title: { items: { [it.id]: { [key]: value } } } });
+  };
+  return (
+    <div className="sp-title">
+      <div className="sp-seg">
+        <button className={mode === 'base' ? 'on' : ''} onClick={() => setMode('base')}>평소</button>
+        <button className={mode === 'hover' ? 'on' : ''} onClick={() => setMode('hover')}>선택됐을 때</button>
+      </div>
+      <div className="sp-seg">
+        <button className={scope === 'item' ? 'on' : ''} onClick={() => setScope('item')}>이 항목만</button>
+        <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>모든 항목 공통</button>
+      </div>
+      <OfflineBackground cur={m.title.background ?? null} onSet={(v) => void patchMenus({ title: { background: v } })} />
+      <div className="sp-items">
+        {items.map((x, n) => (
+          <button key={x.kind + ':' + x.id} className={'sp-item' + (n === i ? ' on' : '')} onClick={() => setSel(n)}>
+            <span>{x.kind === 'label' ? x.text || '(비어 있음)' : x.text}</span>
+            <span className="tip">{x.kind === 'label' ? x.name : x.id}</span>
+            {x.edited && <b className="dirty" title="저장 안 한 변경"> ●</b>}
+          </button>
+        ))}
+      </div>
+      {it && <TitleFields t={t} it={it} onSet={onSet} />}
+    </div>
+  );
+}
+
+// 게임 없이 배경 고르기: game 폴더의 그림·영상 (렌파이 list_files 대신 폴더를 훑음)
+const BG_EXT = /\.(png|webp|jpe?g|avif|webm|ogv|mp4|mkv)$/i;
+const BG_SKIP = new Set(['ui_kit', 'ui_kit_backup', 'screen_fx', 'splash', 'hotkeys', 'saves', 'cache', 'tl', 'fonts', 'audio', 'libs', 'python-packages']);
+async function gameMedia() {
+  const rv: string[] = [];
+  const walk = async (rel: string, depth: number) => {
+    for (const e of (await desktop?.list('game' + (rel ? '/' + rel : ''))) ?? []) {
+      const r = rel ? rel + '/' + e.name : e.name;
+      if (e.dir) {
+        if (depth < 4 && !BG_SKIP.has(e.name)) await walk(r, depth + 1);
+      } else if (BG_EXT.test(e.name)) rv.push(r);
+    }
+  };
+  await walk('', 0);
+  return rv.sort();
+}
+
+function OfflineBackground({ cur, onSet }: { cur: string | null; onSet: (v: string | null) => void }) {
+  const live = useLive((s) => s.on);
+  const files = useLive((s) => s.files);
+  const [list, setList] = useState<string[] | null>(null);
+  const load = () => void gameMedia().then(setList);
+  useEffect(() => {
+    if (live) {
+      if (!files?.movies) liveSend({ cmd: 'files' });
+    } else load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
+  const all = live ? [...(files?.images ?? []), ...(files?.movies ?? [])] : list ?? [];
+  if (cur && !all.includes(cur)) all.unshift(cur);
+  return (
+    <label className="sp-field wide">
+      <span>배경</span>
+      <select value={cur ?? ''} onChange={(e) => onSet(e.target.value || null)}>
+        <option value="">없음 (검은 화면)</option>
+        {all.map((f) => (
+          <option key={f} value={f}>
+            {f}
+          </option>
+        ))}
+      </select>
+      <button onClick={() => (live ? liveSend({ cmd: 'files' }) : load())} title="game 폴더에 그림이나 영상을 새로 넣었으면 눌러요">
+        목록 새로
+      </button>
+    </label>
+  );
+}
+
+function TitleFields({ t, it, onSet }: { t: TitleState; it: TitleItem; onSet?: (key: string, value: unknown) => void }) {
   const label = it.kind === 'label';
   const hover = t.mode === 'hover' && !label;
   const all = t.scope === 'all' && !label;
-  const set = (key: string, value: unknown) => liveSend({ cmd: 'title.set', key, value });
+  const set = onSet ?? ((key: string, value: unknown) => liveSend({ cmd: 'title.set', key, value }));
   const k = (name: string) => (hover ? 'hover_' + name : name);
 
   // 공통 값은 tmenu.default + 저장된 공통 + 편집 중인 공통. 없으면 비워 둔다

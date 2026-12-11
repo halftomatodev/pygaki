@@ -420,6 +420,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
   행(`rows`)은 원고 줄 순서이고 가지(선택지, `if`)는 그 블록이 이어서 나옵니다. `l` 원고 줄, `k` 종류(`label`, `branch` 선택지/조건 머리, `say`, `stmt`, `fx` 셰이더 줄, `jump`(return 포함), `call`, `show`(scene/show/hide/with), `menu`(menu/if/while)), `d` 깊이, `g` 이 행을 지나는 세로선 깊이, `t` 보일 글, `c` 글자색(어두운 바탕용), `a`/`b` 그 줄에 덮인 1번/2번 셰이더 색(없으면 `null`), `s` 두 자리 이름, `p` 전환 점이면 그 대상 [파일, 줄](전환을 바꾸면 이 줄 위의 셰이더 줄이 바뀜), `i` 고를 수 있는 줄. `range`는 고른 구간(행 번호), `sel` 고른 줄, `here` 게임의 지금 줄, `points` 고른 전환 점. [이 구간에 적용], 되돌리는 곳, 전환 고르기는 `panel`의 버튼입니다.
 - `splash`는 스플래시 페이지 목록입니다. `{"pages": [{"id": "logo", "title": "…", "new": false}], "cur": "logo"}`. 차례는 편집기의 페이지 차례, `new`는 `splash_config.rpy`에 없고 편집기에서 만든 페이지, `cur`는 편집기에서 고른 페이지. 스플래시가 없거나 예전 판이면 `null`(또는 없음). 앱은 GUI 편집 왼쪽 "스플래시" 카드에 페이지마다 항목을 보여 줍니다(`logo` 로고, `warning` 경고, `controls` 조작 안내 화면, 나머지는 제목). pygaki 플러그인 페이지에 `"keys": true`가 붙으면 조작 안내 화면(표가 있는 첫 페이지)이고, 게임 편집기에 `hotkeys` 탭("단축키 수정")이 있으면 앱은 그 항목 바로 아래에 [단축키 수정]을 둡니다. 그 페이지의 표가 `"keys": "hotkeys"`면 단축키 수정 표에서 `"keys_show"`(기능 id 목록)에 든 기능을 보여 줍니다(플러그인 안의 일이라 앱은 몰라도 됨).
 - `editor.bands`는 경계선이 켜져 있는지입니다(이름은 처음 "여백 띠" 그대로). 게임 안 편집기가 열려 있는 동안, 창이 게임 화면보다 커서 둘레에 검은 띠가 남으면 게임 화면 가장자리 안쪽에 붉은 선을 긋습니다(렌파이는 게임 화면 밖에 그리지 못해서 띠는 칠하지 않음). 게임의 `persistent._pygaki_bands`에 기억하고 처음은 켬. 예전 판은 이 값이 없습니다.
+- `menus`(2026-12)는 메뉴 사본(15장)과 같은 꼴에 저장 안 한 편집까지 넣은 것입니다. 예전 판은 없습니다.
 - `editor.pending`은 저장할 것의 수입니다. 3.19부터 원고에 넣을 줄(화면 효과 "여기에서부터 적용" 등)도 셉니다.
 
 앱 → 게임 (`cmd`):
@@ -444,6 +445,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
 | `custom_ui.listen` | | 지금 고른 대사 소리를 게임에서 1.5초 들려줌 (`playing`이 참) |
 | `custom_ui.stop` | | 들려주던 소리 멈춤 |
 | `custom_ui.cursor` | `do`: `mode`(+ `mode`) / `pick`(+ `file`, `line`, 게임도 그 줄로) / `step`(+ `n`) / `here` / `apply` / `remove` / `leave` | 커서와 셰이더 '여기에서부터' (3.21). `mode`는 미리 보기도 함, `apply`는 고른 줄 위에 `$ screen_fx.set_cursor("…")`(저장하면 원고에), `leave`는 미리 보기 끝 |
+| `menus.patch` | `patch` | 메뉴 값 고치기 (2026-12). 꼴은 15장. 저장 안 한 편집으로 들어감 |
 | `splash.page` | `id` | 스플래시 편집 탭에서 그 페이지를 고름. 목록에 없는 `id`는 무시 |
 | `files` | | 파일 목록(`files`)을 다시 보내 달라고 함 |
 | `save` | | 편집기 Ctrl+S와 같음 (배치 파일과 원고 저장) |
@@ -551,6 +553,39 @@ $ cam_fx.reset(1.0)                                      # 원래대로 (reset �
 - 고르는 목록은 `cam_fx.listed()`(`effects_off.txt`에 적은 이름은 빠짐)
 
 **대본 편집기**: 줄 종류 `camera`(연출 칸 🎥 카메라). 대본 값 `cam: { name, time?, tag?, v? }`(`v`는 파일 기본값과 다른 값만), 다음으로는 줄의 `wait`(없음 = 움직임이 끝나면, `false` 바로, `true` 클릭, 숫자 초). 원고는 위 꼴 한 줄(`camera.ts` `camCode`)이고 되읽기도 같은 꼴만(`parseCamCode`). 플러그인 연결을 끄거나 게임의 플러그인에 `engine/camera.rpy`가 없으면 그 줄을 주석으로 내보내고 알림. 게임 폴더를 연결했고 플러그인이 카메라를 알면 그 게임의 `ui_kit/camera/*.cam`, 아니면 빌드할 때 가져온 저장소 파일을 씀(`setCamFiles`). 카메라 칸의 미리보기는 같은 상자에서 이 줄 앞의 배경(그림 하나면 그 그림)과 앞 카메라 줄들의 끝 모습에서 시작해 같은 식으로 움직이고, 누르면 그 자리가 축(`px`, `py`)이 됨.
+
+## 15. 메뉴 사본과 게임 없이 고친 값 (`game/pykaki_menus.json`, `game/pykaki_menus_pending.json`, 2026-12)
+
+앱 [GUI 편집]에서 게임을 켜지 않아도 타이틀 메뉴 값을 고치고, ESC 메뉴·퀵메뉴 항목을 켜고 끄기 위한 약속입니다. 게임 쪽은 pygaki 플러그인 `editor/editor_menus.rpy`, 앱 쪽은 `src/ShowpyMenus.tsx`. 두 파일 다 개발용이라 배포판(`build.classify`)과 묶음에서 뺍니다.
+
+**사본** `pykaki_menus.json`: 게임이 개발 모드로 켜져 있는 동안 1초마다 보고, 메뉴 탭(타이틀, 퀵메뉴, 커서/퀵메뉴 보이기)에 저장 안 한 변경이 없을 때 지금 값이 바뀌었으면 다시 씁니다(= 저장된 값). 실시간 상태(9장)의 `menus`도 같은 꼴이고, 거기엔 저장 안 한 편집까지 들어갑니다. 예전 판 게임은 `menus`가 없습니다.
+
+```json
+{ "version": 1, "showpy": "2.0-beta5", "screen": [1280, 720],
+  "title": { "items": [ { "id": "start", "kind": "item", "text": "시작하기", "x": 77, "y": 302, "anchor": [0.06, 0.42], "hidden": false, "...": "9장 title.items와 같음" } ],
+             "background": null },
+  "pause": { "items": [ ... ], "background": null },
+  "common": { "size": 36, "color": "#...", ... },
+  "effects": [ [null, "없음"], ["dissolve", "서서히"] ],
+  "quick": { "on": true, "items": [ { "id": "back", "text": "되감기", "hidden": false } ] } }
+```
+
+- `title`·`pause`는 9장 `title.items`와 같은 항목(제목·부제 `kind: "label"` 포함, `edited`는 저장 안 한 값), `hidden`은 숨긴 항목. `tmenu`가 없거나 꺼져 있으면 둘 다 `null`, ESC 메뉴를 렌파이 기본으로 쓰면(`tmenu.pause = False`) `pause`만 `null`. `effects`는 끈 효과를 뺀 글자 효과 목록.
+- `quick.on`은 새 게임을 시작할 때 퀵메뉴를 보일지(`custom_ui.quick_menu`), 항목 `hidden`은 퀵메뉴 탭의 숨김(`qmenu.layout`의 `"hidden"`). 퀵메뉴 기능이 없으면 `null`.
+
+**고친 값 (patch)**: 실시간이면 명령 `{"cmd": "menus.patch", "patch": {...}}`(저장 안 한 편집으로 들어가고 저장은 다른 값처럼 `save`), 게임이 꺼져 있으면 앱이 `pykaki_menus_pending.json`에 합쳐 적습니다(같은 이름의 값은 나중 것). 게임은 개발 모드로 켜져 있는 동안 1초마다 이 파일을 보고, 있으면 이름을 `….applying`으로 바꿔 읽고 지운 뒤, 편집으로 넣고 메뉴 탭만 저장해서(`title_menu_layout.rpy`, `quick_menu_layout.rpy`, `custom_ui_layout.rpy`) 사본을 새로 씁니다.
+
+```json
+{ "title": { "items": { "start": { "x": 80, "y": 300, "anchor": [0.06, 0.42], "color": "#ffffff" } },
+             "labels": { "title": { "text": "새 제목" } }, "background": "images/title.png" },
+  "pause": { "items": { "about": { "hidden": true } } },
+  "common": { "size": 40 },
+  "quick": { "on": false, "items": { "auto": { "hidden": true } } } }
+```
+
+- 항목 값 이름은 `title.set`(9장)과 같습니다(`hover_` 붙이면 선택됐을 때). `x`, `y`는 화면 픽셀이라 `anchor`를 같이 보냅니다. `null`이면 그 편집을 지움(설정 파일·저장된 값으로). `hidden`만은 `false`도 적어서 저장된 `true`를 덮습니다.
+- `labels`는 제목·부제(`title`, `subtitle`), `background`는 그 메뉴 배경(`null` 타이틀은 검은 화면, ESC 메뉴는 투명), `common`은 모든 항목 공통 값(`tmenu.layout_default`).
+- ESC 메뉴 항목의 `"hidden": True`(`tmenu.pause_layout`, 타이틀 항목도 같음)는 게임에서 그리지 않고, 편집 중에는 흐리게 그립니다.
 
 ## 11. 화면 셰이더 목록 (`screen_fx/shader_list.json`, `shaders_off.txt`,. 세부 값 5.5)
 

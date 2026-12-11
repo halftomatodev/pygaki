@@ -290,15 +290,9 @@ init -8 python in ui_editor:
             pass
         return rv
 
-    def _title_state():
-        tm = getattr(store, "tmenu", None)
-        if tm is None or not tm.cfg("enabled"):
-            return None
-        menu = tm.current_menu()
-        try:
-            items = tm.all_items(menu)
-        except Exception:
-            return None
+    def _title_items(tm, menu):
+        """타이틀·ESC 메뉴 항목과 제목·부제 (앱에 보낼 꼴). 메뉴 사본(editor_menus.rpy)도 씀."""
+        items = tm.all_items(menu)
         edits = tm.edits_for(menu)
         ## 제목, 부제: 항목 다음 번호로, kind="label"
         has_labels = hasattr(tm, "label_items")
@@ -320,7 +314,20 @@ init -8 python in ui_editor:
                 edited=(it.id in (ledits if lab else edits)),
                 kind=("label" if lab else "item"),
                 name=str(getattr(it, "name", it.id)),
+                hidden=bool(getattr(it, "hidden", False)),
                 ))
+        return out
+
+    def _title_state():
+        tm = getattr(store, "tmenu", None)
+        if tm is None or not tm.cfg("enabled"):
+            return None
+        menu = tm.current_menu()
+        try:
+            out = _title_items(tm, menu)
+        except Exception:
+            return None
+        has_labels = hasattr(tm, "label_items")
         t = get_tab("title")
         s = tm.state
         common = tm.common_values()
@@ -722,7 +729,14 @@ init -8 python in ui_editor:
             custom_ui=_custom_ui_state(),
             panel=_panel_state(),
             splash=_splash_state(),
+            menus=_menus_live(),
             )
+
+    def _menus_live():
+        try:
+            return menus_snapshot()
+        except Exception:
+            return None
 
     ## ── 앱이 보낸 명령 ──
 
@@ -1010,6 +1024,11 @@ init -8 python in ui_editor:
                 goto_line(c.get("file"), c.get("line"))
             return True
 
+        if cmd == "menus.patch":
+            ## ESC 메뉴·퀵메뉴 항목 켜고 끄기, 타이틀 값 (2026-12, editor_menus.rpy). 저장은 다른 값처럼 [저장]
+            menus_apply(c.get("patch") or { })
+            return True
+
         if cmd and cmd.startswith("title."):
             if tm is None:
                 return False
@@ -1103,6 +1122,8 @@ init -8 python in ui_editor:
             ## (goto line 뒤에 온 명령은 되감은 뒤 처리되도록 inbox에 남아 있음)
 
         ## 앱에서 들어본 대사 소리는 1.5초 뒤에 멈춤 (게임 안 패널이 숨어 있어 그 타이머가 돌지 않음)
+        menus_tick()
+
         if live.listen_until is not None and time.time() > live.listen_until:
             live.listen_until = None
             t = get_tab("custom_ui")

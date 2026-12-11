@@ -361,6 +361,7 @@
 | `src/ops.ts` | 편집 함수 (연결, 상자/그룹 추가, 삭제, 나가는 방식 변경, 화자 변경) |
 | `src/store.ts` | zustand 상태, 실행 취소, 선택, 상자 안 편집 상태 |
 | `src/showpyLive.ts`, `src/ShowpyView.tsx` | 데스크톱 앱의 [GUI 편집] 화면 (게임과 실시간 연결) |
+| `src/ShowpyMenus.tsx` | [GUI 편집]의 ESC 메뉴·퀵메뉴 항목 켜고 끄기, 게임 없이 타이틀 메뉴 고치기 (메뉴 사본 `game/pykaki_menus.json`, 기다리는 값 `game/pykaki_menus_pending.json`, LINK.md 15장) |
 | `src/effectsLib.ts`, `src/EffectsView.tsx` | 효과 관리: 목록·켜고 끄기·넣기·빼기(7장), [효과] 화면(3장) |
 | `src/fontsLib.ts`, `src/fontInfo.ts`, `src/FontsView.tsx` | 글꼴 관리(9-2): 글꼴 파일 읽기(name·cmap 표), 기본 글꼴·글꼴 묶음·굵은 글꼴(gui.rpy), 넣기·빼기·줄이기, [글꼴] 화면 |
 | `src/fontSubset.ts` | 글꼴 줄이기: TrueType 글꼴에서 고른 글자만 남긴 파일 만들기 |

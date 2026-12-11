@@ -1455,3 +1455,6 @@ pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회�
 한 칸 뒤로	一つ奥へ	One step back
 {}은(는) 앞뒤를 바꿀 수 있는 그림이 아닙니다.	{0} は前後を変えられる画像ではありません。	{0} is not an image whose order can be changed.
 그림/영상	画像/動画	Image/video
+pygaki 앱이 고친 메뉴 값을 읽지 못했습니다: {}	pygakiアプリで直したメニューの値を読めませんでした: {0}	Couldn't read the menu values changed in the pygaki app: {0}
+pygaki 앱이 고친 메뉴 값을 저장하지 못했습니다: {}	pygakiアプリで直したメニューの値を保存できませんでした: {0}	Couldn't save the menu values changed in the pygaki app: {0}
+pygaki 앱에서 고친 메뉴 값을 저장했습니다: 	pygakiアプリで直したメニューの値を保存しました: 	Saved the menu values changed in the pygaki app: 

@@ -133,6 +133,8 @@ async function untilAsync(what, fn, ms = 10000) {
   if (placed['n01|emma']?.angle !== 15 || placed['n01|emma']?.zoom !== 0.46 || placed['n01|emma']?.x !== 1319) fail('작은따옴표 그림 자리를 못 읽음: ' + JSON.stringify(placed));
   if (placed.ghost?.x !== 640 || placed.ghost?.y !== 720 || placed.ghost?.xzoom !== -1) fail('큰따옴표 그림 자리를 못 읽음: ' + JSON.stringify(placed));
   fs.writeFileSync(layoutFile, "define stage.placed = {\n    ('n01', 'emma'): 'stage.pos(100, 200, angle=-7.5)',\n}\n");
+  // 창이 뒤에 있으면 진짜 focus가 안 와서 (2026-12-11) 창으로 돌아온 것을 흉내 냄
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await untilAsync('창으로 돌아와도 그림 자리를 다시 안 읽음', async () => (await page.evaluate(() => window.pykakiPlaced()))['n01|emma']?.angle === -7.5);
   placed = await page.evaluate(() => window.pykakiPlaced());
   if (placed.ghost) fail('지운 그림 자리가 남음');
@@ -401,6 +403,14 @@ async function untilAsync(what, fn, ms = 10000) {
   console.log('렌파이에서 실행 (렌파이 없음):', run1);
 
   // showpy 실시간 연결 (docs/LINK.md 9장): 가짜 게임을 띄워 앱이 붙고, 상태를 보여주고, 명령을 보내는지
+  // 메뉴 사본 (LINK.md 15장, 2026-12): 실시간 상태의 menus와 game/pykaki_menus.json이 같은 꼴
+  const menusSnap = {
+    version: 1, screen: [1280, 720],
+    title: { items: [{ id: 'start', kind: 'item', text: '시작하기', x: 77, y: 302, anchor: [0.06, 0.42], rotate: 0, skew: 0, zoom: 1, size: 36, font: null, color: '#888888', effect: null, hover: { offset: [10, 0], rotate: 0, skew: 0, zoom: 1.15, size: 36, font: null, color: '#ffffff' }, edited: false, hidden: false }], background: null },
+    pause: { items: ['return', 'save', 'about'].map((id) => ({ id, kind: 'item', text: { return: '돌아가기', save: '저장하기', about: '버전정보' }[id], x: 77, y: 302, anchor: [0.06, 0.42], rotate: 0, skew: 0, zoom: 1, size: 36, font: null, color: null, effect: null, hover: { offset: [0, 0], rotate: 0, skew: 0, zoom: 1, size: 36, font: null, color: null }, edited: false, hidden: false })), background: null },
+    common: { size: 36 }, effects: [[null, '없음']],
+    quick: { on: true, items: [{ id: 'back', text: '되감기', hidden: false }, { id: 'auto', text: '자동진행', hidden: false }] },
+  };
   const net = require('node:net');
   const got = [];
   const state = {
@@ -414,6 +424,7 @@ async function untilAsync(what, fn, ms = 10000) {
       values: { text_cps: null, typing_sound: null, typing_volume: 1, ctc: true, ctc_frames: ['gui/ctc/ctc1.png', 'gui/ctc/ctc2.png', 'gui/ctc/ctc3.png'], ctc_hold: 2,
                 cursor: true, cursor_frames: ['gui/cursor/cursor1.png', 'gui/cursor/cursor2.png'], cursor_hold: 2, cursor_mode: 'software', cursor_hotspot: [0, 0], quick_menu: true },
     },
+    menus: menusSnap,
     // 게임 안 패널을 통째로 
     panel: {
       tab: 'screen_fx', popup: null, popup_kind: null,
@@ -435,6 +446,43 @@ async function untilAsync(what, fn, ms = 10000) {
     c.write(JSON.stringify(state) + '\n');
     c.write(JSON.stringify({ type: 'files', audio: ['audio/type.ogg'], images: ['gui/ctc/ctc1.png', 'gui/ctc/ctc2.png'] }) + '\n');
   });
+  // 게임 없이 메뉴 고치기 (2026-12): 사본을 보고, ESC 메뉴 토글이 기다리는 파일에 적히고, 타이틀 칸이 나오는지
+  {
+    const pend = path.join(proj, 'game', 'pykaki_menus_pending.json');
+    fs.rmSync(pend, { force: true });
+    fs.writeFileSync(path.join(proj, 'game', 'pykaki_menus.json'), JSON.stringify(menusSnap));
+    await page.locator('.view-tabs [role=tab]').nth(1).click();
+    if (await page.locator('.sp-nav-item', { hasText: '게임 내 메뉴 셰이더' }).count()) fail('게임 내 메뉴 셰이더가 목록에 남아 있음');
+    await page.click('.sp-nav-item:has-text("ESC 메뉴")');
+    const row = page.locator('.sp-tg-list li', { hasText: '버전정보' });
+    await row.waitFor({ timeout: 10000 }).catch(() => fail('게임 없이 ESC 메뉴 항목이 안 나옴'));
+    await row.locator('.sp-sw').click();
+    await until('ESC 메뉴 토글이 기다리는 파일에 안 적힘', () => {
+      try {
+        return JSON.parse(fs.readFileSync(pend, 'utf8')).pause.items.about.hidden === true;
+      } catch {
+        return false;
+      }
+    });
+    await page.waitForSelector('.sp-tg-list li.off', { timeout: 5000 });
+    await page.waitForSelector('.sp-menus-bar >> text=/기다려요/', { timeout: 5000 });
+    if (process.env.ZZ_MENU_SHOT) await page.locator('.sp-panel').screenshot({ path: process.env.ZZ_MENU_SHOT });
+    await page.click('.sp-nav-item:has-text("타이틀 메뉴")');
+    await page.waitForSelector('.sp-title .sp-items .sp-item', { timeout: 10000 }).catch(() => fail('게임 없이 타이틀 칸이 안 나옴'));
+    await page.locator('.sp-title .sp-field', { hasText: '글자 크기' }).locator('input').fill('40');
+    await until('타이틀 값이 기다리는 파일에 안 적힘', () => {
+      try {
+        return JSON.parse(fs.readFileSync(pend, 'utf8')).title.items.start.size === 40;
+      } catch {
+        return false;
+      }
+    });
+    if (process.env.ZZ_MENU_SHOT) await page.locator('.sp-panel').screenshot({ path: process.env.ZZ_MENU_SHOT.replace(/\.png$/, '_title.png') });
+    fs.rmSync(pend, { force: true });
+    fs.rmSync(path.join(proj, 'game', 'pykaki_menus.json'), { force: true });
+    await page.locator('.view-tabs [role=tab]').nth(0).click();
+    console.log('게임 없이 메뉴 고치기: 됨');
+  }
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   fs.writeFileSync(path.join(proj, 'game', 'showpy_live.json'), JSON.stringify({ version: 1, port: srv.address().port, token: 'smoketoken', showpy: '3.14' }));
   await until('게임에 붙지 않음 (hello 없음)', () => got.some((m) => m.hello === 'smoketoken'));
@@ -496,6 +544,14 @@ async function untilAsync(what, fn, ms = 10000) {
   await page.locator('.sp-picker .sp-pick-grid button').nth(1).click();
   await until('그림 칸 값을 보내지 않음', () => got.some((m) => m.cmd === 'custom_ui.set' && m.key === 'ctc_frames' && m.value?.[0] === 'gui/ctc/ctc2.png'));
   console.log('커서, 클릭 대기 칸: 됨');
+  // ESC 메뉴·퀵메뉴 토글 (게임과 붙어 있으면 menus.patch)
+  await page.click('.sp-nav-item:has-text("ESC 메뉴")');
+  await page.locator('.sp-tg-list li', { hasText: '저장하기' }).locator('.sp-sw').click();
+  await until('ESC 메뉴 토글이 menus.patch를 보내지 않음', () => got.some((m) => m.cmd === 'menus.patch' && m.patch?.pause?.items?.save?.hidden === true));
+  await page.click('.sp-nav-item:has-text("퀵메뉴")');
+  await page.locator('.sp-tg-list li', { hasText: '퀵메뉴 보이기' }).locator('.sp-sw').click();
+  await until('퀵메뉴 토글이 menus.patch를 보내지 않음', () => got.some((m) => m.cmd === 'menus.patch' && m.patch?.quick?.on === false));
+  console.log('ESC 메뉴·퀵메뉴 토글: 됨');
   // 툴바 [현재 위치에서 실행] (2026-12-04, 줄마다 있던 [여기로 이동]을 대신함): 게임이 켜져 있으면 그 상자 첫 줄로 goto만
   await page.locator('.view-tabs [role=tab]').nth(0).click();
   await page.locator('.react-flow__node-box').first().click();

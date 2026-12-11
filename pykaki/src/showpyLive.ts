@@ -24,6 +24,28 @@ export interface TitleItem extends TitleLook {
   effect?: string | null; // 글자 효과 
   kind?: 'item' | 'label'; // label = 제목, 부제 
   name?: string;
+  hidden?: boolean; // 숨긴 항목 (ESC 메뉴 토글, 2026-12)
+}
+
+// 메뉴 사본 (docs/LINK.md 15장): 실시간 상태의 menus, 게임이 적어 둔 game/pykaki_menus.json이 같은 꼴
+export interface MenusMenu { items: TitleItem[]; background?: string | null }
+export interface MenusSnapshot {
+  version: number;
+  showpy?: string;
+  screen?: [number, number];
+  title: MenusMenu | null;
+  pause: MenusMenu | null; // ESC 메뉴를 pygaki 모양으로 안 쓰면 null
+  common?: Record<string, unknown>;
+  effects?: [string | null, string][];
+  quick: { on: boolean; items: { id: string; text: string; hidden: boolean }[] } | null;
+}
+// 앱이 고친 값 (실시간이면 menus.patch 명령, 아니면 game/pykaki_menus_pending.json)
+export interface MenuPatchPart { items?: Record<string, Record<string, unknown>>; labels?: Record<string, Record<string, unknown>>; background?: string | null }
+export interface MenusPatch {
+  title?: MenuPatchPart;
+  pause?: MenuPatchPart;
+  common?: Record<string, unknown>;
+  quick?: { on?: boolean; items?: Record<string, { hidden: boolean }> };
 }
 export interface TitleState {
   ok: boolean;
@@ -114,6 +136,7 @@ export interface GameState {
   custom_ui?: CustomUIState | null; // pygaki 플러그인
   panel?: PanelState | null; // pygaki 플러그인. 편집기가 열려 있고 게임 안 패널이 숨어 있을 때만
   splash?: SplashPages | null; // pygaki 플러그인 (페이지 목록). 없으면 예전 판
+  menus?: MenusSnapshot | null; // 메뉴 사본 (2026-12). 없으면 예전 판
 }
 
 // 스플래시 페이지 (LINK.md 9장). new는 splash_config.rpy에 없고 편집기에서 만든 페이지

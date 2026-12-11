@@ -88,13 +88,13 @@ init -10 python in tmenu:
         "hover_label_movie", "hover_label_movie_side_mask", "hover_label_movie_size",
         "hover_label_movie_offset", "hover_label_movie_loop",
         "hover_sound", "activate_sound", "hit_padding", "insensitive_alpha",
-        "effect", "effect_cps",
+        "effect", "effect_cps", "hidden",
         }
 
     ## 편집기가 다루는 값 (저장할 때 이 순서로 적습니다).
     EDIT_KEYS = ("text", "x", "y", "anchor", "rotate", "skew", "zoom", "xzoom", "yzoom", "size", "font", "color", "effect",
                  "hover_offset", "hover_rotate", "hover_skew", "hover_zoom", "hover_xzoom", "hover_yzoom", "hover_size",
-                 "hover_font", "hover_color")
+                 "hover_font", "hover_color", "hidden")
 
     ## 편집기가 이번 실행 중에 저장한 값으로 대신 읽는 이름 (3.17). store 변수를 바꾸면 다시 불러올 때
     ## (저장 뒤 저절로, Shift+R) 그 대사가 시작될 때의 옛 값이 새 *_layout.rpy 값을 덮어서 state.saved에 둡니다.
@@ -322,6 +322,12 @@ init -10 python in tmenu:
         it.h_alpha = float(d.get("hover_alpha", it.alpha))
         it.h_offset = tuple(d.get("hover_offset", (0, 0)))
 
+        ## 숨긴 항목 (pygaki 앱의 ESC 메뉴 토글, 2026-12). 게임에서는 안 그리고, 편집 중에는 흐리게
+        it.hidden = bool(d.get("hidden", False))
+        if it.hidden:
+            it.alpha *= 0.35
+            it.h_alpha *= 0.35
+
         it.push = d.get("push", True)
         it.push_scale = float(d.get("push_scale", 1.0))
         it.shift = tuple(d.get("shift", (0, 0)))
@@ -427,6 +433,8 @@ init -10 python in tmenu:
         rv = [ ]
 
         for it in all_items(menu):
+            if it.hidden and not state.editing:
+                continue
             if it.show_if is not None and not state.editing:
                 if not eval_condition(it.show_if):
                     continue
