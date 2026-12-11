@@ -238,7 +238,7 @@ init -6 python in splash:
         SNAP = 8            # 가운데 줄에 붙는 거리
 
         NAMES = {
-            "group": "묶음", "image": "로고", "title": "제목", "body": "본문",
+            "group": "묶음", "background": "바탕", "image": "로고", "title": "제목", "body": "본문",
             "keys": "표", "prompt": "안내", "option": "보지 않기",
             }
 
@@ -285,7 +285,7 @@ init -6 python in splash:
 
                 ## 옮길 수 있는 것마다 흐린 테두리
                 for name, (cx, cy, w, h, rot) in self.rects.items():
-                    if name == "group" or name == tab.sel:
+                    if name in ("group", "background") or name == tab.sel:
                         continue
                     self._blit_box(rv, cx, cy, w + 4, h + 4, rot, BOX_COLOR, 1, width, height)
 
@@ -899,6 +899,31 @@ init -6 python in splash:
                     return "(없음)"
                 return str(v)
 
+            ## ── 그림·영상 맞추기, 자리 (바탕 background, 로고 image) ──
+            FIT_LABELS = (("width", "가로로 채우기"), ("height", "세로로 채우기"), ("none", "원래 크기"))
+
+            def is_media(self, key):
+                """색이 아닌 그림·영상인지 (바탕색이면 맞추기 칸을 안 보임)."""
+                v = self.val(key)
+                return bool(v) and not (isinstance(v, str) and _is_color(v))
+
+            def set_fit(self, key, fit):
+                self.put(key + "_fit", fit)
+
+            def toggle_sel(self, key):
+                """[바탕 고르기]: 고른 동안 가운데 화면에서 끌고, 손잡이로 크기·회전."""
+                self.sel = None if self.sel == key else key
+                store.renpy.restart_interaction()
+
+            def center(self, key):
+                """[가운데로]: 화면 정가운데. 로고는 묶음에서 빼서 화면 가운데에 놓음."""
+                W, H = store.config.screen_width, store.config.screen_height
+                if key == "background":
+                    self.put("background_pos", None)
+                else:
+                    self.put("image_offset", None)
+                    self.put("image_pos", (int(round(W / 2.0)), int(round(H / 2.0))))
+
             ## ── 가운데 화면 ──
 
             def flags(self):
@@ -939,7 +964,7 @@ init -6 python in splash:
                 run = self._run
                 if run is None:
                     return None
-                return run.bg
+                return run.bg_plain
 
             def rects(self):
                 return self._view.rects if self._view is not None else { }
@@ -952,7 +977,7 @@ init -6 python in splash:
                 return name in ROTATE_ITEMS
 
             def can_scale(self, name):
-                return name in ("image", "title", "body", "keys", "prompt", "option")
+                return name in ("background", "image", "title", "body", "keys", "prompt", "option")
 
             def _hit(self, name, x, y, pad=4):
                 r = self.rects().get(name)
@@ -964,6 +989,9 @@ init -6 python in splash:
 
             def hit_item(self, x, y):
                 """(x, y)에 있는 것 이름. 위에 그린 것부터."""
+                ## 바탕은 화면을 다 덮기 쉬워서, 패널 [[바탕 고르기]로 고른 동안에만 끌림 (그동안은 글보다 먼저)
+                if self.sel == "background" and self._hit("background", x, y):
+                    return "background"
                 for name in ("option", "prompt", "keys", "body", "title", "image"):
                     if self._hit(name, x, y):
                         return name
@@ -991,6 +1019,11 @@ init -6 python in splash:
                 if name == "image" and self.val("image_pos") is not None:
                     x, y = self.val("image_pos")
                     return (float(x), float(y))
+                if name == "background":
+                    v = self.val("background_pos")
+                    if v:
+                        return (float(v[0]), float(v[1]))
+                    return (store.config.screen_width / 2.0, store.config.screen_height / 2.0)
                 if name in GROUP_ITEMS:
                     v = self.val(name + "_offset")
                     return (float(v[0]), float(v[1])) if v else (0.0, 0.0)
@@ -1029,6 +1062,16 @@ init -6 python in splash:
                     return
                 x = start[0] + dx
                 y = start[1] + dy
+                if name == "background":
+                    ## 가운데가 화면 가운데 줄에 붙음. 둘 다 가운데면 값을 지움(기본 = 정가운데)
+                    if snap and abs(x - W / 2.0) < SNAP:
+                        x = W / 2.0
+                    if snap and abs(y - H / 2.0) < SNAP:
+                        y = H / 2.0
+                    x = int(round(max(-W, min(2 * W, x))))
+                    y = int(round(max(-H, min(2 * H, y))))
+                    self.put("background_pos", None if (x, y) == (int(round(W / 2.0)), int(round(H / 2.0))) else (x, y))
+                    return
                 if name == "image" and self.val("image_pos") is not None:
                     if snap and abs(x - W / 2.0) < SNAP:
                         x = W / 2.0
@@ -1064,8 +1107,8 @@ init -6 python in splash:
                 }
 
             def _size_now(self, name):
-                if name == "image":
-                    return { "image_zoom": float(self.val("image_zoom") or 1.0) }
+                if name in ("image", "background"):
+                    return { name + "_zoom": float(self.val(name + "_zoom") or 1.0) }
                 return { k: self.val(k) for k in self.SIZE_KEYS.get(name, ( )) }
 
             def _set_scale(self, name, start, f):
@@ -1073,7 +1116,7 @@ init -6 python in splash:
                 for k, v in start.items():
                     if v is None:
                         continue
-                    if k == "image_zoom":
+                    if k in ("image_zoom", "background_zoom"):
                         self.put(k, round(max(0.05, min(10.0, v * f)), 3))
                     elif k == "body_line_spacing":
                         self.put(k, max(0, int(round(v * f))))
@@ -1084,7 +1127,7 @@ init -6 python in splash:
                 cur = self._size_now(name)
                 if not cur:
                     return
-                if name == "image":
+                if name in ("image", "background"):
                     self._set_scale(name, cur, 1.0 + amount * 0.02)
                     return
                 main = list(cur.values())[0] or 1
@@ -1170,7 +1213,7 @@ init -6 python in splash:
                     self._step_size(self.sel, amount if what == "size" else amount * 50)
 
             def select(self, step):
-                names = [ n for n in ("group", "image", "title", "body", "keys", "prompt", "option") if n in self.rects() ]
+                names = [ n for n in ("group", "background", "image", "title", "body", "keys", "prompt", "option") if n in self.rects() ]
                 if not names:
                     return
                 i = names.index(self.sel) if self.sel in names else -1
@@ -1201,6 +1244,8 @@ init -6 python in splash:
                     keys = [ name + "_offset", name + "_rotate" ] + list(self._size_now(name))
                     if name == "image":
                         keys.append("image_pos")
+                    if name == "background":
+                        keys.append("background_pos")
                 for k in keys:
                     if k in e:
                         e.pop(k)
@@ -1601,17 +1646,31 @@ screen ui_editor_splash_panel(tab):
             if tab.pick == _key:
                 use ui_editor_splash_picker(tab)
 
-        if tab.has("image"):
-            hbox:
-                spacing 6
-                text "로고 확대" style "ui_editor_text" yalign 0.5 min_width 110
-                bar value splash.SplashBarValue("image_zoom", 0.1, 3.0, 0.05, 2) xsize 180 yalign 0.5
-                text ("{:.2f}".format(float(tab.val("image_zoom") or 1.0))) style "ui_editor_small" yalign 0.5
-            hbox:
-                spacing 6
-                text "  회전" style "ui_editor_small" yalign 0.5 min_width 110
-                bar value splash.SplashBarValue("image_rotate", -180, 180, 1, 0) xsize 180 yalign 0.5
-                text tab.num("image_rotate", 0) style "ui_editor_small" yalign 0.5
+        ## 바탕·로고 그림/영상: 맞추기, 크기, 회전, 자리
+        for _key, _fitl, _sell in (("background", "바탕 맞추기", "바탕 고르기"), ("image", "로고 맞추기", "로고 고르기")):
+            if tab.is_media(_key):
+                hbox:
+                    spacing 6
+                    text _fitl style "ui_editor_text" yalign 0.5 min_width 110
+                    for _fit, _fl in tab.FIT_LABELS:
+                        textbutton _fl style "ui_editor_button" text_size 13 action Function(tab.set_fit, _key, _fit) selected (tab.val(_key + "_fit") == _fit)
+                hbox:
+                    spacing 6
+                    text "  크기" style "ui_editor_small" yalign 0.5 min_width 110
+                    bar value splash.SplashBarValue(_key + "_zoom", 0.1, 3.0, 0.05, 2) xsize 180 yalign 0.5
+                    text ("{:.2f}".format(float(tab.val(_key + "_zoom") or 1.0))) style "ui_editor_small" yalign 0.5
+                hbox:
+                    spacing 6
+                    text "  회전" style "ui_editor_small" yalign 0.5 min_width 110
+                    bar value splash.SplashBarValue(_key + "_rotate", -180, 180, 1, 0) xsize 180 yalign 0.5
+                    text tab.num(_key + "_rotate", 0) style "ui_editor_small" yalign 0.5
+                hbox:
+                    spacing 6
+                    text "  자리" style "ui_editor_small" yalign 0.5 min_width 110
+                    textbutton _sell style "ui_editor_button" text_size 13 action Function(tab.toggle_sel, _key) selected (tab.sel == _key)
+                    textbutton "가운데로" style "ui_editor_button" text_size 13 action Function(tab.center, _key)
+                if _key == "background" and tab.sel == "background":
+                    text "가운데 화면에서 끌어 옮기고, 네 귀퉁이 점으로 크기, 위 점으로 회전 (Backspace: 되돌리기)" style "ui_editor_small"
 
         ## 글
         for _what, _label, _rows in tab.TEXT_ROWS:

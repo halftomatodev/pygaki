@@ -1459,3 +1459,19 @@ pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회�
 pygaki 앱이 고친 메뉴 값을 읽지 못했습니다: {}	pygakiアプリで直したメニューの値を読めませんでした: {0}	Couldn't read the menu values changed in the pygaki app: {0}
 pygaki 앱이 고친 메뉴 값을 저장하지 못했습니다: {}	pygakiアプリで直したメニューの値を保存できませんでした: {0}	Couldn't save the menu values changed in the pygaki app: {0}
 pygaki 앱에서 고친 메뉴 값을 저장했습니다: 	pygakiアプリで直したメニューの値を保存しました: 	Saved the menu values changed in the pygaki app: 
+바탕	背景	Background
+가로로 채우기	横に合わせる	Fit width
+세로로 채우기	縦に合わせる	Fit height
+원래 크기	元のサイズ	Original size
+바탕 맞추기	背景の合わせ方	Background fit
+바탕 고르기	背景を選ぶ	Select background
+로고 맞추기	ロゴの合わせ方	Logo fit
+로고 고르기	ロゴを選ぶ	Select logo
+가운데로	中央へ	Center
+가운데 화면에서 끌어 옮기고, 네 귀퉁이 점으로 크기, 위 점으로 회전 (Backspace: 되돌리기)	中央の画面でドラッグして移動、四隅の点でサイズ、上の点で回転 (Backspace: 元に戻す)	Drag in the center view to move, corner dots to resize, top dot to rotate (Backspace: undo)
+배경 자리, 크기, 회전의 저장 안 한 변경을 되돌렸습니다.	背景の位置、サイズ、回転の未保存の変更を元に戻しました。	Reverted unsaved background position, size and rotation.
+배경 고르기 중: {} ({})	背景を選択中: {0} ({1})	Background selected: {0} ({1})
+x {}  y {}  회전 {}  크기 {}	x {0}  y {1}  回転 {2}  サイズ {3}	x {0}  y {1}  rotation {2}  size {3}
+맞추기:	合わせ方:	Fit:
+배경 고르기	背景を選ぶ	Select background
+화면에서 끌어 옮기고, 변 점으로 크기, 위 점으로 회전	画面でドラッグして移動、辺の点でサイズ、上の点で回転	Drag on screen to move, edge dots to resize, top dot to rotate

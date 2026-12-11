@@ -71,11 +71,16 @@ init -10 python in splash:
         ## 편집기에서 끌고 돌린 값 (2.0)
         "image_offset", "title_offset", "body_offset", "keys_offset",
         "image_rotate", "title_rotate", "body_rotate", "keys_rotate", "prompt_rotate",
+        ## 바탕 그림·영상의 맞추기, 자리, 크기, 회전. 로고 맞추기 (2026-12)
+        "background_fit", "background_pos", "background_zoom", "background_rotate", "image_fit",
         }
 
     ## 끌어서 옮기고 돌릴 수 있는 것 (2.0). 묶음 안에 있는 것은 *_offset으로 비켜 그립니다.
     GROUP_ITEMS = ("image", "title", "body", "keys")
-    ROTATE_ITEMS = ("image", "title", "body", "keys", "prompt")
+    ROTATE_ITEMS = ("background", "image", "title", "body", "keys", "prompt")
+
+    ## 그림·영상 맞추기: "width" 가로로 채우기(화면 폭) / "height" 세로로 채우기(화면 높이) / "none" 원래 크기
+    FITS = ("width", "height", "none")
 
     ## 앞에 붙여서 그 글자의 스타일을 정하는 이름.
     ##   title_  제목      body_  본문      key_  조작 방법의 키      desc_  그 설명
@@ -113,6 +118,9 @@ init -10 python in splash:
         "image_side_mask": True,
         "image_loop": True,
         "image_zoom": 1.0,
+        "image_fit": "none",
+        "background_fit": "width",
+        "background_zoom": 1.0,
 
         "title_size": 44,
         "title_color": "#ffffff",
@@ -314,7 +322,12 @@ init -10 python in splash:
                 if key not in RESERVED:
                     _check_style(where, key, out)
 
-            for key in ("image_offset", "title_offset", "body_offset", "keys_offset"):
+            for key in ("background_fit", "image_fit"):
+                v = merged(raw, edits=False).get(key)
+                if v is not None and v not in FITS:
+                    out.append("{} '{}': \"width\"(가로로 채우기), \"height\"(세로로 채우기), \"none\"(원래 크기) 중 하나입니다.".format(where, key))
+
+            for key in ("image_offset", "title_offset", "body_offset", "keys_offset", "background_pos"):
                 v = merged(raw, edits=False).get(key)
                 if v is not None and not (isinstance(v, (list, tuple)) and len(v) == 2):
                     out.append("{} '{}': (x, y) 모양이어야 합니다.".format(where, key))
@@ -483,6 +496,11 @@ init -10 python in splash:
         p.image_zoom = float(d.get("image_zoom") or 1.0)
         p.image_loop = d.get("image_loop")
         p.image_pos = d.get("image_pos")
+        p.image_fit = d.get("image_fit") if d.get("image_fit") in FITS else "none"
+        p.background_fit = d.get("background_fit") if d.get("background_fit") in FITS else "width"
+        p.background_zoom = float(d.get("background_zoom") or 1.0)
+        v = d.get("background_pos")
+        p.background_pos = (float(v[0]), float(v[1])) if isinstance(v, (list, tuple)) and len(v) == 2 else None
 
         ## 끌어서 옮긴 값, 돌린 값 (2.0)
         p.offsets = { }
@@ -618,6 +636,36 @@ init -10 python in splash:
             return Movie(**kw)
         return store.renpy.displayable(v)
 
+    class FitMedia(store.renpy.Displayable):
+        """그림·영상을 비율 그대로 화면 폭("width")이나 높이("height")에 맞추고 zoom을 곱함.
+        "none"이면 원래 크기 x zoom. 영상은 첫 장면이 나오기 전 크기가 0이라 그동안은 그대로 둠."""
+
+        def __init__(self, child, fit, size, zoom=1.0, **properties):
+            super(FitMedia, self).__init__(**properties)
+            self.child = store.renpy.displayable(child)
+            self.fit = fit
+            self.size = size
+            self.zoom = zoom
+            self._t = None
+
+        def visit(self):
+            return [ self.child ]
+
+        def render(self, width, height, st, at):
+            r = store.renpy.render(self.child, width, height, st, at)
+            cw, ch = r.get_size()
+            z = self.zoom
+            if cw > 0 and ch > 0:
+                if self.fit == "width":
+                    z *= float(self.size[0]) / cw
+                elif self.fit == "height":
+                    z *= float(self.size[1]) / ch
+            if abs(z - 1.0) < 1e-6:
+                return r
+            if self._t is None or self._t[0] != z:
+                self._t = (z, Transform(self.child, zoom=z))
+            return store.renpy.render(self._t[1], width, height, st, at)
+
     ## ── 화면 배치 (2.0) ──
     ## 그림·제목·본문·조작 방법 표를 세로로 쌓는 것은 예전 vbox와 같고, 여기에 더해
     ## 하나씩 비켜 그리기(*_offset), 돌리기(*_rotate)를 합니다. 편집기는 그린 자리(rects)를 읽어
@@ -712,6 +760,8 @@ init -10 python in splash:
 
         def visit(self):
             rv = [ d for _n, d, _a in self._items() ]
+            if self.run.bg_drawn is not None:
+                rv.append(self.run.bg_drawn)
             if self.run.image is not None and self.run.page.image_pos is not None:
                 rv.append(self.run.image_drawn)
             if self.edit is not None:
@@ -743,6 +793,12 @@ init -10 python in splash:
             p = run.page
             rv = store.renpy.Render(width, height)
             self.rects = { }
+
+            ## 바탕 그림·영상 (색이 아닐 때). 맨 아래, 기본은 화면 정가운데
+            if run.bg_drawn is not None:
+                r = store.renpy.render(run.bg_drawn, width, height, st, at)
+                bx, by = p.background_pos or (width / 2.0, height / 2.0)
+                self._place(rv, "background", run.bg_drawn, r, bx, by, p.rotates.get("background", 0.0), st, at, width, height)
 
             items = self._items()
             rs = [ store.renpy.render(d, p.width, height, st, at) for _n, d, _a in items ]
@@ -810,34 +866,44 @@ init -10 python in splash:
 
             screen = (store.config.screen_width, store.config.screen_height)
 
-            ## 배경 (영상은 화면 크기에 맞춤)
+            fx = scene_fx()
+
+            ## 배경. 색은 화면 전체(bg_plain), 그림·영상은 맞추기·자리·크기·회전을 따라 배치에서 그림(bg_drawn)
             self.bg = _media(
                 page.background,
                 page.background_side_mask,
                 False if (watch_movie and not _is_movie(page.image)) else page.background_loop,
-                screen,
+                None,
                 media_cache,
                 )
+            self.bg_plain = None
+            self.bg_drawn = None
+            if self.bg is not None:
+                if isinstance(page.background, str) and _is_color(page.background):
+                    self.bg_plain = self.bg
+                else:
+                    d = FitMedia(self.bg, page.background_fit, screen, page.background_zoom)
+                    self.bg_drawn = fx(d) if fx is not None else d
 
             ## 가운데 그림·영상
-            img = _media(
+            raw = _media(
                 page.image,
                 page.image_side_mask,
                 False if watch_movie and _is_movie(page.image) else page.image_loop,
-                page.image_size,
+                page.image_size if page.image_fit == "none" else None,
                 media_cache,
                 )
-            if img is not None and page.image_zoom != 1.0:
-                img = Transform(img, zoom=page.image_zoom)
+            img = raw
+            if raw is not None and (page.image_fit != "none" or page.image_zoom != 1.0):
+                img = FitMedia(raw, page.image_fit, screen, page.image_zoom)
             self.image = img
-            fx = scene_fx()
             self.image_drawn = fx(img) if (img is not None and fx is not None) else img
 
             ## 끝날 때까지 지켜볼 영상
             self.watch = None
             if watch_movie:
                 if _is_movie(page.image):
-                    self.watch = img.child if isinstance(img, Transform) else img
+                    self.watch = raw
                 elif _is_movie(page.background):
                     self.watch = self.bg
             self.movie_seen = False
@@ -1123,8 +1189,9 @@ screen splash_page(run):
 
             add Solid(_p.color)
 
-            if run.bg is not None:
-                add run.bg align (0.5, 0.5) at splash.scene_fx()
+            ## 바탕색 (그림·영상 바탕은 아래 묶음이 맨 아래에 그림)
+            if run.bg_plain is not None:
+                add run.bg_plain align (0.5, 0.5) at splash.scene_fx()
 
             ## 그림·제목·본문·표 묶음 (2.0: 하나씩 비키고 돌릴 수 있게 직접 배치)
             add run.layout

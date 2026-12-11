@@ -200,6 +200,7 @@ renpy.exe <프로젝트> lint
 | 대상 | 끌기 | 회전 | 모서리 늘리기 |
 |---|---|---|---|
 | 묶음 전체 (빈 곳을 끌기) | `xalign`, `yalign` | 없음 | 없음 |
+| 바탕 그림·영상 (패널 [바탕 고르기]를 켠 동안만, 그동안은 글보다 먼저 집힘) | `background_pos` (화면 정가운데면 지움) | `background_rotate` | `background_zoom` |
 | 로고 | `image_offset` (`image_pos`를 적은 페이지는 `image_pos`) | `image_rotate` | `image_zoom` (영상에 `image_size`를 적었으면 `image_size`) |
 | 제목 | `title_offset` | `title_rotate` | `title_size` |
 | 본문 | `body_offset` | `body_rotate` | `body_size` (`body_line_spacing`도 같은 비율) |
@@ -207,6 +208,7 @@ renpy.exe <프로젝트> lint
 | 안내 글 | `prompt_xalign`, `prompt_yalign` | `prompt_rotate` | `prompt_size` |
 | 보지 않기 버튼 | `option_xalign`, `option_yalign` | 없음 | `option_size` |
 
+- 바탕·로고 그림·영상은 `background_fit`·`image_fit`로 맞춥니다: `"width"` 가로로 채우기(바탕 기본), `"height"` 세로로 채우기, `"none"` 원래 크기(로고 기본). 비율은 그대로이고 `*_zoom`은 맞춘 크기에 곱합니다(`FitMedia`, 영상은 첫 장면 전 크기 0이면 그대로). 바탕은 색이 아니면 배치(`SplashLayout`)가 맨 아래에 그립니다. 패널 [가운데로]는 바탕은 `background_pos`를 지우고, 로고는 `image_pos`를 화면 가운데로.
 - `*_offset`은 `(x, y)` 픽셀입니다. 묶음 안 자리는 두고 그만큼 비켜 그립니다(`xoffset`, `yoffset`). 하나를 끌어도 나머지가 튀지 않고, 묶음을 끌면 같이 따라갑니다.
 - `*_rotate`는 도(°). 자기 가운데를 축으로 돕니다(`Transform(rotate=…, rotate_pad=False)`, 묶음 안 자리는 그대로).
 - 고른 것에 테두리, 이름, 네 모서리 손잡이, 위쪽 회전 손잡이(타이틀 탭과 같은 분홍 네모)를 그립니다. 모서리를 끌면 가운데 기준으로 늘고 줄어듭니다. Shift+회전은 15°씩.

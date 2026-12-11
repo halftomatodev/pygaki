@@ -408,6 +408,8 @@ define tmenu.items = [
 | `tmenu.intro_delay`, `intro_time`, `intro_offset` | `0.06`, `0.35`, `(-30, 0)` | 등장 간격, 시간, 출발 위치 |
 | `tmenu.background_movie` | `None` | 타이틀 배경 영상 경로 |
 | `tmenu.background_side_mask` | `False` | 배경 영상이 투명 영상 방식이면 `True` |
+| `tmenu.background_fit` | `"width"` | 배경 맞추기. `"width"` 가로로 채우기, `"height"` 세로로 채우기, `"none"` 원래 크기 (비율은 그대로) |
+| `tmenu.background_pos`, `background_zoom`, `background_rotate` | `None`, `1.0`, `0.0` | 배경 가운데 자리(픽셀, `None`은 화면 정가운데), 확대, 회전. ESC 메뉴 배경은 `pause_background_…`. 편집기 타이틀 탭 [배경 고르기]로 끌고 돌림 |
 | `tmenu.hover_sound`, `tmenu.activate_sound` | `None` | 선택 이동·결정 효과음 |
 | `tmenu.keyboard_order` | `True` | 방향키를 목록 순서대로 이동하게 함 |
 | `tmenu.hit_padding` | `8` | 클릭 영역 여백 |

@@ -146,13 +146,22 @@ define tmenu.intro_offset = (-30, 0) # 어디서부터 미끄러져 들어올지
 
 ## ── 배경 (그림이나 영상) ────────────────────────────────────────  ──
 ## None이면 검은 화면입니다. 그림(.png,.jpg,.webp)이나 영상(.webm)의 경로를 적으세요.
-## 그림은 화면에 꽉 차게 늘어납니다. 영상은 계속 반복합니다.
+## 영상은 계속 반복합니다.
 ##   define tmenu.background = "images/title_bg.png"
 ##   define tmenu.background = "movies/title_bg.webm"
 ## 편집기(F9) "타이틀 메뉴" 탭의 "배경" 버튼이나 pygaki 앱에서 고를 수도 있습니다.
 ## (예전 이름 tmenu.background_movie도 그대로 됩니다)
 
 define tmenu.background = None
+
+## 배경 맞추기, 자리, 크기, 회전. 비율은 그대로 두고 맞춥니다.
+##   "width" 가로로 채우기(기본, 화면 폭에 맞춤) / "height" 세로로 채우기 / "none" 원래 크기
+## 자리는 배경 가운데의 화면 픽셀(None이면 화면 정가운데). ESC 메뉴 배경은 앞에 pause_를 붙입니다.
+## 편집기(F9) "타이틀 메뉴" 탭에서 [배경 고르기]를 누르면 끌어 옮기고, 점으로 크기, 회전을 바꿀 수 있습니다.
+define tmenu.background_fit = "width"
+define tmenu.background_pos = None
+define tmenu.background_zoom = 1.0
+define tmenu.background_rotate = 0.0
 
 
 ## ── 제목, 부제 글자 ─────────────────────────────────────────────  ──

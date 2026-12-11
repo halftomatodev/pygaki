@@ -13,6 +13,34 @@ init -8 python in ui_editor:
 
     import math
 
+    class TitleBgBarValue(store.BarValue, store.DictEquality):
+        """타이틀 탭 배경의 크기(zoom)·회전(rotate) 막대 (2026-12)."""
+
+        def __init__(self, name, lo, hi, digits):
+            self.name = name
+            self.lo = lo
+            self.hi = hi
+            self.digits = digits
+
+        def _tab(self):
+            return get_tab("title")
+
+        def changed(self, v):
+            value = self.lo + v
+            value = round(value, self.digits) if self.digits else float(int(round(value)))
+            tab = self._tab()
+            if self.name == "rotate":
+                tab._set_bg_rotate(value)
+            else:
+                tab._set_bg_zoom(value)
+
+        def get_adjustment(self):
+            tab = self._tab()
+            cur = float(tab.bg_val(self.name) or (1.0 if self.name == "zoom" else 0.0))
+            step = 1 if not self.digits else 0.05
+            return store.ui.adjustment(range=self.hi - self.lo, value=max(0, min(self.hi - self.lo, cur - self.lo)),
+                step=step, changed=self.changed)
+
     class TitleTab(Tab):
 
         id = "title"
@@ -74,6 +102,7 @@ init -8 python in ui_editor:
                 return
             tm.state.ed_hover = None
             tm.state.rot_drag = None
+            tm.state.ed_bg = False
             tm.state.edit_serial += 1
 
         def _entries(self):
@@ -172,12 +201,135 @@ init -8 python in ui_editor:
                 return True
             return False
 
+        ## ── 배경 자리, 크기, 회전 (2026-12) ──
+        ## 패널 [배경 고르기]를 켠 동안만 끌기, 변 점(크기), 회전 손잡이가 배경에 걸림.
+        ## 값은 화면 값 background_fit / _pos / _zoom / _rotate (ESC 메뉴는 pause_background_…)
+
+        BG_FITS = (("width", "가로로 채우기"), ("height", "세로로 채우기"), ("none", "원래 크기"))
+        BG_SNAP = 8
+
+        def bg_on(self):
+            tm = self.tm()
+            return tm is not None and bool(getattr(tm.state, "ed_bg", False)) and bool(self.background())
+
+        def toggle_bg(self):
+            s = self.tm().state
+            s.ed_bg = not s.ed_bg
+            s.edit_serial += 1
+            store.renpy.restart_interaction()
+
+        def bg_val(self, name):
+            return self.tm().screen_value(self.bg_key() + "_" + name)
+
+        def set_bg_val(self, name, value):
+            tm = self.tm()
+            key = self.bg_key() + "_" + name
+            base = (tm.cfg("screen_layout") or { }).get(key, tm.cfg(key))
+            if value == base:
+                tm.state.screen_edits.pop(key, None)
+            else:
+                tm.state.screen_edits[key] = value
+            tm.state.edit_serial += 1
+            store.renpy.restart_interaction()
+
+        def bg_center(self):
+            self.set_bg_val("pos", None)
+
+        def _bg_pos(self):
+            v = self.bg_val("pos")
+            if isinstance(v, (list, tuple)) and len(v) == 2:
+                return (float(v[0]), float(v[1]))
+            return (store.config.screen_width / 2.0, store.config.screen_height / 2.0)
+
+        def _set_bg_pos(self, x, y, snap=True):
+            W, H = store.config.screen_width, store.config.screen_height
+            if snap and abs(x - W / 2.0) < self.BG_SNAP:
+                x = W / 2.0
+            if snap and abs(y - H / 2.0) < self.BG_SNAP:
+                y = H / 2.0
+            x = int(round(max(-W, min(2 * W, x))))
+            y = int(round(max(-H, min(2 * H, y))))
+            if (x, y) == (int(round(W / 2.0)), int(round(H / 2.0))):
+                self.set_bg_val("pos", None)
+            else:
+                self.set_bg_val("pos", (x, y))
+
+        def _set_bg_rotate(self, deg):
+            deg = ((float(deg) + 180.0) % 360.0) - 180.0
+            self.set_bg_val("rotate", 0.0 if abs(deg) < 0.05 else round(deg, 1))
+
+        def _set_bg_zoom(self, z):
+            self.set_bg_val("zoom", round(max(0.05, min(10.0, float(z))), 3))
+
+        def _bg_frame(self):
+            fm = self.tm().state.bg_fits.get(self.tm().current_menu())
+            if fm is None:
+                return None
+            w, h = fm.fit_size
+            if w < 1 or h < 1:
+                return None
+            cx, cy = self._bg_pos()
+            z = float(self.bg_val("zoom") or 1.0)
+            return (float(cx), float(cy), z, z, float(self.bg_val("rotate") or 0.0), float(w), float(h), 0.5, 0.5, 0.0)
+
+        def bg_box(self):
+            """[배경 고르기] 중 배경 둘레 테두리 (displayable). 없으면 None"""
+            f = self._bg_frame() if self.bg_on() else None
+            if f is None:
+                return None
+            w = max(2, int(f[5] * f[2]))
+            h = max(2, int(f[6] * f[3]))
+            t = max(1, int(store.ui_editor.px(2)))
+            c = "#ff3b8d"
+            box = store.Fixed(
+                store.Transform(store.Solid(c), xysize=(w, t)),
+                store.Transform(store.Solid(c), xysize=(w, t), ypos=h - t),
+                store.Transform(store.Solid(c), xysize=(t, h)),
+                store.Transform(store.Solid(c), xysize=(t, h), xpos=w - t),
+                xysize=(w, h))
+            return store.Transform(box, rotate=(f[4] or None), rotate_pad=False, xanchor=0.5, yanchor=0.5,
+                xpos=int(round(f[0])), ypos=int(round(f[1])))
+
+        def _bg_drag_begin(self, x, y):
+            f = self._bg_frame()
+            if f is not None:
+                h = store.ui_editor.frame_rot_handle(f)
+                g = store.ui_editor.px(self.ROT_GRAB)
+                if abs(x - h[0]) <= g and abs(y - h[1]) <= g:
+                    return ("bgrot",)
+                side = store.ui_editor.frame_edge_at(f, x, y)
+                if side is not None:
+                    return ("bgedge", side, f, (x, y))
+            sx, sy = self._bg_pos()
+            return ("bg", sx, sy)
+
+        def _bg_drag_move(self, token, dx, dy):
+            if token[0] == "bgrot":
+                f = self._bg_frame()
+                if f is None:
+                    return
+                deg = store.ui_editor.frame_rot_angle(f, store.ui_editor.game_mouse())
+                if deg is not None:
+                    self._set_bg_rotate(deg)
+            elif token[0] == "bgedge":
+                _e, side, f0, m0 = token
+                snap, _keep = store.ui_editor.mods_now()
+                cx, cy, zx, zy = store.ui_editor.frame_edge_resize(f0, side, m0, store.ui_editor.game_mouse(), keep=True, snap=snap)
+                z = zx if abs(zx - f0[2]) >= abs(zy - f0[3]) else zy
+                self._set_bg_zoom(z)
+                self._set_bg_pos(cx, cy, snap=False)
+            else:
+                snap, _keep = store.ui_editor.mods_now()
+                self._set_bg_pos(token[1] + dx, token[2] + dy)
+
         ## ── 손잡이 (공통 손잡이, editor.rpy frame_*): 변 가운데 노란 점 = 그 방향 크기 (반대쪽 변 제자리, Ctrl 비율 유지),
         ## 위로 튀어나온 분홍 네모 = 글자 가운데를 축으로 회전. 그리기와 집기는 CornerDots (editor_say.rpy).
         ## 지금 보이는 상태(평소 / 선택됐을 때)의 값을 바꿉니다.
 
         def _frame(self, it=None):
             """항목의 틀 (가운데 x, y, 가로 배율, 세로 배율, 회전, 너비, 높이, 0.5, 0.5, 기울기). 없으면 None"""
+            if it is None and self.bg_on():
+                return self._bg_frame()
             it = it or self._item()
             if it is None:
                 return None
@@ -271,6 +423,8 @@ init -8 python in ui_editor:
 
         def drag_begin(self, x, y):
             tm = self.tm()
+            if self.bg_on():
+                return self._bg_drag_begin(x, y)
             tok = self._rot_begin(x, y) or self._edge_begin(x, y)
             if tok is not None:
                 return tok
@@ -286,6 +440,9 @@ init -8 python in ui_editor:
             return (under, sx, sy)
 
         def drag_move(self, token, dx, dy):
+            if token[0] in ("bg", "bgrot", "bgedge"):
+                self._bg_drag_move(token, dx, dy)
+                return
             if token[0] == "rot":
                 self._rot_move(token[1])
                 return
@@ -299,6 +456,10 @@ init -8 python in ui_editor:
             self.tm().state.rot_drag = None
 
         def move(self, dx, dy):
+            if self.bg_on():
+                x, y = self._bg_pos()
+                self._set_bg_pos(x + dx, y + dy, snap=False)
+                return
             it = self._item()
             if it is None or self._no_pos_in_all(it):
                 return
@@ -342,6 +503,13 @@ init -8 python in ui_editor:
             return ("hover_" + key) if self._hover() else key
 
         def nudge(self, what, amount):
+            if self.bg_on():
+                if what == "rotate":
+                    self._set_bg_rotate(float(self.bg_val("rotate") or 0.0) + amount)
+                elif what in ("zoom", "size"):
+                    z = float(self.bg_val("zoom") or 1.0)
+                    self._set_bg_zoom(z + (amount if what == "zoom" else amount * 0.02))
+                return
             it = self._item()
             if it is None:
                 return
@@ -357,6 +525,9 @@ init -8 python in ui_editor:
                 self._set(it, **{ self._key("size", it) : int(max(4, int(cur) + amount)) })
 
         def wheel(self, sign, shift):
+            if self.bg_on():
+                self.nudge("size" if shift else "rotate", -sign if shift else sign)
+                return
             tm = self.tm()
             under = tm.focused_index()
             if under is not None:
@@ -416,6 +587,12 @@ init -8 python in ui_editor:
 
         def reset_item(self):
             s = self.tm().state
+            if self.bg_on():
+                for name in ("pos", "zoom", "rotate"):
+                    s.screen_edits.pop(self.bg_key() + "_" + name, None)
+                s.edit_serial += 1
+                msg("배경 자리, 크기, 회전의 저장 안 한 변경을 되돌렸습니다.")
+                return
             it = self._item()
             if it is not None and self._is_label(it):
                 self._label_edits().pop(it.id, None)
@@ -454,6 +631,8 @@ init -8 python in ui_editor:
                 tm.state.screen_edits.pop(key, None)
             else:
                 tm.state.screen_edits[key] = path
+            if not path:
+                tm.state.ed_bg = False
             tm.state.edit_serial += 1
             store.renpy.restart_interaction()
 
@@ -597,8 +776,10 @@ init -8 python in ui_editor:
             scr = self._merged_screen()
             if scr:
                 lines.append("## 배경 (background 타이틀, pause_background ESC 메뉴. None = 타이틀은 검은 화면, ESC 메뉴는 투명)")
+                lines.append("## _fit 맞추기 \"width\" 가로로 채우기 / \"height\" 세로로 채우기 / \"none\" 원래 크기, _pos 가운데 자리(None = 정가운데), _zoom 크기, _rotate 회전")
                 lines.append("define tmenu.screen_layout = {")
-                lines.extend(uk.format_dict_lines(scr, ("background", "pause_background")))
+                lines.extend(uk.format_dict_lines(scr, ("background", "background_fit", "background_pos", "background_zoom", "background_rotate",
+                    "pause_background", "pause_background_fit", "pause_background_pos", "pause_background_zoom", "pause_background_rotate")))
                 lines.append("}")
                 lines.append("")
 
@@ -647,6 +828,15 @@ init -8 python in ui_editor:
             tm = self.tm()
             it = self._item()
             items = self._entries()
+
+            ## [배경 고르기] 중 (2026-12)
+            if self.bg_on():
+                fit = dict(self.BG_FITS).get(self.bg_val("fit") or "width", "")
+                x, y = self._bg_pos()
+                return [
+                    "배경 고르기 중: {} ({})".format(self.background_label(), fit),
+                    "x {}  y {}  회전 {}  크기 {}".format("%.0f" % x, "%.0f" % y, "%.1f" % float(self.bg_val("rotate") or 0.0), "%.2f" % float(self.bg_val("zoom") or 1.0)),
+                    ]
 
             if it is None:
                 return [ "메뉴 항목이 없습니다." ]
@@ -775,6 +965,11 @@ screen ui_editor_title_overlay():
             pos (int(_ax + ui_editor.px(6)), int(_ay + ui_editor.px(4)))
             at ui_editor.zoom_t()    # 실제 화면 크기 글 (4.20)
 
+    ## [배경 고르기] 중: 배경 둘레 (2026-12)
+    $ _bgb = _tab.bg_box()
+    if _bgb is not None:
+        add _bgb
+
     ## 크기 점과 회전 손잡이는 CornerDots가 그림 (editor.rpy 공통 손잡이)
 
 
@@ -806,6 +1001,28 @@ screen ui_editor_title_panel(tab):
         textbutton tab.background_label() style "ui_editor_button" text_size ui_editor.T(13) action Function(ui_editor.open_popup, "background", "background")
         if tab.background():
             textbutton "없애기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_background, None)
+
+    ## 배경 맞추기, 크기, 회전, 자리 (2026-12)
+    if tab.background():
+        hbox:
+            spacing 6
+            text "맞추기:" style "ui_editor_text" yalign 0.5
+            for _fit, _fl in tab.BG_FITS:
+                textbutton _fl style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_bg_val, "fit", _fit) selected ((tab.bg_val("fit") or "width") == _fit)
+        hbox:
+            spacing 6
+            text "  크기" style "ui_editor_small" yalign 0.5 min_width ui_editor.W(60)
+            bar value ui_editor.TitleBgBarValue("zoom", 0.1, 3.0, 2) style "ui_editor_bar" xsize ui_editor.W(180) yalign 0.5
+            text ("{:.2f}".format(float(tab.bg_val("zoom") or 1.0))) style "ui_editor_small" yalign 0.5
+            text "  회전" style "ui_editor_small" yalign 0.5
+            bar value ui_editor.TitleBgBarValue("rotate", -180, 180, 0) style "ui_editor_bar" xsize ui_editor.W(180) yalign 0.5
+            text ("{:.0f}".format(float(tab.bg_val("rotate") or 0.0))) style "ui_editor_small" yalign 0.5
+        hbox:
+            spacing 6
+            textbutton "배경 고르기" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.toggle_bg) selected tab.bg_on()
+            textbutton "가운데로" style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.bg_center)
+            if tab.bg_on():
+                text "화면에서 끌어 옮기고, 변 점으로 크기, 위 점으로 회전" style "ui_editor_small" yalign 0.5
 
     hbox:
         spacing 6

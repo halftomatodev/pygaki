@@ -72,6 +72,15 @@ init -10 python in tmenu:
         pause_layout={ },
         pause_dim=None,
         pause_background=None,
+        ## 배경 맞추기, 자리, 크기, 회전 (2026-12). pause_ 붙이면 ESC 메뉴 배경
+        background_fit="width",
+        background_pos=None,
+        background_zoom=1.0,
+        background_rotate=0.0,
+        pause_background_fit="width",
+        pause_background_pos=None,
+        pause_background_zoom=1.0,
+        pause_background_rotate=0.0,
         )
 
     ## 엔진이 직접 처리하는 항목 설정. 여기 없는 이름은 글자 스타일 속성으로
@@ -149,6 +158,9 @@ init -10 python in tmenu:
             self.label_edits = { "title": { }, "pause": { } }   # 메뉴 -> 글자 id -> {키: 값} (3.19)
             self.screen_edits = { }     # 배경 등 화면 값 {"background": …, "pause_background": …} (3.19)
             self.rot_drag = None        # 회전 손잡이를 끄는 중 (3.19)
+            self.ed_bg = False          # 편집기 [배경 고르기]: 끌기, 손잡이가 배경에 걸림 (2026-12)
+            self.bg_fits = { }          # 메뉴 -> 그린 배경 FitMedia (편집기가 크기를 읽음)
+            self.bg_last = { }          # 메뉴 -> (값, 그린 배경)
 
     state = _State()
 
@@ -571,6 +583,42 @@ init -10 python in tmenu:
 
     _BLACK = store.Solid("#000")
 
+    ## 배경 맞추기: "width" 가로로 채우기(화면 폭) / "height" 세로로 채우기(화면 높이) / "none" 원래 크기
+    FITS = ("width", "height", "none")
+
+    class FitMedia(store.renpy.Displayable):
+        """그림·영상을 비율 그대로 화면 폭이나 높이에 맞추고 zoom을 곱함 (splash.FitMedia와 같음).
+        fit_size: 맞춘 크기(zoom 전). 영상은 첫 장면 전에는 크기가 0이라 그대로 둠."""
+
+        def __init__(self, child, fit, size, zoom=1.0, **properties):
+            super(FitMedia, self).__init__(**properties)
+            self.child = store.renpy.displayable(child)
+            self.fit = fit
+            self.size = size
+            self.zoom = zoom
+            self.fit_size = (0, 0)
+            self._t = None
+
+        def visit(self):
+            return [ self.child ]
+
+        def render(self, width, height, st, at):
+            r = store.renpy.render(self.child, width, height, st, at)
+            cw, ch = r.get_size()
+            f = 1.0
+            if cw > 0 and ch > 0:
+                if self.fit == "width":
+                    f = float(self.size[0]) / cw
+                elif self.fit == "height":
+                    f = float(self.size[1]) / ch
+            self.fit_size = (cw * f, ch * f)
+            z = f * self.zoom
+            if abs(z - 1.0) < 1e-6:
+                return r
+            if self._t is None or self._t[0] != z:
+                self._t = (z, Transform(self.child, zoom=z))
+            return store.renpy.render(self._t[1], width, height, st, at)
+
     def background_disp(menu):
         """메뉴 배경. 타이틀: 고른 그림/영상, 없으면 검은 화면. ESC 메뉴: 고른 그림/영상, 없으면 None(투명)."""
         if menu == "title":
@@ -580,13 +628,36 @@ init -10 python in tmenu:
         if not path:
             return _BLACK if menu == "title" else None
 
-        def make():
+        key = "pause_background" if menu == "pause" else "background"
+        W, H = store.config.screen_width, store.config.screen_height
+
+        ## 그림·영상 자체는 경로로만 재사용 (자리를 옮겨도 영상이 처음부터 다시 돌지 않게)
+        def make_media():
             if not isinstance(path, str):
-                d = store.renpy.displayable(path)
-            elif is_movie(path):
-                d = store.Movie(play=path, loop=store.ui_kit.movie_loop(path), side_mask=cfg("background_side_mask"))
-            else:
-                d = Transform(path, fit="cover", xysize=(store.config.screen_width, store.config.screen_height))
+                return store.renpy.displayable(path)
+            if is_movie(path):
+                return store.Movie(play=path, loop=store.ui_kit.movie_loop(path), side_mask=cfg("background_side_mask"))
+            return store.renpy.displayable(path)
+
+        media = _cached(("background_media", menu, repr(path)), make_media)
+
+        ## 맞추기(가로로 채우기 / 세로로 채우기 / 원래 크기), 크기, 회전, 자리 (기본 정가운데)
+        fit = screen_value(key + "_fit")
+        if fit not in FITS:
+            fit = "width"
+        zoom = float(screen_value(key + "_zoom") or 1.0)
+        rot = float(screen_value(key + "_rotate") or 0.0)
+        pos = screen_value(key + "_pos")
+        if not (isinstance(pos, (list, tuple)) and len(pos) == 2):
+            pos = (W / 2.0, H / 2.0)
+        pos = (int(round(pos[0])), int(round(pos[1])))
+
+        def make():
+            fm = FitMedia(media, fit, (W, H), zoom)
+            state.bg_fits[menu] = fm
+            d = Transform(fm, rotate=(rot or None), rotate_pad=False, subpixel=True,
+                xanchor=0.5, yanchor=0.5, xpos=pos[0], ypos=pos[1])
+            d = store.Fixed(d, xysize=(W, H))
             ## 타이틀 일렁임(screen_fx)을 "배경만"에 씌우는 설정이면 여기에도
             wm = getattr(store, "watermorph", None)
             if menu == "title" and wm is not None:
@@ -597,7 +668,13 @@ init -10 python in tmenu:
                     pass
             return d
 
-        return _cached(("background", menu, repr(path)), make)
+        ## 끄는 동안 쌓이지 않게 메뉴마다 마지막 하나만 기억
+        ck = (repr(path), fit, zoom, rot, pos)
+        last = state.bg_last.get(menu)
+        if last is None or last[0] != ck:
+            last = (ck, make())
+            state.bg_last[menu] = last
+        return last[1]
 
     ## ── 화면 글자: 제목, 부제 (3.19) ──
 

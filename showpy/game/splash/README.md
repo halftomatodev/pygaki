@@ -70,13 +70,18 @@ define splash.pages = [
         ## 바탕
         "color": "#000000",                      # 바탕색
         # "background": "movies/logo.webm",      # 바탕: 색 "#202020" / 그림 "gui/splash/bg.png" /
-                                                 #       이미지 이름 "black" / 영상 "movies/bg.webm" (화면 크기로 재생)
+                                                 #       이미지 이름 "black" / 영상 "movies/bg.webm"
+        # "background_fit": "width",             # 바탕 맞추기: "width" 가로로 채우기(기본) / "height" 세로로 채우기 / "none" 원래 크기
+        # "background_pos": (640, 360),          # 바탕 가운데 자리(픽셀). 안 적으면 화면 정가운데
+        # "background_zoom": 1.0,                # 바탕 확대
+        # "background_rotate": 0,                # 바탕 회전(도)
         # "background_loop": False,              # 바탕 영상 반복 (기본 True). duration이 "movie"면 자동으로 꺼짐
         # "background_side_mask": False,         # 바탕 영상이 투명(side_mask) 형식이면 True
 
         ## 가운데 그림·영상 (로고)
         # "image": "gui/splash/logo.png",        # 그림(.png) 또는 영상(.webm). 제목 위에 놓임
         # "image_pos": (640, 200),               # 적으면 제목과 상관없이 그 자리(그림 가운데 기준)에 놓음
+        # "image_fit": "none",                   # 로고 맞추기: "none" 원래 크기(기본) / "width" / "height"
         # "image_zoom": 1.0,                     # 확대
         # "image_size": (400, 200),              # 영상 표시 크기 (가로, 세로). 안 적으면 영상 크기 그대로
         # "image_side_mask": True,               # 투명 영상(side_mask 형식)이면 True(기본), 그냥 영상이면 False
@@ -162,8 +167,12 @@ define splash.pages = [
 | `"background"` | 없음 | 바탕. 색 `"#202020"`, 이미지 `"gui/splash/bg.png"`, 이미지 이름 `"black"`, 영상 `"movies/bg.webm"` |
 | `"background_loop"` | `True` | 배경 영상 반복 (`"duration": "movie"`면 자동으로 끔) |
 | `"background_side_mask"` | `False` | 배경 영상이 투명(side_mask) 형식일 때 `True` |
+| `"background_fit"` | `"width"` | 바탕 그림·영상 맞추기. `"width"` 가로로 채우기, `"height"` 세로로 채우기, `"none"` 원래 크기 (비율은 그대로) |
+| `"background_pos"` | 없음 | 바탕 가운데 자리 `(x, y)` 픽셀. 없으면 화면 정가운데 |
+| `"background_zoom"`, `"background_rotate"` | `1.0`, `0` | 바탕 확대(맞춘 크기에 곱함), 회전(도) |
 | `"image"` | 없음 | 가운데 그림이나 영상 (로고 등). 글자 위에 놓임 |
 | `"image_pos"` | 없음 | `(x, y)`로 적으면 글자와 상관없이 그 자리(가운데 기준)에 놓음 |
+| `"image_fit"` | `"none"` | 로고 맞추기. `"none"` 원래 크기, `"width"` 가로로 채우기, `"height"` 세로로 채우기 |
 | `"image_zoom"` | `1.0` | 그림 확대 |
 | `"image_size"` | 없음 | 영상 표시 크기 `(가로, 세로)` |
 | `"image_side_mask"` | `True` | 그림 자리 영상이 side_mask 형식인지. 투명하지 않은 영상이면 `False` |
