@@ -5,6 +5,8 @@
 import { useState } from 'react';
 import { liveSend, type MirrorNode, type PanelState } from './showpyLive';
 import { Thumb } from './ShowpyCustomUI';
+import { pickMediaFile } from './MediaField';
+import { desktop } from './desktop';
 
 const press = (n: { id: string; t?: string }) => liveSend({ cmd: 'panel.do', id: n.id, t: n.t });
 
@@ -63,6 +65,13 @@ function Node({ n }: { n: MirrorNode }) {
         </span>
       );
     case 'b':
+      // 앱 [📂]: 탐색기로 그림·영상을 골라 game 기준 경로를 돌려보냄 (game 밖이면 복사). LINK 9장
+      if (n.pick)
+        return desktop?.pickFile ? (
+          <button className="sp-m-b" disabled={!n.ok} title="탐색기에서 그림·영상(PNG, JPG, WebP, WebM 등)을 골라요. 게임 폴더 밖이면 game/images·movies로 복사해요" onClick={() => void pickMediaFile().then((rel) => rel && liveSend({ cmd: 'panel.do', id: n.id, t: n.t, value: rel }))}>
+            📂
+          </button>
+        ) : null;
       return (
         <button className={'sp-m-b' + (n.on ? ' on' : '') + (n.c?.length && !n.t ? ' media' : '')} disabled={!n.ok} title={n.t} onClick={() => press(n)}>
           {n.c?.map((m, i) => <Media key={i} n={m} />)}

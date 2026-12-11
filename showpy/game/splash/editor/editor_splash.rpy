@@ -880,8 +880,12 @@ init -6 python in splash:
                 store.renpy.restart_interaction()
 
             def clear_media(self, key):
+                self.set_media(key, None)
+
+            def set_media(self, key, path):
+                """key 칸에 그림·영상을 바로 넣기 (None이면 없음). 앱 [📂]도 이것을 부릅니다"""
                 self.pick, old = key, self.pick
-                self.choose(None)
+                self.choose(path)
                 self.pick = None if old == key else old
 
             def thumb(self, path):
@@ -1590,6 +1594,9 @@ screen ui_editor_splash_panel(tab):
                 text tab.media_label(_key) style "ui_editor_small" yalign 0.5 xmaximum 260
                 textbutton ("고르기 닫기" if tab.pick == _key else "고르기") style "ui_editor_button" text_size 13 action Function(tab.open_pick, _key) selected (tab.pick == _key)
                 textbutton "없음" style "ui_editor_button" text_size 13 action Function(tab.clear_media, _key) sensitive tab.has(_key)
+                ## 앱 [📂]: 앱에 보내는 패널에만 (탐색기로 고르기, game 밖이면 복사)
+                if hasattr(ui_editor, "AppPickFile") and not ui_editor.in_game_panel():
+                    textbutton "📂" style "ui_editor_button" text_size 13 action ui_editor.AppPickFile(tab.set_media, _key)
 
             if tab.pick == _key:
                 use ui_editor_splash_picker(tab)

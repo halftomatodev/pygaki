@@ -428,7 +428,7 @@ async function untilAsync(what, fn, ms = 10000) {
     // 게임 안 패널을 통째로 
     panel: {
       tab: 'screen_fx', popup: null, popup_kind: null,
-      body: { k: 'v', c: [{ k: 't', t: '시험 패널' }, { k: 'h', c: [{ k: 't', t: '효과:' }, { k: 'b', id: 'p.1', t: 'ASCII', on: false, ok: true }] }, { k: 'bar', id: 'p.2', r: 1, v: 0.5, s: 0.01 }, { k: 'in', id: 'p.3', t: 'long text', w: 1 }] },
+      body: { k: 'v', c: [{ k: 't', t: '시험 패널' }, { k: 'h', c: [{ k: 't', t: '효과:' }, { k: 'b', id: 'p.1', t: 'ASCII', on: false, ok: true }] }, { k: 'bar', id: 'p.2', r: 1, v: 0.5, s: 0.01 }, { k: 'in', id: 'p.3', t: 'long text', w: 1 }, { k: 'h', c: [{ k: 't', t: '로고 그림/영상' }, { k: 'b', id: 'p.4', t: '📂', on: false, ok: true, pick: 'media' }] }] },
     },
   };
   const srv = net.createServer((c) => {
@@ -533,6 +533,20 @@ async function untilAsync(what, fn, ms = 10000) {
   // 넓은 글 칸: 세 줄 칸으로 그리는지
   const rows = await page.locator('.sp-mirror textarea.sp-m-in.wide').getAttribute('rows', { timeout: 10000 });
   if (rows !== '3') fail('넓은 글 칸이 세 줄 칸이 아님: ' + rows);
+  // 앱 [📂] 버튼(pick, 스플래시 바탕·로고): 탐색기 창을 흉내 내서 game 안 그림을 고르면 panel.do value로 경로를 보내는지
+  {
+    fs.mkdirSync(path.join(proj, 'game', 'images'), { recursive: true });
+    const logo = path.join(proj, 'game', 'images', 'zz_splash_logo.png');
+    fs.writeFileSync(logo, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+    await app.evaluate(({ dialog }, f) => {
+      globalThis.__zzOpen = dialog.showOpenDialog;
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] });
+    }, logo);
+    await page.locator('.sp-mirror button', { hasText: '📂' }).click();
+    await until('패널 [📂]이 고른 파일을 보내지 않음', () => got.some((m) => m.cmd === 'panel.do' && m.id === 'p.4' && m.value === 'images/zz_splash_logo.png'));
+    await app.evaluate(({ dialog }) => void (dialog.showOpenDialog = globalThis.__zzOpen));
+    fs.rmSync(logo, { force: true });
+  }
   console.log('패널 통째로: 됨');
   // 게임 창 pygaki editor 패널 (축약형 → 대형 → 숨김): 버튼과 F9가 panel 명령(mode)을 보내고, 게임 쪽 알림을 기억하는지
   const nPanel = () => got.filter((m) => m.cmd === 'panel' && typeof m.mode === 'string').length;

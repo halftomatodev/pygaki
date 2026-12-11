@@ -112,7 +112,7 @@ export type MirrorNode = (
   | { k: 'h' | 'v' | 'g'; c: MirrorNode[] }
   | { k: 'sp'; w: number }
   | { k: 't'; t: string; c?: string; f?: string; mw?: number } // f: 칸 id (그 줄의 이름 글, [pygaki 앱에서 고르기]가 가리킴). mw: 게임 쪽 고정 폭(줄 이름 칸)
-  | { k: 'b'; id: string; t: string; on: boolean; ok: boolean; c?: MirrorNode[] }
+  | { k: 'b'; id: string; t: string; on: boolean; ok: boolean; c?: MirrorNode[]; pick?: 'media' }
   | { k: 'bar'; id: string; r: number; v: number; s: number }
   | { k: 'in'; id: string; t: string; w?: number } // w: 넓은 글 칸 (여러 줄)
   | { k: 'img'; p: string }

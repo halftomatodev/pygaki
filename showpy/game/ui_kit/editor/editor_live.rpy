@@ -185,6 +185,23 @@ init -8 python in ui_editor:
         except Exception:
             return True
 
+    ## 앱 [📂] (2026-12): 앱에 보내는 패널에만 두는 버튼의 action. 앱은 이 버튼을 📂로 그리고, 누르면 탐색기로
+    ## 그림·영상을 골라(game 밖이면 game/images·movies로 복사) panel.do의 value로 game 기준 경로를 보냅니다.
+    ## 그러면 파일 목록을 다시 읽고 fn(*args, 경로)를 부릅니다. 게임 창에서 누르면 아무것도 하지 않습니다.
+    class AppPickFile(store.Action):
+        app_pick = "media"
+
+        def __init__(self, fn, *args):
+            self.fn = fn
+            self.args = args
+
+        def __call__(self, path=None):
+            if not path:
+                return None
+            refresh_files(True)
+            self.fn(*(self.args + (path,)))
+            store.renpy.restart_interaction()
+
     def app_exe():
         p = os.path.join(store.config.renpy_base, "pygaki", "app", "pygaki.exe")
         return p if os.path.exists(p) else None
@@ -522,6 +539,9 @@ init -8 python in ui_editor:
             except Exception:
                 on = False
             node = dict(k="b", id=path, t=label, on=on, ok=ok)
+            pick = getattr(d.action, "app_pick", None)
+            if pick:
+                node["pick"] = pick
             if extra:
                 node["c"] = extra
             return node
@@ -673,7 +693,11 @@ init -8 python in ui_editor:
             msg("화면이 바뀌어서 누른 것을 찾지 못했습니다. 다시 눌러 주세요.")
             return True
         if isinstance(w, _r.display.behavior.Button):
-            if w.is_sensitive() and w.action is not None:
+            if getattr(w.action, "app_pick", None):
+                ## 앱 [📂]이 고른 파일 (value = game 기준 경로)
+                if c.get("value") and w.is_sensitive():
+                    w.action(str(c.get("value")))
+            elif w.is_sensitive() and w.action is not None:
                 store.renpy.run(w.action)
         elif isinstance(w, _r.display.behavior.Bar):
             adj = w.adjustment
