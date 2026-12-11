@@ -267,7 +267,7 @@ export function EffectsView() {
   const fx = sel ? shaderEffect(sel.name, true) : undefined;
   const picFx = sel?.kind === 'transition' && fx?.kind === 'transition' ? fx : null;
   // 그림 효과는 걸리는 시간도 막대로 (img_fx.use의 둘째 값)
-  const knobs: EffectKnob[] = !sel ? [] : [...(picFx ? [{ key: TIME_KEY, label: '걸리는 시간(초)', kind: 'num' as const, min: 0.1, max: 3, step: 0.1, def: String(picFx.time) }] : []), ...effectKnobs(sel.name, true)];
+  const knobs: EffectKnob[] = !sel ? [] : [...(picFx ? [{ key: TIME_KEY, label: '걸리는 시간(초)', kind: 'num' as const, min: 0.1, max: 10, step: 0.1, def: String(picFx.time) }] : []), ...effectKnobs(sel.name, true)];
   const mine = (sel && args[sel.name]) || {};
   // 원고에 적는 법: 샘플에서 맞춘 값 그대로
   const picCode = picFx

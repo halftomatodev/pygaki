@@ -569,7 +569,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   const picUse = parseImageFx(l.trans);
   const picFx = picUse ? shaderEffect(picUse.name) : undefined;
   const picKnobs: EffectKnob[] = picUse && picFx?.kind === 'transition'
-    ? [{ key: 'time', label: '걸리는 시간(초)', kind: 'num', min: 0.1, max: 3, step: 0.1, def: String(picFx.time) }, ...effectKnobs(picUse.name).map((k) => ({ ...k, key: k.key.replace(/^u__/, '') }))]
+    ? [{ key: 'time', label: '걸리는 시간(초)', kind: 'num', min: 0.1, max: 10, step: 0.1, def: String(picFx.time) }, ...effectKnobs(picUse.name).map((k) => ({ ...k, key: k.key.replace(/^u__/, '') }))]
     : [];
   const picSet = (key: string) => (key === 'time' ? picUse?.time : picUse?.args.find(([k]) => k === key)?.[1]);
   const picChanged = picKnobs.filter((k) => picSet(k.key) !== undefined).length;

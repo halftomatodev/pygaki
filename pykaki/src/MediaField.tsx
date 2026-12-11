@@ -124,7 +124,7 @@ export function MediaGroupFields({ g, place, onChange, old }: { g: MediaGroup; p
   const use = parseImageFx(g.fx);
   const fx = use ? shaderEffect(use.name) : undefined;
   const knobs: EffectKnob[] = use && fx?.kind === 'transition'
-    ? [{ key: 'time', label: '걸리는 시간(초)', kind: 'num', min: 0.1, max: 3, step: 0.1, def: String(fx.time) }, ...effectKnobs(use.name).map((k) => ({ ...k, key: k.key.replace(/^u__/, '') }))]
+    ? [{ key: 'time', label: '걸리는 시간(초)', kind: 'num', min: 0.1, max: 10, step: 0.1, def: String(fx.time) }, ...effectKnobs(use.name).map((k) => ({ ...k, key: k.key.replace(/^u__/, '') }))]
     : [];
   const cur = (key: string) => (key === 'time' ? use?.time : use?.args.find(([k]) => k === key)?.[1]);
   const changed = knobs.filter((k) => cur(k.key) !== undefined).length;

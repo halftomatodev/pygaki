@@ -3862,3 +3862,15 @@ PNG는 투명하게 저장하고, WebM은 렌파이 투명 영상(mask_ 이름)�
 오르내리는 폭 (픽셀)	上下する幅 (ピクセル)	Bob height (px)
 한 번 오르내리는 초	1往復の秒数	Seconds per bob
 옆 글자와 어긋남	隣の文字とのずれ	Offset between letters
+1초에 꿈틀거리는 수	1秒にうごめく回数	Wriggles per second
+깨지기 시작하는 시간 비율	崩れ始めにかける時間の割合	Break-in time ratio
+녹기 시작하는 시간 비율	溶け始めにかける時間の割合	Melt-in time ratio
+늘어지기 시작하는 시간 비율	伸び始めにかける時間の割合	Stretch-in time ratio
+덜 녹는 구역	溶けにくい区域	Less-melting areas
+데이터모싱 (지속)	データモッシュ (持続)	Datamosh (sustained)
+띠 출렁임	帯の揺らぎ	Streak wobble
+윤곽	輪郭	Outline
+출렁이는 빠르기	揺れる速さ	Wobble speed
+테이프 늘어짐 (지속)	テープの伸び (持続)	Tape stretch (sustained)
+풀리는 시간 비율	戻るのにかける時間の割合	Recovery time ratio
+픽셀소트 (지속)	ピクセルソート (持続)	Pixel sort (sustained)
