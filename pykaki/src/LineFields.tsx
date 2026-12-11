@@ -5,7 +5,7 @@ import { useStore } from './store';
 import * as ops from './ops';
 import type { ImageKind, Line, LineFx, SayStyle } from './types';
 import { shaderEffect } from './fx/textShaders';
-import { BOXES, EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, formatImageFx, parseEffect, parseImageFx, type EffectKnob, type EffectPart, FX_BASE, TAILS, FX_CURSOR, FX_OVERLAY, FX_TRANS, FX_WARP, isMaskName, isMovieFile, mediaMasked, POSITIONS, SHAKES, STAGE_LABEL, STAGE_TYPES, DEFAULT_FADEOUT, fxArgs, imageName, lineImage, putLineImage, stageCode, canWaitEnd } from './stage';
+import { BOXES, EFFECTS, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, formatImageFx, parseEffect, parseImageFx, type EffectKnob, type EffectPart, FX_BASE, FX_CURSOR, FX_OVERLAY, FX_TRANS, FX_WARP, isMaskName, isMovieFile, mediaMasked, POSITIONS, SHAKES, STAGE_LABEL, STAGE_TYPES, DEFAULT_FADEOUT, fxArgs, imageName, lineImage, putLineImage, stageCode, canWaitEnd } from './stage';
 import { isVideoImage, useGameFolder } from './gameFolder';
 import { LinePreview } from './SayPreview';
 import { TransPicker } from './TransPicker';
@@ -233,7 +233,7 @@ export function SayFields({ l, set }: { l: Line; set: SetLine }) {
   );
 }
 
-// 글 상자 칸 (말풍선, 둥근 테두리, 그림/영상): 오른쪽 편집 탭과 상자 안 편집의 태그 상자가 함께 쓴다
+// 글 상자 칸 (그림/영상): 오른쪽 편집 탭과 상자 안 편집의 태그 상자가 함께 쓴다
 export function BoxFields({ l, set }: { l: Line; set: SetLine }) {
   const s = l.say ?? {};
   const oldGroup = useGameFolder((f) => f.mediaGroup === false);
@@ -245,19 +245,17 @@ export function BoxFields({ l, set }: { l: Line; set: SetLine }) {
       if (Object.keys(say).length) x.say = say;
       else delete x.say;
     }, mergeKey);
-  // 상자를 없애면 꼬리, 기울기도 지운다
+  // 상자를 없애면 기울기도 지운다
   const putBox = (b: string) =>
     set((x) => {
       const say: SayStyle = { ...(x.say ?? {}) };
       if (b) say.box = b;
       else {
         delete say.box;
-        delete say.tail;
         delete say.box_rotate;
       }
-      // 그림/영상 상자의 값은 그 상자일 때만, 말풍선 꼬리는 그림 상자에 없음
+      // 그림/영상 상자의 값은 그 상자일 때만
       if (b !== 'media') for (const k of ['media', 'media_fit', 'media_x', 'media_y', 'media_zoom', 'media_angle', 'media_mask', 'media_alpha', 'media_link', 'media_quad', 'media_text_quad', 'media_fx'] as const) delete say[k];
-      else delete say.tail;
       if (Object.keys(say).length) x.say = say;
       else delete x.say;
     });
@@ -271,11 +269,6 @@ export function BoxFields({ l, set }: { l: Line; set: SetLine }) {
         </select>
         {s.box && (
           <>
-            {s.box !== 'media' && <select title="말풍선 꼬리 방향" value={s.tail ?? ''} onChange={(e) => put('tail', e.target.value)}>
-              {TAILS.map(([k, t]) => (
-                <option key={k} value={k}>{t}</option>
-              ))}
-            </select>}
             <input
               type="number"
               className="sf-num"

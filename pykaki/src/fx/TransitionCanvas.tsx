@@ -1,8 +1,9 @@
 // 그림 효과(효과 폴더의 @transition)를 WebGL로 그린다. 게임(showpy image_effects.rpy)과 같은 셰이더 코드를 쓴다:
-// 앞 그림(tex0)과 새 그림(tex1)을 한 장에 깔고, 효과 코드에 l__uv, l__old, l__new, l__t, l__size를 넘긴다.
+// 앞 그림(tex0)과 새 그림(tex1)을 한 장에 깔고, 효과 코드에 l__uv, l__old, l__new, l__t, l__sec, l__size를 넘긴다.
+// 계속 도는 효과(@redraw always)는 l__t가 1이 된 뒤에도 l__sec을 늘리며 계속 그린다 (글 상자 그림 효과와 같게).
 // [효과] 화면의 샘플과 플레이 화면이 함께 쓴다.
 import { useEffect, useRef } from 'react';
-import { colorValue, type ShaderEffect } from './textShaders';
+import { colorValue, holdFx, type ShaderEffect } from './textShaders';
 
 export type Picture = HTMLCanvasElement | HTMLImageElement | HTMLVideoElement | ImageBitmap;
 
@@ -20,6 +21,7 @@ const VARIABLES = `precision highp float;
 uniform sampler2D tex0;
 uniform sampler2D tex1;
 uniform float u_imgfx_t;
+uniform float u_imgfx_sec;
 uniform vec2 u_imgfx_size;
 varying vec2 v_tex_coord;
 `;
@@ -28,6 +30,7 @@ const PRELUDE = `
     vec4 l__old = texture2D(tex0, v_tex_coord);
     vec4 l__new = texture2D(tex1, v_tex_coord);
     float l__t = u_imgfx_t;
+    float l__sec = u_imgfx_sec;
     vec2 l__size = u_imgfx_size;
 `;
 
@@ -108,7 +111,7 @@ class Renderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
-  draw(t: number, size: [number, number], values: Map<string, number[]>) {
+  draw(t: number, size: [number, number], values: Map<string, number[]>, sec = 0) {
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -125,7 +128,7 @@ class Renderer {
         gl.uniform1i(u.loc, u.name === 'tex1' ? 1 : 0);
         continue;
       }
-      const a = u.name === 'u_imgfx_t' ? [t] : u.name === 'u_imgfx_size' ? size : values.get(u.name);
+      const a = u.name === 'u_imgfx_t' ? [t] : u.name === 'u_imgfx_sec' ? [sec] : u.name === 'u_imgfx_size' ? size : values.get(u.name);
       if (!a) continue;
       if (u.type === gl.FLOAT) gl.uniform1f(u.loc, a[0]);
       else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.loc, a);
@@ -153,7 +156,7 @@ export interface TransitionCanvasProps {
   onFail(e: unknown): void;
 }
 
-// 한 번 돈다. 다시 돌리려면 key를 바꿔서 새로 만든다
+// 한 번 돈다(계속 도는 효과는 멈추지 않음). 다시 돌리려면 key를 바꿔서 새로 만든다
 export function TransitionCanvas(props: TransitionCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef(props);
@@ -171,9 +174,11 @@ export function TransitionCanvas(props: TransitionCanvasProps) {
       if (!s.r) return;
       try {
         const dur = p.time ?? p.effect.time;
-        const t = s.t0 < 0 ? 0 : dur > 0 ? Math.min(1, (performance.now() - s.t0) / 1000 / dur) : 1;
-        s.r.draw(t, p.size, s.values);
-        if (s.t0 >= 0 && t < 1) s.raf = requestAnimationFrame(frame);
+        const sec = s.t0 < 0 ? 0 : (performance.now() - s.t0) / 1000;
+        const t = s.t0 < 0 ? 0 : dur > 0 ? Math.min(1, sec / dur) : 1;
+        s.r.draw(t, p.size, s.values, sec);
+        // 계속 도는 효과는 끝나지 않음 (onDone 없음, 샘플이 되풀이하지 않고 계속 울렁임)
+        if (s.t0 >= 0 && (t < 1 || holdFx(p.effect))) s.raf = requestAnimationFrame(frame);
         else if (s.t0 >= 0 && !s.done) (s.done = true), p.onDone?.();
       } catch (e) {
         p.onFail(e);

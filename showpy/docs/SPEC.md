@@ -3,7 +3,7 @@
 코드를 고치는 사람과 AI가 읽는 문서입니다. 사용법은 [CUSTOM_GUIDE.md](CUSTOM_GUIDE.md)에 있습니다.
 
 - 묶음 버전 5.0  = pygaki v1.3 (2026-11-09)
-- 5.0에 들어간 것: pygaki 플러그인 (새 화면 효과 일곱), pygaki 플러그인 (pygaki editor 이름, UI 글 탭, 폴더 열기, F9), pygaki 플러그인 (글자 효과 11개, 글 상자 `bubble` `pill`)
+- 5.0에 들어간 것: pygaki 플러그인 (새 화면 효과 일곱), pygaki 플러그인 (pygaki editor 이름, UI 글 탭, 폴더 열기, F9), pygaki 플러그인 (글자 효과 11개, 글 상자 `bubble` `pill`. 둘은 2.0에서 없앰)
 - 렌파이 8.6.1 기준 (8.5.3에서도 동작. 셰이더는 예전 문법 GLSL ES 1.00으로 쓰고 8.6에서는 `glsl=100`을 붙여 등록)
 - 작업 규칙: [DEV_RULES.md](DEV_RULES.md)
 - 대본 편집기 연결 형식: [LINK.md](../../docs/LINK.md)
@@ -328,7 +328,7 @@ $ screen_fx.set_values("shards", count=80, colors=2, color="#d22", color2="#811"
 - 대본 편집기 미리보기(`pykaki/src/fx/`)가 `u_text_main`, `u_text_depth`, 외곽선 겹(`@outline`)을 렌파이와 같게 그리는지 확인합니다. `inkfill`, `glyphbox`, `extrude`가 이것에 기댑니다.
 - 글자 움직임 참고 그림 중 고르지 않은 것: 글자 띠·3D 터널·원기둥·소용돌이·숫자 굴림·제목 바꾸기는 대사 한 줄 효과가 아니라서 이번에는 뺍니다. 그중 띠(12 사선 띠, 14 전광판 흐름, 16 출입 금지 테이프)는 공포 게임에 잘 맞아서 다음 판 "글자 띠 장식"으로 남깁니다.
 
-**글 상자 꾸미기 (대사 스타일, 셰이더 아님)**
+**글 상자 꾸미기 (대사 스타일, 셰이더 아님)**: 아래 `bubble`, `pill`은 2.0에서 없앴습니다(사용자 2026-12-11). 원고에 남은 `box="bubble"`·`"pill"`, `tail=`, `bubble_…`, `pill_…`은 `text_box.rpy`가 받아서 상자 없이 그립니다(`RETIRED_KINDS`). 지금 글 상자는 그림/영상(`box="media"`)뿐입니다. 아래는 예전 기록
 
 | 이름 | 하는 일 | 값 |
 |---|---|---|

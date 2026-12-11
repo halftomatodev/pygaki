@@ -661,6 +661,15 @@ async function untilAsync(what, fn, ms = 10000) {
     if (!(await page.locator('.px .mask-done video').count())) fail('pixel 제작기 webm 결과 미리보기가 없음');
     console.log('pixel 제작기 webm:', (await pxMsg()).slice(0, 60));
     if (process.env.ZZ_PX_SHOT) await page.locator('.itl-pane.px').screenshot({ path: process.env.ZZ_PX_SHOT });
+    // 투명 바탕: 렌파이 투명 영상 꼴(왼쪽 색 + 오른쪽 투명도, 가로 두 배)로 굽고 두 쪽을 합쳐 미리보기 (2026-12-11)
+    await page.locator('.px label.mask-check', { hasText: '투명 바탕' }).locator('input').check();
+    if ((await page.locator('.px .px-screen canvas.checker').count()) !== 1) fail('pixel 제작기 투명 바탕인데 체크 무늬가 없음');
+    await page.locator('.px button', { hasText: 'WebM 만들기' }).click();
+    await untilAsync('pixel 제작기가 투명 webm을 다 굽지 못함', async () => /^완료|못/.test(await pxMsg()), 30000);
+    if (!/^완료.*투명 영상 1600×720/.test(await pxMsg())) fail('pixel 제작기 투명 webm이 왼쪽 색 + 오른쪽 투명도 꼴이 아님: ' + (await pxMsg()));
+    if (!(await page.locator('.px .mask-done canvas').count())) fail('pixel 제작기 투명 webm 결과 미리보기(두 쪽 합침)가 없음');
+    console.log('pixel 제작기 투명 webm:', (await pxMsg()).slice(0, 60));
+    if (process.env.ZZ_PX_SHOT) await page.locator('.itl-pane.px').screenshot({ path: process.env.ZZ_PX_SHOT.replace(/\.png$/, '_alpha.png') });
     fs.rmSync(blue, { force: true });
 
     // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만

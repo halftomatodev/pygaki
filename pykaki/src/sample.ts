@@ -131,6 +131,16 @@ export function normalizeProject(raw: any): Project {
       if (typeof l.text !== 'string') l.text = '';
       // FEATURE 46 첫 판(판에 안 나감)의 등장 전용 움직임 → 같은 꼴의 보통 움직임 (값은 뜻이 달라져서 버림)
       if (l.type === 'show' && l.cam && l.cam.name in OLD_ENTER) l.cam = { name: OLD_ENTER[l.cam.name], ...(l.cam.time !== undefined ? { time: l.cam.time } : {}) };
+      // 글 상자 말풍선(bubble)·둥근 테두리(pill)는 없앰: 상자 없음으로 (꼬리 tail도 같이)
+      if (l.say) {
+        const s = l.say as Record<string, unknown>;
+        if (s.box && s.box !== 'media') {
+          delete s.box;
+          delete s.box_rotate;
+        }
+        delete s.tail;
+        if (!Object.keys(s).length) delete l.say;
+      }
       // FEATURE 30의 이름 입력 줄 글자 수(length)는 FEATURE 31부터 플래그의 입력칸(ui.len)에
       if (l.type === 'input' && l.length !== undefined) {
         const f = p.variables.find((v) => v.id === l.flag);

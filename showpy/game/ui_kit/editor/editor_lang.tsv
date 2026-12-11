@@ -564,8 +564,6 @@ screens.rpy에 config.character_id_prefixes.append('namebox') 줄이 없어서 �
 게임 설정의 {:g}배 (예전 speed=)	ゲーム設定の {0} 倍(以前の speed=)	{0}x the game setting (old speed=)
 게임 설정	ゲーム設定	Game setting
 pygaki 원고입니다. 글자 크기는 대본 편집기에서 고치세요.	pygaki のスクリプトです。文字サイズはスクリプトエディターで直してください。	This is a pygaki script. Change the text size in the script editor.
-말풍선	吹き出し	Speech bubble
-둥근 테두리	丸い枠	Rounded frame
 아래	下	Bottom
 위	上	Top
 왼쪽	左	Left
@@ -605,8 +603,6 @@ Tab 대사/이름 바꾸기 | 방향키 이동 (Shift: 10배) | S/W 글자 크�
 속도:	速度:	Speed:
 {}자	{0} 字	{0} chars
 (1초에 몇 글자)	(1 秒に何文字)	(characters per second)
-상자:	ボックス:	Box:
-꼬리:	しっぽ:	Tail:
 기울기:	傾き:	Tilt:
 대사 효과(글자 등장 효과)는 pygaki 앱 [[대본 편집]에서 고칩니다. 셰이더와 커서는 '화면 효과' 탭, '커서/대사 소리' 탭에서 [[여기에서부터 적용]으로.	セリフのエフェクト(文字の登場エフェクト)は pygaki アプリの [スクリプト編集] で直します。シェーダーとカーソルは「画面エフェクト」タブ、「カーソル/セリフ音」タブの [ここから適用] で。	Dialogue effects (text appear effects) are edited in the pygaki app's [Script]. For shaders and cursors use [Apply from here] in the 'Screen FX' and 'Cursor/voice beeps' tabs.
 R 다시 보기	R もう一度見る	R Replay
@@ -1378,7 +1374,7 @@ G 아래 줄로	G 下の列へ	G Back to row
 지울 항목	削除する項目	Item to remove
 글 배율, 회전, 네 점 변형을 처음으로 돌렸습니다.	文字の倍率、回転、4点変形を元に戻しました。	Reset the text zoom, rotation and four-corner warp.
 이름은 옮기기만 됩니다. 배율과 회전은 [[고칠 것: 대사]에서.	名前は移動のみです。倍率と回転は [[編集対象: セリフ] で。	The name can only be moved. Zoom and rotation are under [[Edit: Dialogue].
-글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (말풍선·둥근 테두리는 상자 기울기, 그림/영상 상자는 [[고칠 것: 그림]).	テキストボックスを使うセリフです。文字の倍率・回転・4点変形はテキストボックスのないセリフでできます (吹き出し・角丸枠はボックスの傾き、画像/動画ボックスは [[編集対象: 画像])。	This line uses a text box. Text zoom, rotation and four-corner warp work on lines without a text box (bubble/pill: box tilt, image/video box: [[Edit: Image]).
+글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (그림/영상 상자는 [[고칠 것: 그림]).	テキストボックスを使うセリフです。文字の倍率・回転・4点変形はテキストボックスのないセリフでできます (画像/動画ボックスは [[編集対象: 画像])。	This line uses a text box. Text zoom, rotation and four-corner warp work on lines without a text box (image/video box: [[Edit: Image]).
    배율 {:g}   회전 {:g}도{}	   倍率 {0}   回転 {1}度{2}	   zoom {0}   rotation {1}°{2}
    네 점 변형	   4点変形	   four-corner warp
 pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 그림/영상 상자의 자리, 크기, 회전을 고치고, 글꼴·색, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.	pygaki の原稿です。ここでは位置、文字サイズ、文字の倍率·回転·4点変形 (文字ボックスのないセリフ)、画像/動画ボックスの位置、サイズ、回転を直し、フォント·色、速度、登場効果、ボックスはシナリオエディターで直します。	This is a pygaki script. Here you edit position, text size, text zoom/rotation/4-point warp (dialogue without a text box), and the image/video box position, size and rotation. Font/color, speed, entrance effects and boxes are edited in the script editor.
@@ -1458,3 +1454,4 @@ pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회�
 한 칸 앞으로	一つ手前へ	One step forward
 한 칸 뒤로	一つ奥へ	One step back
 {}은(는) 앞뒤를 바꿀 수 있는 그림이 아닙니다.	{0} は前後を変えられる画像ではありません。	{0} is not an image whose order can be changed.
+그림/영상	画像/動画	Image/video

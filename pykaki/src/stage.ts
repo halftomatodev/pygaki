@@ -1,6 +1,6 @@
 // 연출 줄(scene/show/hide/music/sound): 칸에 적은 값 → 렌파이 명령 한 줄
 import type { Line, LineFx, LineType, SayStyle, ScreenDef, ShakeKind, Zoom } from './types';
-import { IMAGE_FX, RENPY_SHADERS, SHOWPY_SHADERS, shaderEffect } from './fx/textShaders';
+import { holdFx, IMAGE_FX, RENPY_SHADERS, SHOWPY_SHADERS, shaderEffect } from './fx/textShaders';
 import { shaderTags } from './tagEdit';
 import { CAM_ENTER, camCode } from './camera';
 
@@ -67,7 +67,8 @@ export const FX_BASE: [string, string][] = [
 ];
 
 // 글 상자 (showpy, engine/text_box.rpy)
-export const BOXES: [string, string][] = [['', '상자 없음'], ['bubble', '말풍선'], ['pill', '둥근 테두리'], ['media', '그림/영상']];
+// 말풍선(bubble)·둥근 테두리(pill)는 없앰 (열 때 sample.ts normalizeProject가 상자 없음으로)
+export const BOXES: [string, string][] = [['', '상자 없음'], ['media', '그림/영상']];
 export const isMovieFile = (p?: string) => !!p && /\.(webm|ogv|mp4|mkv|avi|mpe?g)$/i.test(p);
 // 투명 영상(왼쪽 색 + 오른쪽 투명도, 렌파이 side_mask): 이름이 mask_로 시작하는 영상 (pygaki 플러그인 stage·글 상자·선택지와 같은 규칙)
 export const isMaskName = (p?: string) => isMovieFile(p) && /(^|\/)mask_[^/]*$/i.test(p!);
@@ -79,9 +80,6 @@ export const choiceMaskByName = (m?: { idle?: string; hover?: string; select?: s
   const v = choiceMovies(m);
   return v.length > 0 && v.every(isMaskName);
 };
-export const TAILS: [string, string][] = [['', '꼬리 기본'], ['bottom', '꼬리 아래'], ['top', '꼬리 위'], ['left', '꼬리 왼쪽'], ['right', '꼬리 오른쪽'], ['none', '꼬리 없음']];
-// 상자마다 꼬리 기본 (showpy say_style.box_styles 기본값과 같게)
-export const boxTail = (s?: SayStyle) => (s?.box ? s.tail || (s.box === 'bubble' ? 'bottom' : 'none') : 'none');
 export const FX_TRANS: [string, string][] = [['', '전환 기본'], ['tv', 'TV'], ['fade', '페이드'], ['none', '바로']];
 export const FX_OVERLAY: [string, string][] = [['', '덮개 기본'], ['on', '덮개 켬'], ['off', '덮개 끔']];
 export const FX_WARP: [string, string][] = [['', '휘어짐 그대로'], ['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['default', '기본값']];
@@ -177,7 +175,7 @@ export function setEffectsOff(names: string[]) {
 export function refreshEffects() {
   const on = (e: { name: string }) => !EFFECTS_OFF.has(e.name);
   EFFECTS.splice(0, EFFECTS.length, ['', '효과 없음'], ...[...RENPY_SHADERS, ...SHOWPY_SHADERS].filter(on).map((e): [string, string] => [e.name, e.label || e.name]));
-  TRANSITIONS.splice(0, TRANSITIONS.length, ...BASE_TRANSITIONS, ...IMAGE_FX.filter(on).map((e): [string, string] => [imageFxCode(e.name), e.label || e.name]));
+  TRANSITIONS.splice(0, TRANSITIONS.length, ...BASE_TRANSITIONS, ...IMAGE_FX.filter((e) => on(e) && !holdFx(e)).map((e): [string, string] => [imageFxCode(e.name), e.label || e.name]));
 }
 refreshEffects();
 // 목록에서 뺀 효과. 예전 대본에 남은 값은 그대로 두고 내보낸다
@@ -280,7 +278,7 @@ export const lineCps = (s?: SayStyle, text?: string) =>
 const NATIVE: Record<keyof SayStyle, string> = {
   size: 'what_size', font: 'what_font', color: 'what_color', cps: 'what_slow_cps', effect: 'what_textshader',
   sound: '', // 대사 소리는 플러그인의 대사 소리 콜백이 받아서 연결을 켰을 때만
-  box: '', tail: '', box_rotate: '', // 글 상자는 showpy가 있어야 해서 원래 이름이 없다 (내보내지 않음)
+  box: '', box_rotate: '', // 글 상자는 showpy가 있어야 해서 원래 이름이 없다 (내보내지 않음)
   media: '', media_fit: '', media_x: '', media_y: '', media_zoom: '', media_angle: '', media_mask: '', media_alpha: '',
   media_link: '', media_quad: '', media_text_quad: '', media_fx: '',
   text_zoom: '', text_angle: '', text_quad: '', // 글 크기·회전·네 점 변형도 플러그인이 있어야 함
@@ -326,10 +324,6 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
       if (!oldGroup) a.push(...mediaGroupArgs(s.media_link, s.media_quad, s.media_text_quad, s.media_fx, oldXY));
       if (s.box_rotate) a.push(`box_rotate=${s.box_rotate}`);
     }
-  } else if (!native && s.box) {
-    a.push(`box=${pyStr(s.box)}`);
-    if (s.tail) a.push(`tail=${s.tail === 'none' ? 'None' : pyStr(s.tail)}`);
-    if (s.box_rotate) a.push(`box_rotate=${s.box_rotate}`);
   } else if (!native && !oldText && sayHasShape(s)) {
     // 글 상자 없는 글의 크기·회전·네 점 변형 (FEATURE 39)
     if (!zoomIsOne(s.text_zoom)) a.push(`text_zoom=${pyZoom(s.text_zoom, oldXY)}`);

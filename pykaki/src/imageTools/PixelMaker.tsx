@@ -3,11 +3,14 @@
 // 팔레트(정해진 것 + 직접 입력 + 내 팔레트 저장·지우기 + 무작위 색), 디더링 3가지, 맞춤 3가지, 밝기·대비·윤곽 강조, 격자선.
 // [저장…]은 저장 창: 처음 자리는 game/images, 다른 폴더를 고르면 밖으로 내보내기. 원본 크기와 확대(가로 800) 둘
 // 여러 장을 넣으면 장면 줄(이름 차례, 끌기·◀▶로 순서)이 생기고 같은 설정으로 바꿔 webm으로 굽는다(encodeWebm.ts, 확대는 각지게)
+// [투명 바탕]을 켜면 그림의 투명한 곳과 맞춤 여백을 투명하게 둔다(픽셀답게 보임/안 보임 둘로만). PNG는 그대로 투명,
+// webm은 영상 압축이 투명도를 못 담아서 렌파이 투명 영상 꼴(왼쪽 색 + 오른쪽 투명도, mask_ 이름, side_mask)로 굽는다
 import { useEffect, useRef, useState } from 'react';
 import { desktop } from '../desktop';
 import { scanFolder } from '../gameFolder';
 import { useStore } from '../store';
 import { encodeWebm } from './encodeWebm';
+import { MaskMovie } from '../maskVideo/MaskMovie';
 
 type Pal = [string, string, string, string];
 const DMG: Record<string, Pal> = {
@@ -153,10 +156,11 @@ interface Look {
   shp: number;
   dith: string;
   cols: Pal | null;
+  alpha: boolean; // 투명 바탕: 그림의 투명도를 살림 (반을 넘으면 보임, 아니면 투명)
 }
 // 그림 하나를 W×H 픽셀 그림으로 바꿔 캔버스 o에 그린다 (미리보기와 webm 굽기가 같이 씀)
 function convert(o: HTMLCanvasElement, source: Src, p: Look) {
-  const { W, H, fit, bri, con, shp, dith, cols } = p;
+  const { W, H, fit, bri, con, shp, dith, cols, alpha } = p;
   if (o.width !== W || o.height !== H) (o.width = W), (o.height = H);
   const octx = o.getContext('2d', { willReadFrequently: true })!;
   const sw = source.width,
@@ -166,12 +170,18 @@ function convert(o: HTMLCanvasElement, source: Src, p: Look) {
     dh = sh * sc;
   octx.imageSmoothingEnabled = true;
   octx.imageSmoothingQuality = 'high';
-  octx.fillStyle = fit === 'white' ? '#fff' : '#000';
-  octx.fillRect(0, 0, W, H);
+  if (alpha) octx.clearRect(0, 0, W, H);
+  else {
+    octx.fillStyle = fit === 'white' ? '#fff' : '#000';
+    octx.fillRect(0, 0, W, H);
+  }
   octx.drawImage(source, (W - dw) / 2, (H - dh) / 2, dw, dh);
   const img = octx.getImageData(0, 0, W, H),
     d = img.data,
     N = W * H;
+  // 투명 바탕: 투명도는 보임(255)/안 보임(0) 둘로. 색은 아래에서 그대로 줄임
+  const A = new Uint8Array(N).fill(255);
+  if (alpha) for (let i = 0; i < N; i++) A[i] = d[i * 4 + 3] >= 128 ? 255 : 0;
   const b = bri * 2.55,
     f = (259 * (con + 255)) / (255 * (259 - con)),
     amt = shp / 10;
@@ -193,7 +203,7 @@ function convert(o: HTMLCanvasElement, source: Src, p: Look) {
       d[i * 4] = c[0];
       d[i * 4 + 1] = c[1];
       d[i * 4 + 2] = c[2];
-      d[i * 4 + 3] = 255;
+      d[i * 4 + 3] = A[i];
     }
   } else {
     const ch = [0, 1, 2].map((kk) => {
@@ -209,7 +219,7 @@ function convert(o: HTMLCanvasElement, source: Src, p: Look) {
         const l = ch[kk][i];
         d[i * 4 + kk] = (l << 3) | (l >> 2);
       }
-      d[i * 4 + 3] = 255;
+      d[i * 4 + 3] = A[i];
     }
   }
   octx.putImageData(img, 0, 0);
@@ -257,6 +267,7 @@ export function PixelMaker() {
   const [con, setCon] = useState(20);
   const [shp, setShp] = useState(10);
   const [grid, setGrid] = useState(false);
+  const [alpha, setAlpha] = useState(false);
   const [msg, setMsg] = useState('');
   const [drop, setDrop] = useState(false);
   const [demoSrc] = useState<Src>(demo);
@@ -270,7 +281,7 @@ export function PixelMaker() {
   const [scale, setScale] = useState(0); // 0이면 가로 800
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState({ done: 0, count: 1 });
-  const [movie, setMovie] = useState<{ bytes: Uint8Array; url: string; loop: boolean; w: number; h: number } | null>(null);
+  const [movie, setMovie] = useState<{ bytes: Uint8Array; url: string; loop: boolean; w: number; h: number; mask: boolean } | null>(null);
   const [movieSaved, setMovieSaved] = useState<{ path: string; rel: string | null } | null>(null);
   const [srcName, setSrcName] = useState('pixel');
   const [over, setOver] = useState(-1);
@@ -312,7 +323,7 @@ export function PixelMaker() {
     return () => ro.disconnect();
   }, []);
 
-  const look: Look = { W, H, fit, bri, con, shp, dith, cols };
+  const look: Look = { W, H, fit, bri, con, shp, dith, cols, alpha };
   // 변환
   useEffect(() => {
     const o = off.current;
@@ -331,7 +342,7 @@ export function PixelMaker() {
       for (let x = 1; x < W; x++) vctx.fillRect(x * s, 0, 1, H * s);
       for (let y = 1; y < H; y++) vctx.fillRect(0, y * s, W * s, 1);
     }
-  }, [source, W, H, fit, bri, con, shp, dith, cols?.join(','), grid, boxW]);
+  }, [source, W, H, fit, bri, con, shp, dith, cols?.join(','), grid, boxW, alpha]);
 
   // 색을 바꾸면: 내 팔레트를 고른 중이면 그것을 고치고, 아니면 "직접 입력"으로
   const useCustom = (c: Pal, tmp = false) => {
@@ -430,7 +441,8 @@ export function PixelMaker() {
   const mScale = scale || k;
   const cycleN = frames.length * hold;
   const total = rep === 'inf' ? cycleN : cycleN * Math.max(1, times);
-  const movieName = `${srcName || 'pixel'}.webm`;
+  // 투명 바탕이면 렌파이 투명 영상 이름 (mask_로 시작하면 pygaki 플러그인·대본 편집기가 투명 영상으로 틂)
+  const movieName = `${movie?.mask ? 'mask_' : ''}${srcName || 'pixel'}.webm`;
 
   const makeMovie = async () => {
     if (!multi) return;
@@ -446,8 +458,11 @@ export function PixelMaker() {
       OH = H * mScale;
     try {
       const small = document.createElement('canvas');
+      const mk = document.createElement('canvas');
       const out = document.createElement('canvas');
-      out.width = OW;
+      const mask = p.alpha;
+      // 투명 바탕: 왼쪽 OW는 색(투명한 곳은 검정), 오른쪽 OW는 투명도(흰색 = 보임)
+      out.width = mask ? OW * 2 : OW;
       out.height = OH;
       const ox = out.getContext('2d')!;
       let last = -1;
@@ -456,15 +471,30 @@ export function PixelMaker() {
         if (idx !== last) {
           convert(small, list[idx].img, p);
           ox.imageSmoothingEnabled = false;
-          ox.drawImage(small, 0, 0, OW, OH);
+          if (mask) {
+            ox.fillStyle = '#000';
+            ox.fillRect(0, 0, OW * 2, OH);
+            ox.drawImage(small, 0, 0, OW, OH);
+            mk.width = W;
+            mk.height = H;
+            const mx = mk.getContext('2d')!;
+            mx.globalCompositeOperation = 'source-over';
+            mx.clearRect(0, 0, W, H);
+            mx.drawImage(small, 0, 0);
+            mx.globalCompositeOperation = 'source-in';
+            mx.fillStyle = '#fff';
+            mx.fillRect(0, 0, W, H);
+            ox.drawImage(mk, OW, 0, OW, OH);
+          } else ox.drawImage(small, 0, 0, OW, OH);
           last = idx;
         }
         return out;
       };
       // 디더링 점무늬가 뭉개지지 않게 비트를 넉넉히
-      const { bytes, codec } = await encodeWebm({ w: OW, h: OH, fps, total, frame, bitsPerPixel: 1, onProg: (done) => setProg({ done, count: total }) });
-      setMovie({ bytes, url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'video/webm' })), loop: rep === 'inf', w: OW, h: OH });
-      setMsg(`완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}). [WebM 저장…]으로 저장해요.`);
+      const { bytes, codec } = await encodeWebm({ w: out.width, h: OH, fps, total, frame, bitsPerPixel: 1, onProg: (done) => setProg({ done, count: total }) });
+      setMovie({ bytes, url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'video/webm' })), loop: rep === 'inf', w: OW, h: OH, mask });
+      const maskNote = mask ? `, 투명 영상 ${OW * 2}×${OH}` : '';
+      setMsg(`완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}${maskNote}). [WebM 저장…]으로 저장해요.`);
     } catch (e: any) {
       setMsg('만들지 못했어요: ' + (e?.message ?? e));
     } finally {
@@ -485,7 +515,7 @@ export function PixelMaker() {
     }
   };
   const mtag = (movieSaved?.rel ?? movieName).replace(/^.*\//, '').replace(/\.webm$/i, '').replace(/[^A-Za-z0-9_]+/g, '_').toLowerCase() || 'pixel';
-  const rpy = movieSaved?.rel ? `image ${mtag} = Movie(play="${movieSaved.rel}", loop=${movie?.loop ? 'True' : 'False'})` : '';
+  const rpy = movieSaved?.rel ? `image ${mtag.replace(/^mask_/, '') || 'pixel'} = Movie(play="${movieSaved.rel}"${movie?.mask ? ', side_mask=True' : ''}, loop=${movie?.loop ? 'True' : 'False'})` : '';
 
   const save = async (scale: number) => {
     if (!desktop?.saveFile) return;
@@ -525,7 +555,7 @@ export function PixelMaker() {
       <div className="wm-body px-body">
         <div className="wm-main">
           <div className="px-screen" ref={wrap}>
-            <canvas ref={view} width={160} height={144} aria-label="변환 결과" />
+            <canvas ref={view} className={alpha ? 'checker' : undefined} width={160} height={144} aria-label="변환 결과" />
           </div>
           {multi && (
             <>
@@ -643,6 +673,9 @@ export function PixelMaker() {
             <div className="mask-row"><input type="range" min={0} max={30} value={shp} onChange={(e) => setShp(Number(e.target.value))} /><span className="mask-num">{(shp / 10).toFixed(1)}</span></div>
           </div>
           <label className="mask-check"><input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} /> 픽셀 격자선 보기</label>
+          <label className="mask-check" title="PNG는 투명하게 저장하고, WebM은 렌파이 투명 영상(mask_ 이름)으로 구워요. 반쯤 투명한 곳은 보임/안 보임 둘로 나눠요">
+            <input type="checkbox" checked={alpha} onChange={(e) => (setAlpha(e.target.checked), setMovie(null), setMovieSaved(null))} /> 투명 바탕 (그림의 투명한 곳과 여백을 투명하게)
+          </label>
           {multi && (
             <div className="mask-field px-movie">
               <label>webm (여러 장)</label>
@@ -686,7 +719,11 @@ export function PixelMaker() {
       {movie && (
         <div className="mask-done">
           <div className="mask-done-view">
-            <video key={movie.url} src={movie.url} loop muted autoPlay playsInline style={{ maxWidth: 240, imageRendering: 'pixelated' }} />
+            {movie.mask ? (
+              <MaskMovie key={movie.url} src={movie.url} className="checker" maxW={240} style={{ imageRendering: 'pixelated' }} />
+            ) : (
+              <video key={movie.url} src={movie.url} loop muted autoPlay playsInline style={{ maxWidth: 240, imageRendering: 'pixelated' }} />
+            )}
           </div>
           <div>
             <b>{movieSaved ? (movieSaved.rel ? '저장했어요' : '내보냈어요') : 'webm을 만들었어요 (아직 저장 안 함)'}</b>

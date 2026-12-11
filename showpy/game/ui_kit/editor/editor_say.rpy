@@ -1076,7 +1076,7 @@ init -8 python in ui_editor:
                         self._scale_zxy("name_zoom", amount)
                     return
                 if self.box_kind() is not None:
-                    msg("글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (말풍선·둥근 테두리는 상자 기울기, 그림/영상 상자는 [[고칠 것: 그림]).")
+                    msg("글 상자를 쓰는 대사입니다. 글 배율·회전·네 점 변형은 글 상자가 없는 대사에서 됩니다 (그림/영상 상자는 [[고칠 것: 그림]).")
                     return
                 if what == "rotate":
                     self.set_text_angle(self.text_angle() + amount)
@@ -1106,50 +1106,11 @@ init -8 python in ui_editor:
             self._set_or_default("effect", name)
             self.replay()
 
-        ## ── 글 상자 (engine/text_box.rpy, 바꾸면 그 줄을 다시 보여줌) ──
-
-        BOXES = ((None, "없음"), ("bubble", "말풍선"), ("pill", "둥근 테두리"))
-        TAILS = (("bottom", "아래"), ("top", "위"), ("left", "왼쪽"), ("right", "오른쪽"), ("none", "없음"))
-        BOX_ROTATES = (-8, -4, 0, 4, 8)
+        ## ── 글 상자 (engine/text_box.rpy). 그림/영상 상자만 (말풍선·둥근 테두리는 2.0에서 없앰) ──
 
         def box_kind(self):
             has, v = self._line_value("box")
-            return v if has and v in ("bubble", "pill", "media") else None
-
-        def set_box(self, kind):
-            self._set_or_default("box", kind)
-            if kind is None:
-                for k in ("tail", "box_rotate"):
-                    self._set_or_default(k, None)
-            self.replay()
-
-        def box_tail(self):
-            has, v = self._line_value("tail")
-            if not has:
-                t = self.ss().box_style(self.box_kind() or "bubble").get("tail")
-                return "none" if t is None else t
-            if v is None:
-                return "none"
-            return v if isinstance(v, str) else "xy"
-
-        def set_box_tail(self, t):
-            default = self.ss().box_style(self.box_kind() or "bubble").get("tail")
-            if t == "none":
-                self._set_or_default("tail", None if default is None else "none")
-            else:
-                self._set_or_default("tail", None if t == default else t)
-            self.replay()
-
-        def box_rotate(self):
-            has, v = self._line_value("box_rotate")
-            try:
-                return float(v) if has and v is not None else 0.0
-            except Exception:
-                return 0.0
-
-        def set_box_rotate(self, deg):
-            self._set_or_default("box_rotate", deg or None)
-            self.replay()
+            return v if has and v == "media" else None
 
         ## ── 화면 효과 (screen_fx 플러그인이 있을 때) ──
         ## fx는 그 대사가 나오기 전에 화면 효과를 바꾸고, 다음에 바꿀 때까지 유지됩니다.
@@ -1604,7 +1565,7 @@ init -8 python in ui_editor:
                 rv.append("pygaki 원고입니다. 여기서는 위치, 글자 크기, 글의 배율·회전·네 점 변형(글 상자 없는 대사), 이름의 배율·회전·네 점 변형, 그림/영상 상자의 자리, 크기, 회전을 고치고, 글꼴·색, 속도, 등장 효과, 상자는 대본 편집기에서 고칩니다.")
             else:
                 rv.append("속도 {}   효과 {}   상자 {}".format(self.speed_label(), self.effect_label(),
-                    dict(self.BOXES).get(self.box_kind(), "없음")))
+                    "그림/영상" if self.box_kind() == "media" else "없음"))
 
             fxi = self.fx_info()
             if fxi:
@@ -1800,26 +1761,6 @@ screen ui_editor_say_panel(tab):
             for _v in tab.CPS_CHOICES:
                 textbutton ("설정대로" if _v is None else "{}자".format(_v)) style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_cps, _v) selected (tab.cps() == _v and (_v is not None or abs(tab.speed() - 1.0) < 1e-9))
             text "(1초에 몇 글자)" style "ui_editor_text" size ui_editor.T(12) yalign 0.5
-
-        if tab.box_kind() != "media":
-            hbox:
-                spacing 4
-                text "상자:" style "ui_editor_text" yalign 0.5
-                for _v, _l in tab.BOXES:
-                    textbutton _l style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_box, _v) selected (tab.box_kind() == _v)
-
-        if tab.box_kind() in ("bubble", "pill"):
-            hbox:
-                spacing 4
-                box_wrap True
-                box_wrap_spacing 4
-                xmaximum ui_editor.W(632)
-                text "꼬리:" style "ui_editor_text" yalign 0.5
-                for _v, _l in tab.TAILS:
-                    textbutton _l style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_box_tail, _v) selected (tab.box_tail() == _v)
-                text "  기울기:" style "ui_editor_text" yalign 0.5
-                for _v in tab.BOX_ROTATES:
-                    textbutton ("{:+d}".format(_v) if _v else "0") style "ui_editor_button" text_size ui_editor.T(13) action Function(tab.set_box_rotate, _v) selected (abs(tab.box_rotate() - _v) < 0.01)
 
     ## 3.21: 글자 등장 효과, 줄마다 화면 효과·덮개·휘어짐·커서는 이 탭에서 뺌.
     ## 원고에 이미 적힌 괄호(fx=, fx_overlay=, fx_warp=, fx_cursor=, 등장 효과)는 그대로 돌아감

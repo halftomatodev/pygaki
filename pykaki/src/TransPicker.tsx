@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { GooMenu } from './GooMenu';
 import { effectCatalog, type EffectCard } from './effectsLib';
 import { PictureSample, SAMPLE_WIDTH, SOURCE_LABEL, samplePicture } from './EffectsView';
-import { shaderEffect } from './fx/textShaders';
+import { holdFx, shaderEffect } from './fx/textShaders';
 import { imageFxCode, parseImageFx } from './stage';
 import { useGameFolder } from './gameFolder';
 import { CAM_ENTER, camMove, camMoves, isEnterMove, isResetMove } from './camera';
@@ -79,7 +79,8 @@ export function TransPicker({ value, onPick, className = '', noBasic = false, ca
   const [at, setAt] = useState<{ left: number; top: number; maxH: number } | null>(null);
   useGameFolder((f) => f.fxSeq); // 효과를 넣거나 끄면 목록을 다시 그린다
   const cards = open ? effectCatalog().filter((c) => c.kind === 'transition') : [];
-  const ready = cards.filter((c) => c.ready && c.on);
+  // 계속 도는 효과(울렁거림 등)는 글 상자 그림 효과(noBasic)에서만
+  const ready = cards.filter((c) => c.ready && c.on && (noBasic || !holdFx(shaderEffect(c.name, true))));
 
   const cur = parseImageFx(value)?.name;
   const curLabel =
@@ -188,7 +189,9 @@ export function TransPicker({ value, onPick, className = '', noBasic = false, ca
             {basic.map(([k, label, title]) => row('b' + k, label, '렌파이', (value ?? '') === k, () => pick(k), title))}
             <div className="tp-sub">그림 효과</div>
             {!ready.length && <p className="tip">게임에 그림 효과가 없어요.</p>}
-            {ready.map((c) => row(c.name, c.label, SOURCE_LABEL[c.source], cur === c.name, () => pickCard(c), c.name, c.name))}
+            {ready.map((c) => (holdFx(shaderEffect(c.name, true))
+              ? row(c.name, c.label + ' · 계속', SOURCE_LABEL[c.source], cur === c.name, () => pickCard(c), c.name + ': 나타난 뒤에도 그 대사가 있는 동안 계속 돌아요', c.name)
+              : row(c.name, c.label, SOURCE_LABEL[c.source], cur === c.name, () => pickCard(c), c.name, c.name)))}
             {value && !basic.some(([k]) => k === value) && !cur && <p className="tip">지금 값: {value}</p>}
           </div>
           </>)}

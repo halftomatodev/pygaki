@@ -3800,3 +3800,12 @@ PNG는 지금 고른 장면만 저장해요. webm은 game/movies에서 저장 �
 · 총 ${((cycleN * Math.max(1, times)) / fps).toFixed(2)}초	· 合計 {0}秒	· total {0}s
 ${Math.min(cur, frames.length - 1) + 1} / ${frames.length}장	{0} / {1}枚	{0} / {1}
 완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}). [WebM 저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4})。[WebMを保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}). Save it with [Save WebM…].
+ · 계속	 · 継続	 · loops
+울렁거림	うねり	Boil
+무늬 크기 (픽셀)	模様の大きさ (ピクセル)	Pattern size (px)
+울렁이는 폭 (픽셀)	うねる幅 (ピクセル)	Boil amount (px)
+투명 바탕 (그림의 투명한 곳과 여백을 투명하게)	透明な背景 (画像の透明な所と余白を透明に)	Transparent background (keep the picture's transparency and margins clear)
+: 나타난 뒤에도 그 대사가 있는 동안 계속 돌아요	: セリフが出ている間ずっと動きます	: keeps running while the line is on screen
+PNG는 투명하게 저장하고, WebM은 렌파이 투명 영상(mask_ 이름)으로 구워요. 반쯤 투명한 곳은 보임/안 보임 둘로 나눠요	PNGは透明で保存し、WebMはRen'Pyの透明動画(mask_ 名)で書き出します。半透明の所は見える/見えないの二つに分けます	PNG is saved transparent and WebM is baked as a Ren'Py transparent movie (mask_ name). Half-transparent pixels become fully shown or hidden
+, 투명 영상 ${OW * 2}×${OH}	、透明動画 {0}×{1}	, transparent movie {0}×{1}
+완료: ${total}프레임, ${(bytes.length / 1024).toFixed(0)}KB (${codec}, ${OW}×${OH}${maskNote}). [WebM 저장…]으로 저장해요.	完了: {0}フレーム、{1}KB ({2}、{3}×{4}{5})。[WebMを保存…]で保存します。	Done: {0} frames, {1}KB ({2}, {3}×{4}{5}). Save with [Save WebM…].

@@ -41,17 +41,20 @@ init -9 python in img_fx:
         uniform sampler2D tex0;
         uniform sampler2D tex1;
         uniform float u_imgfx_t;
+        uniform float u_imgfx_sec;
         uniform vec2 u_imgfx_size;
         attribute vec2 a_tex_coord;
         varying vec2 v_tex_coord;
     """
 
-    ## 효과 코드가 쓰는 값: l__uv(0~1 자리), l__old(앞 그림 색), l__new(새 그림 색), l__t(0→1 진행), l__size(가로 세로 픽셀)
+    ## 효과 코드가 쓰는 값: l__uv(0~1 자리), l__old(앞 그림 색), l__new(새 그림 색), l__t(0→1 진행), l__size(가로 세로 픽셀),
+    ## l__sec(시작한 뒤 초. @redraw always인 효과는 글 상자에서 l__t가 1이 된 뒤에도 계속 늘어남)
     _PRELUDE = """
         vec2 l__uv = v_tex_coord;
         vec4 l__old = texture2D(tex0, v_tex_coord);
         vec4 l__new = texture2D(tex1, v_tex_coord);
         float l__t = u_imgfx_t;
+        float l__sec = u_imgfx_sec;
         vec2 l__size = u_imgfx_size;
     """
 
@@ -131,6 +134,7 @@ init -9 python in img_fx:
             rv.mesh = True
             rv.add_shader(self.shader)
             rv.add_uniform("u_imgfx_t", done)
+            rv.add_uniform("u_imgfx_sec", float(st))
             rv.add_uniform("u_imgfx_size", (float(w), float(h)))
             for k, v in self.uniforms.items():
                 rv.add_uniform(k, v)

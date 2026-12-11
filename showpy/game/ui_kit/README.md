@@ -47,7 +47,7 @@ game/ui_kit/
 │   ├── quick_menu.rpy           퀵메뉴 꾸미기
 │   ├── say_style.rpy
 │   ├── text_effects.rpy,.glsl  등장 효과
-│   ├── text_box.rpy             글 상자 (말풍선, 둥근 테두리) 
+│   ├── text_box.rpy             글 상자 (그림/영상) 
 │   ├── stage.rpy                영상 등록, bg 맨 뒤, stage.pos·stage.move 등
 │   ├── camera.rpy               카메라 (cam_fx.move, cam_fx.reset)
 │   ├── script_edit.rpy          원고(.rpy)의 대사·선택지·show/hide/scene 줄 고치기
@@ -718,36 +718,8 @@ e "어디 갔었어?" (name_x=820, name_y=-60, speed=0.5, effect="jitter")
 
 ### 8-1. 글 상자 
 
-`box`를 적으면 대사 글을 상자가 둘러쌉니다. 상자는 그림 없이 셰이더로 그리고, 글 전체 크기에 맞춰서 글이 다 나오기 전에도 다 큰 크기로 나타납니다.
+예전 말풍선(`box="bubble"`)과 둥근 테두리(`box="pill"`)는 2.0에서 없앴습니다. 원고에 남아 있으면 멈추지 않고 상자 없이 나옵니다(`tail=`, `bubble_…`, `pill_…` 값도 무시). 글 상자는 아래 그림/영상 상자 하나입니다.
 
-```renpy
-e "안녕!" (box="bubble")                                   # 흰 말풍선, 검은 선, 꼬리 아래, 튀어나오며 나타남
-e "어디?" (box="bubble", tail="top")                        # 꼬리 "bottom" "top" "left" "right" None
-e "저기." (box="bubble", tail=(-40, 120))                   # 꼬리 끝 자리 (글 왼쪽 위 기준 픽셀)
-e "빨간 말풍선." (box="bubble", bubble_color="#ffeeee", bubble_border=(5, "#aa0000"))
-e "쾅!" (box="pill", box_rotate=-4)                         # 둥근 테두리, 상자와 글을 같이 4도 기울임
-e "속까지." (box="pill", pill_fill="#ffd23b", pill_line=None, color="#000000")
-```
-
-| 이름 | 뜻 | 예 |
-|---|---|---|
-| `box` | `"bubble"` 만화 말풍선, `"pill"` 글 둘레 둥근 테두리 | `box="bubble"` |
-| `tail` | 꼬리 방향 `"bottom"` `"top"` `"left"` `"right"` `None`, 또는 꼬리 끝 `(x, y)` | `tail="left"` |
-| `box_rotate` | 상자와 글을 같이 기울임 (도). 자리는 그대로 | `box_rotate=-4` |
-| `bubble_color`, `pill_fill` | 속 색. `pill_fill=None`이면 속이 빔 | `bubble_color="#ffffff"` |
-| `bubble_border`, `pill_line` | 선 (굵기, 색). `None`이면 선 없음 | `pill_line=(2, "#ff0000")` |
-| `bubble_radius`, `pill_radius` | 모서리 둥글기 (픽셀). pill 기본은 양 끝이 반원 | `bubble_radius=8` |
-| `bubble_padding`, `pill_padding` | 글과 상자 사이: 숫자, (가로, 세로), (왼, 위, 오른, 아래) | `bubble_padding=(30, 20)` |
-| `bubble_tail_pos` | 꼬리가 붙는 자리 (변을 따라 0.0 ~ 1.0) | `bubble_tail_pos=0.8` |
-| `bubble_tail_size`, `bubble_tail_width` | 꼬리 길이, 밑동 폭 (픽셀) | `bubble_tail_size=40` |
-| `bubble_pop` | 튀어나오며 나타남 (`True`, `False`, 걸리는 초) | `bubble_pop=False` |
-| `bubble_text_color` | 상자를 쓸 때 글 색 (말풍선 기본 `#222222`. 괄호에 `color`를 적으면 그것) | `bubble_text_color="#003366"` |
-
-- 모두에 쓸 기본 모양은 `say_style_config.rpy`의 `say_style.box_styles`에서 고칩니다.
-- 캐릭터마다 늘 상자를 쓰려면 `define e = Character("에일린", what_background=say_style.box("bubble", tail="left"))`.
-- 대사 위치(`x`, `y`)나 화면 흔들림처럼 **줄 전체**가 움직이면 상자도 같이 움직입니다. `shake`, `slidein`처럼 **글자마다** 움직이는 등장 효과는 글자만 움직이고 상자는 제자리입니다.
-- 꼬리는 말하는 사람을 저절로 찾지 않습니다. 방향이나 `(x, y)`로 정해 주세요.
-- 낱말마다 다른 자리의 상자는 대사를 여러 줄로 나눠 각자 위치(`x`, `y`)와 `box`를 적습니다.
 **그림/영상 상자** (`box="media"`, 4.14): 글 뒤에 그림이나 영상을 깝니다. 글 가운데가 기준이고, 기본 대사창과 이름 칸 배경은 투명해져서 그림만 보입니다.
 
 ```renpy
@@ -769,7 +741,6 @@ e "흐리게." (box="media", media="images/say/frame.png", media_alpha=0.7)     
 | `media_mask`, `media_loop` | 투명 영상 방식(side_mask. 안 적으면 영상 이름이 `mask_`로 시작할 때 `True`, 4.16), 반복 재생(기본 `True`) | `media_loop=False` |
 | `media_pop` | 튀어나오며 나타남 (`True`, `False`, 걸리는 초) | `media_pop=True` |
 
-- 편집기 대사 탭의 "상자" 칸에서 없음/말풍선/둥근 테두리, 꼬리 방향, 기울기를 고르고 Ctrl+S로 원고에 씁니다. pygaki 원고에서는 아직 못 고칩니다.
 
 ---
 

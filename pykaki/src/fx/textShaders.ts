@@ -87,6 +87,8 @@ export const SHOWPY_SHADERS = parseShaders(showpySource, true, SHOWPY_PARTS).fil
 export const RENPY_SHADERS = parseShaders(renpySource, false);
 // 그림 전환 (효과 폴더의 @transition). showpy img_fx.use("이름")
 export const IMAGE_FX: ShaderEffect[] = [];
+// 계속 도는 그림 효과 (@transition에 @redraw always, 예: 울렁거림): 글 상자 그림 효과(media_fx)에서만 고르고, 나타나는 방식(scene·show) 목록에는 안 냄
+export const holdFx = (e?: ShaderEffect) => !!e && e.kind === 'transition' && e.redraw === 'always';
 // 한 글자씩 나오기 (렌파이 typewriter). 고르는 목록에는 없고, 글의 일부에만 효과를 건 줄({shader=})의 나머지 글자를 그릴 때 쓴다
 const HIDDEN_SHADERS = parseShaders(
   `@effect typewriter 한 글자씩

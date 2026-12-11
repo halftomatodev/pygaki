@@ -1,7 +1,7 @@
 // 대사 미리보기: 글자 효과 카드의 미리보기와 [효과] 화면 샘플이 같이 쓴다 (예전 PyKaki 안 플레이 화면에서 남긴 부분)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Line, SayStyle } from './types';
-import { boxTail, hasQuad, isMovieFile, lineCps, mediaMasked, sayHasShape, zoomXY } from './stage';
+import { hasQuad, isMovieFile, lineCps, mediaMasked, sayHasShape, zoomXY } from './stage';
 import type { Zoom } from './types';
 import { MaskMovie } from './maskVideo/MaskMovie';
 import { shaderTags } from './tagEdit';
@@ -101,8 +101,8 @@ export function Glyphs({ parsed, shown }: { parsed: Tagged; shown: number }) {
 // 등장 효과의 길이는 글자 수로 정해져 있어서, 한 글자 시간을 CSS에 넘긴다
 const charTime = (cps: number) => ({ '--cd': cps > 0 ? `${1 / cps}s` : '0s' }) as React.CSSProperties;
 const fxClass = (effect: string | undefined, fast: boolean) => 'fx-' + (effect || 'none') + (fast ? ' fast' : '');
-// 글 상자 (showpy text_box.rpy 흉내): 말풍선, 둥근 테두리. 셰이더로 그릴 때는 글자 자리가 어긋나서 기울이지 않는다
-const boxClass = (s: SayStyle) => (s.box ? ` sbox sbox-${s.box} tail-${boxTail(s)}` : '');
+// 글 상자 (showpy text_box.rpy 흉내): 그림/영상. 셰이더로 그릴 때는 글자 자리가 어긋나서 기울이지 않는다
+const boxClass = (s: SayStyle) => (s.box ? ` sbox sbox-${s.box}` : '');
 const boxTilt = (s: SayStyle, gl: boolean): React.CSSProperties => (s.box && s.box_rotate && !gl ? { transform: `rotate(${s.box_rotate}deg)` } : {});
 // 글 상자 없는 글의 배율·회전·네 점 변형 (FEATURE 39, 플러그인 text_box.rpy _wrap_free와 같은 차례: 네 점 → 배율 → 회전, 글 가운데 기준)
 const textShape = (s: SayStyle, gl: boolean, size: [number, number]): React.CSSProperties => {
@@ -157,8 +157,6 @@ export function MediaBg({ path, fit, x, y, zoom, angle, mask, alpha, quad }: { p
   if (mediaMasked(path, mask)) return <MaskMovie src={url} className={cls} style={style} />;
   return isMovieFile(path) ? <video ref={measure} className={cls} style={style} src={url} autoPlay loop muted playsInline /> : <img ref={measure} className={cls} style={style} src={url} alt="" />;
 }
-// 말풍선은 글 색을 따로 안 적으면 어두운 글 (showpy bubble text_color 기본)
-const boxColor = (s: SayStyle, base: string) => s.color ?? (s.box === 'bubble' ? '#222222' : base);
 
 // 등장 효과를 WebGL로 그릴 수 있으면 셰이더를, 아니면 null (CSS 흉내로 그림)
 // 글의 일부에만 건 효과({shader=이름})가 있으면 그 글자들만 그 효과로 그린다. 줄에 효과가 없으면 나머지 글자는 한 글자씩 나오기로
@@ -254,7 +252,7 @@ function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn
       <div
         ref={inner}
         className={'preview-text ' + (ts ? 'fx-gl' : fxClass(style.effect, fast)) + boxClass(style)}
-        style={{ color: boxColor(style, look.textColor), '--txt': boxColor(style, look.textColor), fontFamily: fontStack(style.font), ...charTime(cps), ...boxTilt(style, !!ts), ...textShape(style, !!ts, tsize) } as React.CSSProperties}
+        style={{ color: style.color ?? look.textColor, '--txt': style.color ?? look.textColor, fontFamily: fontStack(style.font), ...charTime(cps), ...boxTilt(style, !!ts), ...textShape(style, !!ts, tsize) } as React.CSSProperties}
       >
         {style.box === 'media' && <MediaBg path={style.media} fit={style.media_fit} x={style.media_x} y={style.media_y} zoom={style.media_zoom} angle={style.media_angle} mask={style.media_mask} alpha={style.media_alpha} quad={style.media_quad} />}
         <Glyphs parsed={parsed} shown={shown} />

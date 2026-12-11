@@ -90,9 +90,8 @@ label ward.n1:  # @node:n1 도입
 | 글 안의 `{clear}` (대본 편집기 태그 상자 [지우고 이어서]) | 대사 글 그대로 | 원고에는 없다. 대본 편집기가 그 자리에서 같은 화자·괄호 값의 대사 여러 줄로 나눠 쓰고(걸친 짝 태그는 조각마다 닫고 다시 염. 둘째 조각부터 앞 조각들을 `{alpha=0}{outlinecolor=#0000}…{/outlinecolor}{/alpha}{fast}`로 앞에 다시 넣어 자리만 남김), `# @l:` 표시는 첫 조각에만 붙인다. 그래서 둘째 조각부터는 게임 안 편집(대사 위치 등)이 대본 편집기로 돌아가지 않는다 |
 | `extend "글"` (대본 편집기 대사 버블 [↳ 앞 대사에 이어서]) | 내레이션 줄의 `extend: true` (`FEATURE` 36) | 앞 대사에 이어서 씀(렌파이 `extend`). 화자·표정·괄호 값은 렌파이가 앞 대사 것을 이어받고, 이 줄 괄호 값을 덧붙인다(글 색처럼 글 전체에 걸리는 값은 앞 글까지 바뀜). pygaki 플러그인 `say_style`은 이 줄의 화자를 앞 대사 캐릭터로 본다. 사이에 그림·표정 줄을 둘 수 있다. `# @l:` 표시는 다른 대사 줄처럼 붙인다. 글 안의 `{clear}`는 나누지 않고 뺀다 |
 | `retain=True` (대본 편집기 글꼴 버블 [진행] 탭 [📌 상자 끝까지]) | 대사·내레이션 줄의 `keep: true` (`FEATURE` 48, 앞 대사에 이어서 줄은 없음) | 상자가 끝날 때까지 남기기(렌파이 `retain`): 그 줄의 대사 화면이 `"_retain_번호"` 태그로 남아 다음 대사가 나와도 글·글 상자가 그 자리에 등장 효과의 끝 모습으로 있다. 대본 편집기는 상자 끝에 `$ renpy.clear_retain(layer=config.say_layer)`를 적는다(선택지는 고른 뒤 선택지마다 jump 앞, 다음 상자로는 넘어가기 바로 전, 그 밖은 끝 줄 앞). `{clear}`로 나눈 줄은 마지막 조각에만 붙인다. 플러그인 없이도 되고, pygaki 플러그인(`say_style.rpy`)은 남길 층을 `config.say_layer`로 맞추고(`bubble.retain_layer`, 화면 효과가 대사 층을 바꿔도 앞 줄을 덮지 않게), 그 줄을 보여 주는 동안 `renpy.get_displayable("say", …)`이 그 화면을 찾게 하고, 다음 대사에서 남긴 줄의 이름 칸을 지운다(`say_style.keep_name = True`면 남김). 대본 편집기는 `say_style.rpy`에 `retain_layer`가 없으면 예전 판 경고 |
-| `box="bubble"`, `box="pill"` | `box` | 글 상자: 말풍선, 둥근 테두리 (pygaki 플러그인 `text_box.rpy`, `FEATURE` 3) |
-| `tail="top"`, `tail=None` | `tail` (`bottom` `top` `left` `right` `none`) | 말풍선 꼬리. 비우면 상자 기본(말풍선은 아래, 둥근 테두리는 없음) |
-| `box_rotate=-4` | `box_rotate` | 상자와 글 기울기 (도) |
+| `box="media"` | `box` | 글 상자: 그림/영상 (pygaki 플러그인 `text_box.rpy`, 아래 `media` 줄들). 예전 말풍선 `bubble`·둥근 테두리 `pill`(`FEATURE` 3)과 꼬리 `tail`은 2.0에서 없앰: 대본 편집기는 열 때 상자 없음으로 바꾸고, 플러그인은 원고에 남은 `box="bubble"`·`"pill"`과 `tail=`, `bubble_…`, `pill_…` 값을 받아서 상자 없이 그림(개발 모드면 한 번 알림) |
+| `box_rotate=-4` | `box_rotate` | 그림/영상 상자와 글 기울기 (도) |
 | `box="media", media="images/say/cloud.png"` | `box` `media` | 그림/영상 상자: 글 뒤에 그림이나 영상(game 기준 경로, `.webm` `.ogv` `.mp4` `.mkv`는 영상)을 깔고 기본 대사창·이름 칸 배경을 투명하게 (`text_box.rpy`, `FEATURE` 24). 파일이 비면 상자를 안 내보냄 |
 | `media_fit="image"` | `media_fit` | 그림 크기 그대로. 없으면 글 크기 + 여백에 맞춰 늘림 |
 | `media_offset=(60, -25)`, `media_zoom=1.3`, `media_angle=12` | `media_x` `media_y` `media_zoom` `media_angle` | 그림 옮김(글 가운데 기준), 배율(글에 맞춤이면 맞춘 크기에 곱함), 그림만 돌리기(도). pygaki editor 대사 탭 [그림]에서 정해서 대본 편집기가 받아 적음 (3장, `FEATURE` 25). 배율은 `media_zoom=(1.3, 0.8)`처럼 (가로, 세로) 두 값도 됨(노란 변 점으로 한 방향만 늘였을 때, `FEATURE` 43. 대본 편집기 값은 `[가로, 세로]`, 같으면 숫자 하나로 적음) |
@@ -107,7 +106,7 @@ label ward.n1:  # @node:n1 도입
 | `layer_z=2`, `order=("name", "media", "what")` | `layer_z` `order`(목록) | 앞뒤 (`FEATURE` 44, 플러그인 `layer_order.rpy`). `layer_z`는 대사 화면을 그림과 같은 `master` 층의 그 zorder로 옮겨 그림 사이에 끼움(안 적으면 렌파이 기본: 그림 앞 층). `order`는 대사창 안 부분 이름 칸(`name`), 그림 상자(`media`), 대사 글(`what`, 글을 그림에 묶었으면 그림째)의 그리는 차례(뒤 → 앞). 기본 차례(`name` `media` `what`)면 안 적음. pygaki editor 레이어 창(끌기, ▲▼)에서 정해서 받아 적음. 플러그인 연결이 꺼졌거나 게임에 `ui_kit/engine/layer_order.rpy`가 없으면 대본 편집기는 적지 않고 알림 |
 | `x=…`, `y=…`, `name_x=…`, `name_y=…` | 위치 | pygaki 플러그인이 정해서 대본 편집기가 받아 적음 (3장) |
 
-상자의 나머지 값(`bubble_color`, `pill_line` 등)은 pygaki 플러그인 원고나 `say_style.box_styles`에서만 고칩니다. 연결을 끈 파일에는 상자와 pygaki 플러그인 효과를 내보내지 않습니다(검사 탭에 경고).
+연결을 끈 파일에는 상자와 pygaki 플러그인 효과를 내보내지 않습니다(검사 탭에 경고).
 
 **상자와 label의 셰이더** (대본 편집기 `FEATURE` 5, `src/shader.ts`): 대본에서 상자나 label에 셰이더를 한 곳이라도 정하면, 대본 편집기는 **모든 상자의 첫 줄**(상자 label 바로 아래, 첫 `# @l:` 앞)에 표시 없이 `$ screen_fx.shaders("ascii", "vhs_crt", transition="fade")`를, 셰이더가 없는 상자에는 `$ screen_fx.clear()`를 적습니다. `call` 줄 바로 뒤에도 한 번 더 적습니다. 대본 편집기가 고르게 하는 전환은 `transition="tv"`와 `transition=None` 둘입니다(예전 판으로 쓴 대본에는 `transition="fade"`나 전환을 적지 않은 줄이 남아 있을 수 있고, 그대로 내보냅니다. 플러그인은 셋 다 그대로 받습니다). 적는 전환은 들어오는 상자의 "시작할 때" → (그게 없음이면) 앞 상자의 "끝날 때" 차례로 고르고, 둘 다 없음이면 `transition=None`(그대로 이어짐)입니다. 플러그인은 `shaders()`·`clear()`에 `transition=`을 적으면 셰이더가 지금과 같아도 그 전환을 돌립니다(. 전환을 안 적은 줄은 예전처럼 같은 값이면 전환 없이 넘어감. 이 동작을 바꾸면 대본 편집기 `shader.ts` `enterTransTv`도 같이). 이 줄은 `# @l:` 표시가 없어서 받아 적기(3장)의 대상이 아니고, 내보낼 때마다 대본 값으로 다시 만들어집니다. 게임 안 편집기에서 이 줄을 고치거나 지워도 다음 내보내기 때 되돌아옵니다.
 
@@ -308,7 +307,7 @@ define stage.placed = {
 | 대본 편집기 `src/fx/textShaders.ts` | 플러그인(`ui_kit`)이 있는 게임 폴더를 연결했으면 그 폴더의 파일만 읽음(`scanFolder` → `setFolderEffects`. 게임에서 뺀 샘플은 앱 목록에서도 빠짐). 연결하지 않았으면 빌드할 때 가져온 저장소의 샘플(`import.meta.glob`)을 씀. 못 읽은 파일은 알림 |
 | 대본 편집기 `src/effectsLib.ts` | 효과 파일을 넣고 뺌. 넣기 전에 위와 같은 규칙으로 검사해서 틀리면 쓰지 않음. 뺀 파일은 프로젝트 폴더의 `ui_kit_backup/effects/`에 남김(같은 이름이 있으면 `이름.날짜-시각.glsl`. 웹에서 game 폴더를 바로 골랐으면 `game/ui_kit_backup/effects/`) |
 
-새 표시: `@transition 이름 한글이름`, `@time 초`, `@fragment`(전환의 색 코드. `l__t`, `l__uv`, `l__size`, `l__old`, `l__new`를 씀. 다른 자리의 색은 `texture2D(tex0, 자리)` 앞 그림, `texture2D(tex1, 자리)` 새 그림), `@param u__이름 최소 최대 한글이름`(막대). 두 프로그램의 읽는 규칙(이름은 `[a-z][a-z0-9_]*`, 이미 있는 이름은 못 씀, 코드가 없으면 틀린 파일)은 같아야 합니다.
+새 표시: `@transition 이름 한글이름`, `@time 초`, `@fragment`(전환의 색 코드. `l__t`, `l__sec`(시작한 뒤 초), `l__uv`, `l__size`, `l__old`, `l__new`를 씀. 다른 자리의 색은 `texture2D(tex0, 자리)` 앞 그림, `texture2D(tex1, 자리)` 새 그림), `@param u__이름 최소 최대 한글이름`(막대), `@redraw always`(계속 도는 그림 효과, 예: `boil` 울렁거림. 글 상자 그림 효과 `media_fx`로 쓰면 `l__t`가 1이 된 뒤에도 `l__sec`을 늘리며 그 대사가 있는 동안 계속 그림. 대본 편집기는 이런 효과를 `media_fx` 고르기 창에만 내고(" · 계속") 나타나는 방식(`scene`·`show`) 목록에서는 뺌. 원고에 적으면 전환 시간 동안만 돎). 두 프로그램의 읽는 규칙(이름은 `[a-z][a-z0-9_]*`, 이미 있는 이름은 못 씀, 코드가 없으면 틀린 파일)은 같아야 합니다.
 
 ### 8-2. 끈 효과 (`ui_kit/effects/effects_off.txt`)
 
