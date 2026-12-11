@@ -15,6 +15,7 @@ export const CAM_DEFAULTS: Record<string, number | null> = {
   ease: 1, cover: 1, reset: 0,
   enter: 0, fade: 0,
   boil: null, bfps: 10, bsize: 40,
+  bob: null, bobsec: 2,
 };
 // 값 막대의 한글 이름 (파일에 @param이 없을 때)
 export const CAM_VALUE_LABEL: Record<string, string> = {
@@ -22,9 +23,12 @@ export const CAM_VALUE_LABEL: Record<string, string> = {
   shake: '흔들림 폭', count: '횟수', decay: '잦아듦', sdir: '방향', hand: '손떨림 폭', hspeed: '빠르기',
   ease: '이징', cover: '빈 곳 가리기', reset: '처음 모습에서',
   enter: '등장', fade: '서서히 나타나기', boil: '울렁거림 폭', bfps: '1초에 바뀌는 수', bsize: '무늬 크기',
+  bob: '둥둥 폭', bobsec: '한 번 오르내리는 초',
 };
 // FEATURE 46에 더한 값 이름 (예전 camera.rpy는 모르는 이름이라 오류로 멈춤)
 export const NEW_CAM_KEYS = ['enter', 'fade', 'boil', 'bfps', 'bsize'];
+// FEATURE 50에 더한 값 이름 (둥둥. 그 전 camera.rpy는 모르는 이름이라 오류로 멈춤)
+export const BOB_CAM_KEYS = ['bob', 'bobsec'];
 // 예전 등장 전용 움직임 파일 (@set enter 1, FEATURE 46 첫 판에만 있었음): 목록에서 뺀다
 export const isEnterMove = (m?: CamMove) => !!m?.values.enter;
 // 원래대로 (@set reset 1): 그림 효과의 [카메라 효과] 탭에서는 뺀다
@@ -197,9 +201,9 @@ function splitArgs(s: string) {
 }
 
 // ── 계산 (camera.rpy Move와 같음) ──
-// alpha 투명도(등장), hand 손떨림, boil 울렁거림(폭·bfps·bsize)은 끝나도 남는 값
-export interface CamLook { zoom: number; angle: number; tx: number; ty: number; hand: number; hspeed: number; alpha: number; boil: number; bfps: number; bsize: number }
-export const CAM_IDENTITY: CamLook = { zoom: 1, angle: 0, tx: 0, ty: 0, hand: 0, hspeed: 1, alpha: 1, boil: 0, bfps: 10, bsize: 40 };
+// alpha 투명도(등장), hand 손떨림, boil 울렁거림(폭·bfps·bsize), bob 둥둥(폭·bobsec)은 끝나도 남는 값
+export interface CamLook { zoom: number; angle: number; tx: number; ty: number; hand: number; hspeed: number; alpha: number; boil: number; bfps: number; bsize: number; bob: number; bobsec: number }
+export const CAM_IDENTITY: CamLook = { zoom: 1, angle: 0, tx: 0, ty: 0, hand: 0, hspeed: 1, alpha: 1, boil: 0, bfps: 10, bsize: 40, bob: 0, bobsec: 2 };
 // 모습 s에서 end로 이징 뒤 진행 p만큼 (camera.rpy _toward)
 function toward(s: CamLook, end: CamLook, p: number): CamLook {
   const mix = (a: number, b: number) => a + (b - a) * p;
@@ -218,10 +222,10 @@ const rot = (a: number, x: number, y: number): [number, number] => {
 export function camLook(s0: CamLook, v: Record<string, number | null>, e: number, w: number, h: number): CamLook {
   const p = ease(v.ease ?? 1, e);
   if (v.enter) {
-    // 등장: 그 움직임을 그대로 하고 처음 모습에서 멈춘다. 값을 거꾸로 한 모습(투명도 1 - fade)에서 처음 모습으로. 손떨림·울렁거림은 값대로 남음
+    // 등장: 그 움직임을 그대로 하고 처음 모습에서 멈춘다. 값을 거꾸로 한 모습(투명도 1 - fade)에서 처음 모습으로. 손떨림·울렁거림·둥둥은 값대로 남음
     const from = camLook(CAM_IDENTITY, { ...camUndo(v), enter: 0, reset: 0, ease: 0 }, 1, w, h);
     from.alpha = 1 - Math.min(1, Math.max(0, v.fade ?? 0));
-    return toward(from, { ...CAM_IDENTITY, hand: from.hand, hspeed: from.hspeed, boil: from.boil, bfps: from.bfps, bsize: from.bsize }, p);
+    return toward(from, { ...CAM_IDENTITY, hand: from.hand, hspeed: from.hspeed, boil: from.boil, bfps: from.bfps, bsize: from.bsize, bob: from.bob, bobsec: from.bobsec }, p);
   }
   if (v.reset) {
     // 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 간다 (한 번에 튀지 않게)
@@ -237,11 +241,14 @@ export function camLook(s0: CamLook, v: Record<string, number | null>, e: number
   const hand = v.hand ?? s.hand;
   const hspeed = v.hand != null ? (v.hspeed ?? 1) : s.hspeed;
   const boiled = v.boil != null;
+  const bobbed = v.bob != null;
   return {
     alpha: s.alpha,
     boil: boiled ? v.boil! : s.boil,
     bfps: boiled ? (v.bfps ?? 10) : s.bfps,
     bsize: boiled ? (v.bsize ?? 40) : s.bsize,
+    bob: bobbed ? v.bob! : s.bob,
+    bobsec: bobbed ? (v.bobsec ?? 2) : s.bobsec,
     zoom: s.zoom * k,
     angle: s.angle + phi,
     tx: px - cx + k * rx - ((v.x ?? 0) / 100) * w * p,
@@ -250,7 +257,7 @@ export function camLook(s0: CamLook, v: Record<string, number | null>, e: number
     hspeed,
   };
 }
-// 흔들림과 손떨림 (픽셀). e는 움직임 진행(0~1), st는 줄이 시작된 뒤 초
+// 흔들림·손떨림·둥둥 (픽셀). e는 움직임 진행(0~1), st는 줄이 시작된 뒤 초
 export function camWobble(v: Record<string, number | null>, look: CamLook, e: number, st: number): [number, number] {
   let dx = 0, dy = 0;
   const a = v.shake ?? 0;
@@ -265,6 +272,11 @@ export function camWobble(v: Record<string, number | null>, look: CamLook, e: nu
     const t = st * look.hspeed;
     dx += look.hand * (0.6 * Math.sin(1.3 * t) + 0.4 * Math.sin(2.9 * t + 1.7));
     dy += look.hand * (0.6 * Math.sin(1.7 * t + 0.6) + 0.4 * Math.sin(3.3 * t + 2.3));
+  }
+  if (look.bob > 0) {
+    // 둥둥: 위아래로 천천히 (camera.rpy state와 같음)
+    const sec = Math.max(0.05, look.bobsec);
+    dy -= look.bob * Math.sin(((st % sec) / sec) * 2 * Math.PI);
   }
   return [dx, dy];
 }

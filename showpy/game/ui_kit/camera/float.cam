@@ -1,0 +1,7 @@
+// float: 둥둥. 물 위에 뜬 것처럼 위아래로 천천히 오르내림. 끝나도 계속 떠 있음. 원래대로(reset)나 bob=0으로 멈춤
+@camera float 둥둥
+@time 0.5
+@set bob 8
+@set bobsec 2.5
+@param bob 0 60 폭 (픽셀, 0이면 멈춤)
+@param bobsec 0.5 8 한 번 오르내리는 초

@@ -3,7 +3,7 @@ import type { BoxNode, ChoiceMedia, LabelGroup, Line, Project, Settings } from '
 import { exitLinks, fallTarget, isReturnLine } from './ops';
 import { IDENT, PLUGIN_NAMES, RESERVED } from './util';
 import { badImageName, canWaitEnd, waitCode, choiceMaskByName, choiceMovies, isMovieFile, mediaGroupArgs, mediaPlace, renpyOnlyEffect, fxArgs, isStage, sayArgs, sayHasGroup, sayHasNameShape, sayHasOrder, sayHasShape, sayHasXY, stageCode, tagEffectNames, zoomXY, REMOVED_EFFECTS, RENPY_EFFECTS } from './stage';
-import { CAM_DEFAULTS, NEW_CAM_KEYS, camMove, camValues } from './camera';
+import { BOB_CAM_KEYS, CAM_DEFAULTS, NEW_CAM_KEYS, camMove, camValues } from './camera';
 import { shaderEffect } from './fx/textShaders';
 import { imageProblem, type ImageBook } from './imageCheck';
 import { voiceCode, voiceFile, voiceIndex } from './voice';
@@ -125,7 +125,12 @@ function tailSafe(row: string) {
 // images: 연결한 게임의 그림 목록. 있으면 배경·보이기 줄의 없는 그림을 경고한다 (내보내기는 막지 않음)
 // oldMedia: 게임의 플러그인이 대사·선택지 뒤 그림/영상을 모름 (전). 쓰면 게임이 그 줄에서 멈춰서 알린다
 // oldGroup: 글 상자 묶기·네 점 변형·그림 효과를 모름 (전). 그 값은 적지 않고 알린다
-export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldHscale?: boolean; oldKeep?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
+// 카메라 값 중 keys에 든 것이 기본값과 다른지 (예전 camera.rpy는 모르는 값 이름에서 멈춤)
+const usesCamKeys = (l: Line, keys: string[]) => {
+  const v = camValues(l);
+  return keys.some((k) => v[k] != null && v[k] !== CAM_DEFAULTS[k]);
+};
+export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldCamBob?: boolean; oldHscale?: boolean; oldKeep?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
   const endMarks = !!opts.endMarks && p.settings.renpyLink;
   const W: Warn[] = [];
   const out: string[] = [];
@@ -370,7 +375,7 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
             l = { ...l, wait: true };
           }
           // 그림 효과의 카메라 효과 (FEATURE 46)도 플러그인의 cam_fx라, 연결이 꺼져 있거나 예전 플러그인이면 빼고 그냥 보임
-          if (l.type === 'show' && l.cam?.name && (!S.renpyLink || opts.oldCamera || opts.oldCamEnter)) {
+          if (l.type === 'show' && l.cam?.name && (!S.renpyLink || opts.oldCamera || opts.oldCamEnter || (opts.oldCamBob && usesCamKeys(l, BOB_CAM_KEYS)))) {
             W.push({ level: 'warn', msg: `${!S.renpyLink ? '그림 효과의 "카메라 효과"는 pygaki 플러그인 연결을 켜야 내보내요' : '게임의 pygaki 플러그인이 예전 판이라 "카메라 효과"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요'} (${b.title || b.id})`, nodeId: b.id });
             l = { ...l, cam: undefined };
           }
@@ -387,8 +392,8 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
             W.push({ level: 'error', msg: `등록되지 않은 캐릭터 "${l.who}" (${b.title || b.id})`, nodeId: b.id });
           // 카메라 (FEATURE 45)는 pygaki 플러그인의 cam_fx라 연결을 켜야 하고, 예전 플러그인(camera.rpy 없음)이면 그 줄에서 멈춘다
           // 울렁거림·등장 값(FEATURE 46)은 예전 카메라가 모르는 값 이름이라 그 줄에서 멈춘다
-          if (l.type === 'camera' && code && S.renpyLink && !opts.oldCamera && opts.oldCamEnter && Object.keys(camValues(l)).some((k) => NEW_CAM_KEYS.includes(k) && camValues(l)[k] != null && camValues(l)[k] !== CAM_DEFAULTS[k])) {
-            W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 울렁거림·등장 값이 든 카메라 줄을 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})`, nodeId: b.id });
+          if (l.type === 'camera' && code && S.renpyLink && !opts.oldCamera && ((opts.oldCamEnter && usesCamKeys(l, NEW_CAM_KEYS)) || (opts.oldCamBob && usesCamKeys(l, BOB_CAM_KEYS)))) {
+            W.push({ level: 'warn', msg: `게임의 pygaki 플러그인이 예전 판이라 울렁거림·등장·둥둥 값이 든 카메라 줄을 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})`, nodeId: b.id });
             return body.push(`# 카메라 (pygaki 플러그인 새 판 필요): ${code}`);
           }
           if (l.type === 'camera' && code && (!S.renpyLink || opts.oldCamera)) {

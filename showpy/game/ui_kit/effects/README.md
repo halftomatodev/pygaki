@@ -52,6 +52,8 @@ pygaki 앱의 **[효과]** 화면에서는 효과를 샘플로 돌려 보고, **
 | `refraction.glsl` | 글자 | `refraction` 굴절 | 세로로 잘린 유리 띠 너머로 보는 것처럼 글자가 띠마다 어긋나 여러 겹으로 보이다가, 띠가 풀리며 제자리로 맞춰짐. 띠 가장자리에 색이 살짝 갈라짐(`u__slice` 띠 폭, `u__power` 굴절 세기, `u__chroma` 색 번짐, `u__keep` 남는 굴절) |
 | `blackmail.glsl` | 글자 | `blackmail` 협박 편지 | 신문·잡지에서 오려 붙인 것처럼 글자마다 종이 조각(가위로 자른 네모, 손으로 찢은 조각)이 깔리고 글자가 툭 붙음. 조각 색은 팔레트 네 색(`u__c1`~`u__c4`)에서 글자마다 고르고, 글자 색은 같은 팔레트의 반대쪽 색. 몇몇 글자는 다른 색 조각이 한 장 더 밑에(`u__under`), 찢은 비율 `u__torn` |
 | `shaking.glsl` | 글자 | `shaking` 흔들 | 글자마다 통째로 조금씩 자리가 옮겨지고 기울며(`u__tilt`) 1초에 몇 번(`u__fps`)씩 뚝뚝 흔들림. 폭(`u__amount` 픽셀), 돌려 쓰는 모양 수(`u__frames`) |
+| `floating.glsl` | 글자 | `floating` 둥둥 | 글자가 물 위에 뜬 것처럼 위아래로 천천히 오르내림. 글자마다 조금씩 늦게 움직여 물결처럼 보임(`u__wave`, 0이면 다 같이). 폭(`u__amount` 픽셀), 한 번 오르내리는 초(`u__period`). 다 나온 뒤에도 계속 떠 있음 |
+| `bob.glsl` | 그림 | `bob` 둥둥 | 그림이 위아래로 천천히 오르내리며 서서히 나타남. 폭(`amount` 픽셀), 한 번 오르내리는 초(`period`). **계속 도는 효과**: 글 상자의 `media_fx`로 쓰면 그 대사가 있는 동안 계속 떠 있음. `scene`·`show`에 쓰면 걸리는 시간 동안만(시간이 `period`의 배수면 제자리에서 멈춤, 계속 띄우려면 카메라 효과 `float`). 그림 네모 안에서만 움직여서 둘레가 투명한 그림에 알맞음 |
 
 ```renpy
 e "아래에서 올라온다." (cps=30, effect="maskup")
@@ -85,6 +87,7 @@ e "가는 중!" (cps=30, effect="chat:u__side=1")
 e "음..." (cps=30, effect="chat:u__typing=3:u__send=#0a84ff")
 e "돼지 저금통" (effect="boiling")
 e "덜덜" (effect="shaking")
+e "두둥실" (effect="floating")
 show mina with img_fx.use("popup")
 show mina with img_fx.use("rollin", 1.0, count=6)
 e "PANTHER" (cps=20, effect="rolling")

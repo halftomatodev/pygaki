@@ -38,6 +38,8 @@
 ##   fade      등장할 때 처음 투명한 정도 (0 그대로 ~ 1 안 보임에서 서서히 나타남)
 ##   boil      울렁거림 폭(픽셀). 그림이 노이즈 방향으로 조금씩 밀리며 뚝뚝 바뀜(손으로 한 장씩 그린 느낌).
 ##             끝나도 계속 울렁임. 없으면 앞 모습 그대로, 0이면 멈춤. bfps 1초에 바뀌는 수, bsize 무늬 크기(픽셀)
+##   bob       둥둥 폭(픽셀). 물 위에 뜬 것처럼 위아래로 천천히 오르내림. 끝나도 계속 떠 있음.
+##             없으면 앞 모습 그대로, 0이면 멈춤. bobsec 한 번 오르내리는 초
 ##
 ## 이 플러그인이 만드는 이름:
 ##   store.cam_fx                 함수가 들어 있는 이름공간
@@ -71,6 +73,7 @@ init -9 python in cam_fx:
         ease=1.0, cover=1.0, reset=0.0,
         enter=0.0, fade=0.0,
         boil=None, bfps=10.0, bsize=40.0,
+        bob=None, bobsec=2.0,
         )
 
     ## ── 움직임 파일 읽기 ──────────────────────────────────────────────────────
@@ -174,9 +177,9 @@ init -9 python in cam_fx:
 
     class Look(object):
         """카메라의 한 모습: 그림 칸(가로 w, 세로 h)의 점 q가 c + (tx, ty) + zoom·회전(q - c)로 갑니다. c는 칸 가운데.
-        alpha 투명도(등장), hand 손떨림, boil 울렁거림은 끝나도 남는 값."""
+        alpha 투명도(등장), hand 손떨림, boil 울렁거림, bob 둥둥은 끝나도 남는 값."""
 
-        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0, alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0):
+        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0, alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0, bob=0.0, bobsec=2.0):
             self.zoom = zoom
             self.angle = angle
             self.tx = tx
@@ -187,10 +190,12 @@ init -9 python in cam_fx:
             self.boil = boil
             self.bfps = bfps
             self.bsize = bsize
+            self.bob = bob
+            self.bobsec = bobsec
 
         def __setstate__(self, d):
-            ## 예전 판에서 저장한 모습 (alpha, boil 없음)
-            self.__dict__.update(dict(alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0))
+            ## 예전 판에서 저장한 모습 (alpha, boil, bob 없음)
+            self.__dict__.update(dict(alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0, bob=0.0, bobsec=2.0))
             self.__dict__.update(d)
 
     def _undo(v):
@@ -204,7 +209,7 @@ init -9 python in cam_fx:
         """모습 s에서 end로 이징 뒤 진행 p만큼 (배율은 비율로, 각도·옮김·투명도는 고르게). 끝나도 남는 값은 end 것."""
         mix = lambda a, b: a + (b - a) * p
         return Look(s.zoom * math.pow(end.zoom / s.zoom, p), mix(s.angle, end.angle), mix(s.tx, end.tx), mix(s.ty, end.ty),
-            end.hand, end.hspeed, mix(s.alpha, end.alpha), end.boil, end.bfps, end.bsize)
+            end.hand, end.hspeed, mix(s.alpha, end.alpha), end.boil, end.bfps, end.bsize, end.bob, end.bobsec)
 
     class Move(object):
         """움직임 하나. 시작 모습(start)에서 값만큼 시간(time) 동안. 화면 전체면 screen이 참."""
@@ -221,7 +226,7 @@ init -9 python in cam_fx:
 
         def __setstate__(self, d):
             self.__dict__.update(d)
-            for k in ("enter", "fade", "boil", "bfps", "bsize"):
+            for k in ("enter", "fade", "boil", "bfps", "bsize", "bob", "bobsec"):
                 self.v.setdefault(k, DEFAULTS[k])
 
         def look(self, e):
@@ -231,10 +236,10 @@ init -9 python in cam_fx:
             p = _ease(v["ease"], e)
             if v.get("enter"):
                 ## 등장: 그 움직임을 그대로 하고 원래 모습에서 멈춤. 그래서 값을 거꾸로 한 모습(투명도 1 - fade)에서 시작해
-                ## 원래 모습으로 감 (팬 오른쪽이면 그림이 왼쪽으로 미끄러져 들어옴, 줌인이면 작게 시작). 손떨림·울렁거림은 값대로 남음
+                ## 원래 모습으로 감 (팬 오른쪽이면 그림이 왼쪽으로 미끄러져 들어옴, 줌인이면 작게 시작). 손떨림·울렁거림·둥둥은 값대로 남음
                 frm = self._apply(Look(), _undo(v), 1.0)
                 frm.alpha = 1.0 - min(1.0, max(0.0, v.get("fade", 0.0)))
-                end = Look(hand=frm.hand, hspeed=frm.hspeed, boil=frm.boil, bfps=frm.bfps, bsize=frm.bsize)
+                end = Look(hand=frm.hand, hspeed=frm.hspeed, boil=frm.boil, bfps=frm.bfps, bsize=frm.bsize, bob=frm.bob, bobsec=frm.bobsec)
                 return _toward(frm, end, p)
             if v.get("reset"):
                 ## 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 감 (한 번에 튀지 않게)
@@ -258,7 +263,11 @@ init -9 python in cam_fx:
                 boil, bfps, bsize = v["boil"], v.get("bfps", 10.0), v.get("bsize", 40.0)
             else:
                 boil, bfps, bsize = s.boil, s.bfps, s.bsize
-            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs, s.alpha, boil, bfps, bsize)
+            if v.get("bob") is not None:
+                bob, bobsec = v["bob"], v.get("bobsec", 2.0)
+            else:
+                bob, bobsec = s.bob, s.bobsec
+            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs, s.alpha, boil, bfps, bsize, bob, bobsec)
 
         def shake(self, e):
             v = self.v
@@ -288,6 +297,11 @@ init -9 python in cam_fx:
                 t = st * lk.hspeed
                 dx += lk.hand * (0.6 * math.sin(1.3 * t) + 0.4 * math.sin(2.9 * t + 1.7))
                 dy += lk.hand * (0.6 * math.sin(1.7 * t + 0.6) + 0.4 * math.sin(3.3 * t + 2.3))
+                more = 0
+            if lk.bob > 0:
+                ## 둥둥: 위아래로 천천히 (한 바퀴마다 시간을 다시 돌려 sin에 큰 수가 안 들어가게)
+                sec = max(0.05, lk.bobsec)
+                dy -= lk.bob * math.sin((st % sec) / sec * 2.0 * math.pi)
                 more = 0
             if lk.boil > 0 and more is None:
                 ## 울렁거림만 남았으면 다음 장으로 바뀔 때 다시 그림
@@ -561,11 +575,11 @@ init -9 python in cam_fx:
         _wait(m, wait)
 
     def reset(time=1.0, tag=None, layer=None, wait="end"):
-        """원래대로 (옮김·배율·회전·손떨림·울렁거림 없음)."""
+        """원래대로 (옮김·배율·회전·손떨림·울렁거림·둥둥 없음)."""
         e = MOVES.get("reset")
         if e is not None:
             return move("reset", time, tag=tag, layer=layer, wait=wait)
-        return move("reset_all", time, tag=tag, layer=layer, wait=wait, reset=1.0, hand=0.0, boil=0.0)
+        return move("reset_all", time, tag=tag, layer=layer, wait=wait, reset=1.0, hand=0.0, boil=0.0, bob=0.0)
 
     def _wait(m, wait):
         if wait is False or wait is None:
