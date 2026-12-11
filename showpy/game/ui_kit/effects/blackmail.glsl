@@ -1,7 +1,7 @@
 // blackmail: 협박 편지: 신문·잡지에서 오려 붙인 것처럼 글자마다 종이 조각이 깔리고, 글자가 툭 붙으며 나옴
 // 조각은 가위로 자른 네모와 손으로 찢은 조각(울퉁불퉁한 가장자리, 찢긴 흰 결)이 섞이고, 몇몇 글자는 다른 색 조각이 한 장 더 밑에 깔림
 // 조각 색은 팔레트 u__c1~u__c4에서 글자마다 고르고, 글자 색은 같은 팔레트의 반대쪽 색이라 조각과 늘 대비됨
-//   (4색이면 1↔3, 2↔4. 기본은 회색 종이에 검은 글자, 남색 종이에 밝은 글자, 검은 종이에 회색 글자, 밝은 종이에 남색 글자)
+//   (4색이면 1↔3, 2↔4. 기본은 회갈색 종이에 검은 글자, 팥색 종이에 크림색 글자, 검은 종이에 회갈색 글자, 크림색 종이에 팥색 글자. 밑 조각은 기본 0)
 // u__colors: 팔레트에서 쓸 색 수 (2~4). u__pad: 글자 둘레 종이 여백 (픽셀). u__torn: 찢은 조각의 비율 (0이면 모두 자른 네모)
 // u__rough: 찢은 가장자리의 울퉁불퉁한 폭 (픽셀, u__pad와 함께 글자 높이 36픽셀 기준이라 글자 크기를 따라 커짐). u__under: 밑에 조각이 한 장 더 깔리는 비율. u__tilt: 기울기 (도)
 // u__size: 글자 크기가 들쭉날쭉한 정도. u__bounce: 위아래로 어긋나는 폭 (픽셀). u__shadow: 조각 밑 그림자 진하기
@@ -14,18 +14,18 @@
 @cps
 @slow u__duration
 @set u__duration 4.0
-@set u__c1 #a29d94
-@set u__c2 #3d5275
+@set u__c1 #6b645c
+@set u__c2 #6d3b3b
 @set u__c3 #1c1a1d
-@set u__c4 #dcd6c8
+@set u__c4 #f7f2e4
 @set u__colors 4.0
 @set u__pad 2.5
 @set u__torn 0.5
-@set u__rough 3.0
-@set u__under 0.35
-@set u__tilt 7.0
-@set u__size 0.2
-@set u__bounce 4.0
+@set u__rough 3.3
+@set u__under 0.0
+@set u__tilt 8.3
+@set u__size 0.11
+@set u__bounce 10.0
 @set u__shadow 0.35
 @set u__grain 0.08
 @set u__slap 0.6

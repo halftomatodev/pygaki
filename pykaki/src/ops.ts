@@ -68,10 +68,19 @@ export function setLink(b: BoxNode, handle: string, target: string | null) {
 
 // 화자 선택 칸의 값: 'narration' | 'say:캐릭터id' | 연출 종류 | 'command' | 'note'
 // 앞 대사에 이어서(extend, FEATURE 36)는 내레이션 줄에 extend 표시. 고르기 창에서는 'extend' 값
-export const speakerValue = (l: Line) => (l.type === 'say' ? 'say:' + (l.who ?? '') : l.type === 'narration' && l.extend ? 'extend' : l.type);
+// 대사 버블의 [↩ return]은 글이 return 하나인 직접 명령 줄 (저장 형식은 그대로)
+export const isReturnLine = (l: Line) => l.type === 'command' && l.text.trim() === 'return';
+export const speakerValue = (l: Line) => (l.type === 'say' ? 'say:' + (l.who ?? '') : l.type === 'narration' && l.extend ? 'extend' : isReturnLine(l) ? 'return' : l.type);
 
 export function setSpeaker(l: Line, v: string) {
   delete l.extend;
+  if (v === 'return') {
+    l.type = 'command';
+    l.text = 'return';
+    delete l.who;
+    delete l.attr;
+    return;
+  }
   if (v === 'extend') {
     l.type = 'narration';
     l.extend = true;
@@ -85,6 +94,7 @@ export function setSpeaker(l: Line, v: string) {
     l.who = v.slice(4);
     return;
   }
+  if (isReturnLine(l)) l.text = ''; // return 줄을 다른 종류로 바꾸면 return 글은 남기지 않는다
   l.type = v as Line['type'];
   // 캐릭터 show/hide는 화자와 표정을 이어받는다
   if (v === 'show' || v === 'hide') l.kind ??= 'char';

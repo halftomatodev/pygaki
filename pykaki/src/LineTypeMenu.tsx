@@ -46,6 +46,7 @@ function columns(l: Line, chars: { id: string; name: string }[], val: string): C
       opts: [
         { value: 'command', label: '⚙ 직접 명령' },
         { value: 'note', label: '# 메모' },
+        { value: 'return', label: '↩ return', hint: '여기서 이 장면을 끝내요 (렌파이 return). 불러온(call) 장면이면 부른 자리로 돌아가고, 아니면 타이틀로 가요. 아래 줄은 실행되지 않아요' },
       ],
     },
   ];

@@ -1,6 +1,6 @@
 // 프로젝트 →.rpy 변환과 검사. 설계 문서 6장 참고.
 import type { BoxNode, ChoiceMedia, LabelGroup, Line, Project, Settings } from './types';
-import { exitLinks, fallTarget } from './ops';
+import { exitLinks, fallTarget, isReturnLine } from './ops';
 import { IDENT, PLUGIN_NAMES, RESERVED } from './util';
 import { badImageName, canWaitEnd, waitCode, choiceMaskByName, choiceMovies, isMovieFile, mediaGroupArgs, mediaPlace, renpyOnlyEffect, fxArgs, isStage, sayArgs, sayHasGroup, sayHasNameShape, sayHasOrder, sayHasShape, sayHasXY, stageCode, tagEffectNames, zoomXY, REMOVED_EFFECTS, RENPY_EFFECTS } from './stage';
 import { CAM_DEFAULTS, NEW_CAM_KEYS, camMove, camValues } from './camera';
@@ -477,6 +477,10 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
       }
       b.lines.slice(first).forEach(lineOut);
 
+      // 대사 버블의 [↩ return] 줄(직접 명령 return): 그 아래 줄과 다음 흐름은 실행되지 않는다
+      const retAt = b.lines.findIndex(isReturnLine);
+      if (retAt >= 0 && b.lines.slice(retAt + 1).some((l) => l.type !== 'note'))
+        W.push({ level: 'warn', msg: `return 줄 아래의 줄은 실행되지 않아요. return에서 이 장면이 끝나요 (${b.title || b.id})`, nodeId: b.id });
       const todo = 'return  # TODO: 연결 안 됨';
       const flow = (t: string | null) => (!t ? [todo] : t === nextId ? [] : [`jump ${ref(t)}`]);
       const e = b.exit;
