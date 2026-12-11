@@ -477,7 +477,34 @@ async function untilAsync(what, fn, ms = 10000) {
         return false;
       }
     });
+    // 배경 [📂]: 탐색기 창을 흉내 내서 game 안 그림을 고르면 기다리는 파일의 배경이 됨
+    fs.mkdirSync(path.join(proj, 'game', 'images'), { recursive: true });
+    const bgFile = path.join(proj, 'game', 'images', 'zz_title_bg.png');
+    fs.writeFileSync(bgFile, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+    await app.evaluate(({ dialog }, f) => {
+      globalThis.__zzOpen = dialog.showOpenDialog;
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] });
+    }, bgFile);
+    await page.locator('.sp-title .sp-field', { hasText: '배경' }).locator('button', { hasText: '📂' }).click();
+    await until('배경 [📂]으로 고른 그림이 기다리는 파일에 안 적힘', () => {
+      try {
+        return JSON.parse(fs.readFileSync(pend, 'utf8')).title.background === 'images/zz_title_bg.png';
+      } catch {
+        return false;
+      }
+    });
+    await app.evaluate(({ dialog }) => void (dialog.showOpenDialog = globalThis.__zzOpen));
+    // 타이틀 항목 켜고 끄기: 시작하기를 끄면 기다리는 파일에 hidden
+    await page.locator('.sp-title .sp-tg-list li', { hasText: '시작하기' }).locator('.sp-sw').click();
+    await until('타이틀 항목 끄기가 기다리는 파일에 안 적힘', () => {
+      try {
+        return JSON.parse(fs.readFileSync(pend, 'utf8')).title.items.start.hidden === true;
+      } catch {
+        return false;
+      }
+    });
     if (process.env.ZZ_MENU_SHOT) await page.locator('.sp-panel').screenshot({ path: process.env.ZZ_MENU_SHOT.replace(/\.png$/, '_title.png') });
+    fs.rmSync(bgFile, { force: true });
     fs.rmSync(pend, { force: true });
     fs.rmSync(path.join(proj, 'game', 'pykaki_menus.json'), { force: true });
     await page.locator('.view-tabs [role=tab]').nth(0).click();

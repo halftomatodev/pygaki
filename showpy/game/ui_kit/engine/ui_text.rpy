@@ -50,6 +50,7 @@ init -10 python in ui_text:
         ("q_menu", "퀵메뉴", "메뉴 (휴대폰 화면)", ("메뉴", "Menu"), False),
 
         ("m_start", "메인 메뉴, 게임 메뉴", "시작하기", ("시작하기", "Start"), False),
+        ("m_continue", "메인 메뉴", "계속하기", ("계속하기", "Continue"), False),
         ("m_load", "메인 메뉴, 게임 메뉴", "불러오기", ("불러오기", "Load"), False),
         ("m_prefs", "메인 메뉴, 게임 메뉴", "환경설정", ("환경설정", "Preferences"), False),
         ("m_main", "메인 메뉴, 게임 메뉴", "메인 메뉴", ("메인 메뉴", "Main Menu"), False),

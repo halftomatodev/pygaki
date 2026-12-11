@@ -9,10 +9,11 @@ import { GAME_VIEW_LABEL, liveSend, nextGameView, panelCmd, toggleGamePanel, use
 import { keyOf } from './prefs';
 import { useStore } from './store';
 import { CustomUIPanel } from './ShowpyCustomUI';
-import { MenuToggles, MenusOfflineBar, patchMenus, useMenus, useMenusWatch } from './ShowpyMenus';
+import { MenuToggles, MenusOfflineBar, TitleToggles, patchMenus, useMenus, useMenusWatch } from './ShowpyMenus';
 import { MirrorPanel } from './ShowpyMirror';
 import { Card } from './Card';
 import { FontSelect } from './FontSelect';
+import { pickMediaFile } from './MediaField';
 
 interface Section {
   id: string;
@@ -621,6 +622,7 @@ function TitlePanel({ st, want }: { st: GameState; want: 'title' | 'pause' }) {
       </div>
 
       {t.background !== undefined && <BackgroundField t={t} />}
+      {st.menus && t.menu === 'title' && <TitleToggles />}
 
       <div className="sp-items">
         {t.items.map((x, i) => (
@@ -654,18 +656,31 @@ function BackgroundField({ t }: { t: TitleState }) {
   return (
     <label className="sp-field wide">
       <span>배경</span>
-      <select value={cur} onChange={(e) => liveSend({ cmd: 'title.background', value: e.target.value || null })}>
-        <option value="">{t.menu === 'pause' ? '없음 (투명, 뒤 게임 화면)' : '없음 (검은 화면)'}</option>
-        {list.map((f) => (
-          <option key={f} value={f}>
-            {f}
-          </option>
-        ))}
-      </select>
-      <button onClick={() => liveSend({ cmd: 'files' })} title="game 폴더에 그림이나 영상을 새로 넣었으면 눌러요">
-        목록 새로
-      </button>
+      <div className="sp-bgrow">
+        <select value={cur} onChange={(e) => liveSend({ cmd: 'title.background', value: e.target.value || null })}>
+          <option value="">{t.menu === 'pause' ? '없음 (투명, 뒤 게임 화면)' : '없음 (검은 화면)'}</option>
+          {list.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </select>
+        <PickBackground onPick={(rel) => (liveSend({ cmd: 'title.background', value: rel }), liveSend({ cmd: 'files' }))} />
+        <button onClick={() => liveSend({ cmd: 'files' })} title="game 폴더에 그림이나 영상을 새로 넣었으면 눌러요">
+          목록 새로
+        </button>
+      </div>
     </label>
+  );
+}
+
+// 배경 칸 [📂]: 탐색기로 그림·영상 고르기. game 밖이면 game/images·movies로 복사 (다른 그림 칸과 같음)
+function PickBackground({ onPick }: { onPick: (rel: string) => void }) {
+  if (!desktop?.pickFile) return null;
+  return (
+    <button title="탐색기에서 그림·영상(PNG, JPG, WebP, WebM 등)을 골라요. 게임 폴더 밖이면 game/images·movies로 복사해요" onClick={() => void pickMediaFile().then((rel) => rel && onPick(rel))}>
+      📂
+    </button>
   );
 }
 
@@ -703,6 +718,7 @@ function MenusTitleEditor() {
         <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>모든 항목 공통</button>
       </div>
       <OfflineBackground cur={m.title.background ?? null} onSet={(v) => void patchMenus({ title: { background: v } })} />
+      <TitleToggles />
       <div className="sp-items">
         {items.map((x, n) => (
           <button key={x.kind + ':' + x.id} className={'sp-item' + (n === i ? ' on' : '')} onClick={() => setSel(n)}>
@@ -750,17 +766,20 @@ function OfflineBackground({ cur, onSet }: { cur: string | null; onSet: (v: stri
   return (
     <label className="sp-field wide">
       <span>배경</span>
-      <select value={cur ?? ''} onChange={(e) => onSet(e.target.value || null)}>
-        <option value="">없음 (검은 화면)</option>
-        {all.map((f) => (
-          <option key={f} value={f}>
-            {f}
-          </option>
-        ))}
-      </select>
-      <button onClick={() => (live ? liveSend({ cmd: 'files' }) : load())} title="game 폴더에 그림이나 영상을 새로 넣었으면 눌러요">
-        목록 새로
-      </button>
+      <div className="sp-bgrow">
+        <select value={cur ?? ''} onChange={(e) => onSet(e.target.value || null)}>
+          <option value="">없음 (검은 화면)</option>
+          {all.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </select>
+        <PickBackground onPick={(rel) => (onSet(rel), live ? liveSend({ cmd: 'files' }) : load())} />
+        <button onClick={() => (live ? liveSend({ cmd: 'files' }) : load())} title="game 폴더에 그림이나 영상을 새로 넣었으면 눌러요">
+          목록 새로
+        </button>
+      </div>
     </label>
   );
 }

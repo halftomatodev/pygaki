@@ -267,3 +267,23 @@ export function MenuToggles({ which }: { which: 'pause' | 'quick' }) {
     </div>
   );
 }
+
+// 타이틀 메뉴 항목 켜고 끄기 (2026-12, ESC 메뉴 토글과 같음). 끈 항목은 편집 중엔 흐리게 남고, 게임 타이틀에서는 빠짐
+export function TitleToggles() {
+  const { m, oldGame } = useMenus();
+  if (oldGame || !m?.title) return null;
+  const items = m.title.items.filter((it) => it.kind !== 'label');
+  return (
+    <div className="sp-menus">
+      <ul className="sp-tg-list">
+        {items.map((it) => (
+          <li key={it.id} className={it.hidden ? 'off' : ''}>
+            <span>{it.text || it.id}</span>
+            <Switch on={!it.hidden} label={it.text || it.id} onSet={(v) => void patchMenus({ title: { items: { [it.id]: { hidden: !v } } } })} />
+          </li>
+        ))}
+      </ul>
+      <p className="tip">끈 항목은 타이틀 화면에서 빠져요. 편집 중에는 흐리게 보여요.</p>
+    </div>
+  );
+}

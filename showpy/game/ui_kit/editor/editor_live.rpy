@@ -1049,6 +1049,8 @@ init -8 python in ui_editor:
             elif cmd == "title.reset" and t is not None:
                 t.reset_item()
             elif cmd == "title.background" and t is not None and hasattr(t, "set_background"):
+                if c.get("value"):
+                    refresh_files(True)     # 앱 [📂]이 방금 game 폴더로 복사한 파일도 읽히게
                 t.set_background(c.get("value") or None)
             return True
 

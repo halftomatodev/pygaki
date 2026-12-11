@@ -53,7 +53,19 @@ define tmenu.default = {
 ##   "hover_movie": "movies/menu_start.webm"         선택됐을 때 뒤에 깔리는 영상
 ##   "hover_label_movie": "movies/start_label.webm"  선택됐을 때 글자 대신 나오는 영상
 
+## "계속하기"는 가장 최근 세이브(자동·빠른 저장 포함)를 불러옵니다. 세이브가 하나라도 생긴 뒤에만 보여요(show_if).
+## 플레이어가 직접 저장한 것만 이으려면 Continue(r"\d"), 조건도 renpy.newest_slot(r"\d")로.
 define tmenu.items = [
+    {
+        "id": "continue",
+        "text": _("계속하기"),
+        "action": Continue(),
+        "show_if": "renpy.newest_slot(r'[^_]') is not None",
+        "xalign": 0.05, "yalign": 0.32,
+        "rotate": -6,
+        "hover_zoom": 1.15,
+        "hover_offset": (10, 0),
+    },
     {
         "id": "start",
         "text": _("시작하기"),

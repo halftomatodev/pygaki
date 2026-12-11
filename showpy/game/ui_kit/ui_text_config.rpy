@@ -29,7 +29,7 @@ init offset = 1
 ##   "q_back" 되감기, "q_history" 대사록, "q_skip" 넘기기, "q_auto" 자동진행, "q_save" 저장하기,
 ##   "q_qsave" Q.저장하기, "q_qload" Q.불러오기, "q_prefs" 설정, "q_menu" 메뉴(휴대폰 화면)
 ## 메인 메뉴, 게임 메뉴
-##   "m_start" 시작하기, "m_load" 불러오기, "m_prefs" 환경설정, "m_main" 메인 메뉴, "m_about" 버전정보,
+##   "m_start" 시작하기, "m_continue" 계속하기, "m_load" 불러오기, "m_prefs" 환경설정, "m_main" 메인 메뉴, "m_about" 버전정보,
 ##   "m_help" 조작방법, "m_quit" 종료하기, "m_return" 돌아가기, "m_end_replay" 리플레이 끝내기
 ##
 ## 같은 글을 여러 곳에서 쓰면(예: "저장하기"는 퀵메뉴와 게임 메뉴) 같이 바뀝니다.
