@@ -581,6 +581,11 @@ init -10 python in tmenu:
     def is_movie(path):
         return isinstance(path, str) and path.lower().endswith(MOVIE_EXTS)
 
+    def bg_side_mask(path):
+        """배경 영상 투명 처리: 설정이 켜져 있거나 파일 이름이 mask_로 시작하면 (보이기 줄과 같은 규칙)."""
+        name = path.replace("\\", "/").rsplit("/", 1)[-1].lower() if isinstance(path, str) else ""
+        return bool(cfg("background_side_mask")) or name.startswith("mask_")
+
     _BLACK = store.Solid("#000")
 
     ## 배경 맞추기: "width" 가로로 채우기(화면 폭) / "height" 세로로 채우기(화면 높이) / "none" 원래 크기
@@ -636,7 +641,7 @@ init -10 python in tmenu:
             if not isinstance(path, str):
                 return store.renpy.displayable(path)
             if is_movie(path):
-                return store.Movie(play=path, loop=store.ui_kit.movie_loop(path), side_mask=cfg("background_side_mask"))
+                return store.Movie(play=path, loop=store.ui_kit.movie_loop(path), side_mask=bg_side_mask(path))
             return store.renpy.displayable(path)
 
         media = _cached(("background_media", menu, repr(path)), make_media)
@@ -919,7 +924,7 @@ init -10 python in tmenu:
         if _background is None:
             _background = store.Movie(
                 play=path,
-                side_mask=cfg("background_side_mask"),
+                side_mask=bg_side_mask(path),
                 loop=store.ui_kit.movie_loop(path),
                 )
 

@@ -3,8 +3,9 @@
 // 그 이름(또는 파일 경로)을 쓰던 대본 줄·화면·플래그 그림도 새 이름으로 고친다.
 // 게임 안 편집이 적은 그림 자리(ui_kit/stage_layout.rpy)는 건드리지 않는다
 import { desktop } from './desktop';
-import { picturePath, scanFolder, useGameFolder } from './gameFolder';
-import { lineImage, putLineImage } from './stage';
+import { fileUrl, picturePath, scanFolder, useGameFolder } from './gameFolder';
+import { looksSideMask, isMaskName } from './maskVideo/detect';
+import { isMovieFile, lineImage, putLineImage } from './stage';
 import { useStore } from './store';
 import type { Line } from './types';
 
@@ -112,4 +113,31 @@ export async function renameImage(old: string, next: string): Promise<string | n
   if (count(st.project) > 0) st.update((p) => void (fixed = fixProject(p, old, next, pairs, charIds)));
   st.say(`그림 이름을 "${old}" → "${next}"(으)로 바꿨어요` + (fixed ? ` · 대본 ${fixed}곳도 고쳤어요` : ''));
   return null;
+}
+
+// 투명 영상 꼴(왼쪽 색 + 오른쪽 투명도)인데 이름이 mask_로 시작하지 않는 영상이면 물어보고 앞에 mask_를 붙인다.
+// 렌파이 그림 이름은 mask_를 뺀 이름이라 그대로고, 파일 경로를 적은 칸만 새 경로로 고친다. 돌려주는 값은 (바뀌었으면 새) 경로
+export async function offerMaskPrefix(rel: string): Promise<string> {
+  if (!rel.startsWith('movies/') || !isMovieFile(rel) || isMaskName(rel) || !desktop?.renameMedia) return rel;
+  const url = await fileUrl(rel);
+  if (!url || !(await looksSideMask(url))) return rel;
+  const at = rel.lastIndexOf('/');
+  const next = rel.slice(0, at + 1) + 'mask_' + rel.slice(at + 1);
+  const file = rel.slice(at + 1);
+  if (!confirm(`${file}은(는) 왼쪽에 색, 오른쪽에 투명도를 담은 투명 영상 같아요.\n이름 앞에 mask_를 붙이면 렌파이에서 투명하게 나와요. 붙일까요?\n(→ mask_${file})`)) return rel;
+  try {
+    await desktop.renameMedia([[rel, next]]);
+  } catch (e: any) {
+    alert('이름을 바꾸지 못했어요: ' + (e?.message ?? e));
+    return rel;
+  }
+  await scanFolder().catch(() => {});
+  const st = useStore.getState();
+  const charIds = st.project.characters.map((c) => c.id);
+  const pairs: [string, string][] = [[rel, next]];
+  let fixed = 0;
+  // 그림 이름은 같으니 old·next 자리에 대본에 없을 이름을 줘서 경로만 고친다
+  if (fixProject(structuredClone(st.project), '\u0000', '\u0000', pairs, charIds) > 0) st.update((p) => void (fixed = fixProject(p, '\u0000', '\u0000', pairs, charIds)));
+  st.say(`이름을 mask_${file}(으)로 바꿨어요. 이제 투명하게 나와요` + (fixed ? ` · 대본 ${fixed}곳도 고쳤어요` : ''));
+  return next;
 }

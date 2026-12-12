@@ -6,12 +6,12 @@
 // 그림 칸의 ✎(또는 F2)로 그림 이름(= 파일 이름)을 바꾼다 (2026-12-04, imageRename.ts). 렌파이에 안 맞는 이름의 파일을 고르면 바로 이름 칸이 열린다
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { pictureOf, scanFolder, useGameFolder } from './gameFolder';
+import { pictureOf, picturePath, scanFolder, useGameFolder } from './gameFolder';
 import { useStore } from './store';
 import { imageGroup } from './stage';
 import { desktop } from './desktop';
 import { imageOfPath, pickGameFile } from './StageCards';
-import { imageNameProblem, renameImage, suggestImageName } from './imageRename';
+import { imageNameProblem, offerMaskPrefix, renameImage, suggestImageName } from './imageRename';
 
 type View = 'list' | 'gallery';
 const VIEW_KEY = 'pygaki.imagePickerView';
@@ -76,6 +76,9 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
   const pick = (n: string) => {
     onPick(n);
     onClose();
+    // 투명 영상 꼴인데 이름에 mask_가 없으면 붙일지 묻는다 (그림 이름은 그대로라 고른 값은 안 바뀜)
+    const path = picturePath(n);
+    if (path) void offerMaskPrefix(path);
   };
   // 갤러리에서 ↑↓는 한 줄(칸 수)만큼. 칸 수는 첫 묶음 격자의 grid-template-columns로 잰다
   const cols = () => {

@@ -9,6 +9,8 @@ import { Resizer } from './Resizer';
 import { desktop, projectInfo } from './desktop';
 import { useStore } from './store';
 import { MaskMovie } from './maskVideo/MaskMovie';
+import { looksSideMask } from './maskVideo/detect';
+import { offerMaskPrefix } from './imageRename';
 
 interface Place {
   id: string;
@@ -175,6 +177,8 @@ export function FolderView() {
   const [meta, setMeta] = useState<Record<string, Meta>>({});
   const [root, setRoot] = useState('');
   const [reload, setReload] = useState(0);
+  // 이름을 바꾼 뒤 다시 읽고 나서 고를 파일
+  const selectAfter = useRef<string | null>(null);
   const [playing, toggle] = usePlaying();
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -213,6 +217,8 @@ export function FolderView() {
       const es = (l ?? []).map((e) => ({ name: e.name, rel: join(dirRel, e.name), kind: e.dir ? 'dir' : kindOf(e.name) }) as Entry);
       es.sort((a, b) => Number(b.kind === 'dir') - Number(a.kind === 'dir') || Number(quiet(a.name)) - Number(quiet(b.name)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
       setEntries(es);
+      if (selectAfter.current && es.some((e) => e.rel === selectAfter.current)) setSel(selectAfter.current);
+      selectAfter.current = null;
     });
     return () => void (live = false);
   }, [dirRel, reload]);
@@ -351,6 +357,7 @@ export function FolderView() {
             playing={playing === selEntry.rel}
             onPlay={() => void toggle(selEntry.rel)}
             onMeta={(m) => setMeta((o) => ({ ...o, [selEntry.rel]: { ...o[selEntry.rel], ...m } }))}
+            onRenamed={(rel) => ((selectAfter.current = rel), setReload((n) => n + 1))}
           />
         ) : (
           <Card id="fd-none" title="파일">
@@ -405,8 +412,17 @@ function Tile({ e, on, playing, onClick, onPlay, onMeta }: { e: Entry; on: boole
   );
 }
 
-function Detail({ e, meta, full, playing, onPlay, onMeta }: { e: Entry; meta?: Meta; full: string; playing: boolean; onPlay: () => void; onMeta: (m: Meta) => void }) {
+function Detail({ e, meta, full, playing, onPlay, onMeta, onRenamed }: { e: Entry; meta?: Meta; full: string; playing: boolean; onPlay: () => void; onMeta: (m: Meta) => void; onRenamed: (rel: string) => void }) {
   const url = useUrl(e.kind === 'other' ? null : e.rel);
+  // 이름에 mask_가 없는데 투명 영상 꼴(왼쪽 색 + 오른쪽 투명도)로 보이는 영상
+  const [sideLike, setSideLike] = useState(false);
+  useEffect(() => {
+    setSideLike(false);
+    if (e.kind !== 'video' || isMask(e.name) || !url || !e.rel.startsWith('movies/')) return;
+    let live = true;
+    void looksSideMask(url).then((r) => live && setSideLike(r));
+    return () => void (live = false);
+  }, [e.rel, url]);
   const [fam, setFam] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -446,6 +462,12 @@ function Detail({ e, meta, full, playing, onPlay, onMeta }: { e: Entry; meta?: M
         {e.kind === 'other' && <span className="fdv-big-icon">{ICON.other}</span>}
       </div>
       {isMask(e.name) && <p className="tip">왼쪽 색 + 오른쪽 투명도로 된 투명 영상이라 투명하게 합쳐서 보여 줘요.</p>}
+      {sideLike && (
+        <p className="tip">
+          왼쪽 색 + 오른쪽 투명도로 된 투명 영상 같아요. 이름 앞에 mask_를 붙여야 렌파이에서 투명하게 나와요.{' '}
+          <button onClick={() => void offerMaskPrefix(e.rel).then((rel) => rel !== e.rel && onRenamed(rel))}>mask_ 붙이기</button>
+        </p>
+      )}
       {facts.length > 0 && <p className="fdv-facts">{facts.join(' · ')}</p>}
       <code className="fdv-path">{full}</code>
       <div className="fxv-row">

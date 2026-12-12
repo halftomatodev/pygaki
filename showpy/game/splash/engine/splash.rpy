@@ -630,7 +630,9 @@ init -10 python in splash:
         if _is_color(v):
             return Solid(v)
         if _is_movie(v):
-            kw = dict(play=v, side_mask=bool(side_mask), loop=bool(loop))
+            ## 파일 이름이 mask_로 시작하면 투명 영상 (보이기 줄과 같은 규칙)
+            masked = v.replace("\\", "/").rsplit("/", 1)[-1].lower().startswith("mask_")
+            kw = dict(play=v, side_mask=bool(side_mask) or masked, loop=bool(loop))
             if size is not None:
                 kw["size"] = tuple(size)
             return Movie(**kw)

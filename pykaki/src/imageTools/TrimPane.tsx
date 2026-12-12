@@ -677,7 +677,19 @@ export function TrimPane() {
             <div className="wm-main">
               <div ref={wrap} className={'wtc-wrap' + (drop ? ' drag' : '')}>
                 <div className="wtc-stage checker" style={{ width: Math.floor(vw * k), height: Math.floor(vh * k) }} onPointerDown={onStageDown}>
-                  <video ref={video} src={info.url} playsInline preload="auto" onPlay={() => setPaused(false)} onPause={() => ((playSel.current = false), setPaused(true))} />
+                  <video ref={video} src={info.url} playsInline preload="auto" onPlay={() => setPaused(false)} onPause={(e) => {
+                      // 영상 끝까지 가서 멈춘 것이면 구간 재생은 그대로 두고 onEnded에서 처음으로
+                      if (!e.currentTarget.ended) playSel.current = false;
+                      setPaused(true);
+                    }}
+                    onEnded={() => {
+                      const { loop: lp, inT: a } = st.current;
+                      if (lp || playSel.current) {
+                        seek(a);
+                        void video.current?.play();
+                      } else playSel.current = false;
+                    }}
+                  />
                   {cropOn && (
                     <div className="wtc-crop" style={{ left: crop.x * k, top: crop.y * k, width: crop.w * k, height: crop.h * k }} onPointerDown={onCropDown}>
                       <div className="wtc-grid" />

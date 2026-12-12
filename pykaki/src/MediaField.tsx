@@ -6,11 +6,18 @@ import { desktop } from './desktop';
 import { shaderEffect } from './fx/textShaders';
 import { TransPicker } from './TransPicker';
 import { scanFolder } from './gameFolder';
+import { offerMaskPrefix } from './imageRename';
 import { cleanSayOrder, effectKnobs, knobNum, knobText, formatImageFx, hasQuad, isMovieFile, linkFrom, parseImageFx, zoomIsOne, zoomLabel, type EffectKnob } from './stage';
 import type { Zoom } from './types';
 import { useStore } from './store';
 
 export async function pickMediaFile(): Promise<string | null> {
+  const rel = await pickMediaFileRaw();
+  // 투명 영상 꼴인데 이름에 mask_가 없으면 붙일지 묻는다
+  return rel ? offerMaskPrefix(rel) : rel;
+}
+
+async function pickMediaFileRaw(): Promise<string | null> {
   const r = await desktop?.pickFile?.('image').catch((e) => (alert('파일을 고르지 못했어요: ' + e.message), null));
   if (!r) return null;
   if (r.rel) return r.rel;
