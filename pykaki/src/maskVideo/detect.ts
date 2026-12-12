@@ -30,11 +30,23 @@ function measure(url: string): Promise<boolean> {
     };
     const timer = setTimeout(() => end(false), 5000);
     v.onerror = () => (clearTimeout(timer), end(false));
-    v.onloadedmetadata = () => {
+    // 브라우저가 녹화한 webm 등은 길이가 적혀 있지 않아 Infinity로 나온다. 그대로 0초로 가면 첫 장면을 까맣게 읽으니
+    // 먼저 아주 먼 곳으로 가서 진짜 길이를 알아낸 뒤 가운데쯤(1초까지)으로 간다
+    let probing = false;
+    const goMiddle = () => {
       const d = isFinite(v.duration) ? v.duration : 0;
-      v.currentTime = Math.min(1, d / 2);
+      v.currentTime = Math.min(1, d / 2) || 0.05;
+    };
+    v.onloadedmetadata = () => {
+      if (isFinite(v.duration)) return goMiddle();
+      probing = true;
+      v.currentTime = 1e9;
     };
     v.onseeked = () => {
+      if (probing) {
+        probing = false;
+        return goMiddle();
+      }
       clearTimeout(timer);
       try {
         end(judge(v));

@@ -754,6 +754,57 @@ async function untilAsync(what, fn, ms = 10000) {
     await untilAsync('[폴더 관리]에 그림 크기가 안 보임', async () => (await page.locator('.fdv-facts').innerText().catch(() => '')).includes('64×48'));
     if (await page.locator('.tb-right button', { hasText: /폴더 관리|아이콘/ }).count()) fail('툴바에 예전 [폴더 관리 ▾]·[아이콘] 단추가 남아 있음');
     console.log('폴더 관리 탭: 됨');
+    // mask_ 없는 투명 영상 꼴 알아보기 (2026-12-12): 캔버스로 왼쪽 색 + 오른쪽 흑백 영상과 온통 색인 영상을 구워서
+    // [폴더] 보기에서 앞엣것만 "투명 영상 같아요" + [mask_ 붙이기] → 붙이면 이름이 mask_로
+    {
+      const bake = (side) =>
+        page.evaluate(async (side) => {
+          const c = document.createElement('canvas');
+          c.width = 320;
+          c.height = 160;
+          const g = c.getContext('2d');
+          const draw = (t) => {
+            for (let x = 0; x < 320; x += 20)
+              for (let y = 0; y < 160; y += 20) {
+                // 오른쪽 반은 왼쪽 반과 같은 무늬를 흑백으로 (흰 곳 = 보이는 곳)
+                const on = ((x % 160) / 20 + y / 20 + t) % 2 < 1;
+                if (!side) g.fillStyle = on ? '#e04040' : '#40a0e0';
+                else if (x >= 160) g.fillStyle = on ? '#fff' : '#000';
+                else g.fillStyle = on ? '#e04040' : '#000';
+                g.fillRect(x, y, 20, 20);
+              }
+          };
+          draw(0);
+          const rec = new MediaRecorder(c.captureStream(24), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 2e6 });
+          const parts = [];
+          rec.ondataavailable = (e) => parts.push(e.data);
+          const done = new Promise((r) => (rec.onstop = r));
+          rec.start();
+          for (let t = 1; t <= 30; t++) {
+            await new Promise((r) => setTimeout(r, 50));
+            draw(t);
+          }
+          rec.stop();
+          await done;
+          return Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));
+        }, side);
+      const movDir = path.join(proj, 'game', 'movies');
+      fs.mkdirSync(movDir, { recursive: true });
+      fs.writeFileSync(path.join(movDir, 'zz_side.webm'), Buffer.from(await bake(true)));
+      fs.writeFileSync(path.join(movDir, 'zz_plain.webm'), Buffer.from(await bake(false)));
+      await page.locator('.fdv-item', { hasText: '영상' }).first().click();
+      const tipOf = async (name) => {
+        await page.locator('.fdv-tile', { hasText: name }).click();
+        await wait(2500);
+        return (await page.locator('p.tip').allInnerTexts().catch(() => [])).join(' ');
+      };
+      if (/투명 영상 같아요/.test(await tipOf('zz_plain.webm'))) fail('[폴더] 보기가 보통 영상을 투명 영상으로 봄');
+      await untilAsync('[폴더] 보기가 mask_ 없는 투명 영상을 못 알아봄', async () => /투명 영상 같아요/.test(await tipOf('zz_side.webm')), 15000);
+      acceptNext = true;
+      await page.locator('p.tip button', { hasText: 'mask_ 붙이기' }).click();
+      await until('[mask_ 붙이기]로 이름이 안 바뀜', () => fs.existsSync(path.join(movDir, 'mask_zz_side.webm')));
+      console.log('투명 영상 알아보기: 됨');
+    }
 
     await page.locator('.view-tabs [role=tab]', { hasText: '이미지 편집' }).click();
     for (const [nav, head] of [['투명 영상', '투명 영상'], ['아이콘', '아이콘'], ['pixel 제작기', 'pixel 제작기'], ['webm 제작기', 'webm 제작기']]) {

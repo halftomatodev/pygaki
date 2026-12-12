@@ -416,9 +416,11 @@ function Detail({ e, meta, full, playing, onPlay, onMeta, onRenamed }: { e: Entr
   const url = useUrl(e.kind === 'other' ? null : e.rel);
   // 이름에 mask_가 없는데 투명 영상 꼴(왼쪽 색 + 오른쪽 투명도)로 보이는 영상
   const [sideLike, setSideLike] = useState(false);
+  // 이 보기의 경로는 프로젝트 기준(game/movies/…), mask_ 붙이기는 game 기준(movies/…)
+  const gameRel = e.rel.startsWith('game/') ? e.rel.slice(5) : '';
   useEffect(() => {
     setSideLike(false);
-    if (e.kind !== 'video' || isMask(e.name) || !url || !e.rel.startsWith('movies/')) return;
+    if (e.kind !== 'video' || isMask(e.name) || !url || !gameRel.startsWith('movies/')) return;
     let live = true;
     void looksSideMask(url).then((r) => live && setSideLike(r));
     return () => void (live = false);
@@ -465,7 +467,7 @@ function Detail({ e, meta, full, playing, onPlay, onMeta, onRenamed }: { e: Entr
       {sideLike && (
         <p className="tip">
           왼쪽 색 + 오른쪽 투명도로 된 투명 영상 같아요. 이름 앞에 mask_를 붙여야 렌파이에서 투명하게 나와요.{' '}
-          <button onClick={() => void offerMaskPrefix(e.rel).then((rel) => rel !== e.rel && onRenamed(rel))}>mask_ 붙이기</button>
+          <button onClick={() => void offerMaskPrefix(gameRel).then((rel) => rel !== gameRel && onRenamed('game/' + rel))}>mask_ 붙이기</button>
         </p>
       )}
       {facts.length > 0 && <p className="fdv-facts">{facts.join(' · ')}</p>}
