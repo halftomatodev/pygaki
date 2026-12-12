@@ -799,6 +799,31 @@ async function untilAsync(what, fn, ms = 10000) {
     console.log('pixel 제작기 투명 webm:', (await pxMsg()).slice(0, 60));
     if (process.env.ZZ_PX_SHOT) await page.locator('.itl-pane.px').screenshot({ path: process.env.ZZ_PX_SHOT.replace(/\.png$/, '_alpha.png') });
     fs.rmSync(blue, { force: true });
+    // 패턴 메이커: 견본 도형 무늬 → 움직이는 webm, 투명 바탕이면 sidemask (2026-12-12)
+    await page.locator('.itl-item', { hasText: '패턴 메이커' }).click();
+    await page.waitForSelector('.ptm-stage canvas', { timeout: 10000 });
+    await page.locator('.ptm-rng', { hasText: '영상 크기' }).locator('select').selectOption('720');
+    await page.locator('.ptm-rng', { hasText: 'fps' }).locator('select').selectOption('24');
+    const ptMsg = () => page.locator('.ptm .mask-alert').innerText().catch(() => '');
+    for (const alpha of [false, true]) {
+      if (alpha) await page.locator('.ptm label.mask-check', { hasText: '투명 바탕' }).locator('input').check();
+      await page.locator('.ptm button', { hasText: /WebM (다시 )?만들기/ }).click();
+      await untilAsync('패턴 메이커가 webm을 다 굽지 못함', async () => /^완료|못/.test(await ptMsg()), 60000);
+      if (!/^완료/.test(await ptMsg()) || (alpha && !/sidemask/.test(await ptMsg()))) fail('패턴 메이커 webm 오류: ' + (await ptMsg()));
+      console.log('패턴 메이커 webm:', (await ptMsg()).slice(0, 60));
+    }
+    // 영상 자르기: 견본 영상을 열고 구간·크기 조절해서 내보내기 (mediabunny, 2026-12-12)
+    await page.locator('.itl-item', { hasText: '영상 자르기' }).click();
+    await page.locator('.wtc input[type=file]').setInputFiles(path.join(__dirname, '..', 'public', 'effects', 'dissolve.webm'));
+    await untilAsync('영상 자르기가 영상을 못 엶', async () => (await page.locator('.wtc-file').count()) === 1, 15000);
+    await page.locator('.wtc-time').first().fill('1.0');
+    await page.locator('.wtc-time').first().press('Enter');
+    await page.locator('.wtc .ptm-chips button', { hasText: '200%' }).click();
+    await page.locator('.wtc button', { hasText: 'WebM으로 내보내기' }).click();
+    const trMsg = () => page.locator('.wtc .mask-alert').innerText().catch(() => '');
+    await untilAsync('영상 자르기가 다 내보내지 못함', async () => /^완료|못/.test(await trMsg()), 60000);
+    if (!/^완료: 960×100 · 0:01\.40/.test(await trMsg())) fail('영상 자르기 결과가 다름: ' + (await trMsg()));
+    console.log('영상 자르기:', (await trMsg()).slice(0, 60));
 
     // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만
     const ren = (pairs) => page.evaluate((p) => window.pygaki.renameMedia(p).then(() => 'ok', (e) => 'blocked: ' + e.message), pairs);

@@ -3874,3 +3874,162 @@ PNG는 투명하게 저장하고, WebM은 렌파이 투명 영상(mask_ 이름)�
 테이프 늘어짐 (지속)	テープの伸び (持続)	Tape stretch (sustained)
 풀리는 시간 비율	戻るのにかける時間の割合	Recovery time ratio
 픽셀소트 (지속)	ピクセルソート (持続)	Pixel sort (sustained)
+끝	終了	End
+2회	2回	2 times
+3회	3回	3 times
+5회	5回	5 times
+격자	グリッド	Grid
+길이	長さ	Length
+끝점	終了点	Out point
+낮음	低	Low
+너비	幅	Width
+네모	四角	Square
+높음	高	High
+랜덤	ランダム	Random
+미러	ミラー	Mirror
+밀도	密度	Density
+바퀴	回転	turns
+반복	リピート	Loop
+배치	配置	Layout
+벽돌	レンガ	Brick
+변형	変形	Transform
+세모	三角	Triangle
+시드	シード	Seed
+자유	自由	Free
+장)	枚)	images)
+체커	チェッカー	Checker
+가위표	バツ印	Cross
+대각선	斜め	Diagonal
+번갈아	交互	Alternate
+빠르게	高速	Fast
+시작점	開始点	In point
+전체로	全体に	Full frame
+흔들기	揺れ	Wobble
+가운데로	中央へ	Center
+동그라미	丸	Circle
+바람개비	風車	Pinwheel
+배율 %	倍率 %	Scale %
+새 시드	新しいシード	New seed
+정확하게	正確	Precise
+하프드롭	ハーフドロップ	Half drop
+흩뿌리기	散らし	Scatter
+가로 순환	横に巡回	Cycle by row
+그림 넣기	画像を入れる	Add image
+기본 회전	基本の回転	Base rotation
+루프 길이	ループの長さ	Loop length
+반복 횟수	繰り返し回数	Repeats
+부유 거리	浮遊の距離	Float distance
+비율 고정	比率を固定	Lock ratio
+섞는 방식	混ぜ方	Mixing
+세로 순환	縦に巡回	Cycle by column
+소리 넣기	音を入れる	Include sound
+소리 없음	音なし	No sound
+시계 방향	時計回り	Clockwise
+아주 높음	最高	Very high
+영상 단위	動画の単位	Video unit
+직접 입력	直接入力	Custom
+크기 조절	サイズ変更	Resize
+투명 바탕	透明な背景	Transparent background
+회전 방향	回転の向き	Spin direction
+⏸ 일시정지	⏸ 一時停止	⏸ Pause
+구간 자르기	区間を切る	Trim
+끝점 [O]	終了点 [O]	Out [O]
+멈추는 중…	停止中…	Stopping…
+반시계 방향	反時計回り	Counterclockwise
+영상 자르기	動画カット	Video trim
+크기 무작위	サイズのランダム	Random size
+패턴 메이커	パターンメーカー	Pattern maker
+회전 무작위	回転のランダム	Random rotation
+· 멈춘 그림	· 静止画	· still image
+(원본 크기)	(元のサイズ)	(original size)
+가로 × 세로	幅 × 高さ	Width × height
+다시 내보내기	もう一度書き出す	Export again
+무늬 PNG…	パターンPNG…	Pattern PNG…
+복사하는 중…	コピー中…	Copying…
+시작점 [I]	開始点 [I]	In [I]
+타일 PNG…	タイルPNG…	Tile PNG…
+1회 (루프용)	1回 (ループ用)	Once (for looping)
+다른 영상 열기	別の動画を開く	Open another video
+흔들·부유 횟수	揺れ・浮遊の回数	Wobble/float count
+구간 재생 [P]	区間再生 [P]	Play range [P]
+굽기를 멈췄어요.	書き出しを止めました。	Stopped baking.
+그림 (1~4장)	画像 (1~4枚)	Images (1–4)
+긴 변 720px	長辺 720px	Long side 720px
+출력 크기 그대로	出力サイズのまま	Same as output size
+파일을 읽는 중…	ファイルを読み込み中…	Reading the file…
+긴 변 1080px	長辺 1080px	Long side 1080px
+긴 변 1920px	長辺 1920px	Long side 1920px
+내보내지 못했어요:	書き出せませんでした:	Could not export:
+아직 그림이 없어요	まだ画像がありません	No images yet
+켜진 그림이 없어요	オンの画像がありません	No images are on
+견본: ${name}	見本: {0}	Sample: {0}
+내보내기를 멈췄어요.	書き出しを止めました。	Stopped exporting.
+다른 그림으로 바꾸기	別の画像に替える	Replace with another image
+정한 루프 길이 전체	設定したループ全体	Whole loop length
+크롭 (화면 일부만)	クロップ (画面の一部だけ)	Crop (part of the frame)
+WebM으로 내보내기	WebMで書き出す	Export as WebM
+인코더를 확인하는 중…	エンコーダーを確認中…	Checking the encoder…
+× ${repeats}회	× {0}回	× {0}
+고른 구간만 재생 (P)	選んだ区間だけ再生 (P)	Play only the range (P)
+영상이 없는 파일이에요.	動画のないファイルです。	This file has no video.
+재생/멈춤 (Space)	再生/停止 (Space)	Play/pause (Space)
+투명 여백 저절로 자르기	透明な余白を自動で切る	Auto-trim transparent margins
+. [저장…]으로 저장해요.	。[保存…]で保存します。	. Save with [Save…].
+· ${o.loop}초 루프	· {0}秒ループ	· {0}s loop
+· 이미 가장 짧은 루프예요	· すでに最短ループです	· already the shortest loop
+변환을 시작할 수 없어요 (	変換を始められません (	Cannot start the conversion (
+지금 자리를 끝점으로 (O)	今の位置を終了点に (O)	Set out point here (O)
+· 영상 위에서 네모를 끌어요	· 動画の上で枠をドラッグ	· drag the box on the video
+구간 끝에서 처음으로 돌아가기	区間の終わりで最初に戻る	Go back to the start at the end of the range
+지금 자리를 시작점으로 (I)	今の位置を開始点に (I)	Set in point here (I)
+· 예: 12.5, 1:02.3	· 例: 12.5, 1:02.3	· e.g. 12.5, 1:02.3
+1080 × 1080 (정사각)	1080 × 1080 (正方形)	1080 × 1080 (square)
+가장 짧은 루프 (저절로 계산)	最短ループ (自動計算)	Shortest loop (auto)
+1280 × 720 (가로 화면)	1280 × 720 (横画面)	1280 × 720 (landscape)
+견본 다시 넣기 (△ □ ✕ ○)	見本を入れ直す (△ □ ✕ ○)	Put samples back (△ □ ✕ ○)
+그림마다 다른 타이밍으로 움직이기	画像ごとに違うタイミングで動かす	Move each image with its own timing
+1080 × 1920 (세로 화면)	1080 × 1920 (縦画面)	1080 × 1920 (portrait)
+1920 × 1080 (가로 화면)	1920 × 1080 (横画面)	1920 × 1080 (landscape)
+칸에 그림을 1장 이상 넣어 주세요.	枠に画像を1枚以上入れてください。	Put at least one image in a slot.
+${bad}장은 그림을 읽지 못했어요.	{0}枚は画像を読めませんでした。	Could not read {0} image(s).
+영상 파일을 끌어 놓거나 눌러서 고르기	動画ファイルをドロップするか、クリックして選ぶ	Drop a video file or click to choose
+영상을 만들었어요 (아직 저장 안 함)	動画を作りました (まだ保存していません)	Video made (not saved yet)
+움직임이 없어 영상으로 만들 게 없어요.	動きがないので動画にするものがありません。	Nothing moves, so there is no video to make.
+game 폴더 밖이라 원고 줄은 없어요.	gameフォルダーの外なのでスクリプト行はありません。	Outside the game folder, so there is no script line.
+한 프레임 뒤로 (←, Shift면 1초)	1フレーム戻る (←、Shiftで1秒)	Back one frame (←, Shift for 1 s)
+· 소리는 이 앱에서 다룰 수 없어 빠졌어요	· 音はこのアプリで扱えないため外しました	· sound was dropped because this app cannot handle it
+한 프레임 앞으로 (→, Shift면 1초)	1フレーム進む (→、Shiftで1秒)	Forward one frame (→, Shift for 1 s)
+최대 4장까지라 ${extra}장은 건너뛰었어요.	最大4枚までなので{0}枚は飛ばしました。	Up to 4 images, so {0} were skipped.
+칸을 누르거나 1~4 키를 눌러 다시 켜 보세요.	枠をクリックするか1~4キーでオンに戻してください。	Click a slot or press 1–4 to turn it back on.
+· 남은 시간 약 ${Math.ceil(eta)}초	· 残り約{0}秒	· about {0}s left
+· 키우면 픽셀 수만 늘고 자세함이 생기지는 않아요	· 拡大しても画素数が増えるだけで細部は増えません	· enlarging only adds pixels, not detail
+PNG를 만들지 못했어요. 출력 크기를 줄여 보세요.	PNGを作れませんでした。出力サイズを小さくしてみてください。	Could not make the PNG. Try a smaller output size.
+아래 칸에 그림을 1~4장 넣으면 바로 무늬가 보여요.	下の枠に画像を1~4枚入れるとすぐパターンが見えます。	Put 1–4 images in the slots below to see the pattern.
+그림 파일을 골라 주세요 (PNG, JPEG, WebP).	画像ファイルを選んでください (PNG、JPEG、WebP)。	Choose image files (PNG, JPEG, WebP).
+내보내는 중… ${(p * 100).toFixed(0)}%	書き出し中… {0}%	Exporting… {0}%
+영상 앞뒤 자르기, 화면 일부만 남기기(크롭), 크기 바꾸기	動画の前後を切る、画面の一部だけ残す(クロップ)、サイズを変える	Trim a video's start and end, keep part of the frame (crop), resize
+출력 크기 그대로. 저장 창이 game/images에서 열려요	出力サイズのまま。保存ダイアログがgame/imagesで開きます	At output size. The save dialog opens in game/images
+크롭이나 크기 조절은 다시 구워야 해서 ‘정확하게’로 처리돼요.	クロップやサイズ変更は再エンコードが必要なので「正確」で処理します。	Crop and resize need re-encoding, so they run as 'Precise'.
+지금은 견본 도형이 들어 있어요. 내 그림을 넣으면 견본은 빠져요.	今は見本の図形が入っています。自分の画像を入れると見本は外れます。	Sample shapes are in for now. They go away when you add your own images.
+이 앱에서는 WebM 영상(VP9/VP8/AV1)을 구울 수 없어요.	このアプリではWebM動画(VP9/VP8/AV1)を書き出せません。	This app cannot encode WebM video (VP9/VP8/AV1).
+그림 1~4장으로 끝없이 이어지는 무늬 PNG, 움직이는 무늬 webm	画像1~4枚で途切れなく続くパターンPNG、動くパターンwebm	Seamless pattern PNG and moving pattern WebM from 1–4 images
+켜짐 0/${loaded} — 칸을 누르거나 1~4 키로 다시 켜 주세요.	オン 0/{0} — 枠をクリックするか1~4キーでオンにしてください。	On 0/{0} — click a slot or press 1–4 to turn one on.
+WebM이 가장 잘 돼요 (MP4·MOV도 열리면 webm으로 저장해요).	WebMが一番確実です (MP4・MOVも開ければwebmで保存します)。	WebM works best (MP4/MOV are saved as WebM if they open).
+영상 길이 ${fmtSec(total / fps)} (${total}프레임)	動画の長さ {0} ({1}フレーム)	Video length {0} ({1} frames)
+정한 프레임에서 정확히 자르고 새로 구워요. 영상 길이에 따라 시간이 걸려요.	指定したフレームで正確に切って再エンコードします。動画の長さに応じて時間がかかります。	Cuts exactly at the chosen frames and re-encodes. Takes time depending on length.
+투명 영상, webm 제작기, pixel 제작기, 패턴 메이커, 영상 자르기, 아이콘	透明動画、webmメーカー、pixelメーカー、パターンメーカー、動画カット、アイコン	Transparent movie, WebM maker, Pixel maker, Pattern maker, Video trim, Icons
+굽는 중… (${String(videoOpts.codec).toUpperCase()})	エンコード中… ({0})	Encoding… ({0})
+회전 수와 횟수는 정수라 루프 끝이 처음과 딱 맞물려요. 모두 0이면 멈춘 그림이에요.	回転数と回数は整数なので、ループの終わりが最初とぴったりつながります。すべて0なら静止画です。	Turns and counts are whole numbers, so the loop's end meets its start exactly. All 0 means a still image.
+${s.name} — 눌러서 ${s.on ? '끄기' : '켜기'} (키 ${i + 1})	{0} — クリックで{1} (キー {2})	{0} — click to turn {1} (key {2})
+프레임이 너무 많아요 (최대 ${MAX_FRAMES}). fps나 루프 길이를 줄여 주세요.	フレームが多すぎます (最大 {0})。fpsかループの長さを減らしてください。	Too many frames (max {0}). Lower the fps or the loop length.
+반복 단위 한 장. 이어 붙이면 끊김 없이 이어져요. 저장 창이 game/images에서 열려요	繰り返し単位1枚。並べると途切れなくつながります。保存ダイアログがgame/imagesで開きます	One repeating tile. Joins seamlessly when tiled. The save dialog opens in game/images
+· 가장 짧은 루프 ${fmtSec(unitSec)} = ${fmtSec(o.loop)} ÷ ${g}	· 最短ループ {0} = {1} ÷ {2}	· shortest loop {0} = {1} ÷ {2}
+그림을 누르면 켜고 꺼요(1~4 키도). 빈 칸은 누르기, 끌어 놓기, 붙여넣기(Ctrl+V)로 채워요.	画像をクリックでオン/オフ(1~4キーも)。空き枠はクリック、ドロップ、貼り付け(Ctrl+V)で埋めます。	Click an image to turn it on/off (keys 1–4 too). Fill empty slots by clicking, dropping or pasting (Ctrl+V).
+Space 재생 · ←→ 프레임 이동 (Shift면 1초) · I/O 시작·끝점 · P 구간 재생 · 막대의 손잡이를 끌어도 돼요	Space 再生 · ←→ フレーム移動 (Shiftで1秒) · I/O 開始・終了点 · P 区間再生 · バーのつまみもドラッグできます	Space play · ←→ step frames (Shift for 1 s) · I/O in/out · P play range · you can drag the bar handles too
+영상의 앞뒤를 잘라 내고(구간), 화면 일부만 남기거나(크롭) 크기를 바꿔 webm으로 저장해요. 영상은 이 컴퓨터 밖으로 나가지 않아요.	動画の前後を切り(区間)、画面の一部だけ残したり(クロップ)サイズを変えてwebmで保存します。動画はこのコンピューターの外に出ません。	Trim a video's start and end, keep part of the frame (crop) or resize it, and save as WebM. The video never leaves this computer.
+켜짐 ${count}/${loaded} · 출력 ${o.outW}×${o.outH}px · 반복 단위 ${unit?.W}×${unit?.H}px	オン {0}/{1} · 出力 {2}×{3}px · 繰り返し単位 {4}×{5}px	On {0}/{1} · output {2}×{3}px · tile {4}×{5}px
+sidemask 영상(이름이 mask_로 시작)이에요. 구간 자르기만 쓰고 크롭·크기 조절은 하지 마세요 (왼쪽 색과 오른쪽 투명도가 어긋나요).	sidemask動画(名前がmask_で始まる)です。区間カットだけ使い、クロップ・サイズ変更はしないでください (左の色と右の透明度がずれます)。	This is a sidemask video (name starts with mask_). Only trim it; don't crop or resize (the left color and right alpha would no longer match).
+되는 구간은 원본 데이터를 그대로 복사해요. 화질이 거의 그대로고 빠르지만, 원본과 같은 코덱으로만 저장돼요 (자르는 자리가 키 프레임에 맞춰질 수 있어요).	可能な区間は元データをそのままコピーします。画質はほぼそのままで速いですが、元と同じコーデックでしか保存できません (切る位置がキーフレームに合わせられることがあります)。	Copies the original data where possible. Nearly lossless and fast, but only saves in the original codec (cuts may snap to keyframes).
+완료: ${summary}${fmtBytes(bytes.length)} · ${((performance.now() - t0) / 1000).toFixed(1)}초 걸림	完了: {0}{1} · {2}秒かかりました	Done: {0}{1} · took {2}s
+그림 1~4장으로 끝없이 이어지는 무늬를 만들어요. 무늬 PNG나 반복 단위(타일) PNG로 저장하고, 움직임을 넣으면 처음과 끝이 맞물리는 WebM으로 구워요. 투명 바탕이면 sidemask로 구워서 렌파이에서도 투명하게 나와요.	画像1~4枚で途切れなく続くパターンを作ります。パターンPNGや繰り返し単位(タイル)PNGで保存し、動きを付けると最初と最後がつながるWebMで書き出します。透明な背景ならsidemaskで書き出すのでRen'Pyでも透明に表示されます。	Make a seamless pattern from 1–4 images. Save it as a pattern PNG or a repeating tile PNG; add motion to bake a WebM whose end meets its start. With a transparent background it bakes as sidemask, so it stays transparent in Ren'Py.
+완료: ${total}프레임, ${fmtSec(total / fps)}, ${(bytes.length / 1024).toFixed(0)}KB (${codec}${side ? ', sidemask' : ''}). [WebM 저장…]으로 저장해요.	完了: {0}フレーム、{1}、{2}KB ({3}{4})。[WebM保存…]で保存します。	Done: {0} frames, {1}, {2}KB ({3}{4}). Save with [Save WebM…].

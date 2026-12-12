@@ -23,7 +23,7 @@ const VIEW_TABS: { id: View; label: string; title: string; app?: boolean }[] = [
   { id: 'shaders', label: '셰이더', title: '화면 전체에 씌우는 셰이더와 셰이더가 바뀔 때의 전환을 봐요' },
   { id: 'fonts', label: '글꼴', title: '게임에 글꼴을 넣고, 대사·이름·선택지·메뉴의 기본 글꼴을 정해요', app: true },
   { id: 'folders', label: '폴더 관리', title: '그림, 영상, 소리, 글꼴처럼 기능마다 쓰는 폴더를 보고, 탐색기 없이 미리 보고 들어 봐요', app: true },
-  { id: 'images', label: '이미지 편집', title: '투명 영상, webm 제작기, pixel 제작기, 아이콘', app: true },
+  { id: 'images', label: '이미지 편집', title: '투명 영상, webm 제작기, pixel 제작기, 패턴 메이커, 영상 자르기, 아이콘', app: true },
   { id: 'dub', label: '더빙', title: '대사 음성을 label·캐릭터별로 보고, 하나씩 또는 이어서 들으며 맞는지 확인하고, voice 폴더 파일을 넣고 지워요', app: true },
 ];
 type View = ReturnType<typeof useLive.getState>['view'];
