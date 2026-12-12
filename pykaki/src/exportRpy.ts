@@ -8,7 +8,7 @@ import { shaderEffect } from './fx/textShaders';
 import { imageProblem, type ImageBook } from './imageCheck';
 import { voiceCode, voiceFile, voiceIndex } from './voice';
 import { actOf, boxRef, flagAction, hasAct, isDragged, isHud, screenNameProblem } from './screens';
-import { checkTags, shaderTags, splitClear } from './tagEdit';
+import { checkTags, literalBraces, shaderTags, splitClear } from './tagEdit';
 import { sceneCode, sceneSupported, scriptUiCode, scriptUiSupported, uiOfBox, usesNoneUi, usesSceneUi, usesScriptUi } from './boxUi';
 import { exprNames, FLAG_SUB, flagNameProblem, flagRef, inputCode, parseAction, persistExpr, persistNames, persistSub, pyValue, subNames } from './flags';
 import { canInput, flagUi, inputLen, strOptions, uiMax, uiMin } from './flagUi';
@@ -18,6 +18,8 @@ export interface Warn { level: 'error' | 'warn'; msg: string; nodeId?: string }
 
 // subs: 글 안 [이름]을 렌파이 값으로 둘 플래그 (이름 → 원고에 쓸 식). "[ 를 글자 그대로"를 켜도 이것은 [[로 안 바꿈
 export function escapeText(t: string, s: Settings, subs?: Map<string, string>) {
+  // {}는 늘 중괄호 그대로: 태그를 켜도 렌파이 태그가 아닌 {는 {{로 (태그를 끄면 아래에서 모든 {를)
+  if (s.allowTextTags) t = literalBraces(t);
   let r = t.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   const keep: string[] = [];
   if (subs?.size) r = r.replace(FLAG_SUB, (m, n: string) => (subs.has(n) ? (keep.push('[' + subs.get(n) + ']'), `\u0000${keep.length - 1}\u0000`) : m));

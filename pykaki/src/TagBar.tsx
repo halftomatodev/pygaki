@@ -263,9 +263,7 @@ const TIPS: Record<string, Tip> = {
   nw: { label: '자동 넘김', code: '{nw}', desc: '글이 다 나오면 클릭 없이 다음 줄로 넘어가요. 글 끝에 넣어요', demo: '다 나오면 기다리지 않고{nw}', next: '다음 줄이 바로 나와요' },
   clear: { label: '지우고 이어서', code: '{clear}', desc: '여기까지 나오면 클릭을 기다리고, 앞 글은 자리는 둔 채 안 보이게 한 뒤 이어서 말해요. 대본에 쓴 줄바꿈·빈칸 그대로 다음 글이 원래 자리(둘째 줄, 셋째 줄 …)에 나와요. 원고에는 같은 화자의 대사 여러 줄로 나눠 내보내요(앞 글은 투명하게 다시 넣음)', demo: '첫 줄이 나오고{clear}\n둘째 줄은 제자리에 나와요' },
   fast: { label: '여기까지 한 번에', code: '{fast}', desc: '이 앞의 글은 한 번에 보이고, 뒤의 글부터 한 글자씩 나와요', demo: '앞은 한 번에 보이고{fast} 여기부터 한 글자씩' },
-  space: { label: '가로 띄우기', code: '{space=30}', desc: '커서 자리에 가로로 빈 자리를 넣어요. 숫자는 픽셀', demo: '가로로{space=60}띄웠어요' },
-  vspace: { label: '세로 띄우기', code: '{vspace=30}', desc: '여기서 줄을 바꾸고 세로로 빈 자리를 넣어요. 숫자는 픽셀', demo: '첫 줄{vspace=24}세로로 띄운 줄' },
-  brace: { label: '{ 글자', code: '{{', desc: '중괄호를 태그가 아닌 글자 그대로 보여요', demo: '중괄호 {{그대로} 보여요' },
+  vertical: { label: '세로 쓰기', code: 'what_vertical=True', desc: '이 대사 전체를 위에서 아래로 세로로 써요. 줄은 오른쪽에서 왼쪽으로 늘어나요. 게임에서는 pygaki 플러그인이 대사창을 화면 높이로 늘려 세로 줄이 길게 나오게 해요 (대본 편집기 화면에서는 가로로 보여요)' },
   ruby: {
     label: '루비',
     code: '{rb}글{/rb}{rt}읽는 법{/rt}',
@@ -913,24 +911,23 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
       </TbCard>
           <TbCard k="insert" hue={188}>
             <div className="tb-row">
-              <span className="tb-chip">넣기</span>
-              {ins('{space=30}', 'space', '30')}
-              {ins('{vspace=30}', 'vspace', '30')}
-              {ins('{{', 'brace')}
+              <span className="tb-chip">특수</span>
               <button className="tb-btn tb-ins" aria-label="루비" {...tipOn('ruby')} onClick={() => (run((x, s, e) => insertRuby(x, s, e, '읽는 법')), setMsg(RUBY_NOTE))}>루비</button>
-              {linked && media.images.length > 0 && (
-                <select
-                  className="tb-sel tb-sel-s"
-                  value=""
-                  title="글 속 그림 {image=}: 커서 자리에 그림을 글자처럼 넣어요"
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    if (v) run((x, s, en) => insertTag(x, s, en, `{image=${v}}`));
-                  }}
+              {say && (
+                <button
+                  className={'tb-btn' + (say.vertical ? ' on' : '')}
+                  aria-pressed={!!say.vertical}
+                  {...tipOn('vertical')}
+                  onClick={() => setLine((x) => {
+                    const v: SayStyle = { ...(x.say ?? {}) };
+                    if (v.vertical) delete v.vertical;
+                    else v.vertical = true;
+                    if (Object.keys(v).length) x.say = v;
+                    else delete x.say;
+                  })}
                 >
-                  <option value="">글 속 그림</option>
-                  {media.images.map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
+                  세로 쓰기
+                </button>
               )}
             </div>
           </TbCard>

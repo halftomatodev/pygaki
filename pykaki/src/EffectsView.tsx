@@ -13,7 +13,7 @@ import { effectKnobs, R86_TIP, knobNum, knobText, formatEffect, type EffectKnob 
 import { parseTextShader, previewPack, shaderEffect, type ShaderEffect } from './fx/textShaders';
 import { FxCanvas, webglOk } from './fx/FxCanvas';
 import { TransitionCanvas } from './fx/TransitionCanvas';
-import { Glyphs, useReveal } from './SayPreview';
+import { Glyphs, usePreviewVertical, useReveal, VertToggle } from './SayPreview';
 import { parseTagged } from './textTags';
 import { usePrefs } from './prefs';
 import { Resizer } from './Resizer';
@@ -26,7 +26,7 @@ const SAMPLE_TEXT = '안녕, 반가워!';
 const TIME_KEY = '@time'; // 그림 효과 샘플의 걸리는 시간 막대 (효과 값 이름과 겹치지 않게)
 
 // 글자 효과 샘플: 대사 미리보기와 같은 그리기(FxCanvas). 셰이더 코드가 틀리면 이유를 보여 준다
-export function TextSample({ spec, name, text, onReplay, onFrame }: { spec: string; name: string; text: string; onReplay(): void; onFrame?(canvas: HTMLCanvasElement, slow: number, maxTime: number): void }) {
+export function TextSample({ spec, name, text, onReplay, onFrame, vertical = false }: { spec: string; name: string; text: string; onReplay(): void; onFrame?(canvas: HTMLCanvasElement, slow: number, maxTime: number): void; vertical?: boolean }) {
   const look = useGameFolder((s) => s.look);
   const parsed = useMemo(() => parseTagged(text.trim() ? text : tr(SAMPLE_TEXT), false, gameFont), [text]);
   const { shown, click, fast, limit, holding } = useReveal(parsed, SAMPLE_CPS);
@@ -42,7 +42,7 @@ export function TextSample({ spec, name, text, onReplay, onFrame }: { spec: stri
   const inner = useRef<HTMLDivElement>(null);
   return (
     <div
-      className="preview fxv-stage"
+      className={'preview fxv-stage' + (vertical ? ' vert' : '')}
       title="클릭: 다시 보기"
       style={{ '--game-font': `${gameFont(look.font) ?? 'var(--font)'}, var(--font)` } as React.CSSProperties}
       onClick={() => click() || onReplay()}
@@ -65,6 +65,7 @@ export function TextSample({ spec, name, text, onReplay, onFrame }: { spec: stri
           fast={fast}
           cps={SAMPLE_CPS}
           onFrame={onFrame}
+          vertical={vertical}
           onFail={(e) => setBad(String((e as any)?.message ?? e).split('\n')[0])}
         />
       )}
@@ -138,6 +139,7 @@ export function EffectsView() {
   const [args, setArgs] = useState<Record<string, Record<string, string>>>({}); // 샘플에서만 쓰는 값: 효과 이름 → { u__값: 값 }
   const [text, setText] = useState(() => tr(SAMPLE_TEXT)) // 견본 글은 화면 언어로;
   const [replay, setReplay] = useState(0);
+  const vert = usePreviewVertical((s) => s.on); // 글자 효과 샘플을 세로 쓰기로 보기
   const [busy, setBusy] = useState(false);
   const gallery = usePrefs((p) => p.gallery);
   const hiddenLast = usePrefs((p) => p.hiddenLast);
@@ -366,10 +368,11 @@ export function EffectsView() {
                     </>
                   ) : (
                     <>
-                      <TextSample key={[spec, text, replay, fxSeq].join('|')} spec={spec} name={sel.name} text={text} onReplay={() => setReplay((v) => v + 1)} />
+                      <TextSample key={[spec, text, replay, fxSeq, vert].join('|')} spec={spec} name={sel.name} text={text} vertical={vert} onReplay={() => setReplay((v) => v + 1)} />
                       <div className="fxv-row">
                         <b>샘플 글</b>
                         <input className="grow" value={text} placeholder={SAMPLE_TEXT} onChange={(e) => setText(e.target.value)} />
+                        <VertToggle className="fxv-vert" />
                         <button onClick={() => setReplay((v) => v + 1)}>다시 보기</button>
                       </div>
                     </>

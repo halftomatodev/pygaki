@@ -16,7 +16,7 @@ const LOD_BIAS = -0.6; // 렌파이 config.gl_lod_bias
 
 interface GlyphBox { i: number; sh: string; ch: string; x: number; w: number; top: number; bottom: number; base: number; ascent: number; descent: number; font: string; color: string; alpha: number }
 interface Line { top: number; bottom: number; base: number; glyphs: GlyphBox[] }
-interface Layout { w: number; h: number; lines: Line[]; size: number }
+interface Layout { w: number; h: number; lines: Line[]; size: number; vertical?: boolean }
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 const metrics = (font: string, ch: string) => {
@@ -27,12 +27,17 @@ const metrics = (font: string, ch: string) => {
 };
 
 // 화면의 글자 자리를 게임 픽셀로 잰다 (글 칸이 줄어 보여도 원래 크기로)
-function measure(box: HTMLElement, groupOf: (i: number) => string): Layout | null {
-  const W = box.offsetWidth;
-  const H = box.offsetHeight;
-  if (!W || !H) return null;
+// vertical(세로 쓰기 보기): 글 칸은 CSS writing-mode: vertical-rl로 세로로 깔려 있다. 렌파이는 세로 글을 가로로 늘어놓고
+// (글자는 왼쪽으로 눕혀서) 그림째 시계 방향으로 90도 돌리므로, 셰이더가 받는 자리도 그 돌리기 전 가로 판의 자리로 바꾼다.
+// 돌리기 전 판: 폭 = 글 칸 높이, 높이 = 글 칸 폭. 오른쪽 세로 줄이 첫 줄(위), 위에서 아래가 왼쪽에서 오른쪽
+function measure(box: HTMLElement, groupOf: (i: number) => string, vertical = false): Layout | null {
+  const BW = box.offsetWidth;
+  const BH = box.offsetHeight;
+  if (!BW || !BH) return null;
+  const W = vertical ? BH : BW;
+  const H = vertical ? BW : BH;
   const br = box.getBoundingClientRect();
-  const s = br.width / W || 1;
+  const s = br.width / BW || 1;
   const lines: Line[] = [];
   let size = 0;
   for (const el of box.querySelectorAll<HTMLElement>(':scope > .ch')) {
@@ -41,9 +46,16 @@ function measure(box: HTMLElement, groupOf: (i: number) => string): Layout | nul
     const font = cs.font || `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const ch = el.textContent ?? '';
     const m = metrics(font, ch);
-    const top = (r.top - br.top) / s;
+    const fx = (r.left - br.left) / s;
+    const fy = (r.top - br.top) / s;
+    const fw = r.width / s;
+    const fh = r.height / s;
+    // 세로: 화면 자리(fx, fy, fw, fh) → 돌리기 전 가로 판 자리. 기준선은 줄(세로 줄의 폭) 가운데에 글자가 오게
+    const top = vertical ? BW - (fx + fw) : fy;
+    const hgt = vertical ? fw : fh;
     const g: GlyphBox = {
-      i: Number(el.dataset.i), sh: groupOf(Number(el.dataset.i)), ch, x: (r.left - br.left) / s, w: r.width / s, top, bottom: top + r.height / s, base: top + m.ascent,
+      i: Number(el.dataset.i), sh: groupOf(Number(el.dataset.i)), ch, x: vertical ? fy : fx, w: vertical ? fh : fw, top, bottom: top + hgt,
+      base: vertical ? top + (hgt + m.ascent - m.descent) / 2 : top + m.ascent,
       ascent: m.ascent, descent: m.descent, font, color: cs.color, alpha: Number(cs.opacity) || 1,
     };
     size = Math.max(size, parseFloat(cs.fontSize) || 0);
@@ -63,7 +75,7 @@ function measure(box: HTMLElement, groupOf: (i: number) => string): Layout | nul
     l.bottom = next ? (l.bottom + next.top) / 2 : H;
   });
   lines.forEach((l, k) => (l.top = k ? lines[k - 1].bottom : 0));
-  return { w, h: H, lines, size };
+  return { w, h: H, lines, size, vertical };
 }
 
 // 글자를 그림으로. color가 있으면 외곽선 겹 (그 색으로, 굵기만큼 두껍게)
@@ -80,13 +92,26 @@ function paint(layout: Layout, k: number, color: string | null, outline: number)
       ctx.font = g.font;
       ctx.globalAlpha = g.alpha;
       ctx.fillStyle = color ?? g.color;
+      // 세로 쓰기 보기: 글자를 제자리 가운데에서 왼쪽으로 눕혀 그린다 (그림째 오른쪽으로 돌리면 바로 섬)
+      let x = g.x;
+      let y = l.base;
+      if (layout.vertical) {
+        ctx.save();
+        ctx.translate(g.x + g.w / 2, (g.top + g.bottom) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        x = 0;
+        y = 0;
+      }
       if (outline > 0) {
         ctx.lineJoin = 'round';
         ctx.lineWidth = outline * 2;
         ctx.strokeStyle = color ?? g.color;
-        ctx.strokeText(g.ch, g.x, l.base);
+        ctx.strokeText(g.ch, x, y);
       }
-      ctx.fillText(g.ch, g.x, l.base);
+      ctx.fillText(g.ch, x, y);
+      if (layout.vertical) ctx.restore();
     }
   return c;
 }
@@ -302,9 +327,10 @@ export interface FxCanvasProps {
   cps: number;
   onFail(e: unknown): void;
   onFrame?(canvas: HTMLCanvasElement, slow: number, maxTime: number): void; // 한 번 그릴 때마다 (갤러리 카드 사진 찍기, FxGallery.tsx)
+  vertical?: boolean; // 세로 쓰기로 보기: 글 칸은 writing-mode: vertical-rl. 렌파이처럼 가로 판에 그려서 캔버스째 90도 돌린다
 }
 
-export function FxCanvas({ target, ts, tagTs, parsed, shown, limit, holding, fast, cps, onFail, onFrame }: FxCanvasProps) {
+export function FxCanvas({ target, ts, tagTs, parsed, shown, limit, holding, fast, cps, onFail, onFrame, vertical = false }: FxCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const st = useRef({
     r: null as Renderer | null,
@@ -319,7 +345,7 @@ export function FxCanvas({ target, ts, tagTs, parsed, shown, limit, holding, fas
     props: null as FxCanvasProps | null,
     timing: null as Timing | null,
   });
-  st.current.props = { target, ts, tagTs, parsed, shown, limit, holding, fast, cps, onFail, onFrame };
+  st.current.props = { target, ts, tagTs, parsed, shown, limit, holding, fast, cps, onFail, onFrame, vertical };
 
   // 시간 기록: shown이 늘 때마다 그때를 적는다
   const s = st.current;
@@ -433,16 +459,25 @@ export function FxCanvas({ target, ts, tagTs, parsed, shown, limit, holding, fas
       const layout = measure(box, (i) => {
         const sh = p.parsed.glyphs[i]?.shader;
         return sh && p.tagTs?.has(sh) ? sh : '';
-      });
+      }, !!p.vertical);
       if (!layout) return;
-      const scale = box.getBoundingClientRect().width / layout.w || 1;
+      const scale = (layout.vertical ? box.getBoundingClientRect().width / box.offsetWidth : box.getBoundingClientRect().width / layout.w) || 1;
       const k = Math.min(Math.max(scale * (window.devicePixelRatio || 1), 1), 4096 / (layout.w + 400));
       const margin = Math.round(Math.max(80, layout.size * 3));
       s.layout = layout;
       s.k = k;
       s.margin = margin;
-      c.style.left = box.offsetLeft - margin + 'px';
-      c.style.top = box.offsetTop - margin + 'px';
+      if (layout.vertical) {
+        // 가로 판을 시계 방향으로 90도: 판의 (0, 0)이 글 칸 오른쪽 위로 (렌파이 text.py render의 세로 글과 같음)
+        c.style.left = box.offsetLeft + 'px';
+        c.style.top = box.offsetTop + 'px';
+        c.style.transformOrigin = '0 0';
+        c.style.transform = `translate(${layout.h + margin}px, ${-margin}px) rotate(90deg)`;
+      } else {
+        c.style.left = box.offsetLeft - margin + 'px';
+        c.style.top = box.offsetTop - margin + 'px';
+        c.style.transform = '';
+      }
       c.style.width = layout.w + margin * 2 + 'px';
       c.style.height = layout.h + margin * 2 + 'px';
       c.width = Math.ceil((layout.w + margin * 2) * k);
@@ -455,7 +490,7 @@ export function FxCanvas({ target, ts, tagTs, parsed, shown, limit, holding, fas
     }
   };
 
-  useLayoutEffect(relayout, [parsed, ts, tagTs]);
+  useLayoutEffect(relayout, [parsed, ts, tagTs, vertical]);
   useLayoutEffect(remesh, [shown, limit, holding, fast, cps]);
 
   useEffect(() => {

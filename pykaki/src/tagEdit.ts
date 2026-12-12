@@ -41,12 +41,15 @@ export function tokenize(t: string): Tok[] {
     const raw = t.slice(i + 1, j);
     const eq = raw.indexOf('=');
     const val = eq < 0 ? '' : raw.slice(eq + 1);
+    // 렌파이가 아는 태그가 아니면 중괄호째 글자 그대로 (내보낼 때 {{로 바꿈, literalBraces)
+    const name = raw.startsWith('/') ? raw.slice(1) : raw.split(/[=:]/)[0];
     if (raw.startsWith('#')) out.push({ k: 'note', s: i, e: j + 1, name: '#', val: raw.slice(1) });
-    else if (raw.startsWith('/')) out.push({ k: 'close', s: i, e: j + 1, name: raw.slice(1), val: '' });
-    else {
-      const name = raw.split(/[=:]/)[0];
-      out.push({ k: RENPY_TAGS[name] === false ? 'self' : 'open', s: i, e: j + 1, name, val });
-    }
+    else if (!(name in RENPY_TAGS)) {
+      out.push({ k: 'text', s: i, e: i + 1, name: '', val: '' });
+      i += 1;
+      continue;
+    } else if (raw.startsWith('/')) out.push({ k: 'close', s: i, e: j + 1, name, val: '' });
+    else out.push({ k: RENPY_TAGS[name] === false ? 'self' : 'open', s: i, e: j + 1, name, val });
     i = j + 1;
   }
   return out;
@@ -88,6 +91,16 @@ export function splitClear(text: string): string[] {
   }
   flush();
   return out.length ? out : [''];
+}
+
+// {}는 늘 중괄호 그대로 보인다: 렌파이 태그가 아닌 { (모르는 이름, 닫히지 않은 {)를 {{로 바꿔 렌파이에 넘긴다.
+// 렌파이가 아는 태그({b}, {w}, {rb} …)와 이미 {{로 쓴 것, {#메모}는 그대로
+export function literalBraces(text: string): string {
+  if (!text.includes('{')) return text;
+  return tokenize(text).map((t) => {
+    const raw = text.slice(t.s, t.e);
+    return t.k === 'text' ? raw.replace(/\{/g, '{{') : raw;
+  }).join('');
 }
 
 export interface Pair { o: Tok; c: Tok }

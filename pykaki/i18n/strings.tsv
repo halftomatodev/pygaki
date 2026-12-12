@@ -4037,3 +4037,8 @@ mask_ 붙이기	mask_ を付ける	Add mask_
 이름을 mask_${file}(으)로 바꿨어요. 이제 투명하게 나와요	名前を mask_{0} に変えました。これで透明に表示されます	Renamed to mask_{0}. It will now show transparent
 왼쪽 색 + 오른쪽 투명도로 된 투명 영상 같아요. 이름 앞에 mask_를 붙여야 렌파이에서 투명하게 나와요.	左が色・右が透明度の透明動画のようです。名前の頭に mask_ を付けると Ren'Py で透明に表示されます。	This looks like a transparent video (color on the left, transparency on the right). Add mask_ to the start of its name so Ren'Py shows it transparent.
 ${file}은(는) 왼쪽에 색, 오른쪽에 투명도를 담은 투명 영상 같아요.\n이름 앞에 mask_를 붙이면 렌파이에서 투명하게 나와요. 붙일까요?\n(→ mask_${file})	{0} は左が色・右が透明度の透明動画のようです。\n名前の頭に mask_ を付けると Ren'Py で透明に表示されます。付けますか？\n(→ mask_{1})	{0} looks like a transparent video (color on the left, transparency on the right).\nAdding mask_ to the start of its name makes Ren'Py show it transparent. Add it?\n(→ mask_{1})
+특수	特殊	Special
+세로 쓰기	縦書き	Vertical writing
+이 대사 전체를 위에서 아래로 세로로 써요. 줄은 오른쪽에서 왼쪽으로 늘어나요. 게임에서는 pygaki 플러그인이 대사창을 화면 높이로 늘려 세로 줄이 길게 나오게 해요 (대본 편집기 화면에서는 가로로 보여요)	このセリフ全体を上から下へ縦書きにします。行は右から左へ増えます。ゲームではpygakiプラグインがセリフ枠を画面の高さまで伸ばし、縦の行が長く出るようにします (スクリプトエディターの画面では横書きで表示されます)	Writes this whole line top to bottom. Columns go from right to left. In the game the pygaki plugin stretches the dialogue window to the screen height so columns can be long (the script editor shows it horizontally)
+이 대사는 세로 쓰기라 늘 세로로 보여요 (글꼴 버블 [특수]에서 바꿔요)	このセリフは縦書きなので常に縦に表示されます (フォントバブルの[特殊]で変更)	This line is vertical writing, so it always shows vertically (change it in the font bubble's [Special])
+글자 효과 미리보기를 세로 쓰기로 보기 (게임에서 세로 쓰기 대사가 나오는 모양)	文字エフェクトのプレビューを縦書きで表示 (ゲームで縦書きのセリフが出る様子)	Show the text effect preview in vertical writing (how vertical lines look in the game)

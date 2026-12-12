@@ -13,6 +13,18 @@ import { fileUrl, gameFont, useGameFolder, type GameLook } from './gameFolder';
 import { FxCanvas, webglOk } from './fx/FxCanvas';
 import { parseTextShader, type TextShader } from './fx/textShaders';
 import { tr } from './i18n';
+import { create } from 'zustand';
+
+// 글자 효과 미리보기를 세로 쓰기로 보기 (대사 설정 카드 미리보기와 [효과] 화면 샘플이 같이 씀. 이 컴퓨터에 기억)
+const VERT_KEY = 'pygaki.previewVertical';
+export const usePreviewVertical = create<{ on: boolean; toggle(): void }>((set, get) => ({
+  on: localStorage.getItem(VERT_KEY) === '1',
+  toggle: () => {
+    const on = !get().on;
+    localStorage.setItem(VERT_KEY, on ? '1' : '0');
+    set({ on });
+  },
+}));
 
 // 줄마다 고른 글꼴. 못 읽으면 게임 기본 글꼴로 보인다
 const fontStack = (path?: string) => {
@@ -95,6 +107,23 @@ export function Glyphs({ parsed, shown }: { parsed: Tagged; shown: number }) {
         ),
       )}
     </>
+  );
+}
+
+// 미리보기 [세로] 버튼: 세로 쓰기로 보기 켜고 끄기. forced: 세로 쓰기 대사라 늘 세로
+export function VertToggle({ forced = false, className = 'preview-vert' }: { forced?: boolean; className?: string }) {
+  const { on, toggle } = usePreviewVertical();
+  const pressed = forced || on;
+  return (
+    <button
+      className={className + (pressed ? ' on' : '')}
+      aria-pressed={pressed}
+      disabled={forced}
+      title={forced ? '이 대사는 세로 쓰기라 늘 세로로 보여요 (글꼴 버블 [특수]에서 바꿔요)' : '글자 효과 미리보기를 세로 쓰기로 보기 (게임에서 세로 쓰기 대사가 나오는 모양)'}
+      onClick={(e) => (e.stopPropagation(), toggle())}
+    >
+      세로
+    </button>
   );
 }
 
@@ -198,15 +227,16 @@ function useShader(effect: string | undefined, parsed: Tagged, once = false) {
 export function LinePreview({ line, tagsOn }: { line: Line; tagsOn: boolean }) {
   const look = useGameFolder((s) => s.look);
   const [replay, setReplay] = useState(0);
+  const vertPref = usePreviewVertical((s) => s.on);
   const cps = lineCps(line.say, tagsOn ? line.text : undefined) ?? look.textCps;
   // 값을 바꾸면 처음부터 다시 나온다
-  return <PreviewBody key={[line.id, line.say?.effect, cps, replay, tagsOn ? shaderTags(line.text).join('|') : ''].join('|')} line={line} tagsOn={tagsOn} cps={cps} look={look} onReplay={() => setReplay((v) => v + 1)} />;
+  return <PreviewBody key={[line.id, line.say?.effect, cps, replay, tagsOn ? shaderTags(line.text).join('|') : ''].join('|')} line={line} tagsOn={tagsOn} cps={cps} look={look} vertical={!!line.say?.vertical || vertPref} onReplay={() => setReplay((v) => v + 1)} />;
 }
 
 const PREVIEW_MIN = 11;
 const PREVIEW_MAX = 60;
 
-function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn: boolean; cps: number; look: GameLook; onReplay(): void }) {
+function PreviewBody({ line, tagsOn, cps, look, vertical, onReplay }: { line: Line; tagsOn: boolean; cps: number; look: GameLook; vertical: boolean; onReplay(): void }) {
   const project = useStore((s) => s.project);
   const vals = useFlagTest((s) => s.vals);
   // 플래그 값 [이름]은 처음 값(시험 값이 있으면 그 값)으로
@@ -239,12 +269,12 @@ function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn
       else hi = mid - 1;
     }
     t.style.fontSize = lo + 'px';
-  }, [text, style.font, style.box, tagsOn]);
+  }, [text, style.font, style.box, tagsOn, vertical]);
 
   return (
     <div
       ref={box}
-      className="preview"
+      className={'preview' + (vertical ? ' vert' : '')}
       title="클릭: 다시 보기"
       style={{ '--game-font': `${gameFont(look.font) ?? 'var(--font)'}, var(--font)` } as React.CSSProperties}
       onClick={() => click() || onReplay()}
@@ -257,7 +287,8 @@ function PreviewBody({ line, tagsOn, cps, look, onReplay }: { line: Line; tagsOn
         {style.box === 'media' && <MediaBg path={style.media} fit={style.media_fit} x={style.media_x} y={style.media_y} zoom={style.media_zoom} angle={style.media_angle} mask={style.media_mask} alpha={style.media_alpha} quad={style.media_quad} />}
         <Glyphs parsed={parsed} shown={shown} />
       </div>
-      {ts && <FxCanvas target={inner} ts={ts} tagTs={tagTs} parsed={parsed} shown={shown} limit={limit} holding={holding} fast={fast} cps={cps} onFail={onFail} />}
+      {ts && <FxCanvas target={inner} ts={ts} tagTs={tagTs} parsed={parsed} shown={shown} limit={limit} holding={holding} fast={fast} cps={cps} onFail={onFail} vertical={vertical} />}
+      <VertToggle forced={!!line.say?.vertical} />
       <button className="preview-again" title="다시 보기" onClick={(e) => (e.stopPropagation(), onReplay())}>↺</button>
     </div>
   );

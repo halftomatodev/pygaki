@@ -301,10 +301,16 @@ async function untilAsync(what, fn, ms = 10000) {
     // 루비 글에 커서가 있으면 [루비 글] 줄에서 크기를 그 자리에서
     await putNum('루비 글 크기', '18');
     await taIs('루비 글 크기', '{rb}가나{/rb}{rt}{size=18}읽는 법{/size}{/rt}다라');
+    // [특수] 줄: 루비와 세로 쓰기만 (예전 넣기 줄의 띄우기·{ 글자·글 속 그림은 없앰)
+    if (await bar.locator('button:text-is("가로 띄우기")').count()) fail('글꼴 버블에 예전 [가로 띄우기]가 남아 있음');
+    const vert = bar.locator('button:text-is("세로 쓰기")');
+    if (await vert.count()) {
+      await vert.click();
+      await untilAsync('세로 쓰기 켜짐', async () => (await vert.getAttribute('aria-pressed')) === 'true');
+      await vert.click();
+      await untilAsync('세로 쓰기 꺼짐', async () => (await vert.getAttribute('aria-pressed')) === 'false');
+    } else fail('글꼴 버블 [특수]에 [세로 쓰기]가 없음');
     await ta.fill('가나다라');
-    await ta.evaluate((el) => el.setSelectionRange(2, 2));
-    await bar.locator('button:text-is("가로 띄우기")').click();
-    await taIs('띄우기 태그', '가나{space=30}다라');
     // 고른 글에만 효과 (태그 상자 3단계): {shader=} 태그가 들어가고, 그 줄을 셰이더 오류 없이 그리는지
     const glWarn = [];
     const onWarn = (m) => m.text().includes('WebGL 효과를 못 그려서') && glWarn.push(m.text());

@@ -289,6 +289,16 @@ init -10 python in say_style:
             if rs is not None:
                 kwargs.update(rs)
 
+        ## 세로 쓰기 (what_vertical=True, 렌파이 원래 이름. 대본 편집기 글꼴 버블 [특수], FEATURE 51)
+        ## 렌파이는 세로 글의 줄 길이를 대사창 높이로 정하고, 대사창은 세로 글 크기를 가로로 잘못 재서
+        ## 그대로 두면 몇 글자마다 줄이 바뀌거나 화면 아래로 넘칩니다. 그래서 대사창을 화면 높이로 늘리고
+        ## (대사창 배경 그림은 가로 글용이라 끔) 줄 길이는 화면 높이의 VERTICAL_LENGTH까지로 합니다.
+        ## 글 자리(x, y)는 그대로 대사창 왼쪽 위 기준이라 화면 위쪽부터 나옵니다. 괄호에 직접 적은 값이 먼저입니다.
+        if is_on() and kwargs.get("what_vertical"):
+            kwargs.setdefault("window_ysize", store.config.screen_height)
+            kwargs.setdefault("window_background", None)
+            kwargs.setdefault("what_ymaximum", int(store.config.screen_height * globals().get("VERTICAL_LENGTH", 0.8)))
+
         ## 글 상자: 대사 글의 background에 넣으면 text_box.rpy가 글 둘레에 그립니다.
         tb = box_from_args(box_args) if box_args else None
         if tb is not None:

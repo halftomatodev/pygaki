@@ -763,6 +763,13 @@ fieldset.plain:disabled { opacity: 0.4; }
 .preview { position: relative; display: flex; align-items: center; height: 84px; padding: 0; background: #15171f; border-radius: 6px; overflow: hidden; cursor: pointer; user-select: none; }
 .preview-text { width: 100%; padding: 0; line-height: 1.25; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-family: var(--game-font); }
 .preview-again { position: absolute; right: 3px; bottom: 3px; color: #fff; background: rgba(255, 255, 255, .14); line-height: 1; }
+/* 세로 쓰기로 보기 (SayPreview VertToggle): 렌파이 세로 글처럼 위에서 아래, 줄은 오른쪽에서 왼쪽. 글자는 모두 세움 */
+.preview.vert { height: 220px; justify-content: center; }
+.preview.vert .preview-text { writing-mode: vertical-rl; text-orientation: upright; width: auto; height: 100%; }
+.fxv-stage.vert { height: 340px; padding: 18px 22px; }
+.preview-vert { position: absolute; right: 30px; bottom: 3px; color: #fff; background: rgba(255, 255, 255, .14); line-height: 1; }
+.preview-vert.on, .fxv-vert.on { background: var(--accent); color: #fff; }
+.preview-vert:disabled { opacity: 1; cursor: default; }
 .clip { position: relative; background: #000; border-radius: 6px; overflow: hidden; }
 .clip video { display: block; width: 100%; }
 .clip span { position: absolute; right: 6px; bottom: 3px; font-size: 10px; color: rgba(255, 255, 255, .6); pointer-events: none; }

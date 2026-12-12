@@ -62,6 +62,7 @@ export interface SayStyle {
   // 앞뒤 (FEATURE 44, pygaki editor 레이어 창에서 받아 적음, 플러그인 layer_order.rpy)
   layer_z?: number; // 대사 묶음을 그림과 같은 층의 이 zorder에 (없으면 늘 그림 앞)
   order?: string[]; // 대사 안 차례 (뒤 → 앞): "name" 이름 칸, "media" 그림 상자의 그림, "what" 대사 글
+  vertical?: boolean; // 세로 쓰기 (FEATURE 51, 글꼴 버블 [특수]). 원고 what_vertical=True (렌파이 원래 이름, 플러그인 say_style.rpy가 대사창을 세로 글에 맞춤)
 }
 
 export type ImageKind = 'char' | 'bg' | 'etc';

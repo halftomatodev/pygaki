@@ -284,6 +284,7 @@ const NATIVE: Record<keyof SayStyle, string> = {
   text_zoom: '', text_angle: '', text_quad: '', // 글 크기·회전·네 점 변형도 플러그인이 있어야 함
   name_zoom: '', name_angle: '', name_quad: '', // 이름 칸 크기·회전·네 점 변형도 (FEATURE 43)
   layer_z: '', order: '', // 앞뒤도 플러그인이 있어야 함 (FEATURE 44)
+  vertical: 'what_vertical', // 세로 쓰기 (FEATURE 51): 플러그인이 있어도 렌파이 원래 이름으로 적음
   name_size: 'who_size', name_font: 'who_font', name_color: 'who_color',
   x: 'what_xpos', y: 'what_ypos', name_x: 'namebox_xpos', name_y: 'namebox_ypos',
 };
@@ -343,6 +344,8 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
   num('y');
   num('name_x');
   num('name_y');
+  // 세로 쓰기 (FEATURE 51): 렌파이 원래 이름이라 예전 플러그인·플러그인 없이도 멈추지 않음. 새 플러그인(say_style.rpy)은 대사창을 화면 높이로 늘려 세로 줄이 길게 나오게 함
+  if (s.vertical) a.push('what_vertical=True');
   // 앞뒤 (FEATURE 44). 예전 플러그인은 모르는 값이라 적지 않음
   if (!native && !oldOrder) a.push(...orderArgs(s));
   return a;
