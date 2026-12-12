@@ -123,6 +123,8 @@ README = """pygaki ({version})
 
 라이선스: 렌파이는 MIT (renpy\\LICENSE.txt 등 SDK 안의 파일), pygaki 플러그인과 앱은 MIT.
 새 프로젝트에 넣는 한글 픽셀 글꼴 갈무리(Galmuri, pygaki\\fonts)는 SIL Open Font License 1.1 (pygaki\\fonts\\Galmuri-OFL.txt).
+앱에 들어 있는 글꼴·라이브러리의 라이선스는 pygaki\\licenses 폴더에 있습니다.
+앱의 영상 자르기에 쓰는 mediabunny는 Mozilla Public License 2.0 (pygaki\\licenses\\MPL-2.0-mediabunny.txt, 원본 코드 https://github.com/Vanilagy/mediabunny).
 """
 
 ADDON_README = """pygaki 덧붙임 ({version}) 넣는 법
@@ -312,6 +314,8 @@ def main():
     build_guide.build_all(os.path.join(out, "pygaki"))
     for lic in ("LICENSE",):
         shutil.copy(os.path.join(ROOT, lic), os.path.join(out, "pygaki", "LICENSE-pygaki.txt"))
+    ## 앱에 들어 있는 글꼴·라이브러리의 라이선스 (pykaki/licenses)
+    shutil.copytree(os.path.join(ROOT, "pykaki", "licenses"), os.path.join(out, "pygaki", "licenses"), dirs_exist_ok=True)
 
     ## 템플릿을 만들 때 렌파이가 SDK 폴더에 남긴 것
     shutil.rmtree(os.path.join(out, "tmp"), ignore_errors=True)

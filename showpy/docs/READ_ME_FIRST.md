@@ -1,6 +1,6 @@
 # pygaki 플러그인 (먼저 읽기)
 
-pygaki v2.0-beta6
+pygaki v2.0-beta7
 
 예전 이름은 "렌파이 UI 플러그인 묶음"이었습니다.
 
@@ -21,6 +21,18 @@ pygaki v2.0-beta6
 - `screen_fx`는 예전의 `watermorph`, `vhs_crt` 두 플러그인을 합친 것입니다.
 - 합친 기능들은 각자 설정 파일의 스위치(`enabled`)로 따로 끌 수 있고, 끄면 렌파이 기본(효과 없음)과 똑같이 보입니다.
 - `screen_fx`는 넣자마자 VHS 덮개가 화면 전체에 켜집니다. 처음에는 깨끗한 화면으로 보고 싶다면 `screen_fx/screen_fx_config.rpy`의 `screen_fx.overlay`를 `False`로(평소엔 깨끗하고 `use()`나 `fx_overlay=True`로 켤 때만 효과), 타이틀 일렁임은 `screen_fx/screen_fx_config.rpy`의 `screen_fx.title_shaders`를 `("none", "none")`으로 바꾸세요(5.5부터. 예전 방식은 `watermorph_config.rpy`).
+
+## v2.0-beta7에서 바뀐 점
+
+**pygaki 플러그인**
+
+- 타이틀·ESC 메뉴 배경과 스플래시 바탕·로고에 `mask_`로 시작하는 영상을 고르면 투명 영상(옆에 붙은 가림판)으로 보여 줍니다.
+
+**pygaki 앱 (대본 편집기)**
+
+- [이미지 편집]에 **패턴 메이커**(무늬를 반복해 그림·움직이는 webm으로, 투명 바탕도) 탭과 **영상 자르기**(시간 자르기·크롭·크기 조절 뒤 webm으로 저장) 탭.
+- 투명 영상 알아보기: 그림 고르기 창·📂·[폴더] 보기에서 고른 영상이 투명 영상으로 보이는데 이름이 `mask_`로 시작하지 않으면 이름 앞에 `mask_`를 붙일지 묻습니다.
+- 대본 파일 `FEATURE`는 50 그대로입니다.
 
 ## v2.0-beta6에서 바뀐 점
 
