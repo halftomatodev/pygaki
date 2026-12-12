@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 1263cb5656 -->
+<!-- 원본: bundle/guide/parts/overview.md @ 916fbc689c -->
 # At a glance: where docs and files are
 
 What is where in the bundle you downloaded, in a game project you made, and in the repository. Look here when you wonder "can I delete this file?" or "where is my work saved?".
@@ -105,5 +105,6 @@ The repository's documents are in Korean. The Japanese and English versions of t
 | v2.0-beta5 | a [Camera effect] tab in image effects (appear with any camera motion such as zoom in, pan, tilt, rotate; wobble), text effects boiling and shaking, [❤️ Choose image], Ken Burns removed |
 | v2.0-beta6 | image effects popup, rollin, boil, bob and sustained versions (pixel sort, datamosh, tape stretch), eight text effects (ransom note, floating and more), character width, keep until the box ends, cursor and click-to-continue for [All boxes], in-game menu card, title and splash background fitting, text box speech bubbles removed |
 | v2.0-beta7 | [Image tools] gets Pattern maker and Video trim tabs, transparent video (`mask_`) detection and transparent video for title and splash backgrounds |
+| v2.0-beta8 | Vertical writing for dialogue (font bubble [Special]), `{}` always shown as braces, vertical view in the text effect preview |
 
 Details for each version are in `showpy/CHANGELOG.md`.

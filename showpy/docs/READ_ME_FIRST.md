@@ -1,6 +1,6 @@
 # pygaki 플러그인 (먼저 읽기)
 
-pygaki v2.0-beta7
+pygaki v2.0-beta8
 
 예전 이름은 "렌파이 UI 플러그인 묶음"이었습니다.
 
@@ -21,6 +21,19 @@ pygaki v2.0-beta7
 - `screen_fx`는 예전의 `watermorph`, `vhs_crt` 두 플러그인을 합친 것입니다.
 - 합친 기능들은 각자 설정 파일의 스위치(`enabled`)로 따로 끌 수 있고, 끄면 렌파이 기본(효과 없음)과 똑같이 보입니다.
 - `screen_fx`는 넣자마자 VHS 덮개가 화면 전체에 켜집니다. 처음에는 깨끗한 화면으로 보고 싶다면 `screen_fx/screen_fx_config.rpy`의 `screen_fx.overlay`를 `False`로(평소엔 깨끗하고 `use()`나 `fx_overlay=True`로 켤 때만 효과), 타이틀 일렁임은 `screen_fx/screen_fx_config.rpy`의 `screen_fx.title_shaders`를 `("none", "none")`으로 바꾸세요(5.5부터. 예전 방식은 `watermorph_config.rpy`).
+
+## v2.0-beta8에서 바뀐 점
+
+**pygaki 플러그인**
+
+- 세로 쓰기 대사(`what_vertical=True`)는 대사창을 화면 높이로 늘리고 배경을 꺼서 세로 줄이 길게 나오게 합니다. 줄 길이는 `say_style.VERTICAL_LENGTH`(화면 높이에 대한 비율, 기본 0.8)로 바꿀 수 있습니다.
+
+**pygaki 앱 (대본 편집기)**
+
+- 글꼴 버블의 [넣기] 줄이 [특수]로 바뀌었습니다: 루비와 **세로 쓰기**. 띄우기·`{ 글자`·글 속 그림 단추는 뺐습니다.
+- `{}`는 늘 글자 그대로 보입니다(렌파이 태그가 아닌 중괄호).
+- 글자 효과 미리보기에 [세로] 보기 버튼.
+- 대본 파일 `FEATURE`는 51입니다(세로 쓰기). 예전 앱에서 열면 더 새로운 판이라고 알립니다.
 
 ## v2.0-beta7에서 바뀐 점
 
