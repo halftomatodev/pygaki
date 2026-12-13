@@ -156,6 +156,30 @@ init -8 python in ui_editor:
         def set_hold(self, key, h):
             self.put(key + "_hold", h)
 
+        ## ── 클릭 대기 표시 위치 조정 ──
+
+        def ctc_offset(self):
+            try:
+                x, y = self.val("ctc_offset")
+                return int(x), int(y)
+            except Exception:
+                return 0, 0
+
+        def nudge_ctc(self, dx, dy):
+            x, y = self.ctc_offset()
+            self.set_ctc_offset(x + dx, y + dy)
+
+        def set_ctc_offset(self, x, y):
+            lim = 200
+            self.put("ctc_offset", (max(-lim, min(lim, int(x))), max(-lim, min(lim, int(y)))))
+            ## 저장하기 전에도 게임 대사창의 클릭 대기 표시가 바로 옮겨 보이게
+            cu = self.cu()
+            if hasattr(cu, "runtime"):
+                cu.runtime.pending = self._pending_edits
+
+        def _pending_edits(self):
+            return self.edits
+
         def all_folders(self):
             """그림이 들어 있는 폴더 전부 (game 기준)."""
             import os
@@ -242,8 +266,14 @@ init -8 python in ui_editor:
             cache = self.__dict__.setdefault("_previews", { })
             k = (key, frames, delay)
             if k not in cache:
-                def f(st, at, frames=frames, delay=delay):
-                    return self.cu().frame_at(frames, delay, st)
+                def f(st, at, frames=frames, delay=delay, key=key):
+                    d, dl = self.cu().frame_at(frames, delay, st)
+                    shift = getattr(self.cu(), "_Shift", None)
+                    if key == "ctc" and shift is not None:
+                        dx, dy = self.ctc_offset()
+                        if dx or dy:
+                            d = shift(d, dx, dy)
+                    return d, dl
                 cache[k] = store.DynamicDisplayable(f)
             return cache[k]
 
@@ -408,6 +438,17 @@ screen ui_editor_custom_ui_panel(tab):
             textbutton "1프레임마다" style "ui_editor_small_button" action Function(tab.set_hold, "ctc", 1) selected (tab.hold("ctc") == 1)
             textbutton "2프레임마다" style "ui_editor_small_button" action Function(tab.set_hold, "ctc", 2) selected (tab.hold("ctc") == 2)
             text tab.speed_label("ctc") style "ui_editor_small" yalign 0.5
+        hbox:
+            spacing 6
+            text "" style "ui_editor_row_label"
+            text "위치 조정" style "ui_editor_small" yalign 0.5
+            textbutton "←" style "ui_editor_small_button" action Function(tab.nudge_ctc, -1, 0)
+            textbutton "→" style "ui_editor_small_button" action Function(tab.nudge_ctc, 1, 0)
+            textbutton "↑" style "ui_editor_small_button" action Function(tab.nudge_ctc, 0, -1)
+            textbutton "↓" style "ui_editor_small_button" action Function(tab.nudge_ctc, 0, 1)
+            text "x {} · y {}".format(*tab.ctc_offset()) style "ui_editor_small" yalign 0.5
+            textbutton "0으로" style "ui_editor_small_button" action Function(tab.set_ctc_offset, 0, 0)
+            text "1픽셀씩, 오른쪽·아래가 +" style "ui_editor_small" yalign 0.5
         use ui_editor_frame_slots(tab, "ctc")
 
         ## 커서 (24fps, 칸 12개)

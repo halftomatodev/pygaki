@@ -815,6 +815,9 @@ init -8 python in ui_editor:
             value = "hardware" if value == "hardware" else "software"
         elif key == "cursor_hotspot":
             value = (int(value[0]), int(value[1]))
+        elif key == "ctc_offset":
+            t.set_ctc_offset(int(value[0]), int(value[1]))
+            return
         elif key == "typing_volume":
             value = round(max(0.0, min(1.0, float(value))), 2)
         elif key == "typing_sound":

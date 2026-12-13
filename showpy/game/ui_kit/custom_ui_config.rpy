@@ -95,6 +95,9 @@ define custom_ui.ctc_all_characters = True
 ## 표시 위치: "nestled"(글자 바로 뒤), "nestled-close", "fixed"(say 스크린에서 정한 자리)
 define custom_ui.ctc_position = "nestled"
 
+## 글자와 조금 어긋나 보이면 옮김: (x, y) 픽셀, 오른쪽·아래가 +. 예: (0, -4)는 4픽셀 위로
+define custom_ui.ctc_offset = (0, 0)
+
 
 ## ── 대사 출력 소리 ───────────────────────────────────────────────────────────
 ## 대사 글자가 나오는 동안 재생되고, 다 나오면 멈춥니다. None이면 끔.

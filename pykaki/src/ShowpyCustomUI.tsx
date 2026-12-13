@@ -66,6 +66,7 @@ export function CustomUIPanel({ cu }: { cu: CustomUIState | null | undefined }) 
               <Mark k={`${key}_hold`} />
               {key === 'cursor' && <Mark k="cursor_mode" />}
               {key === 'cursor' && <Mark k="cursor_hotspot" />}
+              {key === 'ctc' && <Mark k="ctc_offset" />}
             </div>
             <div className="sp-seg">
               <button className={hold === 1 ? 'on' : ''} onClick={() => set(`${key}_hold`, 1)}>
@@ -76,6 +77,14 @@ export function CustomUIPanel({ cu }: { cu: CustomUIState | null | undefined }) 
               </button>
             </div>
             <p className="tip">{speedLabel(frames.length, hold, key === 'cursor' && v.cursor_mode === 'hardware' ? HW_FPS : fps)}</p>
+            {key === 'ctc' && v.ctc_offset && (
+              <div className="sp-row">
+                <span className="sp-cu-lab">위치 조정</span>
+                <SmallNum value={v.ctc_offset[0]} onSet={(n) => set('ctc_offset', [n, v.ctc_offset![1]])} />
+                <SmallNum value={v.ctc_offset[1]} onSet={(n) => set('ctc_offset', [v.ctc_offset![0], n])} />
+                <span className="tip">글자와 어긋나 보이면 x, y 픽셀만큼 옮겨요(오른쪽·아래가 +). 게임 화면에 바로 보여요</span>
+              </div>
+            )}
             {key === 'cursor' && (
               <>
                 <div className="sp-seg">
@@ -392,7 +401,13 @@ function Preview({ v, cps, fps, screen }: { v: CustomUIValues; cps: number; fps:
               이름
             </span>
             {SAMPLE.slice(0, shown)}
-            {done && ctcFrame && <ScaledImg path={ctcFrame} scale={scale} style={{ verticalAlign: 'text-bottom' }} />}
+            {done && ctcFrame && (
+              <ScaledImg
+                path={ctcFrame}
+                scale={scale}
+                style={{ verticalAlign: 'text-bottom', position: 'relative', left: (v.ctc_offset?.[0] ?? 0) * scale, top: (v.ctc_offset?.[1] ?? 0) * scale }}
+              />
+            )}
           </div>
         )}
         {w > 0 && showCursor && (

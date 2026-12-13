@@ -73,6 +73,8 @@ export interface CustomUIValues {
   ctc: boolean;
   ctc_frames: string[];
   ctc_hold: number;
+  /** 클릭 대기 표시를 옮길 x, y 픽셀 (예전 플러그인은 없음) */
+  ctc_offset?: [number, number];
   cursor: boolean;
   cursor_frames: string[];
   cursor_hold: number;

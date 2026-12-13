@@ -4063,3 +4063,5 @@ ${file}은(는) 왼쪽에 색, 오른쪽에 투명도를 담은 투명 영상 �
 누르면 고름 (나타나기·계속 걸기를 하나씩 같이) · 두 번 누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기	押すと選ぶ(登場・かけ続けるを一つずつ一緒に) · ダブルクリックで選んで閉じる · 乗せると動く · Escで閉じる	Click to choose (one entrance and one keep-on together) · double-click to choose and close · hover to play · Esc to close
 게임에 그림 효과가 없어요. pygaki 플러그인의 효과 폴더(ui_kit/effects)를 새 판으로 바꾸면 생겨요.	ゲームに画像効果がありません。pygakiプラグインの効果フォルダ(ui_kit/effects)を新しい版にすると出ます。	The game has no image effects. Update the pygaki plugin's effects folder (ui_kit/effects) to get them.
 게임의 pygaki 플러그인이 예전 판이라 그림 효과의 "계속 걸기"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームのpygakiプラグインが古い版なので画像効果の「かけ続ける」を外して書き出しました。ランチャーの[プラグインを更新] で更新してください	The game's pygaki plugin is old, so image effect "Keep on" was left out. Update it with the launcher's [Update plugins]
+위치 조정	位置調整	Nudge position
+글자와 어긋나 보이면 x, y 픽셀만큼 옮겨요(오른쪽·아래가 +). 게임 화면에 바로 보여요	文字とずれて見えるときは x, y ピクセルだけ動かします(右・下が +)。ゲーム画面にすぐ反映されます	If it looks off from the text, shift it by x, y pixels (right/down is +). Shows in the game right away

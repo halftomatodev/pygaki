@@ -1475,3 +1475,5 @@ x {}  y {}  회전 {}  크기 {}	x {0}  y {1}  回転 {2}  サイズ {3}	x {0}  
 맞추기:	合わせ方:	Fit:
 배경 고르기	背景を選ぶ	Select background
 화면에서 끌어 옮기고, 변 점으로 크기, 위 점으로 회전	画面でドラッグして移動、辺の点でサイズ、上の点で回転	Drag on screen to move, edge dots to resize, top dot to rotate
+위치 조정	位置調整	Nudge position
+1픽셀씩, 오른쪽·아래가 +	1ピクセルずつ、右・下が +	1 px per click, right/down is +

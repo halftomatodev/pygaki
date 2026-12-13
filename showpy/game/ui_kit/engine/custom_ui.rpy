@@ -33,6 +33,7 @@ init -10 python in custom_ui:
         ctc_delay=0.1,              # (3.0 전 이름. 지금은 안 씀)
         ctc_all_characters=True,
         ctc_position="nestled",
+        ctc_offset=(0, 0),          # 클릭 대기 표시를 옮길 x, y 픽셀 (오른쪽·아래가 +)
 
         typing_sound=None,
         typing_volume=1.0,
@@ -45,7 +46,7 @@ init -10 python in custom_ui:
 
     ## 편집기가 저장할 수 있는 값 (저장할 때 이 순서로 적습니다).
     EDIT_KEYS = ("text_cps", "typing_sound", "typing_volume",
-                 "ctc", "ctc_frames", "ctc_hold",
+                 "ctc", "ctc_frames", "ctc_hold", "ctc_offset",
                  "cursor", "cursor_frames", "cursor_hold", "cursor_mode", "cursor_hotspot",
                  "quick_menu")
 
@@ -69,6 +70,7 @@ init -10 python in custom_ui:
         custom_ui_layout.rpy 값을 덮습니다. 그래서 되감기와 저장에 들어가지 않는 보통 파이썬
         객체에 둡니다. 다시 불러오면 비워지고 파일 값을 씁니다."""
         layout = None
+        pending = None      # 게임 안 편집기의 저장 안 한 값을 돌려주는 함수 (ctc_offset 미리 보기)
 
     runtime = _Runtime()
 
@@ -167,8 +169,43 @@ init -10 python in custom_ui:
             return cfg(kind + "_frames") or [ ]
         return [ ]
 
+    def ctc_offset():
+        """클릭 대기 표시를 옮길 x, y 픽셀 (오른쪽·아래가 +). 잘못된 값이면 (0, 0)."""
+        try:
+            v = cfg("ctc_offset")
+            if runtime.pending is not None:
+                v = runtime.pending().get("ctc_offset", v)
+            x, y = v
+            return int(x), int(y)
+        except Exception:
+            return 0, 0
+
+    class _Shift(store.renpy.Displayable):
+        """자리(크기)는 그대로 두고 그림만 dx, dy만큼 옮겨 그림.
+        글 속에 붙인 그림(nestled)은 xoffset 같은 자리 값을 무시해서 직접 옮겨 그립니다."""
+
+        def __init__(self, child, dx, dy, **kwargs):
+            super(_Shift, self).__init__(**kwargs)
+            self.child = child
+            self.dx = dx
+            self.dy = dy
+
+        def render(self, width, height, st, at):
+            cr = store.renpy.render(self.child, width, height, st, at)
+            w, h = cr.get_size()
+            rv = store.renpy.Render(w, h)
+            rv.blit(cr, (self.dx, self.dy))
+            return rv
+
+        def visit(self):
+            return [ self.child ]
+
     def _ctc_frame(st, at):
-        return frame_at(_frames("ctc"), hold_delay(cfg("ctc_hold")), st)
+        d, delay = frame_at(_frames("ctc"), hold_delay(cfg("ctc_hold")), st)
+        dx, dy = ctc_offset()
+        if dx or dy:
+            d = _Shift(d, dx, dy)
+        return d, delay
 
     def _setup_ctc():
         ## 게임 처음 값이 꺼져 있어도 걸어 둠: 장면 값·대본 전체 값이 생기면 나오고, 없으면 빈 그림

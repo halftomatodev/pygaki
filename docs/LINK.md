@@ -379,7 +379,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
                           "edited": true } ] },
   "custom_ui": { "ok": true, "why": "", "cps": 30, "fps": 24, "max_frames": 12, "screen": [1280, 720], "playing": false,
                  "values": { "text_cps": null, "typing_sound": "audio/type.ogg", "typing_volume": 1.0,
-                             "ctc": true, "ctc_frames": ["gui/ctc/ctc1.png"], "ctc_hold": 2,
+                             "ctc": true, "ctc_frames": ["gui/ctc/ctc1.png"], "ctc_hold": 2, "ctc_offset": [0, 0],
                              "cursor": false, "cursor_frames": [], "cursor_hold": 2, "cursor_mode": "software", "cursor_hotspot": [0, 0],
                              "quick_menu": true },
                  "edited": ["typing_sound"], "reload_keys": ["cursor", "cursor_frames", "cursor_mode", "cursor_hotspot", "ctc"] }
@@ -387,7 +387,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
 ```
 
 - `where.file`은 프로젝트 폴더 기준 경로입니다(렌파이 `get_filename_line`). 앱이 그 파일을 읽어 `line` 앞뒤 줄을 보여줍니다.
-- `custom_ui`(3.15)는 편집기 "커서/대사 소리" 탭입니다. `values`는 편집 중인 값 → `custom_ui_layout.rpy` → 설정 파일 순서로 지금 쓰는 값이고, 이름은 `custom_ui.EDIT_KEYS`와 같습니다. `cps`는 `text_cps`가 `null`일 때 환경설정의 지금 값. `edited`는 저장 안 한 값 이름, `reload_keys`는 저장한 뒤 게임을 다시 불러와야 적용되는 값(저장할 때 게임이 저절로 다시 불러옴). 플러그인이 없으면 `null`, 꺼져 있으면 `{"ok": false, "why": "..."}`. 3.14 게임은 이 값이 없습니다. `screen`은 게임 화면 크기 [가로, 세로]로, 앱이 커서·클릭 대기 미리보기를 게임과 같은 비율로 그릴 때 씁니다(없는 예전 판이면 1280×720으로 봄).
+- `custom_ui`(3.15)는 편집기 "커서/대사 소리" 탭입니다. `values`는 편집 중인 값 → `custom_ui_layout.rpy` → 설정 파일 순서로 지금 쓰는 값이고, 이름은 `custom_ui.EDIT_KEYS`와 같습니다. `cps`는 `text_cps`가 `null`일 때 환경설정의 지금 값. `edited`는 저장 안 한 값 이름, `reload_keys`는 저장한 뒤 게임을 다시 불러와야 적용되는 값(저장할 때 게임이 저절로 다시 불러옴). 플러그인이 없으면 `null`, 꺼져 있으면 `{"ok": false, "why": "..."}`. 3.14 게임은 이 값이 없습니다. `ctc_offset`(v2.0-beta9 플러그인부터, 예전 판은 없음)은 클릭 대기 표시를 옮길 [x, y] 픽셀(오른쪽·아래가 +, -200~200)로, 저장하기 전에도 게임 대사창에 바로 보입니다. `screen`은 게임 화면 크기 [가로, 세로]로, 앱이 커서·클릭 대기 미리보기를 게임과 같은 비율로 그릴 때 씁니다(없는 예전 판이면 1280×720으로 봄).
 - `custom_ui.cursor_lines`(3.21)는 커서와 셰이더 '여기에서부터': `choices`([자리, 이름] `effect` 1번·2번 다 받음 / `overlay` 2번만 / `top` 안 받음), `now`(칸에 보일 자리), `picked`, `file`, `line`(고른 줄), `follow`, `here`([파일, 줄] 게임의 지금 줄), `rows`(고른 줄 주변 `{line, text, sel, here, dirty}`), `have`(고른 줄 위에 이미 있는 커서 줄), `pending`, `changes`(이 파일에서 커서가 바뀌는 줄 `{line, target, label, kind, pending}`). 셰이더 칸과 같은 줄 고르기를 씁니다.
 - `panel`(3.16)은 게임 안 편집기 패널을 통째로 옮긴 것입니다. 편집기가 열려 있으면 있고, 아니면 `null`. pygaki 플러그인 전에는 게임 안 패널이 숨어 있을 때(`panel` 명령 `hide: true`)만 있었습니다. 4.20부터는 게임 창 패널을 보이게 해도(`hide: false`) 게임 창에는 짧은 판(탭 줄에서 값만 고르는 탭을 빼고, 자리 줄과 조작 안내만)이 나오고 값 칸은 이 `panel`로 앱에 계속 옵니다. 고르기 창도 연결된 동안은 늘 앱에서 엽니다. 게임 패널에서 고르기 창을 열면(`popup_kind`가 생기면) 앱은 [GUI 편집]의 그 탭 칸으로 가고 창을 앞으로 가져오며, 게임 패널에는 "고르기 창은 pygaki 앱에 열었습니다" 안내가 나옵니다(그동안 게임 화면 입력은 막히고 Esc로 닫음). 게임이 패널(`ui_editor_panel_body`)과 고르기 창(글꼴, 색, 그림/영상, 프레임 그림)을 화면 밖에 그려 두고(`ui_editor_live_mirror` 스크린) 그 위젯을 나무 모양으로 보냅니다.
   ```json
@@ -441,7 +441,7 @@ pygaki 데스크톱 앱의 [GUI 편집] 화면이 게임 안 편집기를 바깥
 | `title.set` | `key`, `value` | 고른 항목(공통이면 공통 값)의 값. `key`는 `title_menu_layout.rpy`와 같은 이름(`text`, `x`, `y`, `rotate`, `skew`, `zoom`, `size`, `font`, `color`, `effect`, `hover_offset`, `hover_rotate`...). 제목, 부제를 골랐으면 그 글자의 값(공통 값으로 가지 않음, 3.19). `value`가 `null`이면 그 값을 지움 |
 | `title.reset` | | 고른 항목(공통이면 공통 값)의 저장 안 한 변경 되돌리기 |
 | `title.background` | `value`(경로 또는 `null`) | 지금 메뉴의 배경 그림/영상 (3.19). `null`이면 타이틀은 검은 화면, ESC 메뉴는 투명 |
-| `custom_ui.set` | `key`, `value` | 커서/대사 소리 값 하나 (3.15). `key`는 `values`의 이름. 그림은 game 기준 경로 목록(12장까지), `*_hold`는 1 또는 2, `text_cps`가 `null`이면 options.rpy 값, `typing_sound`가 `null`이면 끔. `ctc`, `cursor`를 켤 때 그림이 없으면 첫 그림 폴더를 넣음 |
+| `custom_ui.set` | `key`, `value` | 커서/대사 소리 값 하나 (3.15). `key`는 `values`의 이름. 그림은 game 기준 경로 목록(12장까지), `*_hold`는 1 또는 2, `text_cps`가 `null`이면 options.rpy 값, `typing_sound`가 `null`이면 끔. `ctc`, `cursor`를 켤 때 그림이 없으면 첫 그림 폴더를 넣음. `ctc_offset`은 [x, y] 정수 |
 | `custom_ui.reset` | `key` | 그 값의 저장 안 한 변경 되돌리기 |
 | `custom_ui.listen` | | 지금 고른 대사 소리를 게임에서 1.5초 들려줌 (`playing`이 참) |
 | `custom_ui.stop` | | 들려주던 소리 멈춤 |

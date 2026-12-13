@@ -601,6 +601,7 @@ style choice_vbox:
 | `custom_ui.ctc_hold` | `2` | 24fps에서 그림 한 장을 보여줄 프레임 수. `1` 초당 24장, `2` 초당 12장  |
 | `custom_ui.ctc_all_characters` | `True` | ctc를 따로 지정하지 않은 모든 캐릭터(내레이션 포함)에 붙임 |
 | `custom_ui.ctc_position` | `"nestled"` | `"nestled"`(글자 바로 뒤), `"nestled-close"`, `"fixed"`(say 스크린에서 정한 자리) |
+| `custom_ui.ctc_offset` | `(0, 0)` | 클릭 대기 표시를 옮길 x, y 픽셀(오른쪽·아래가 +). 글자와 어긋나 보일 때. pygaki editor 커서/대사 소리 탭의 [위치 조정] |
 | `custom_ui.typing_sound` | `None` | 대사 글자가 나오는 동안 재생할 소리. `None`이면 끔 |
 | `custom_ui.typing_volume` | `1.0` | 음량 (0.0~1.0). 환경설정의 "효과음 음량"에도 같이 따름 |
 | `custom_ui.typing_loop` | `True` | 글자가 다 나올 때까지 반복 재생 |
