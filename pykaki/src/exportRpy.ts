@@ -384,10 +384,16 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
           // 그림 줄의 계속 걸기 (FEATURE 52)도 플러그인의 screen_fx라, 연결이 꺼져 있거나 예전 플러그인이면 빼고 그냥 보임
           if (l.type === 'show' && l.sfx && (!S.renpyLink || opts.oldImgSfx)) {
             W.push({ level: 'warn', msg: `${!S.renpyLink ? '그림 효과의 "계속 걸기"는 pygaki 플러그인 연결을 켜야 내보내요' : '게임의 pygaki 플러그인이 예전 판이라 그림 효과의 "계속 걸기"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요'} (${b.title || b.id})`, nodeId: b.id });
-            l = { ...l, sfx: undefined };
+            l = { ...l, sfx: undefined, sfxv: undefined };
           }
           if (l.type === 'show' && l.sfx && shaderList().length && !shaderInfo(l.sfx))
             W.push({ level: 'warn', msg: `계속 거는 셰이더 "${l.sfx}"가 게임의 screen_fx에 없어요. 그림만 그대로 보여요 (${b.title || b.id})`, nodeId: b.id });
+          // 세부 값 (FEATURE 53): 게임의 셰이더에 없는 값 이름은 뺀다 (플러그인 fx.check가 멈추지 않게). 없는 셰이더면 값을 다 뺌
+          if (l.type === 'show' && l.sfx && l.sfxv && shaderList().length) {
+            const info = shaderInfo(l.sfx);
+            const keep = Object.fromEntries(Object.entries(l.sfxv).filter(([k]) => !!info?.params[k] && String(info.params[k][0]) !== 'str'));
+            l = { ...l, sfxv: Object.keys(keep).length ? keep : undefined };
+          }
           if (l.type === 'show' && l.cam?.name && !camMove(l.cam.name))
             W.push({ level: 'warn', msg: `카메라 효과의 움직임 "${l.cam.name}"이 게임의 camera 폴더에 없어요. 값만으로 움직여요 (${b.title || b.id})`, nodeId: b.id });
           const { code, problem } = stageCode(l, p.screens);

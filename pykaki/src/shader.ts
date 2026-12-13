@@ -133,7 +133,7 @@ export function shaderLabel(s: BoxShader | null) {
 
 const pyStr =(s: string) => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 // 세부 값 하나를 파이썬 글로: 숫자, 참거짓, 글, 목록(튜플로)
-function pyVal(v: unknown): string {
+export function pyVal(v: unknown): string {
   if (typeof v === 'boolean') return v ? 'True' : 'False';
   if (typeof v === 'number') return Number.isFinite(v) ? String(Math.round(v * 10000) / 10000) : '0';
   if (typeof v === 'string') return pyStr(v);

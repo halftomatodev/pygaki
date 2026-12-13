@@ -202,7 +202,19 @@ init -10 python in stage:
         mask = bool(prefix) and base.startswith(prefix)
         if mask:
             base = base[len(prefix):]
-        return base.strip(), mask
+        return image_safe(base), mask
+
+    def image_safe(name):
+        """렌파이 그림 이름에 못 쓰는 글자([ ] , 그림 문자 등)를 _로: "[bg]_2" → "bg_2".
+        못 쓰는 글자가 없으면 그대로 (대본 편집기 gameFolder.ts movieNameOf와 같은 규칙, LINK.md 5장)"""
+        import re
+        bad = u"(?:[^-0-9a-zA-Z_ -� ]|[​-‏︀-️])"  # 뒤 것: 그림 문자에 붙는 안 보이는 글자
+        name = name.strip()
+        if not re.search(bad, name):
+            return name
+        name = re.sub(bad + "+", "_", name)
+        words = (re.sub("_{2,}", "_", w).strip("_") for w in name.split())
+        return " ".join(w for w in words if w)
 
     def register_movies():
         rt.movies = { }

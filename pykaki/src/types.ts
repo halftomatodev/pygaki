@@ -101,6 +101,8 @@ export interface Line {
   cam?: { name: string; time?: number; tag?: string; v?: Record<string, number> };
   // show 줄의 계속 걸기 (FEATURE 52): 화면 셰이더(screen_fx) 하나를 그 그림에만 그림이 있는 동안 계속. 원고 at … screen_fx.image_fx("이름"), 값은 게임의 설정 파일대로
   sfx?: string;
+  // 계속 거는 셰이더의 세부 값 (FEATURE 53): 셰이더 목록의 값 이름 → 값 (숫자·참거짓·#색·고르는 값). 원고 screen_fx.image_fx("이름", 값=…). 없으면 게임 설정대로
+  sfxv?: Record<string, unknown>;
   screen?: string; // hud: 보이거나 숨길 화면 id (project.screens)
   behind?: string; // show: 이 태그의 그림 뒤에
   // scene/show/music/sound 줄의 "다음으로" (원고 다음 줄). 없으면 바로 다음 줄로.

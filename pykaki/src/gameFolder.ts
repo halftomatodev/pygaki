@@ -7,7 +7,7 @@ import { useStore } from './store';
 import { gameDir, isDesktop, projectDir, projectInfo } from './desktop';
 import { setCamFiles } from './camera';
 import { setFolderEffects, type EffectPack } from './fx/textShaders';
-import { parseEffectsOff, refreshEffects, setEffectsOff } from './stage';
+import { imageSafe, parseEffectsOff, refreshEffects, setEffectsOff } from './stage';
 import { setShaderList, setShadersOff } from './shader';
 import { codeImages, type ImageBook } from './imageCheck';
 import { SCREENS_FILE, SCREENS_META_FILE } from './screens';
@@ -135,7 +135,8 @@ const urls = new Map<string, string>(); // 경로 → 읽어 둔 주소
 // 렌파이 그림 이름: 파일 이름에서 확장자를 빼고 소문자로. 안쪽 폴더는 이름에 안 들어간다
 export const imageNameOf = (file: string) => file.replace(/\.[^.]+$/, '').toLowerCase().split('@')[0].trim();
 // 영상: 앞의 mask_는 투명 영상 표시라서 뺀다
-export const movieNameOf = (file: string) => imageNameOf(file).replace(/^mask_/, '');
+// 렌파이 그림 이름에 못 쓰는 글자([ ] , 그림 문자 등)는 _로 바꾼다: "[bg]_2" → "bg_2" (플러그인 stage.rpy image_safe와 같은 규칙, LINK.md 5장)
+export const movieNameOf = (file: string) => imageSafe(imageNameOf(file).replace(/^mask_/, ''));
 
 const IMG = /\.(png|jpe?g|webp|avif)$/i;
 const MOV = /\.webm$/i;
@@ -209,6 +210,8 @@ export const isVideoImage = (name: string) => !!pictures.get(name)?.video;
 // 그림 이름 → game 폴더 기준 파일 경로 (이름 바꾸기에 씀)
 export const picturePath = (name: string) => pictures.get(name)?.path ?? null;
 
+// 그림 이름 → game 기준 파일 경로 (없으면 null)
+export const pictureFile = (name: string) => pictures.get(name)?.path ?? null;
 export async function pictureOf(name: string) {
   const p = pictures.get(name);
   if (!p) return null;

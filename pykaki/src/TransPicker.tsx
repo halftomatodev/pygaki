@@ -9,12 +9,12 @@ import { createPortal } from 'react-dom';
 import { effectCatalog, type EffectCard } from './effectsLib';
 import { SOURCE_LABEL, samplePicture } from './EffectsView';
 import { GalleryCard, ShaderLive, ShaderStill, TransitionLive, TransitionStill } from './FxGallery';
-import { screenFxBlocked } from './fx/ScreenFxCanvas';
+import { ScreenFxKnobs, screenFxBlocked } from './fx/ScreenFxCanvas';
 import { THUMB_WIDTH } from './fx/thumbs';
 import { holdFx, shaderEffect } from './fx/textShaders';
 import { imageFxCode, parseImageFx } from './stage';
 import { shaderInfo, shaderList, shaderOff } from './shader';
-import { useGameFolder } from './gameFolder';
+import { pictureFile, useGameFolder } from './gameFolder';
 import { CAM_ENTER, camMove, camMoves, isEnterMove, isResetMove } from './camera';
 import { CamStage } from './CamGallery';
 import { useMediaPic } from './ScreensView';
@@ -39,7 +39,13 @@ interface Props {
   // 보이기 줄의 [카메라 효과] 탭 (플러그인 연결을 켰을 때만). img는 그 줄의 그림 이름 (샘플에 씀)
   cam?: { value: string | undefined; img: string; onPick(name: string): void };
   // 보이기 줄의 계속 걸기 (FEATURE 52, 플러그인 연결을 켰을 때만): 화면 셰이더 이름. ''는 없음
-  sfx?: { value: string | undefined; onPick(name: string): void };
+  // values·onValue: 그 셰이더의 세부 값 (FEATURE 53, 원고 screen_fx.image_fx("이름", 값=…)). 오른쪽 [세부 값] 카드에서 고침
+  sfx?: { value: string | undefined; onPick(name: string): void; values?: Record<string, unknown>; onValue?(key: string, v: unknown | undefined): void; onReset?(): void };
+  // 오른쪽 [세부 값] 카드에 넣을 나타나기·카메라 효과 칸 (그림 줄, LineFields가 만듦). 주면(null도) 카드가 보임
+  detail?: ReactNode;
+  // 창을 밖에서 열고 닫기 (줄의 [세부 값] 단추)
+  open?: boolean;
+  onOpen?(open: boolean): void;
   // 그 줄의 그림 이름: 샘플을 이 그림으로 보임 (없으면 견본 그림)
   img?: string;
 }
@@ -59,11 +65,63 @@ function useLoadedImage(url: string | null): HTMLImageElement | null {
   return el;
 }
 
+// 영상의 한 장면을 그림 주소(PNG)로 (효과 샘플을 그림과 똑같이 그리려고). mask: 왼쪽 색 + 오른쪽 투명도 영상(sidemask)이면 합쳐서 투명하게
+function useVideoFrame(url: string | null, mask: boolean): string | null {
+  const [png, setPng] = useState<string | null>(null);
+  useEffect(() => {
+    setPng(null);
+    if (!url) return;
+    let live = true;
+    const v = document.createElement('video');
+    v.muted = true;
+    v.preload = 'auto';
+    v.playsInline = true;
+    v.onloadeddata = () => {
+      // 첫 장면이 검게 시작하는 영상이 많아서 조금 들어간 곳 (짧으면 가운데)
+      v.currentTime = Math.min(0.5, (v.duration || 1) / 2);
+    };
+    v.onseeked = () => {
+      if (!live) return;
+      const w = mask ? Math.floor(v.videoWidth / 2) : v.videoWidth;
+      const h = v.videoHeight;
+      if (!w || !h) return;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d')!;
+      g.drawImage(v, 0, 0, w, h, 0, 0, w, h);
+      if (mask) {
+        const a = document.createElement('canvas');
+        a.width = w;
+        a.height = h;
+        const ag = a.getContext('2d')!;
+        ag.drawImage(v, w, 0, w, h, 0, 0, w, h);
+        const col = g.getImageData(0, 0, w, h);
+        const al = ag.getImageData(0, 0, w, h).data;
+        for (let i = 0; i < col.data.length; i += 4) col.data[i + 3] = al[i];
+        g.putImageData(col, 0, 0);
+      }
+      setPng(c.toDataURL('image/png'));
+      v.removeAttribute('src');
+      v.load();
+    };
+    v.src = url;
+    return () => {
+      live = false;
+      v.removeAttribute('src');
+      v.load();
+    };
+  }, [url, mask]);
+  return png;
+}
+
 // 계속 거는 셰이더의 보일 이름 (게임에 없으면 이름 그대로)
 export const sfxLabel = (id: string) => shaderInfo(id)?.label ?? `${id} (이 게임에 없음)`;
 
-export function TransPicker({ value, onPick, className = '', noBasic = false, cam, img, sfx }: Props) {
-  const [open, setOpen] = useState(false);
+export function TransPicker({ value, onPick, className = '', noBasic = false, cam, img, sfx, detail, open: openProp, onOpen }: Props) {
+  const [openSelf, setOpenSelf] = useState(false);
+  const open = openProp ?? openSelf;
+  const setOpen = (v: boolean) => (onOpen ? onOpen(v) : setOpenSelf(v));
   useGameFolder((f) => f.fxSeq); // 효과를 넣거나 끄면 이름도 다시
   const cur = parseImageFx(value)?.name;
   const basic = noBasic ? NONE : BASIC;
@@ -82,12 +140,12 @@ export function TransPicker({ value, onPick, className = '', noBasic = false, ca
       >
         {parts.length ? parts.join(' + ') : '효과'} ▾
       </button>
-      {open && <TransModal value={value} onPick={onPick} noBasic={noBasic} cam={cam} sfx={sfx} img={img} onClose={() => setOpen(false)} />}
+      {open && <TransModal value={value} onPick={onPick} noBasic={noBasic} cam={cam} sfx={sfx} img={img} detail={detail} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-function TransModal({ value, onPick, noBasic, cam, sfx, img, onClose }: Omit<Props, 'className'> & { onClose(): void }) {
+function TransModal({ value, onPick, noBasic, cam, sfx, img, detail, onClose }: Omit<Props, 'className' | 'open' | 'onOpen'> & { onClose(): void }) {
   const basic = noBasic ? NONE : BASIC;
   const fxSeq = useGameFolder((f) => f.fxSeq); // 효과를 넣거나 끄면 목록을 다시 그린다
   const look = useGameFolder((s) => s.look);
@@ -109,7 +167,10 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, onClose }: Omit<Pro
   }, [tab]);
 
   const mp = useMediaPic(cam?.img ?? img ?? '');
-  const picUrl = mp && !mp.video ? mp.url : null;
+  // 영상이면 첫 장면(투명 영상은 왼쪽 색 + 오른쪽 투명도를 합친 것)을 그림처럼 샘플에 쓴다
+  const src = (cam?.img ?? img ?? '').trim();
+  const frame = useVideoFrame(mp?.video ? mp.url : null, /(^|\/)mask_[^/]*$/i.test(pictureFile(src) ?? src.replace(/\\/g, '/')));
+  const picUrl = mp ? (mp.video ? frame : mp.url) : null;
   const picture = useLoadedImage(picUrl);
   // 멈춘 그림 (기본 전환·없음·카메라 카드): 그 줄의 그림, 없으면 견본 그림
   const still = useMemo(
@@ -127,7 +188,8 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, onClose }: Omit<Pro
   const moves = cam ? camMoves().filter((m) => !isResetMove(m) && !isEnterMove(m)) : [];
 
   // 계속 걸기가 있으면 고른 뒤에도 창을 둔다 (나타나기와 셰이더를 같이 고르게). 두 번 누르면 고르고 닫음
-  const stay = !!sfx;
+  // 오른쪽 [세부 값] 카드가 있는 창(그림 줄)도 고른 뒤 바로 값을 고치게 둔다
+  const stay = !!sfx || detail !== undefined;
   const pickTrans = (v: string) => (onPick(v), !stay && onClose());
   const pickCard = (c: EffectCard) => pickTrans(imageFxCode(c.name));
   const pickSfx = (id: string) => sfx?.onPick(id);
@@ -205,6 +267,45 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, onClose }: Omit<Pro
     sfx?.value ? sfxLabel(sfx.value) + ' · 계속' : '',
   ].filter(Boolean).join(' + ');
 
+  // 오른쪽 [세부 값] 카드 (2026-12-13 사용자): 고른 나타나기 효과의 시간·값, 카메라 효과, 계속 거는 셰이더의 값을 막대로.
+  // 위에는 지금 값으로 도는 미리보기
+  const side = detail !== undefined || !!sfx;
+  const use = parseImageFx(value);
+  const useFx = use ? shaderEffect(use.name, true) : undefined;
+  const sInfo = sfx?.value ? shaderInfo(sfx.value) : null;
+  const sVals = sfx?.values ?? {};
+  const prevBox = (live: ReactNode) => <div className="tp-prev">{live || stillImg}</div>;
+  const sideCard = (
+    <aside className="tp-side" aria-label="세부 값">
+      <h4 className="ip-head">세부 값<span>고른 효과</span></h4>
+      {useFx?.kind === 'transition' && (
+        <section className="tp-sec">
+          <div className="look-title">나타나기 · {cards.find((c) => c.name === use!.name)?.label ?? use!.name}</div>
+          {prevBox(<TransitionLive effect={useFx} args={Object.fromEntries(use!.args)} time={use!.time ? Number(use!.time) : undefined} picture={picture} />)}
+        </section>
+      )}
+      {detail}
+      {sInfo && sfx && (
+        <section className="tp-sec">
+          <div className="look-title">계속 걸기 · {sInfo.label}</div>
+          {prevBox(!screenFxBlocked(sInfo) && <ShaderLive info={sInfo} args={sVals} picture={picture} />)}
+          {sfx.onValue ? (
+            <>
+              <ScreenFxKnobs info={sInfo} values={sVals} onChange={sfx.onValue} />
+              {Object.keys(sVals).length > 0 && sfx.onReset && (
+                <button type="button" className="link-btn" onClick={sfx.onReset}>이 셰이더 값 모두 기본으로</button>
+              )}
+            </>
+          ) : (
+            <p className="tip">값은 게임의 {sInfo.id}_config.rpy 설정대로예요.</p>
+          )}
+        </section>
+      )}
+      {sfx?.value && !sInfo && <p className="tip">계속 거는 셰이더 "{sfx.value}"가 이 게임에 없어서 값을 못 고쳐요.</p>}
+      {!useFx && !detail && !sInfo && !sfx?.value && <p className="tip">왼쪽에서 효과를 고르면 여기서 걸리는 시간과 세부 값을 고쳐요.</p>}
+    </aside>
+  );
+
   return createPortal(
     <div
       className="modal-bg ip-bg"
@@ -213,7 +314,7 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, onClose }: Omit<Pro
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="modal ip-modal fp-modal tp-modal nodrag" role="dialog" aria-label="효과 고르기" onKeyDown={onKey}>
+      <div className={'modal ip-modal fp-modal tp-modal nodrag' + (side ? ' tp-wide' : '')} role="dialog" aria-label="효과 고르기" onKeyDown={onKey}>
         <div className="ip-bar">
           <h3>효과</h3>
           {cam && (
@@ -232,12 +333,15 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, onClose }: Omit<Pro
           </span>
           <button type="button" className="ip-x" onClick={onClose} title="닫기 (Esc)" aria-label="닫기">✕</button>
         </div>
-        <div ref={body} className="ip-body">
-          {tab === 'cam' && cam ? camTab : fxTab}
-          {words.length > 0 && !anyHit && <p className="tip ip-empty">찾는 효과가 없어요.</p>}
+        <div className="tp-main">
+          <div ref={body} className="ip-body">
+            {tab === 'cam' && cam ? camTab : fxTab}
+            {words.length > 0 && !anyHit && <p className="tip ip-empty">찾는 효과가 없어요.</p>}
+          </div>
+          {side && sideCard}
         </div>
         <div className="fp-foot">
-          <span className="ip-help">{stay ? '누르면 고름 (나타나기·계속 걸기를 하나씩 같이) · 두 번 누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기' : '누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기'}</span>
+          <span className="ip-help">{stay ? (sfx ? '누르면 고름 (나타나기·계속 걸기를 하나씩 같이)' : '누르면 고르고 오른쪽에서 값 고치기') + ' · 두 번 누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기' : '누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기'}</span>
           {stay && <span className="tp-now">{now || '효과 없음'}</span>}
           {stay && <button type="button" className="primary" onClick={onClose}>다 골랐어요</button>}
         </div>

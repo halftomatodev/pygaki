@@ -169,7 +169,7 @@ init -10 python in custom_ui:
             return cfg(kind + "_frames") or [ ]
         return [ ]
 
-    def ctc_offset():
+    def ctc_shift():  # 설정 이름(define custom_ui.ctc_offset)과 겹치지 않게
         """클릭 대기 표시를 옮길 x, y 픽셀 (오른쪽·아래가 +). 잘못된 값이면 (0, 0)."""
         try:
             v = cfg("ctc_offset")
@@ -202,7 +202,7 @@ init -10 python in custom_ui:
 
     def _ctc_frame(st, at):
         d, delay = frame_at(_frames("ctc"), hold_delay(cfg("ctc_hold")), st)
-        dx, dy = ctc_offset()
+        dx, dy = ctc_shift()
         if dx or dy:
             d = _Shift(d, dx, dy)
         return d, delay

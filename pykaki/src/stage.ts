@@ -3,6 +3,7 @@ import type { Line, LineFx, LineType, SayStyle, ScreenDef, ShakeKind, Zoom } fro
 import { holdFx, IMAGE_FX, RENPY_SHADERS, SHOWPY_SHADERS, shaderEffect } from './fx/textShaders';
 import { shaderTags } from './tagEdit';
 import { CAM_ENTER, camCode } from './camera';
+import { pyVal } from './shader';
 
 export const STAGE_TYPES: LineType[] = ['scene', 'show', 'hide', 'music', 'sound', 'pause', 'shake', 'camera', 'hud', 'fx'];
 export const isStage = (t: LineType) => STAGE_TYPES.includes(t);
@@ -424,16 +425,29 @@ const stopCode = (ch: string, fo?: number) => {
   return f > 0 ? `stop ${ch} fadeout ${secs(f)}` : `stop ${ch}`;
 };
 
+// 렌파이 그림 이름에 못 쓰는 글자를 _로 (영상 이름 규칙, LINK.md 5장). 예전 대본의 "[bg]_2" 같은 이름도 내보낼 때 "bg_2"로
+// u: 그림 문자(😵 등, ￿ 넘는 글자)도 못 쓰는 글자로 (파이썬과 같게). 뒤 것: 그림 문자에 붙는 안 보이는 글자
+const BAD_NAME = /(?:[^-0-9a-zA-Z_ -� ]|[​-‏︀-️])/u;
+export function imageSafe(name: string) {
+  name = name.trim();
+  if (!BAD_NAME.test(name)) return name;
+  return name
+    .replace(new RegExp(BAD_NAME.source + '+', 'gu'), '_')
+    .split(/\s+/)
+    .map((w) => w.replace(/_{2,}/g, '_').replace(/^_+|_+$/g, ''))
+    .filter(Boolean)
+    .join(' ');
+}
 export function imageName(l: Line) {
   const k = l.kind ?? 'char';
-  if (k === 'bg') return words(l.image) ? 'bg ' + words(l.image) : '';
+  if (k === 'bg') return imageSafe(words(l.image)) ? 'bg ' + imageSafe(words(l.image)) : '';
   if (k === 'char') return l.who ? [l.who, words(l.attr)].filter(Boolean).join(' ') : '';
-  return words(l.image);
+  return imageSafe(words(l.image));
 }
 
 // 이미지 넣기 줄(2026-12-03): 배경(scene)과 보이기(show)를 렌파이 그림 이름 하나로 다룬다.
 // "bg room" → 배경, "alice smile"(캐릭터 id로 시작) → 캐릭터와 표정, 나머지 → 기타 그림
-export const lineImage = (l: Line) => (l.type === 'scene' ? (words(l.image) ? 'bg ' + words(l.image) : '') : imageName(l));
+export const lineImage = (l: Line) => (l.type === 'scene' ? (imageSafe(words(l.image)) ? 'bg ' + imageSafe(words(l.image)) : '') : imageName(l));
 export type ImageGroup = 'bg' | 'etc' | { char: string };
 export function imageGroup(name: string, charIds: string[]): ImageGroup {
   const head = words(name).split(' ')[0];
@@ -481,7 +495,7 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
   const need = (what: string) => ({ code: null, problem: what });
   switch (l.type) {
     case 'scene': {
-      const n = words(l.image);
+      const n = imageSafe(words(l.image));
       return { code: `scene${n ? ' bg ' + n : ''}${w}` + waitCode(l), problem: null };
     }
     case 'show': {
@@ -491,7 +505,9 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
       const bh = l.behind?.trim() ? ` behind ${l.behind.trim()}` : '';
       // 다음으로 (FEATURE 41, 42): 다음 줄에 pause 등. show는 기다리지 않고 바로 다음 문장으로 가서
       // 계속 걸기 (FEATURE 52): 위치 뒤에 screen_fx.image_fx. 위치가 없어도 플러그인(stage.fx_only)이 게임 안 편집으로 정한 자리를 앞에 붙임
-      const ats = [l.at, l.sfx && /^\w+$/.test(l.sfx) ? `screen_fx.image_fx(${JSON.stringify(l.sfx)})` : ''].filter(Boolean);
+      // 세부 값 (FEATURE 53): screen_fx.image_fx("이름", 값=…)
+      const sv = Object.entries(l.sfxv ?? {}).filter(([k, v]) => /^[A-Za-z_]\w*$/.test(k) && v !== undefined).map(([k, v]) => `, ${k}=${pyVal(v)}`).join('');
+      const ats = [l.at, l.sfx && /^\w+$/.test(l.sfx) ? `screen_fx.image_fx(${JSON.stringify(l.sfx)}${sv})` : ''].filter(Boolean);
       const head = `show ${n}${ats.length ? ' at ' + ats.join(', ') : ''}${z}${bh}`;
       // 그림 효과의 [카메라 효과] (FEATURE 46): 보인 그림에 그 카메라 움직임을 등장으로 걸고(enter=1, 기다리지 않음) 전환은 그 뒤 with 줄로.
       // at에 넣지 않는 것은 게임 안 편집으로 정한 자리(원고에 at이 없을 때만 씀)를 그대로 쓰려고
@@ -503,7 +519,7 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
     }
     case 'hide': {
       const k = l.kind ?? 'char';
-      const tag = k === 'bg' ? 'bg' : k === 'char' ? l.who : words(l.image).split(' ')[0];
+      const tag = k === 'bg' ? 'bg' : k === 'char' ? l.who : imageSafe(words(l.image)).split(' ')[0];
       if (!tag) return need(k === 'char' ? '숨길 캐릭터를 골라 주세요' : '숨길 이미지 이름을 적어 주세요');
       return { code: `hide ${tag}${w}`, problem: null };
     }

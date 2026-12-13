@@ -2576,4 +2576,15 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .tp-cell { min-width: 0; display: flex; flex-direction: column; }
 .tp-cell > .gal-card { flex: 1; }
 .tp-modal .gal-pic > .tp-cam { position: absolute; inset: 0; border-radius: 0; }
+/* 효과 고르기 창 오른쪽 [세부 값] 카드 (2026-12-13): 왼쪽 격자, 오른쪽 고른 효과의 미리보기와 막대 */
+.modal.tp-modal.tp-wide { width: min(1320px, 96vw); }
+.tp-main { flex: 1; min-height: 0; display: flex; }
+.tp-main > .ip-body { flex: 1; min-width: 0; }
+.tp-side { width: 330px; flex: none; overflow: auto; border-left: 1px solid var(--line); padding: 4px 14px 12px; }
+.tp-sec + .tp-sec, .tp-side > .sf-row { margin-top: 12px; }
+.tp-prev { position: relative; aspect-ratio: 16 / 9; background: #15171f; border-radius: 8px; overflow: hidden; margin: 4px 0 6px; }
+.tp-prev > img, .tp-prev > canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tp-side .fx-knobs { margin-top: 2px; }
+.tp-side .sfx-group .fx-kn { flex-basis: 110px; }
+@media (max-width: 900px) { .tp-side { width: 260px; } }
 .tp-now { font-size: 12px; font-weight: 700; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

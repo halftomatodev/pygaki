@@ -589,26 +589,10 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   const camOn = camOk && !!l.cam?.name;
   // 그림 효과의 [계속 걸기] (FEATURE 52): 화면 셰이더를 이 그림에만 계속. 플러그인의 screen_fx라 연결을 켰을 때만 (예전에 고른 것은 지울 수 있게 보임)
   const sfxOk = l.type === 'show' && (linked || !!l.sfx);
-  const trans = (
+  const picCount = picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0) + Object.keys(l.sfxv ?? {}).length;
+  // 효과 고르기 창 오른쪽 [세부 값] 카드에 넣는 칸 (2026-12-13 사용자, 예전엔 줄 아래에 펼침): 나타나기 효과의 시간·값, 카메라 효과
+  const picDetail = (picKnobs.length > 0 || camOn) ? (
     <>
-      <TransPicker className={nd} value={l.trans} img={imgName} onPick={(v) => set((x) => void (x.trans = v || undefined))}
-        cam={camOk ? { value: l.cam?.name, img: imgName, onPick: (n) => n !== (l.cam?.name ?? '') && set((x) => void (n ? (x.cam = { name: n }) : delete x.cam)) } : undefined}
-        sfx={sfxOk ? { value: l.sfx, onPick: (n) => n !== (l.sfx ?? '') && set((x) => void (n ? (x.sfx = n) : delete x.sfx)) } : undefined} />
-      {(picKnobs.length > 0 || camOn) && (
-        <button className={nd + ' fx-more' + (picOpen ? ' on' : '')} title={'이 그림 효과의 걸리는 시간과 세부 값을 막대로 고쳐요' + (camOn ? ' (카메라 효과도)' : '')} onClick={() => setPicOpen(!picOpen)}>
-          세부 값{picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0) ? ` (${picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0)})` : ''}
-        </button>
-      )}
-    </>
-  );
-  const picPanel = picOpen && (picKnobs.length > 0 || camOn) && (
-    <>
-    {camOn && (
-      <div className="sf-row sf-enter">
-        <span className="tip">카메라 효과<Hint text="이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 그림 효과(서서히 등)와 같이 써요. 고르기는 그림 효과 고르기 창의 [카메라 효과] 탭" /></span>
-        <CamFields l={l} set={set} nd={nd} enter />
-      </div>
-    )}
     {picKnobs.length > 0 && <div className={'fx-knobs sf-knobs ' + nd}>
       {picKnobs.map((k) => {
         const cur = picSet(k.key);
@@ -629,6 +613,38 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
         );
       })}
     </div>}
+    {camOn && (
+      <section className="tp-sec">
+        <div className="look-title">카메라 효과<Hint text="이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 그림 효과(서서히 등)와 같이 써요. 고르기는 이 창의 [카메라 효과] 탭" /></div>
+        <CamFields l={l} set={set} nd={nd} enter />
+      </section>
+    )}
+    </>
+  ) : null;
+  const trans = (
+    <>
+      <TransPicker className={nd} value={l.trans} img={imgName} onPick={(v) => set((x) => void (x.trans = v || undefined))}
+        cam={camOk ? { value: l.cam?.name, img: imgName, onPick: (n) => n !== (l.cam?.name ?? '') && set((x) => void (n ? (x.cam = { name: n }) : delete x.cam)) } : undefined}
+        sfx={sfxOk ? {
+          value: l.sfx,
+          // 다른 셰이더로 바꾸면 세부 값은 버린다 (값 이름이 다르다)
+          onPick: (n) => n !== (l.sfx ?? '') && set((x) => void (n ? (x.sfx = n) : delete x.sfx, delete x.sfxv)),
+          values: l.sfxv,
+          onValue: (k, v) => set((x) => {
+            const o = { ...(x.sfxv ?? {}) };
+            if (v === undefined) delete o[k];
+            else o[k] = v;
+            if (Object.keys(o).length) x.sfxv = o;
+            else delete x.sfxv;
+          }, `sfxv${k}${l.id}`),
+          onReset: () => set((x) => void delete x.sfxv),
+        } : undefined}
+        detail={picDetail} open={picOpen} onOpen={setPicOpen} />
+      {(picKnobs.length > 0 || camOn || !!l.sfx) && (
+        <button className={nd + ' fx-more' + (picOpen ? ' on' : '')} title={'효과 고르기 창을 열고 오른쪽 카드에서 걸리는 시간과 세부 값을 막대로 고쳐요' + (camOn ? ' (카메라 효과도)' : '') + (l.sfx ? ' (계속 거는 셰이더도)' : '')} onClick={() => setPicOpen(true)}>
+          세부 값{picCount ? ` (${picCount})` : ''}
+        </button>
+      )}
     </>
   );
 
@@ -710,7 +726,6 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   return (
     <div className="sf">
       <div className="sf-row">{body}</div>
-      {(l.type === 'scene' || l.type === 'show' || l.type === 'hide') && picPanel}
       <code className={'sf-code' + (code ? '' : ' todo')} title="내보낼 렌파이 명령">{code ?? problem}</code>
     </div>
   );
