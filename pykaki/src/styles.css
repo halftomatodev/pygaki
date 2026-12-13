@@ -1347,21 +1347,7 @@ pre.rpy.small { font-size: 11.5px; padding: 6px 8px; white-space: pre-wrap; over
 /* 나타나는 방식 고르기 창 (TransPicker.tsx) */
 .tp { position: relative; display: inline-flex; min-width: 0; }
 .tp-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.tp-pop { position: fixed; z-index: 150; width: 280px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .22); overflow: hidden; }
-.tp-sample { flex-shrink: 0; padding: 6px; border-bottom: 1px solid var(--line); }
-.tp-sample .fxv-pic { width: 100%; }
-.tp-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tp-note { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; font-size: 11px; text-align: center; color: rgba(255, 255, 255, .88); background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
-.tp-list { overflow: auto; padding: 4px 6px 6px; }
-.tp-tabs { display: flex; gap: 4px; padding: 6px 6px 0; flex-shrink: 0; }
-.tp-tabs button { flex: 1; font-size: 12px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); }
-.tp-tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .tp-cam { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: #15171f; }
-.tp-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin: 6px 2px 2px; }
-.tp-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 6px; text-align: left; padding: 4px 6px; font-size: 12px; background: none; }
-.tp-item:hover:not(:disabled) { background: var(--faint); }
-.tp-item.on { background: var(--accent-soft); font-weight: 600; }
-.tp-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 설명이 붙은 고르기 (DescSelect.tsx): 단추 + 항목마다 이름과 한 줄 설명. 열고 닫는 모양은 .tp-pop과 같음 */
 .dsel-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; white-space: nowrap; text-align: left; }
 .dsel-btn.invalid { color: var(--danger, #d33); }
@@ -2584,3 +2570,10 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .sp-bgrow { display: flex; gap: 4px; align-items: center; }
 .sp-bgrow select { flex: 1; }
 .sp-bgrow button { flex: none; padding: 4px 8px; white-space: nowrap; }
+
+/* 그림 줄 효과 고르기 창 (TransPicker.tsx, 2026-12-13): 글자 효과 고르기 창(.fp-*) 틀에 묶음(기본·나타나기·계속 걸기)마다 격자 */
+.tp-modal .ip-body section + section { margin-top: 6px; }
+.tp-cell { min-width: 0; display: flex; flex-direction: column; }
+.tp-cell > .gal-card { flex: 1; }
+.tp-modal .gal-pic > .tp-cam { position: absolute; inset: 0; border-radius: 0; }
+.tp-now { font-size: 12px; font-weight: 700; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

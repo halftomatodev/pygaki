@@ -490,7 +490,9 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
       const z = l.zorder !== undefined ? ` zorder ${l.zorder}` : '';
       const bh = l.behind?.trim() ? ` behind ${l.behind.trim()}` : '';
       // 다음으로 (FEATURE 41, 42): 다음 줄에 pause 등. show는 기다리지 않고 바로 다음 문장으로 가서
-      const head = `show ${n}${l.at ? ' at ' + l.at : ''}${z}${bh}`;
+      // 계속 걸기 (FEATURE 52): 위치 뒤에 screen_fx.image_fx. 위치가 없어도 플러그인(stage.fx_only)이 게임 안 편집으로 정한 자리를 앞에 붙임
+      const ats = [l.at, l.sfx && /^\w+$/.test(l.sfx) ? `screen_fx.image_fx(${JSON.stringify(l.sfx)})` : ''].filter(Boolean);
+      const head = `show ${n}${ats.length ? ' at ' + ats.join(', ') : ''}${z}${bh}`;
       // 그림 효과의 [카메라 효과] (FEATURE 46): 보인 그림에 그 카메라 움직임을 등장으로 걸고(enter=1, 기다리지 않음) 전환은 그 뒤 with 줄로.
       // at에 넣지 않는 것은 게임 안 편집으로 정한 자리(원고에 at이 없을 때만 씀)를 그대로 쓰려고
       if (l.cam?.name) {

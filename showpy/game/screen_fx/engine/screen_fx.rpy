@@ -2053,8 +2053,8 @@ init -110 python in screen_fx:
         name = alias(name)
         fx = EFFECTS.get(name)
         if fx is None:
-            ## 없는 셰이더면 그림을 그대로 (5.7)
-            return store.Transform()
+            ## 없는 셰이더면 그림을 그대로 (5.7). _ImageFX로 감싸 두어야 stage.fx_only가 자리를 안 정하는 at으로 알아봄
+            return store.Transform(function=_ImageFX(name, { }))
         if values:
             fx.check(values, "screen_fx.image_fx({!r})".format(name))
         return store.Transform(function=_ImageFX(name, values))

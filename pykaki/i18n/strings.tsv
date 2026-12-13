@@ -4042,3 +4042,24 @@ ${file}은(는) 왼쪽에 색, 오른쪽에 투명도를 담은 투명 영상 �
 이 대사 전체를 위에서 아래로 세로로 써요. 줄은 오른쪽에서 왼쪽으로 늘어나요. 게임에서는 pygaki 플러그인이 대사창을 화면 높이로 늘려 세로 줄이 길게 나오게 해요 (대본 편집기 화면에서는 가로로 보여요)	このセリフ全体を上から下へ縦書きにします。行は右から左へ増えます。ゲームではpygakiプラグインがセリフ枠を画面の高さまで伸ばし、縦の行が長く出るようにします (スクリプトエディターの画面では横書きで表示されます)	Writes this whole line top to bottom. Columns go from right to left. In the game the pygaki plugin stretches the dialogue window to the screen height so columns can be long (the script editor shows it horizontally)
 이 대사는 세로 쓰기라 늘 세로로 보여요 (글꼴 버블 [특수]에서 바꿔요)	このセリフは縦書きなので常に縦に表示されます (フォントバブルの[特殊]で変更)	This line is vertical writing, so it always shows vertically (change it in the font bubble's [Special])
 글자 효과 미리보기를 세로 쓰기로 보기 (게임에서 세로 쓰기 대사가 나오는 모양)	文字エフェクトのプレビューを縦書きで表示 (ゲームで縦書きのセリフが出る様子)	Show the text effect preview in vertical writing (how vertical lines look in the game)
+네모째	矩形ごと	Whole box
+(숨김)	(非表示)	(hidden)
+나타나기	登場	Entrance
+계속 걸기	かけ続ける	Keep on
+다 골랐어요	選び終わり	Done
+효과 고르기	効果を選ぶ	Choose effect
+이 게임에 없음	このゲームにない	not in this game
+계속 거는 셰이더 없이	かけ続けるシェーダーなし	No continuous shader
+그림이 나올 때 한 번	画像が出るとき一回	Once when the image appears
+렌파이에 들어 있는 전환	Ren'Py付属のトランジション	Transitions built into Ren'Py
+그 움직임을 하며 나타나고, 끝나면 제자리	その動きをしながら現れ、終わると元の位置	Appears with that move, then settles in place
+나타나는 방식: 눌러서 샘플을 보며 골라요	現れ方: 押してサンプルを見ながら選びます	Entrance: click to choose while watching samples
+그림이 있는 동안 계속 · 화면 셰이더를 이 그림에만	画像がある間ずっと · 画面シェーダーをこの画像だけに	While the image is shown · screen shader on this image only
+누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기	押すと選んで閉じる · 乗せると動く · Escで閉じる	Click to choose and close · hover to play · Esc to close
+. [계속 걸기]의 셰이더는 그림이 있는 동안 계속 걸려요	。[かけ続ける]のシェーダーは画像がある間ずっとかかります	. Shaders under [Keep on] stay on while the image is shown
+. [카메라 효과] 탭에서는 카메라 움직임을 하며 나타나게 해요	。[カメラ効果]タブではカメラの動きをしながら現れます	. The [Camera effect] tab makes it appear with a camera move
+그림 효과의 "계속 걸기"는 pygaki 플러그인 연결을 켜야 내보내요	画像効果の「かけ続ける」はpygakiプラグイン連携をオンにすると書き出します	The image effect "Keep on" is exported only with the pygaki plugin link on
+투명한 곳까지 그림 네모 전체에 걸려요. 네모난 그림(TV 화면 등)에 알맞아요	透明な部分まで画像の矩形全体にかかります。四角い画像(テレビ画面など)向きです	Covers the whole image box, transparent parts included. Best for rectangular images (TV screens etc.)
+누르면 고름 (나타나기·계속 걸기를 하나씩 같이) · 두 번 누르면 고르고 닫기 · 올리면 움직임 · Esc 닫기	押すと選ぶ(登場・かけ続けるを一つずつ一緒に) · ダブルクリックで選んで閉じる · 乗せると動く · Escで閉じる	Click to choose (one entrance and one keep-on together) · double-click to choose and close · hover to play · Esc to close
+게임에 그림 효과가 없어요. pygaki 플러그인의 효과 폴더(ui_kit/effects)를 새 판으로 바꾸면 생겨요.	ゲームに画像効果がありません。pygakiプラグインの効果フォルダ(ui_kit/effects)を新しい版にすると出ます。	The game has no image effects. Update the pygaki plugin's effects folder (ui_kit/effects) to get them.
+게임의 pygaki 플러그인이 예전 판이라 그림 효과의 "계속 걸기"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームのpygakiプラグインが古い版なので画像効果の「かけ続ける」を外して書き出しました。ランチャーの[プラグインを更新] で更新してください	The game's pygaki plugin is old, so image effect "Keep on" was left out. Update it with the launcher's [Update plugins]

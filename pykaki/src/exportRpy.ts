@@ -12,7 +12,7 @@ import { checkTags, literalBraces, shaderTags, splitClear } from './tagEdit';
 import { sceneCode, sceneSupported, scriptUiCode, scriptUiSupported, uiOfBox, usesNoneUi, usesSceneUi, usesScriptUi } from './boxUi';
 import { exprNames, FLAG_SUB, flagNameProblem, flagRef, inputCode, parseAction, persistExpr, persistNames, persistSub, pyValue, subNames } from './flags';
 import { canInput, flagUi, inputLen, strOptions, uiMax, uiMin } from './flagUi';
-import { enterTransTv, imgTransSupported, isImgTrans, shaderCode, shaderOfBox, usesShaderValues, usesShaders, usesTvValues, valuesSupported } from './shader';
+import { enterTransTv, imgTransSupported, isImgTrans, shaderCode, shaderInfo, shaderList, shaderOfBox, usesShaderValues, usesShaders, usesTvValues, valuesSupported } from './shader';
 
 export interface Warn { level: 'error' | 'warn'; msg: string; nodeId?: string }
 
@@ -132,7 +132,7 @@ const usesCamKeys = (l: Line, keys: string[]) => {
   const v = camValues(l);
   return keys.some((k) => v[k] != null && v[k] !== CAM_DEFAULTS[k]);
 };
-export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldCamBob?: boolean; oldHscale?: boolean; oldKeep?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
+export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: boolean; oldMedia?: boolean; oldGroup?: boolean; oldText?: boolean; oldXY?: boolean; oldOrder?: boolean; oldWait?: boolean; oldCamera?: boolean; oldCamEnter?: boolean; oldCamBob?: boolean; oldHscale?: boolean; oldKeep?: boolean; oldImgSfx?: boolean; images?: ImageBook | null; audio?: string[] } = {}): { code: string; warnings: Warn[] } {
   const endMarks = !!opts.endMarks && p.settings.renpyLink;
   const W: Warn[] = [];
   const out: string[] = [];
@@ -381,6 +381,13 @@ export function generateRpy(p: Project, opts: { endMarks?: boolean; newMark?: bo
             W.push({ level: 'warn', msg: `${!S.renpyLink ? '그림 효과의 "카메라 효과"는 pygaki 플러그인 연결을 켜야 내보내요' : '게임의 pygaki 플러그인이 예전 판이라 "카메라 효과"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요'} (${b.title || b.id})`, nodeId: b.id });
             l = { ...l, cam: undefined };
           }
+          // 그림 줄의 계속 걸기 (FEATURE 52)도 플러그인의 screen_fx라, 연결이 꺼져 있거나 예전 플러그인이면 빼고 그냥 보임
+          if (l.type === 'show' && l.sfx && (!S.renpyLink || opts.oldImgSfx)) {
+            W.push({ level: 'warn', msg: `${!S.renpyLink ? '그림 효과의 "계속 걸기"는 pygaki 플러그인 연결을 켜야 내보내요' : '게임의 pygaki 플러그인이 예전 판이라 그림 효과의 "계속 걸기"를 빼고 내보냈어요. 런처의 [플러그인 올리기]로 올려 주세요'} (${b.title || b.id})`, nodeId: b.id });
+            l = { ...l, sfx: undefined };
+          }
+          if (l.type === 'show' && l.sfx && shaderList().length && !shaderInfo(l.sfx))
+            W.push({ level: 'warn', msg: `계속 거는 셰이더 "${l.sfx}"가 게임의 screen_fx에 없어요. 그림만 그대로 보여요 (${b.title || b.id})`, nodeId: b.id });
           if (l.type === 'show' && l.cam?.name && !camMove(l.cam.name))
             W.push({ level: 'warn', msg: `카메라 효과의 움직임 "${l.cam.name}"이 게임의 camera 폴더에 없어요. 값만으로 움직여요 (${b.title || b.id})`, nodeId: b.id });
           const { code, problem } = stageCode(l, p.screens);

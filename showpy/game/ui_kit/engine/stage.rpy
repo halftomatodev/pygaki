@@ -445,8 +445,9 @@ init -10 python in stage:
                     if isinstance(node, renpy.ast.Show):
                         _inject_with(None)
 
-        ## 원고에 at이 없으면 편집기가 저장한 자리로
-        if placed_now() and not at_list and not atl and not forced and not is_bg(t):
+        ## 원고에 at이 없으면 편집기가 저장한 자리로.
+        ## at에 계속 거는 셰이더(screen_fx.image_fx)만 있어도 자리는 편집기 것을 앞에 붙임 (FEATURE 52)
+        if placed_now() and (not at_list or fx_only(at_list)) and not atl and not forced and not is_bg(t):
             ## 상자는 그 줄이 든 상자로 (label을 지나지 않는 줄로 가기·불러오기에도 맞게), 모르면 마지막에 지난 label
             box = box_of_line(key_of(node)) if stmt else None
             if box is None:
@@ -454,7 +455,7 @@ init -10 python in stage:
             expr = placed_expr(box, t)
             if expr:
                 try:
-                    at_list = [ _eval(expr) ]
+                    at_list = [ _eval(expr) ] + list(at_list or [ ])
                 except Exception:
                     pass
 
@@ -739,6 +740,18 @@ init -10 python in stage:
     def is_position(expr):
         e = expr.strip()
         return e in POSITION_NAMES or e.startswith("stage.pos(") or e.startswith("Position(")
+
+    def fx_only(at_list):
+        """at 목록(값)이 모두 계속 거는 셰이더(screen_fx.image_fx)뿐이면 True. 자리를 정하지 않는 at이라
+        편집기가 저장한 자리를 그대로 씀 (FEATURE 52, 대본 편집기 보이기 줄의 [계속 걸기])"""
+        sfx = getattr(store, "screen_fx", None)
+        kind = getattr(sfx, "_ImageFX", None)
+        if kind is None or not at_list:
+            return False
+        for a in at_list:
+            if not isinstance(getattr(a, "function", None), kind):
+                return False
+        return True
 
     def split_at(at_exprs):
         """at 목록 → (위치 식 또는 None, 나머지 식 목록). 위치 식이 여럿이면 마지막 것이 이기므로 그것."""

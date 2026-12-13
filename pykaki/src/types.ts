@@ -99,6 +99,8 @@ export interface Line {
   // 다음으로는 wait: 없으면 움직임이 끝나면, false 바로, true 클릭할 때까지, 숫자 그 초 뒤 (LINK.md 14장)
   // show 줄의 cam (FEATURE 46): 그림 효과의 [카메라 효과]. 카메라 움직임 하나를 그 줄의 그림에 등장으로 걸고(그 움직임을 하고 제자리에서 멈춤) tag는 적지 않음
   cam?: { name: string; time?: number; tag?: string; v?: Record<string, number> };
+  // show 줄의 계속 걸기 (FEATURE 52): 화면 셰이더(screen_fx) 하나를 그 그림에만 그림이 있는 동안 계속. 원고 at … screen_fx.image_fx("이름"), 값은 게임의 설정 파일대로
+  sfx?: string;
   screen?: string; // hud: 보이거나 숨길 화면 id (project.screens)
   behind?: string; // show: 이 태그의 그림 뒤에
   // scene/show/music/sound 줄의 "다음으로" (원고 다음 줄). 없으면 바로 다음 줄로.

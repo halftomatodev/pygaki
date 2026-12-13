@@ -587,10 +587,13 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
   // 그림 효과의 [카메라 효과] (FEATURE 46): 보이기 줄의 그림에 거는 등장 카메라. pygaki 플러그인의 cam_fx라 연결을 켰을 때만 (예전에 고른 것은 지울 수 있게 보임)
   const camOk = l.type === 'show' && (linked || !!l.cam) && !!imageName(l);
   const camOn = camOk && !!l.cam?.name;
+  // 그림 효과의 [계속 걸기] (FEATURE 52): 화면 셰이더를 이 그림에만 계속. 플러그인의 screen_fx라 연결을 켰을 때만 (예전에 고른 것은 지울 수 있게 보임)
+  const sfxOk = l.type === 'show' && (linked || !!l.sfx);
   const trans = (
     <>
       <TransPicker className={nd} value={l.trans} img={imgName} onPick={(v) => set((x) => void (x.trans = v || undefined))}
-        cam={camOk ? { value: l.cam?.name, img: imgName, onPick: (n) => n !== (l.cam?.name ?? '') && set((x) => void (n ? (x.cam = { name: n }) : delete x.cam)) } : undefined} />
+        cam={camOk ? { value: l.cam?.name, img: imgName, onPick: (n) => n !== (l.cam?.name ?? '') && set((x) => void (n ? (x.cam = { name: n }) : delete x.cam)) } : undefined}
+        sfx={sfxOk ? { value: l.sfx, onPick: (n) => n !== (l.sfx ?? '') && set((x) => void (n ? (x.sfx = n) : delete x.sfx)) } : undefined} />
       {(picKnobs.length > 0 || camOn) && (
         <button className={nd + ' fx-more' + (picOpen ? ' on' : '')} title={'이 그림 효과의 걸리는 시간과 세부 값을 막대로 고쳐요' + (camOn ? ' (카메라 효과도)' : '')} onClick={() => setPicOpen(!picOpen)}>
           세부 값{picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0) ? ` (${picChanged + (camOn ? Object.keys(l.cam?.v ?? {}).length + (l.cam?.time !== undefined ? 1 : 0) : 0)})` : ''}
