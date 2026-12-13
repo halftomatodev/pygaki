@@ -402,12 +402,23 @@ init -10 python in stage:
         except Exception:
             return at_list
 
+    def _tidy_fx(tag, layer):
+        """계속 거는 셰이더가 다시 보인 그림의 다른 겹에 남지 않게 (screen_fx.tidy_image, 2026-12-14)"""
+        sfx = getattr(store, "screen_fx", None)
+        if sfx is not None and hasattr(sfx, "tidy_image"):
+            sfx.tidy_image(tag, layer)
+
     def _show(name, at_list=[ ], layer=None, what=None, zorder=None, tag=None, behind=[ ], atl=None, **kwargs):
         import renpy
 
+        script_at = bool(at_list)
+
         if not on():
             at_list = _cam_keep(name, tag, layer, at_list)
-            return _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
+            rv = _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
+            if script_at:
+                _tidy_fx(tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0]), layer)
+            return rv
 
         t = tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0])
 
@@ -473,6 +484,10 @@ init -10 python in stage:
 
         at_list = _cam_keep(name, tag, layer, at_list)
         rv = _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
+
+        ## 셰이더 없는 at으로 다시 보이면 예전 계속 거는 셰이더를 끔. at이 없으면 렌파이 규칙대로 예전 것을 그대로 둠
+        if script_at or forced:
+            _tidy_fx(t, layer)
 
         if stmt:
             lay = store.renpy.default_layer(layer, t)

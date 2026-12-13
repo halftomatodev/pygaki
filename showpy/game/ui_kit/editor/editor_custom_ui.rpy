@@ -87,12 +87,17 @@ init -8 python in ui_editor:
         def sample_text(self):
             """미리보기 글자. 속도나 '다시 보기'가 바뀔 때만 새로 만들어 처음부터 나오게 합니다."""
             c = self.cps()
-            key = (self.sample, c)
+            ## 클릭 대기 표시는 게임 대사처럼 글 끝에 붙여 보임 (전에는 글 옆에 붙여서 칸 밖으로 밀려났음)
+            ctc = self.frames_preview("ctc") if (self.val("ctc") and self.frames("ctc")) else None
+            key = (self.sample, c, id(ctc))
             if getattr(self, "_sample_key", None) != key:
                 kw = dict(style="ui_editor_text", size=18)
                 if c:
                     kw["slow_cps"] = c
-                self._sample = store.Text("텍스트 속도와 클릭 대기 표시를 미리 봅니다. 가나다라마바사.", **kw)
+                msg = [ "텍스트 속도와 클릭 대기 표시를 미리 봅니다. 가나다라마바사." ]
+                if ctc is not None:
+                    msg.append(ctc)
+                self._sample = store.Text(msg, **kw)
                 self._sample_key = key
             return self._sample
 
@@ -485,11 +490,7 @@ screen ui_editor_custom_ui_panel(tab):
                 vbox:
                     xsize 470
                     spacing 4
-                    hbox:
-                        spacing 2
-                        add tab.sample_text()
-                        if tab.val("ctc"):
-                            add tab.frames_preview("ctc") yalign 1.0
+                    add tab.sample_text()
                     textbutton "글자 다시 보기" style "ui_editor_small_button" action Function(tab.replay)
                 vbox:
                     spacing 4

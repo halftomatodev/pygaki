@@ -566,6 +566,10 @@ init -9 python in cam_fx:
             ## 지금 보이는 그림을 그대로 다시 보여 주며 카메라만 바꿈
             attrs = store.renpy.get_attributes(tag, lay) or ()
             store.renpy.show((tag,) + tuple(attrs), at_list=al + [ store.Transform(function=m) ], layer=lay)
+            ## 카메라 겹이 덧붙으면 렌파이가 그 겹에 계속 거는 셰이더 값을 물려줘서 셰이더가 두 번 걸림 → 끔
+            sfx = getattr(store, "screen_fx", None)
+            if sfx is not None and hasattr(sfx, "tidy_image"):
+                sfx.tidy_image(tag, lay)
         else:
             old = store.cam_fx.screen
             start = old.final if old is not None else Look()

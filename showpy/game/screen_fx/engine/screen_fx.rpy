@@ -2048,6 +2048,36 @@ init -110 python in screen_fx:
             trans.u_sfx_text = 0.0
             return rv
 
+    def tidy_image(tag, layer=None):
+        """다시 보인 그림에서, 계속 거는 셰이더(image_fx) 겹이 아닌데 화면 효과 셰이더를 가진 겹의 셰이더를 끕니다.
+        렌파이는 다시 보일 때 새 변형 사슬에 예전 사슬의 상태(셰이더 포함)를 한 겹씩 물려줘서(take_state),
+        셰이더 없는 at으로 다시 보여도, 카메라 겹이 덧붙어도 셰이더가 남거나 두 번 걸렸습니다 (2026-12-14).
+        stage(원고에 at이 있는 show)와 cam_fx.move가 부릅니다."""
+        try:
+            names = set()
+            for fx in EFFECTS.values():
+                s = getattr(fx, "shader", None)
+                if isinstance(s, (list, tuple)):
+                    names.update(s)
+                elif s:
+                    names.add(s)
+            layer = store.renpy.default_layer(layer, tag)
+            d = store.renpy.game.context().scene_lists.get_displayable_by_tag(layer, tag)
+            Transform = store.renpy.display.transform.Transform
+            n = 0
+            while d is not None and n < 64:
+                n += 1
+                if isinstance(d, Transform):
+                    if not isinstance(getattr(d, "function", None), _ImageFX):
+                        sh = d.state.shader
+                        if sh and (sh in names if isinstance(sh, str) else any(i in names for i in sh)):
+                            d.shader = None
+                            d.mesh = None
+                            store.renpy.display.render.redraw(d, 0)
+                d = getattr(d, "child", None)
+        except Exception:
+            pass
+
     def image_fx(name, **values):
         """이미지에 거는 효과. show ... at screen_fx.image_fx("이름", 값=…)"""
         name = alias(name)
