@@ -764,7 +764,7 @@ fieldset.plain:disabled { opacity: 0.4; }
 .preview-text { width: 100%; padding: 0; line-height: 1.25; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-family: var(--game-font); }
 .preview-again { position: absolute; right: 3px; bottom: 3px; color: #fff; background: rgba(255, 255, 255, .14); line-height: 1; }
 /* 세로 쓰기로 보기 (SayPreview VertToggle): 렌파이 세로 글처럼 위에서 아래, 줄은 오른쪽에서 왼쪽. 글자는 모두 세움 */
-.preview.vert { height: 220px; justify-content: center; }
+.preview.vert { height: 220px; justify-content: center; padding: 6px 8px 26px; } /* 아래는 [세로]·↺ 단추 자리 (맨 오른쪽 줄 끝이 단추에 가리지 않게) */
 .preview.vert .preview-text { writing-mode: vertical-rl; text-orientation: upright; width: auto; height: 100%; }
 .fxv-stage.vert { height: 340px; padding: 18px 22px; }
 .preview-vert { position: absolute; right: 30px; bottom: 3px; color: #fff; background: rgba(255, 255, 255, .14); line-height: 1; }

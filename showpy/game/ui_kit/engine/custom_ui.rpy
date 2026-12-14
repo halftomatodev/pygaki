@@ -176,7 +176,13 @@ init -10 python in custom_ui:
             if runtime.pending is not None:
                 v = runtime.pending().get("ctc_offset", v)
             x, y = v
-            return int(x), int(y)
+            x, y = int(x), int(y)
+            ## 세로 글은 렌파이가 가로 판을 시계 방향으로 90도 돌려 그려서, 글 속 표시를 옮긴 값도 같이 돌아감
+            ## (가로 판 x → 화면 아래, y → 화면 왼쪽). 화면 기준 (x, y)가 되게 거꾸로 돌려 줍니다
+            ss = getattr(store, "say_style", None)
+            if ss is not None and getattr(ss, "vertical_now", [ False ])[0]:
+                return y, -x
+            return x, y
         except Exception:
             return 0, 0
 

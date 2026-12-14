@@ -262,10 +262,14 @@ function PreviewBody({ line, tagsOn, cps, look, vertical, onReplay }: { line: Li
     if (!b || !t) return;
     let lo = PREVIEW_MIN;
     let hi = PREVIEW_MAX;
+    // 칸 안쪽 여백(세로 보기는 아래에 단추 자리)을 뺀 크기에 맞춘다
+    const cs = getComputedStyle(b);
+    const bw = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const bh = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
       t.style.fontSize = mid + 'px';
-      if (t.scrollHeight <= b.clientHeight && t.scrollWidth <= b.clientWidth) lo = mid;
+      if (t.scrollHeight <= bh && t.scrollWidth <= bw) lo = mid;
       else hi = mid - 1;
     }
     t.style.fontSize = lo + 'px';

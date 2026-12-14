@@ -265,7 +265,8 @@ export async function newProject() {
   s.load(createEmpty(), { fileName: null, dirty: false });
 }
 
-export async function exportRpyFile(again = false) {
+// gotoOf: 게임이 다시 불러온 뒤 옮겨 갈 줄을 새 원고에서 정함 ([현재 위치에서 실행]). 없으면 "게임 줄 따라가기"대로
+export async function exportRpyFile(again = false, gotoOf?: (code: string) => number | null): Promise<boolean | void> {
   let s = useStore.getState();
   // showpy 연결: 연결한 폴더의 script_flow.rpy에 바로 쓴다. 쓰기 전에 showpy가 넣은 줄부터 받아 적어야 안 사라진다
   const toFolder = hasDirPicker && (s.project.settings.renpyLink || folderReady());
@@ -303,12 +304,13 @@ export async function exportRpyFile(again = false) {
         if (old && old !== code) await backupRpy(old);
       }
       await snapAuto('내보내기', s.project).catch(() => {});
-      await writeRpyToFolder(code, { line: followLine() ? codeLineOf(code, editingLineId()) : null }, screensOut());
+      await writeRpyToFolder(code, { line: gotoOf ? gotoOf(code) : followLine() ? codeLineOf(code, editingLineId()) : null }, screensOut());
       lastAuto = code;
       // 웹: 대본 파일도 같이 (앱에서 이어 쓰게)
       if (bound && !isDesktop && (await writeBound(serialize(s.project), true)) && useStore.getState().project === s.project)
         useStore.setState({ dirty: false, fileName: boundName });
-      s.say(`${RPY_FILE}로 내보냈어요. 게임이 켜져 있으면 저절로 다시 불러와요 (플러그인이 예전 판이면 게임에서 Shift+R)`);
+      if (!gotoOf) s.say(`${RPY_FILE}로 내보냈어요. 게임이 켜져 있으면 저절로 다시 불러와요 (플러그인이 예전 판이면 게임에서 Shift+R)`);
+      return true;
     } else if (hasFS) {
       if (!rpyHandle || !again)
         rpyHandle = await w.showSaveFilePicker({

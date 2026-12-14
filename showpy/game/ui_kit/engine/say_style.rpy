@@ -203,6 +203,63 @@ init -10 python in say_style:
             rv["what_ruby_line_leading"] = int(round(base * 0.55))
         return rv
 
+    ## ── 세로 쓰기 띄어쓰기 ──
+    ## 지금 보이는 대사가 세로 글인지 (custom_ui의 클릭 대기 표시 자리 조정이 화면 기준으로 옮기려고 봄)
+    vertical_now = [ False ]
+
+    _space_memo = { }
+
+    def _space_px(who, kwargs):
+        """이 대사 글꼴·크기의 가로 띄어쓰기 폭(픽셀). 렌파이로 "가 가"와 "가가"를 재서 뺍니다."""
+        wa = getattr(who, "what_args", None) or { }
+        props = { "style": wa.get("style", "say_dialogue") }
+        for k in ("font", "size", "bold", "italic"):
+            if k in wa:
+                props[k] = wa[k]
+            if ("what_" + k) in kwargs:
+                props[k] = kwargs["what_" + k]
+        key = repr(sorted(props.items()))
+        if key not in _space_memo:
+            try:
+                w1 = store.renpy.render(store.Text(u"가 가", **props), 4000, 4000, 0, 0).get_size()[0]
+                w0 = store.renpy.render(store.Text(u"가가", **props), 4000, 4000, 0, 0).get_size()[0]
+                _space_memo[key] = max(1, int(round(w1 - w0)))
+            except Exception:
+                _space_memo[key] = None
+        return _space_memo[key]
+
+    import re as _re
+    _TAG_SPLIT = _re.compile(r"(\{\{|\{[^{}]*\})")
+
+    def narrow_spaces(s, px):
+        """태그 밖의 띄어쓰기를 {space=px}로 (태그 안과 {{는 그대로)"""
+        parts = _TAG_SPLIT.split(s)
+        sp = "{space=%d}" % px
+        for i in range(0, len(parts), 2):
+            parts[i] = parts[i].replace(u" ", sp)
+        return u"".join(parts)
+
+    def vertical_filter(what):
+        """config.say_menu_text_filters: 세로 쓰기 대사(what_vertical=True)면 띄어쓰기를 가로 글 폭으로.
+        렌파이는 화면에 넘긴 글이 이 글과 같은지 보고 글자 나오는 차례도 이 글로 세서, 대사를 처리하기 전 여기서 바꿉니다"""
+        try:
+            if u" " not in what or not is_on():
+                return what
+            node = store.renpy.game.script.lookup(store.renpy.game.context().current)
+            ai = getattr(node, "arguments", None)
+            if not isinstance(node, store.renpy.ast.Say) or ai is None:
+                return what
+            if not any(n == "what_vertical" for n, _ in ai.arguments):
+                return what
+            _, kw = ai.evaluate()
+            if not kw.get("what_vertical"):
+                return what
+            who = store.renpy.python.py_eval(node.who) if node.who else getattr(store, "narrator", None)
+            px = _space_px(who, kw)
+            return narrow_spaces(what, px) if px else what
+        except Exception:
+            return what
+
     def say_arguments(who, *args, **kwargs):
         a = alias_map()
 
@@ -294,10 +351,12 @@ init -10 python in say_style:
         ## 그대로 두면 몇 글자마다 줄이 바뀌거나 화면 아래로 넘칩니다. 그래서 대사창을 화면 높이로 늘리고
         ## (대사창 배경 그림은 가로 글용이라 끔) 줄 길이는 화면 높이의 VERTICAL_LENGTH까지로 합니다.
         ## 글 자리(x, y)는 그대로 대사창 왼쪽 위 기준이라 화면 위쪽부터 나옵니다. 괄호에 직접 적은 값이 먼저입니다.
+        vertical_now[0] = bool(kwargs.get("what_vertical"))
         if is_on() and kwargs.get("what_vertical"):
             kwargs.setdefault("window_ysize", store.config.screen_height)
             kwargs.setdefault("window_background", None)
             kwargs.setdefault("what_ymaximum", int(store.config.screen_height * globals().get("VERTICAL_LENGTH", 0.8)))
+            ## 띄어쓰기 폭은 vertical_filter가 미리 좁힘 (렌파이 세로 글은 띄어쓰기 한 칸이 글자 한 칸만큼 벌어짐)
 
         ## 글 상자: 대사 글의 background에 넣으면 text_box.rpy가 글 둘레에 그립니다.
         tb = box_from_args(box_args) if box_args else None
@@ -417,6 +476,11 @@ init 990 python in say_style:
 
     if _keep_statement not in store.config.statement_callbacks:
         store.config.statement_callbacks.append(_keep_statement)
+
+    ## 세로 쓰기 대사의 띄어쓰기 폭 (렌파이 8.x의 say_menu_text_filters 목록이 있을 때만. store의 list는 렌파이 것이라 isinstance로 보지 않음)
+    _filters = getattr(store.config, "say_menu_text_filters", None)
+    if _filters is not None and vertical_filter not in _filters:
+        _filters.append(vertical_filter)
 
     ## 기본 대사창 배경(gui/textbox.png, 검은 반투명 띠)을 뺍니다 (say_style.clear_textbox, 기본 True).
     ## 그림 위에 대사를 띄우면 띠가 그림을 가렸습니다. 대사창 모양이 필요하면 글 상자(box=)를 씁니다.

@@ -7,7 +7,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { create } from 'zustand';
 import { desktop, isDesktop } from './desktop';
-import { editingLineId, exportedBoxLineOf, exportedLineOf, exportRpyFile } from './files';
+import { codeBoxLineOf, codeLineOf, editingLineId, exportedBoxLineOf, exportedLineOf, exportRpyFile } from './files';
 import { RPY_FILE } from './gameFolder';
 import { liveSend, panelCmd, useLive } from './showpyLive';
 import { useStore } from './store';
@@ -35,7 +35,7 @@ async function goto(w: Where): Promise<number | null> {
 
 // 툴바 [현재 위치에서 실행] (2026-12-04 사용자, 줄마다 있던 [여기로 이동]을 대신함).
 // 현재 위치 = 쓰는 줄, 없으면 고른 상자의 첫 줄 (files.ts editingLineId, 자동 내보내기의 게임 줄 따라가기와 같은 규칙).
-// 게임이 켜져 있으면 옮기기만 ([설정]의 "이미 켜져 있으면"과 상관없이). 꺼져 있으면 내보내고 켠 뒤,
+// 게임이 켜져 있으면 내보내고 다시 불러온 뒤 그 줄로 ([설정]의 "이미 켜져 있으면"과 상관없이). 꺼져 있으면 내보내고 켠 뒤,
 // 게임이 연결되면 goto를 한 번 보낸다 (플러그인은 pykaki_goto.json을 처음 켤 때는 안 읽음, LINK.md 7-1)
 export const hereOf = (): Where | null => {
   const s = useStore.getState();
@@ -50,7 +50,10 @@ export async function runHere() {
   const w = hereOf();
   if (!w) return s.say('쓰는 줄이나 고른 상자가 없어요. 상자를 고르거나 줄을 누른 뒤 눌러요');
   if (useLive.getState().on) {
-    if ((await goto(w)) != null) s.say('게임을 지금 위치로 옮겼어요');
+    // 게임이 켜져 있어도 원고를 다시 써서 게임이 다시 불러온 뒤 그 줄로 가게 한다 (pykaki_goto.json, LINK.md 7-1).
+    // goto만 보내면 게임이 아직 예전 원고를 들고 있을 때(저장 안 한 값 때문에 다시 안 불러옴) 예전 원고의 그 줄 번호로 가 버림
+    const at = (code: string) => ('line' in w ? codeLineOf(code, w.line) : codeBoxLineOf(code, w.box));
+    if (await exportRpyFile(true, at)) s.say('원고를 내보냈어요. 게임이 다시 불러온 뒤 지금 위치로 옮겨요');
     return;
   }
   if (!desktop?.runGame) return s.say('이 판의 앱에서는 게임을 켤 수 없어요. 렌파이 런처에서 실행해 주세요');

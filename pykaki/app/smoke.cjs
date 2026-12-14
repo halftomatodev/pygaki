@@ -599,16 +599,25 @@ async function untilAsync(what, fn, ms = 10000) {
   await page.locator('.sp-tg-list li', { hasText: '퀵메뉴 보이기' }).locator('.sp-sw').click();
   await until('퀵메뉴 토글이 menus.patch를 보내지 않음', () => got.some((m) => m.cmd === 'menus.patch' && m.patch?.quick?.on === false));
   console.log('ESC 메뉴·퀵메뉴 토글: 됨');
-  // 툴바 [현재 위치에서 실행] (2026-12-04, 줄마다 있던 [여기로 이동]을 대신함): 게임이 켜져 있으면 그 상자 첫 줄로 goto만
+  // 툴바 [현재 위치에서 실행] (2026-12-04, 줄마다 있던 [여기로 이동]을 대신함): 게임이 켜져 있으면 원고를 다시 쓰고
+  // pykaki_goto.json에 그 상자 첫 줄을 적음 (게임이 다시 불러온 뒤 옮겨 감. 2026-12-14부터 goto만 보내지 않음)
   await page.locator('.view-tabs [role=tab]').nth(0).click();
   await page.locator('.react-flow__node-box').first().click();
   if (await page.locator('.go-here').count()) fail('[여기로 이동] 단추가 남아 있음');
   const goBtn = page.locator('button.ctx-item', { hasText: '현재 위치에서 실행' });
   await goBtn.waitFor({ timeout: 10000 });
   if (await goBtn.isDisabled()) fail('상자를 골랐는데 [현재 위치에서 실행]을 못 누름');
-  const nGoto = got.filter((m) => m.cmd === 'goto').length;
+  const gotoFile = path.join(proj, 'game', 'pykaki_goto.json');
+  const t0 = Date.now();
   await goBtn.click();
-  await until('[현재 위치에서 실행]이 goto를 보내지 않음', () => got.filter((m) => m.cmd === 'goto').length > nGoto && got.some((m) => m.cmd === 'goto' && m.where === 'line' && m.file === 'game/script_flow.rpy' && m.line > 0));
+  await until('[현재 위치에서 실행]이 pykaki_goto.json에 줄을 적지 않음', () => {
+    try {
+      const g = JSON.parse(fs.readFileSync(gotoFile, 'utf8'));
+      return g.time >= t0 && g.file === 'game/script_flow.rpy' && g.line > 0;
+    } catch {
+      return false;
+    }
+  });
   if (await page.locator('.tb-ctx button', { hasText: /^▶ 플레이/ }).count()) fail('PyKaki 안 [▶ 플레이]가 남아 있음');
   console.log('현재 위치에서 실행 (켜져 있음): 됨');
   // 상자 칸 커서와 클릭 대기 (2026-12-11): [모든 상자]·[이 상자만] 둘 다 그림 칸, 맨 왼쪽 없음, gui/ctc는 "샘플", [모든 상자에 적용] 없음
