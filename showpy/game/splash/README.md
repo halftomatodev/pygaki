@@ -118,8 +118,7 @@ define splash.pages = [
         "min_time": 1.5,                         # 다 나타난 뒤 1.5초는 클릭해도 안 넘어감 (처음 볼 때만, splash.min_time_once)
         "skippable": True,
 
-        "dont_show_again": _("다음부터 보지 않기"),   # 오른쪽 아래 체크 버튼. 체크하면 다음 실행부터 건너뜀
-        "once": False,                           # True면 처음 실행할 때 한 번만
+        "once": True,                            # 처음 실행할 때 한 번만 (기본: 경고는 한 번 보면 다음부터 안 나옴)
         "show_if": None,                         # 보일 조건. 예: "not persistent.cleared" (엔딩을 본 뒤로는 안 보임)
     },
 
@@ -145,7 +144,8 @@ define splash.pages = [
         "desc_color": "#bbbbbb",
 
         "prompt": _("클릭하면 타이틀로 넘어갑니다"),
-        "once": True,                            # 처음 실행할 때 한 번만 (타이틀에서는 splash.ShowPage("controls")로 다시 보기)
+        "dont_show_again": _("다음부터 보지 않기"),   # 오른쪽 아래 체크 버튼. 체크하면 다음 실행부터 건너뜀
+        "once": False,                           # True면 처음 실행할 때 한 번만 (타이틀에서는 splash.ShowPage("controls")로 다시 보기)
 
         "xalign": 0.5,
         "yalign": 0.45,                          # 줄이 많아 아래 안내와 겹치면 줄이기

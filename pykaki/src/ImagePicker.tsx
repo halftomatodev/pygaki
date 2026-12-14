@@ -198,6 +198,16 @@ export function ImagePicker({ value, onPick, onClose }: { value: string; onPick:
             ✕
           </button>
         </div>
+        {desktop?.pickFile && (
+          // 가져오기 전에 이름부터 고치게 한다 (@ 든 이름은 렌파이 자동 등록을 멈추게 했음). 규칙은 imageRename.ts OK와 같음
+          <div className="ip-warn" role="note">
+            <p>⚠ 그림·영상 파일 이름은 영어 소문자·숫자·_로만 지어 주세요.</p>
+            <p>
+              <span>쓰면 안 되는 것:</span> <code>{'@  -  .  (  )  [  ]  {  }  #  %  &  !  \''}</code> <span>한글, 대문자</span>
+            </p>
+            <p>이런 글자가 있으면 탐색기에서 파일 이름을 먼저 바꾼 뒤(파일을 누르고 F2) 가져와 주세요.</p>
+          </div>
+        )}
         <div ref={body} className={'ip-body ip-' + view}>
           {!sections.length && <p className="tip ip-empty">{empty}</p>}
           {sections.map((s) => (

@@ -574,7 +574,10 @@ ipcMain.handle('pygaki:importFile', (e, token, dir) => {
   const dest = inside(projectOf(e), path.join('game', dir));
   fs.mkdirSync(dest, { recursive: true });
   const ext = path.extname(full);
-  const base = path.basename(full, ext);
+  let base = path.basename(full, ext);
+  // 그림 이름의 @ 뒤는 렌파이가 배율(이름@2.png)로 읽는다. 숫자가 아니면("x@._V1_") @와 .을 _로: "x_V1"
+  if (dir === 'images' && base.includes('@') && !/^[\d.]+(,[\d.]+)*$/.test(base.split('@').slice(1).join('@')))
+    base = base.replace(/[@.]+/g, '_').replace(/_{2,}/g, '_').replace(/^_+|_+$/g, '') || 'image';
   let name = base + ext;
   for (let i = 2; fs.existsSync(path.join(dest, name)); i++) name = `${base}_${i}${ext}`;
   fs.copyFileSync(full, path.join(dest, name));

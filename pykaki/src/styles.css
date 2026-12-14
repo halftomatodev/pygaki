@@ -2421,6 +2421,9 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .ip-seg button.on { background: var(--accent-soft); color: var(--text); font-weight: 700; }
 .ip-file { background: var(--faint); }
 .ip-x { margin-left: auto; background: transparent; }
+.ip-warn { padding: 8px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, #e8a33d 12%, transparent); font-size: 11.5px; line-height: 1.5; }
+.ip-warn p { margin: 0; }
+.ip-warn code { font-family: var(--mono); font-weight: 700; color: var(--accent); white-space: pre; }
 .ip-body { flex: 1; overflow: auto; padding: 4px 14px 12px; }
 .ip-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: 10px 0 6px; background: var(--panel); }
 .ip-head span { font-weight: 400; opacity: 0.7; margin-left: 4px; }

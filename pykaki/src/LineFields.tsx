@@ -797,7 +797,7 @@ function LayerShow({ l, set }: { l: Line; set: SetLine }) {
   return (
     <button
       className="nodrag old-attr"
-      title="앞뒤(숫자가 클수록 앞)는 게임 안 pygaki editor의 [이미지/영상] 탭에서 바꿔요 (Ctrl+] 앞으로, Ctrl+[ 뒤로). 누르면 이 줄에서 빼요 (나중에 보인 그림이 앞)"
+      title="앞뒤(숫자가 클수록 앞)는 게임 안 pygaki editor의 레이어 창에서 바꿔요 (▲▼, 끌어 놓기). 누르면 이 줄에서 빼요 (나중에 보인 그림이 앞)"
       onClick={() =>
         set((x) => {
           delete x.zorder;

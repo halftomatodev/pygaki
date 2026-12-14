@@ -1823,6 +1823,15 @@ init -8 python in ui_editor:
             store.renpy.restart_interaction()
             raise store.renpy.IgnoreEvent()
 
+        _key_text = (None, None)
+
+        def key_text(self):
+            size = int(px(15))
+            if self._key_text[0] != size:
+                self._key_text = (size, store.Text(u"Q/E 회전 · A/D 크기", style="ui_editor_text", size=size, color="#ffffff",
+                    outlines=[ (max(1, int(px(2))), "#000000cc", 0, 0) ], substitute=False))
+            return self._key_text[1]
+
         def render(self, width, height, st, at):
             rv = store.renpy.Render(width, height)
             tab = current_tab()
@@ -1840,6 +1849,13 @@ init -8 python in ui_editor:
                     square(c[0] + (h[0] - c[0]) * t, c[1] + (h[1] - c[1]) * t, px(2), "#ff3b8daa")
                 square(h[0], h[1], px(16), "#ff3b8d")
                 square(h[0], h[1], px(6), "#ffffff")
+                ## 쓸 수 있는 키 표시 (회전 손잡이가 있을 때 = Q/E 회전·A/D 크기가 먹을 때, 2.0-beta9)
+                kr = store.renpy.render(self.key_text(), width, height, st, at)
+                kw, kh = kr.get_size()
+                kx = h[0] + px(14)
+                if kx + kw > width:
+                    kx = h[0] - px(14) - kw
+                rv.blit(kr, (int(kx), int(h[1] - kh / 2.0)))
             for x, y, c in (dots() if dots else ( )):
                 for size, col in ((px(13), "#000000"), (px(9), c)):
                     square(x, y, size, col)

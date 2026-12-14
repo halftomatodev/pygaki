@@ -48,6 +48,15 @@ init -8 python in ui_editor:
             return None
         return (st.st_mtime, st.st_size)
 
+    STALE_SESSION = "_pykaki_stale"
+
+    def _pk_rpyc_mtime():
+        """게임이 읽은 원고 판(.rpyc)을 쓴 때. 모르면 아주 나중으로 (그러면 옛 판으로 보지 않음)"""
+        try:
+            return os.path.getmtime(os.path.join(store.config.gamedir, PK_SCRIPT + "c"))
+        except Exception:
+            return float("inf")
+
     def _pk_script_is_pykaki():
         try:
             with open(os.path.join(store.config.gamedir, PK_SCRIPT), "rb") as f:
@@ -111,6 +120,13 @@ init -8 python in ui_editor:
         if w.seen is None:
             w.seen = cur or (0, 0)
             w.text = _pk_script_text()
+            ## 다시 불러오는 도중(원고를 읽은 뒤)에 대본 편집기가 또 내보내면, 게임은 옛 원고로 켜졌는데
+            ## 지금 파일을 이미 본 것으로 적어서 바뀐 것을 놓침 → 옛 줄 번호로 저장하려다 "표시가 없음"으로 막힘.
+            ## 원고가 읽은 판(.rpyc)보다 나중에 바뀌었으면 바뀐 것으로 보고 한 번 더 불러옴 (같은 원고로는 한 번만)
+            if cur is not None and cur[0] > _pk_rpyc_mtime() + 0.5 and store.renpy.session.get(STALE_SESSION) != cur:
+                store.renpy.session[STALE_SESSION] = cur
+                w.seen = (0, 0)
+                w.text = None
             _restore_carry()
             _goto_after_reload()
             return

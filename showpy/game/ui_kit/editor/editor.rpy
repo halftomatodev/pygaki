@@ -157,10 +157,6 @@ init -9 python in ui_editor:
         def nudge(self, what, amount):
             pass
 
-        ## Ctrl+] / Ctrl+[ 앞뒤 (front: ]면 True, shift: 맨 앞·맨 뒤)
-        def layer_key(self, front, shift):
-            pass
-
         def select(self, step):
             pass
 
@@ -892,9 +888,8 @@ init -9 python in ui_editor:
                 if usable:
                     tab.undo()
             elif ctrl and k in (pygame.K_RIGHTBRACKET, pygame.K_LEFTBRACKET):
-                ## 앞뒤: Ctrl+] 한 칸 앞, Ctrl+[ 한 칸 뒤 (Shift: 맨 앞·맨 뒤). 지금은 [이미지/영상] 탭만
-                if usable:
-                    tab.layer_key(k == pygame.K_RIGHTBRACKET, shift)
+                ## 고르기: Ctrl+] 레이어 창 위 개체, Ctrl+[ 아래 개체 (Shift: 맨 위·맨 아래). 앞뒤는 레이어 창 ▲▼·끌어 놓기로 (2.0-beta9)
+                layer_select_step(k == pygame.K_RIGHTBRACKET, shift)
             elif ctrl:
                 pass
             elif k == pygame.K_t:
@@ -1917,7 +1912,7 @@ screen ui_editor_panel():
                     textbutton "저장" style "ui_editor_button" text_size ui_editor.T(13) action Function(ui_editor.save_all) yalign 0.5
                 $ _lines = _tab.info_lines()[:1] if (_tab is not None and _ok) else [ ]
                 for _line in _lines:
-                    text _line style "ui_editor_small"
+                    text _line style "ui_editor_small" substitute False
                 if ui_editor.shown_message():
                     text ui_editor.shown_message() style "ui_editor_small" color "#ffd23b"
 
@@ -2009,7 +2004,7 @@ screen ui_editor_panel_body():
             use ui_editor_mode_row(_tab)
 
             for _line in _tab.info_lines():
-                text _line style "ui_editor_text"
+                text _line style "ui_editor_text" substitute False
 
             if _tab.panel_screen:
                 use expression _tab.panel_screen pass (_tab)
@@ -2021,9 +2016,9 @@ screen ui_editor_panel_body():
             null height 2
             if _tab is not None and _ok:
                 for _line in _tab.help_lines():
-                    text _line style "ui_editor_small"
+                    text _line style "ui_editor_small" substitute False
             for _line in ui_editor.common_help():
-                text _line style "ui_editor_small"
+                text _line style "ui_editor_small" substitute False
         else:
             text "F1 단축키 안내 펴기 | 전체 목록은 pygaki 앱 환경 설정의 [[단축키]" style "ui_editor_small"
 
@@ -2059,7 +2054,7 @@ screen ui_editor_panel_compact():
         else:
             use ui_editor_mode_row(_tab)
             for _line in _tab.place_lines():
-                text _line style "ui_editor_text"
+                text _line style "ui_editor_text" substitute False
             if _tab.place_screen:
                 use expression _tab.place_screen pass (_tab)
 
@@ -2071,7 +2066,7 @@ screen ui_editor_panel_compact():
         null height 2
         if _tab is not None and _ok and ui_editor.state.help:
             for _line in _tab.help_lines():
-                text _line style "ui_editor_small"
+                text _line style "ui_editor_small" substitute False
         ## 앱 안내와 F9는 제목 옆 안내(mode_hint)에 있음
 
 

@@ -851,6 +851,65 @@ init -10 python in stage:
         return expr
 
 
+init -10 python in stage:
+    ## 그림 파일 이름의 @ (2.0-beta9)
+    ## 렌파이는 images/ 파일 이름의 @ 뒤를 배율(이름@2.png)로 읽어서, 숫자가 아니면
+    ## ("testx@._V1_.jpg" 같은 받은 그림) 게임을 켜자마자 멈춥니다.
+    ## 렌파이의 자동 등록(_scan_images_directory, init 0)을 감싸서, 그런 파일만 배율 없이
+    ## @ 앞 이름("testx")으로 먼저 등록해 둡니다. 렌파이는 이미 있는 이름을 건너뜁니다.
+    ## 진짜 배율 파일(이름@2.png)은 렌파이가 하던 그대로입니다. (대본 편집기 gameFolder.ts imageNameOf와 같은 이름)
+
+    import renpy.display.im as _im
+
+    class PlainImage(_im.Image):
+        """파일 이름의 @를 배율로 읽지 않는 Image"""
+
+        def __init__(self, filename, dpi=96, **properties):
+            _im.ImageBase.__init__(self, filename, **properties)
+            self.filename = filename
+            self.dpi = dpi
+            self.is_svg = filename.lower().endswith(".svg")
+            self.pixel_perfect = self.is_svg
+            self.const_size = not self.is_svg
+
+    def bad_at_name(fn):
+        """@ 뒤가 렌파이 배율(쉼표로 이은 숫자)이 아니면 True"""
+        base = os.path.splitext(os.path.basename(fn))[0]
+        if "@" not in base:
+            return False
+        for part in base.partition("@")[2].split(","):
+            try:
+                float(part)
+            except Exception:
+                return True
+        return False
+
+    def register_bad_at_images():
+        dirs = list(getattr(renpy.config, "image_directories", None) or [ ])
+        d = getattr(renpy.config, "images_directory", None)
+        if d and d not in dirs:
+            dirs.append(d)
+        exts = [ e.lower() for e in (getattr(renpy.config, "image_extensions", None) or (".jpg", ".jpeg", ".png", ".webp", ".avif")) ]
+        for prefix in dirs:
+            prefix = prefix.strip("/") + "/"
+            for fn in renpy.list_files():
+                if not fn.startswith(prefix) or os.path.splitext(fn)[1].lower() not in exts:
+                    continue
+                if not bad_at_name(fn):
+                    continue
+                name = os.path.splitext(os.path.basename(fn))[0].lower().partition("@")[0].strip()
+                if name and not renpy.has_image(name, exact=True):
+                    renpy.image(name, PlainImage(fn))
+
+    _renpy_scan = getattr(store, "_scan_images_directory", None)
+
+    if _renpy_scan is not None and not getattr(_renpy_scan, "_pygaki", False):
+        def _safe_scan():
+            register_bad_at_images()
+            _renpy_scan()
+        _safe_scan._pygaki = True
+        store._scan_images_directory = _safe_scan
+
 default stage.cur_box = None
 
 init 998 python in stage:

@@ -288,6 +288,29 @@ init -7 python in ui_editor:
         f = row.pick[0]
         f(*row.pick[1:])
 
+    def layer_select_step(up, shift=False):
+        """Ctrl+] 레이어 창에서 위(앞) 개체, Ctrl+[ 아래(뒤) 개체를 고름. Shift: 맨 위·맨 아래 (앞뒤는 안 바꿈, 2.0-beta9)"""
+        rows = [ r for r in layer_rows() if r.pick is not None ]
+        if not rows:
+            msg(u"고를 개체가 없습니다.")
+            return
+        cur = [ i for i, r in enumerate(rows) if r.selected ]
+        if shift or not cur:
+            order = list(range(len(rows))) if up else list(range(len(rows) - 1, -1, -1))
+        else:
+            d = -1 if up else 1
+            order = list(range(cur[0] + d, -1 if up else len(rows), d))
+        ## 고를 수 없는 줄(검은 화면 같은 것)은 건너뛰고 그다음 줄로: 눌러 본 뒤 정말 골라졌는지 봄
+        for j in order:
+            if cur and j == cur[0]:
+                break
+            layer_pick(rows[j])
+            picked = [ x for x in layer_rows() if x.pick is not None ]
+            now = [ i for i, x in enumerate(picked) if x.selected ]
+            if now and now[0] == j:
+                return
+        msg(u"이미 맨 위입니다." if up else u"이미 맨 아래입니다.")
+
     ## ── 앞뒤 바꾸기 (▲▼ 단추, 끌어 놓기) ──
 
     def _group_rows(rows, grp):
@@ -551,3 +574,4 @@ screen ui_editor_layers():
                                         textbutton "▲" style "ui_editor_button" text_size ui_editor.T(13) action Function(ui_editor.layer_step, _r, 1) tooltip "한 칸 앞으로"
                                         textbutton "▼" style "ui_editor_button" text_size ui_editor.T(13) action Function(ui_editor.layer_step, _r, -1) tooltip "한 칸 뒤로"
                     add ui_editor.LayerDrag(len(_rows), _W)
+                text "Ctrl+] 위 · Ctrl+[ 아래 고르기 (Shift: 맨 위·맨 아래)" style "ui_editor_small" substitute False

@@ -5,7 +5,7 @@
 ##   - 화면의 그림·영상을 누르면 그것을 띄운 줄이 골라지고, 끌면 위치가 바뀝니다.
 ##   - 위치 버튼(왼쪽, 가운데 …), 전환 효과(서서히, 이동 …)와 방향·시간
 ##   - 크기(A/D, 휠)와 회전(Q/E): at stage.pos(x, y, zoom=…, angle=…)
-##   - 앞뒤(레이어 목록, Ctrl+] Ctrl+[): 그 그림을 띄운 show 줄의 zorder
+##   - 앞뒤(레이어 창 ▲▼·끌어 놓기): 그 그림을 띄운 show 줄의 zorder
 ##   - 같은 원고 파일의 show/hide/scene 줄을 줄 번호와 함께 목록으로 보여주고,
 ##     [ ] 키로 앞뒤 줄, 줄 번호 입력, "그 줄로 가기"(렌파이의 줄 이동)
 ##   - R: 지금 장면을 다시 보여주기 (지난 대사 뒤에 실행된 줄의 전환을 미리 봄)
@@ -858,13 +858,6 @@ init -8 python in ui_editor:
             self.previewed = True
             return True
 
-        def layer_key(self, front, shift):
-            """Ctrl+] 한 칸 앞, Ctrl+[ 한 칸 뒤, Shift와 같이 맨 앞·맨 뒤"""
-            if shift:
-                self.move_layer("front" if front else "back")
-            else:
-                self.move_layer(1 if front else -1)
-
         ## 이미지 효과 (image_fx): show … at screen_fx.image_fx("hologram")
 
         import re as _re
@@ -1367,7 +1360,7 @@ init -8 python in ui_editor:
             return [
                 "마우스: 그림을 누르면 고르기, 끌면 위치 (Shift: 한 방향) | 방향키 이동 (Shift: 10배)",
                 "노란 변 점 끌기 그 방향 크기 (Ctrl: 비율 유지, Shift: 5%씩) | 분홍 손잡이 끌기 회전 (Shift: 15도씩)",
-                "A/D·휠 크기 | Q/E 회전 (Shift: 크게) | Ctrl+] / Ctrl+[ 한 칸 앞·뒤 (Shift: 맨 앞·맨 뒤)",
+                "A/D·휠 크기 | Q/E 회전 (Shift: 크게) | Ctrl+] / Ctrl+[ 레이어 창 위·아래 개체 고르기 (앞뒤는 레이어 창 ▲▼)",
                 "Tab 화면의 그림 차례로 | R 다시 보기 | Backspace 되돌리기",
                 ]
 

@@ -698,6 +698,22 @@ init -19 python in script_edit:
     _PK_BLOCK = "pygaki 대본 편집기가 만든 원고라 저장하지 않았습니다. 대사 글자와 모양, 선택지는 대본 편집기에서 고치세요. 셰이더와 커서도 대본 편집기에서 상자마다 고르세요."
     _PK_OLD = "이 줄의 표시가 없습니다. 대본 편집기에서 pygaki 플러그인 연결을 켜고 다시 내보내세요."
 
+    _PK_MOVED = "게임을 켠 뒤 대본 편집기가 원고를 다시 내보내서 줄 자리가 바뀌었습니다. [모두 버리기] 뒤 Shift+R로 다시 불러와서 고쳐 주세요."
+
+    def _pk_stale(filename):
+        """원고가 게임이 읽은 판(.rpyc)보다 나중에 바뀌었는지 (게임이 옛 줄 번호를 들고 있음)."""
+        path = resolve(filename)
+        if path is None:
+            return False
+        try:
+            return os.path.getmtime(path) > os.path.getmtime(path + "c") + 0.5
+        except Exception:
+            return False
+
+    def _pk_old(e):
+        """표시를 못 찾은 줄의 까닭: 원고가 바뀐 뒤라 줄 자리가 어긋났는지, 정말 표시가 없는 예전 원고인지."""
+        return _PK_MOVED if _pk_stale(e.filename) else _PK_OLD
+
     _pk_cache = { }     # 실제 경로 -> (수정 시각, PyKaki 원고인지)
     _pk_seq = [ 0 ]
 
@@ -818,13 +834,13 @@ init -19 python in script_edit:
             if e.kind in IMAGE_KINDS:
                 e.pk_line = _pk_mark(lines, n, "# @l:")
                 if e.pk_line is None:
-                    e.reason = _PK_OLD
+                    e.reason = _pk_old(e)
                     continue
             elif e.kind == SAY and (getattr(e, "pk_pos", None) or getattr(e, "pk_fx", None)):
                 ## 대사는 위치와 화면 효과만 저장합니다. (editor_say.rpy가 pk_pos, pk_fx를 붙임)
                 e.pk_line = _pk_mark(lines, n, "# @l:")
                 if e.pk_line is None:
-                    e.reason = _PK_OLD
+                    e.reason = _pk_old(e)
                     e.no_copy = True
                     continue
             elif e.kind == CHOICE and (getattr(e, "pk_media", None) or getattr(e, "pk_order", None)):
@@ -832,7 +848,7 @@ init -19 python in script_edit:
                 ## 선택지 줄 끝의 # @c:선택지id 로 찾습니다 (대본 편집기가 뒤 그림이 있는 선택지에만 붙임)
                 e.pk_line = _pk_end(lines[n - 1], "# @c:") if 1 <= n <= len(lines) else None
                 if e.pk_line is None:
-                    e.reason = _PK_OLD
+                    e.reason = _pk_old(e)
                     e.no_copy = True
                     continue
             elif e.kind == INSERT and _fx_insert(e):
@@ -840,7 +856,7 @@ init -19 python in script_edit:
                 ## 바꾸기(replace) / 넣기(insert) / 지우기(remove)로 알림
                 lid = _pk_mark(lines, n, "# @l:")
                 if lid is None:
-                    e.reason = _PK_OLD
+                    e.reason = _pk_old(e)
                     continue
                 heads = tuple(e.args.get("replace", ( )))
                 ind = _indent(_split_eol(lines[n - 1])[0])
@@ -892,7 +908,7 @@ init -19 python in script_edit:
                 if e.kind == INSERT:
                     end = _pk_mark(lines, n, "# @end:")
                     if lid is None and end is None:
-                        e.reason = _PK_OLD
+                        e.reason = _pk_old(e)
                         continue
                     anchor = { "before": lid } if lid else { "end": end }
                     ## 줄 표시와 그 줄이 떨어지지 않게, 표시가 윗줄에 있으면 그 표시 위에 넣습니다.
@@ -905,7 +921,7 @@ init -19 python in script_edit:
                                 e.linenumber = n - 2
                 else:
                     if lid is None:
-                        e.reason = _PK_OLD
+                        e.reason = _pk_old(e)
                         continue
                     anchor = { "after": lid }
                 ## 상자 끝에 넣을 때는 그 끝 표시의 상자 (다음 상자의 label 줄에서 넣어도 앞 상자로)
