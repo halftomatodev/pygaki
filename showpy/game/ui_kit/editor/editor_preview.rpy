@@ -56,11 +56,46 @@ init -8 python in ui_editor:
             return False
         return any(m in head for m in PK_MARK)
 
+    ## 저장 안 한 값을 다시 불러온 뒤에도 그대로 되살릴 수 있는 탭.
+    ## 줄과 상관없는 값(edits 사전)만 있어서, 원고가 바뀌어도 가리키는 곳이 그대로입니다.
+    ## 대본 편집기 [GUI 편집]에서 고친 값도 이 탭들에 저장 안 한 값으로 들어옵니다.
+    CARRY_TABS = ("custom_ui", "ui_text")
+    CARRY_SESSION = "_pykaki_carry"
+
     def _editor_pending():
+        """다시 불러오면 사라지는 저장 안 한 값의 수 (CARRY_TABS 값은 넘겨 주므로 세지 않음)."""
         try:
-            return sum(t.pending() + t.pending_lines() for t in TABS)
+            return sum((0 if t.id in CARRY_TABS else t.pending()) + t.pending_lines() for t in TABS)
         except Exception:
             return 0
+
+    def _carry_edits():
+        """다시 불러오기 바로 전: CARRY_TABS의 저장 안 한 값을 renpy.session에 맡김."""
+        d = { }
+        for tid in CARRY_TABS:
+            t = get_tab(tid)
+            e = getattr(t, "edits", None)
+            if e:
+                d[tid] = dict(e)
+        if d:
+            store.renpy.session[CARRY_SESSION] = d
+
+    def _restore_carry():
+        """다시 불러온 뒤: 맡긴 값을 되살림."""
+        d = store.renpy.session.pop(CARRY_SESSION, None)
+        if not d:
+            return
+        for tid, e in d.items():
+            t = get_tab(tid)
+            if t is None or not hasattr(t, "edits"):
+                continue
+            t.edits.update(e)
+            ## 클릭 대기 표시 자리는 저장 전에도 대사창에 보이도록 연결까지 (set_ctc_offset과 같게)
+            if tid == "custom_ui" and "ctc_offset" in e:
+                try:
+                    t.set_ctc_offset(*e["ctc_offset"])
+                except Exception:
+                    pass
 
     def _pk_script_text():
         try:
@@ -76,6 +111,7 @@ init -8 python in ui_editor:
         if w.seen is None:
             w.seen = cur or (0, 0)
             w.text = _pk_script_text()
+            _restore_carry()
             _goto_after_reload()
             return
         _keep_poll()
@@ -108,6 +144,7 @@ init -8 python in ui_editor:
             k = _keep_place(old, text)
             if k is not None:
                 store.renpy.session[KEEP_SESSION] = k
+        _carry_edits()
         store.renpy.reload_script()
 
     ## ── 대본 편집기가 화면 원고(pykaki_screens.rpy)만 다시 쓸 때도 다시 불러오기 (2.0) ──
@@ -158,6 +195,7 @@ init -8 python in ui_editor:
         k = _keep_place(script_watch.text, script_watch.text)
         if k is not None:
             store.renpy.session[KEEP_SESSION] = k
+        _carry_edits()
         store.renpy.reload_script()
 
     GOTO_FILE = "pykaki_goto.json"

@@ -279,7 +279,7 @@ define stage.placed = {
 ```
 
 - `line`: 지금 쓰는 줄(`# @l:<줄 id>` 표시 다음의 첫 문장)의 원고 줄 번호. 쓰는 줄이 없으면 고른 상자의 첫 줄. 툴바 [게임 줄 따라가기]를 끄면(`localStorage["pykaki-follow-line"] = "off"`) `null`
-- pygaki 플러그인(개발 모드)은 0.25초마다 `script_flow.rpy`의 고친 시각과 크기를 보고, 같은 값을 두 번 보면 다시 불러옵니다(`renpy.reload_script`, Shift+R과 같음). 첫 줄에 "pygaki가 만든 파일이에요"(예전 판은 "PyKaki가 만든 파일이에요")가 없으면 다시 불러오지 않습니다. pygaki editor에 저장 안 한 값이 있으면 다시 불러오지 않고 알립니다
+- pygaki 플러그인(개발 모드)은 0.25초마다 `script_flow.rpy`의 고친 시각과 크기를 보고, 같은 값을 두 번 보면 다시 불러옵니다(`renpy.reload_script`, Shift+R과 같음). 첫 줄에 "pygaki가 만든 파일이에요"(예전 판은 "PyKaki가 만든 파일이에요")가 없으면 다시 불러오지 않습니다. pygaki editor에 저장 안 한 값이 있으면 다시 불러오지 않고 알립니다. 다만 커서·클릭 대기 표시(`custom_ui`)와 UI 글(`ui_text`) 탭의 값은 줄과 상관없어서 막지 않고, 다시 불러오기 전에 `renpy.session`에 맡겼다가 되살립니다(`editor_preview.rpy` `CARRY_TABS`. 대본 편집기 [GUI 편집]에서 고친 값도 여기로 들어옴)
 - 화면 원고 `pykaki_screens.rpy`만 바뀌어도(대본 편집기가 화면만 고쳐 내보낼 때) 같은 방법으로 다시 불러옵니다(pygaki 2.0. 첫 줄 근처에 "pygaki가 만든 화면이에요"가 있을 때만, 보던 줄로 되돌아감)
 - 다시 불러오기 전에 `line`을 `renpy.session`에 두고, 다시 불러온 뒤 그 줄로 옮깁니다(앱 원고 칸의 줄 누르기와 같은 `goto_line`: 지나온 줄이면 되감기, 아니면 warp). 원고보다 5초 넘게 먼저 쓴 파일은 지난번 것이라 쓰지 않습니다
 - `line`이 `null`이면 게임은 있던 자리에 남습니다. 렌파이는 warp로 들어간 게임을 다시 불러오면 타이틀로 가 버리므로, 그때는 보던 줄의 `# @l:` 표시를 새 원고에서 찾아 그 줄로 되돌립니다(다시 불러온 뒤 10초 안에 타이틀에 닿으면)
