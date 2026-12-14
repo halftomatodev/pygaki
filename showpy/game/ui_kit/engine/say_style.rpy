@@ -73,6 +73,7 @@ init -10 python in say_style:
             self.saved = { }            # (파일, 줄) -> {짧은 이름: 값}  원고에 썼지만 다시 불러오기 전인 값
             self.name_shape = None      # 지금 대사 이름 칸의 (배율 (가로, 세로), 회전, 네 점 변형). text_box.rpy가 이름 칸을 그릴 때 씀
             self.keep_tag = None        # 지금 줄이 상자 끝까지 남는 대사(retain=True)면 그 화면 태그 "_retain_번호" (layer_order.rpy get_screen)
+            self.kept = { }             # 남긴 화면 태그 → 그 줄의 기록 (LineInfo). 게임 안 편집기가 남긴 대사를 고칠 때 씀
 
     state = _State()
 
@@ -407,6 +408,29 @@ init -10 python in say_style:
             state.keep_tag = _rc.allocate_retain_tag()
         except Exception:
             state.keep_tag = None
+        ## 남긴 화면 태그 → 그 줄의 기록 (게임 안 편집기가 남긴 대사도 고르게, editor_say.rpy kept_tags)
+        if state.keep_tag is not None:
+            kept = getattr(state, "kept", None)
+            if kept is None:
+                kept = state.kept = { }
+            if len(kept) > 30:
+                showing = set(getattr(s, "tag", None) for s in _kept_screens())
+                for t in list(kept):
+                    if t not in showing:
+                        del kept[t]
+            kept[state.keep_tag] = state.last
+
+    def kept_screen(tag):
+        """남긴 대사 화면 (태그 "_retain_번호"). 없으면 None"""
+        import renpy as _r
+        for layer in (store.config.say_layer or "screens", "screens", "master"):
+            try:
+                sd = _r.display.screen.get_screen(tag, layer, True)
+            except Exception:
+                sd = None
+            if sd is not None:
+                return sd
+        return None
 
     def _kept_screens():
         import renpy as _r

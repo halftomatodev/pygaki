@@ -75,6 +75,12 @@ init -8 python in ui_editor:
             self.target = "what"        # "what" 대사 글자, "name" 이름
             self.orig_screen = None
             self.orig_props = None      # 편집 전 say 스크린 부분별 속성 { "what": {...},... }
+            self.origs = { }            # id(화면) -> (화면, 편집 전 속성). 남긴 대사 화면까지 닫을 때 모두 되돌림
+
+            ## 고치는 대사: None이면 지금 줄, 아니면 상자 끝까지 남긴 앞 대사의 화면 태그 "_retain_번호"
+            ## (say_style.state.kept, 레이어 창·화면 누르기로 고름). 다음 줄로 넘어가면 지금 줄로 돌아옴
+            self.focus = None
+            self.focus_last = None
 
             ## (파일, 줄) -> 그 줄의 Say 문장. 원고에 쓸 때 원래 괄호와 대사를 확인합니다.
             self.nodes = { }
@@ -188,9 +194,87 @@ init -8 python in ui_editor:
                 return (False, "스크립트의 대사 줄에서 쓸 수 있습니다.")
             return (True, "")
 
+        ## ── 상자 끝까지 남긴 앞 대사 (retain=True) ──
+
+        def kept_tags(self):
+            """화면에 남아 있는 앞 대사의 태그 (앞에 그린 것부터 = 나중에 나온 줄부터). 그 줄 기록이 없으면 뺌"""
+            ss = self.ss()
+            kept = getattr(getattr(ss, "state", None), "kept", None)
+            if not kept:
+                return [ ]
+            rv = [ ]
+            for sd in ss._kept_screens():
+                tag = getattr(sd, "tag", None)
+                if tag in kept and kept[tag] is not None:
+                    rv.append(tag)
+            def num(t):
+                try:
+                    return int(t.rsplit("_", 1)[1])
+                except Exception:
+                    return 0
+            rv.sort(key=num, reverse=True)
+            return rv
+
+        def focus_tag(self):
+            """고친 대상이 남긴 앞 대사면 그 태그, 지금 줄이면 None. 줄이 넘어갔거나 화면에서 사라졌으면 지금 줄로"""
+            if self.focus is None:
+                return None
+            ss = self.ss()
+            if ss is None or ss.state.last is not self.focus_last or self.focus not in self.kept_tags():
+                self.focus = None
+                return None
+            return self.focus
+
+        def set_focus(self, tag):
+            """고칠 대사를 바꿈 (None = 지금 줄)"""
+            if tag is not None and tag not in self.kept_tags():
+                tag = None
+            self.focus = tag
+            self.focus_last = self.ss().state.last if tag is not None else None
+            self.orig_screen = None
+            self.orig_props = None
+            if self.target == "name" and not self.name_ok()[0]:
+                self.target = "what"
+            if self.target == "media" and not self.media_ok()[0]:
+                self.target = "what"
+
+        def kept_label(self, tag):
+            """레이어 창에 보일 남긴 대사 이름: 글 앞 몇 글자"""
+            sd = self.ss().kept_screen(tag)
+            what = ""
+            try:
+                what = sd.scope.get("what") or ""
+            except Exception:
+                pass
+            try:
+                what = store.renpy.filter_text_tags(what, allow=[ ])
+            except Exception:
+                pass
+            what = what.replace("\n", " ").strip()
+            return what[:12] + (u"…" if len(what) > 12 else "")
+
+        def wd(self, wid):
+            """고치는 대사 화면의 부분 (what, namebox, window 등). 없으면 None"""
+            if self.focus_tag() is None:
+                try:
+                    return store.renpy.get_displayable("say", wid)
+                except Exception:
+                    return None
+            scr = self._screen()
+            if scr is None:
+                return None
+            try:
+                if scr.child is None:
+                    scr.update()
+                return scr.widgets.get(wid, None)
+            except Exception:
+                return None
+
         def line(self):
-            """지금 보이는 대사 줄의 기록 (say_style 엔진이 남긴 것)."""
+            """지금 고치는 대사 줄의 기록 (say_style 엔진이 남긴 것). 남긴 앞 대사를 골랐으면 그 줄."""
             import renpy
+            if self.focus_tag() is not None:
+                return self.ss().state.kept.get(self.focus)
             node = current_node()
             last = self.ss().state.last
             if node is None or last is None or not isinstance(node, renpy.ast.Say):
@@ -214,7 +298,7 @@ init -8 python in ui_editor:
             if "namebox" not in store.config.character_id_prefixes:
                 return (False, "screens.rpy에 config.character_id_prefixes.append('namebox') 줄이 없어서 이름 위치를 바꿀 수 없습니다.")
             try:
-                if store.renpy.get_displayable("say", "namebox") is None:
+                if self.wd("namebox") is None:
                     return (False, "이 대사에는 이름이 없습니다.")
             except Exception:
                 return (False, "이 대사에는 이름이 없습니다.")
@@ -257,7 +341,7 @@ init -8 python in ui_editor:
             key = self.line_key()
             self._undo_push(key)
             if key not in self.nodes:
-                self.nodes[key] = current_node()
+                self.nodes[key] = current_node() if self.focus_tag() is None else self._node(key)
                 se = self.se()
                 if se is not None:
                     se.remember(key[0], key[1])
@@ -302,6 +386,8 @@ init -8 python in ui_editor:
             return None
 
         def _screen(self):
+            if self.focus_tag() is not None:
+                return self.ss().kept_screen(self.focus)
             return store.renpy.get_screen("say")
 
         def _ensure_orig(self):
@@ -309,9 +395,26 @@ init -8 python in ui_editor:
             if scr is None:
                 return None
             if self.orig_screen is not scr:
+                had = self.origs.get(id(scr))
+                if had is not None and had[0] is scr:
+                    self.orig_props = had[1]
+                else:
+                    self.orig_props = { wid : dict(scr.widget_properties.get(wid, { }) or { }) for wid, _st in self.WIDGETS }
+                    if len(self.origs) > 40:
+                        self.origs.clear()
+                    self.origs[id(scr)] = (scr, self.orig_props)
                 self.orig_screen = scr
-                self.orig_props = { wid : dict(scr.widget_properties.get(wid, { }) or { }) for wid, _st in self.WIDGETS }
             return scr
+
+        def _as(self, tag):
+            """잠깐 다른 대사를 고치는 대사로 (refresh·누르기 판단용). 돌려받은 값으로 _back"""
+            old = (self.focus, self.focus_last, self.orig_screen, self.orig_props)
+            self.focus = tag
+            self.focus_last = self.ss().state.last if tag is not None else None
+            return old
+
+        def _back(self, old):
+            self.focus, self.focus_last, self.orig_screen, self.orig_props = old
 
         def _props(self, wid):
             """지금 줄에 보여줄 부분(wid)의 속성."""
@@ -348,17 +451,37 @@ init -8 python in ui_editor:
                     base.pop("yoffset", None)
             return base
 
-        def refresh(self):
+        def _apply(self):
+            """고치는 대사 화면에 지금 값을 넣음"""
             scr = self._ensure_orig()
             if scr is None:
-                return
-            if self.target == "media" and not self.media_ok()[0]:
-                self.target = "what"
+                return None
             for wid in ("what", "who", "namebox"):
                 if wid in scr.widget_properties or self._props(wid):
                     scr.widget_properties[wid] = self._props(wid)
+            return scr
+
+        def refresh(self):
+            ## 상자 끝까지 남긴 앞 대사도 고친 값과 글 자리 변형을 깔아 둠 (레이어 창·화면 누르기로 고를 수 있게)
+            ft = self.focus_tag()
+            for tag in self.kept_tags():
+                if tag == ft:
+                    continue
+                old = self._as(tag)
+                try:
+                    if self.line() is not None:
+                        self._apply()
+                except Exception:
+                    pass
+                self._back(old)
+            if self._ensure_orig() is None:
+                return
+            if self.target == "media" and not self.media_ok()[0]:
+                self.target = "what"
+            self._apply()
             ## 이름 칸 모양은 편집하는 동안 늘 깔아 둠 (바꾼 게 없어도 이름 칸 자리를 받아 손잡이를 그림)
-            if self.line() is not None:
+            ## 이름 칸 모양(say_style.state.name_shape)은 지금 줄 하나에만 걸림 → 남긴 앞 대사를 고칠 때는 건드리지 않음
+            if ft is None and self.line() is not None:
                 self.ss().state.name_shape = (self.name_zoom(), self.name_angle(), self._quad("name_quad"))
                 ## 이름 칸 속성은 그대로라 렌파이가 전에 그린 판을 다시 쓰므로, 다시 그리게 함
                 try:
@@ -370,12 +493,18 @@ init -8 python in ui_editor:
             store.renpy.restart_interaction()
 
         def restore_screen(self):
-            scr = self._screen()
-            if scr is not None and scr is self.orig_screen and self.orig_props is not None:
+            ## 고친 값을 깔았던 대사 화면(남긴 앞 대사 포함)을 모두 원래대로
+            changed = False
+            for scr, props in list(self.origs.values()):
                 for wid in ("what", "who", "namebox"):
                     if wid in scr.widget_properties:
-                        scr.widget_properties[wid] = dict(self.orig_props.get(wid, { }))
+                        scr.widget_properties[wid] = dict(props.get(wid, { }))
+                        changed = True
+            if changed:
                 store.renpy.restart_interaction()
+            self.origs = { }
+            self.focus = None
+            self.focus_last = None
             self.orig_screen = None
             self.orig_props = None
             ## 이름 칸 모양을 원고에 적힌 값으로 (편집 중 깔아 둔 빈 모양을 거둠)
@@ -764,7 +893,7 @@ init -8 python in ui_editor:
         def _geom(self):
             """마지막으로 그린 그림/영상 상자 자리와 글의 화면 왼쪽 위."""
             try:
-                w = store.renpy.get_displayable("say", "what")
+                w = self.wd("what")
             except Exception:
                 w = None
             geom = self.ss().GEOM.get(id(w)) if w is not None else None
@@ -787,7 +916,7 @@ init -8 python in ui_editor:
             if not self.name_ok()[0]:
                 return None, None
             try:
-                nb = store.renpy.get_displayable("say", "namebox")
+                nb = self.wd("namebox")
             except Exception:
                 nb = None
             geom = self.ss().GEOM.get(id(nb)) if nb is not None else None
@@ -972,10 +1101,22 @@ init -8 python in ui_editor:
             """게임 화면을 누른 자리의 개체(이름, 대사 글, 그림)를 고름. 지금 고른 것의 손잡이나 안을 누르면 그대로"""
             if self.line() is None or self._on_own_handle(x, y):
                 return False
-            hits = [ t for t, pts in self._hit_polys() if poly_hit(pts, x, y) ]
-            if not hits or self.target in hits:
+            ## 지금 줄 → 상자 끝까지 남긴 앞 대사(나중 줄부터) 차례로 [(대사 태그, 고칠 것)]
+            ft = self.focus_tag()
+            hits = [ ]
+            for tag in [ None ] + self.kept_tags():
+                old = self._as(tag)
+                try:
+                    hits += [ (tag, t) for t, pts in self._hit_polys() if poly_hit(pts, x, y) ]
+                except Exception:
+                    pass
+                self._back(old)
+            if not hits or (ft, self.target) in hits:
                 return False
-            self.target = hits[0]
+            tag, target = hits[0]
+            if tag != ft:
+                self.set_focus(tag)
+            self.target = target
             msg("")
             self.refresh()
             return True
@@ -1542,6 +1683,8 @@ init -8 python in ui_editor:
             name = self.char_name() or "(이름 없는 캐릭터)"
             rv = [ ]
             rv.append("캐릭터: {}".format(name))    # 파일·줄 번호는 보여 주지 않음 (pygaki v1.9)
+            if self.focus_tag() is not None:
+                rv[-1] += u"   (상자 끝까지 남긴 앞 대사: {})".format(esc(self.kept_label(self.focus)))
 
             x, y = self._start()
             org = self.window_origin()

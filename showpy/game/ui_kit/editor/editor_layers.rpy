@@ -208,10 +208,15 @@ init -7 python in ui_editor:
                 lay = screen_layer("say")
                 rv.append(LayerRow(u"대사", eye=(lay, "say") if lay else None, grp="top", gid=gid))
                 on = cur == "say"
+                ft = t.focus_tag()
                 for k, label in reversed(say_parts(t)):
                     target = "media" if (k == "what" and t.media_ok()[0] and t.media_link() is not None) else k
-                    rv.append(LayerRow(label, pick=(pick_say, target), selected=on and t.target == target,
+                    rv.append(LayerRow(label, pick=(pick_say, target), selected=on and ft is None and t.target == target,
                         sub=True, grp="say", gid=k))
+                ## 상자 끝까지 남긴 앞 대사 (retain=True): 줄마다 따로, 앞뒤는 못 바꿈
+                for tag in t.kept_tags():
+                    rv.append(LayerRow(u"남긴 대사 ({})".format(esc(t.kept_label(tag))), pick=(pick_kept, tag, "what"),
+                        selected=on and ft == tag, sub=True))
             else:
                 key = gid[1]
                 for lay, tag, k, name in st.shown_list():
@@ -255,6 +260,18 @@ init -7 python in ui_editor:
         if not _go("say"):
             return
         t = get_tab("say")
+        if t.focus_tag() is not None:
+            t.set_focus(None)
+        t.set_target(target)
+        t.refresh()
+        store.renpy.restart_interaction()
+
+    def pick_kept(tag, target):
+        """상자 끝까지 남긴 앞 대사를 고칠 대사로 (editor_say.rpy focus)"""
+        if not _go("say"):
+            return
+        t = get_tab("say")
+        t.set_focus(tag)
         t.set_target(target)
         t.refresh()
         store.renpy.restart_interaction()
