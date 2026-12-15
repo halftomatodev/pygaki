@@ -89,6 +89,19 @@ export const RENPY_SHADERS = parseShaders(renpySource, false);
 export const IMAGE_FX: ShaderEffect[] = [];
 // 계속 도는 그림 효과 (@transition에 @redraw always, 예: 울렁거림): 글 상자 그림 효과(media_fx)에서만 고르고, 나타나는 방식(scene·show) 목록에는 안 냄
 export const holdFx = (e?: ShaderEffect) => !!e && e.kind === 'transition' && e.redraw === 'always';
+// 글자 효과 고르기 창의 [지속] 칸 (2026-12-14 사용자): 효과 파일에 이미 있는 표시로 나눈다 (새 표시를 만들면 예전 플러그인이 파일을 틀렸다고 봄)
+// - 'loop' 계속: @redraw always (다 나온 뒤에도 계속 움직임), @redraw u__값 (그 값을 올리면 계속, 예: 블록 글리치 u__hold)
+// - 'keep' 남음: u__keep 값이 있음 (중간 모양이 남음, 예: 굴절·금 가기·잉크 번짐)
+// sample: 샘플 카드에서 지속되는 모습이 보이게 덧붙일 값 (기본값으로는 깨끗하게 끝나는 효과만)
+export type TextHold = { kind: 'loop' | 'keep'; sample: string };
+export function textHold(e?: ShaderEffect): TextHold | null {
+  if (!e || e.kind !== 'effect') return null;
+  const def = (k: string) => Number(e.uniforms.find(([u]) => u === k)?.[1] ?? 0) || 0;
+  if (e.redraw === 'always') return { kind: 'loop', sample: '' };
+  if (e.redraw?.startsWith('u__')) return { kind: 'loop', sample: def(e.redraw) > 0 ? '' : `${e.redraw}=0.5` };
+  if (e.uniforms.some(([u]) => u === 'u__keep')) return { kind: 'keep', sample: def('u__keep') > 0 ? '' : 'u__keep=0.5' };
+  return null;
+}
 // 한 글자씩 나오기 (렌파이 typewriter). 고르는 목록에는 없고, 글의 일부에만 효과를 건 줄({shader=})의 나머지 글자를 그릴 때 쓴다
 const HIDDEN_SHADERS = parseShaders(
   `@effect typewriter 한 글자씩

@@ -312,7 +312,7 @@ define stage.placed = {
 | 대본 편집기 `src/fx/textShaders.ts` | 플러그인(`ui_kit`)이 있는 게임 폴더를 연결했으면 그 폴더의 파일만 읽음(`scanFolder` → `setFolderEffects`. 게임에서 뺀 샘플은 앱 목록에서도 빠짐). 연결하지 않았으면 빌드할 때 가져온 저장소의 샘플(`import.meta.glob`)을 씀. 못 읽은 파일은 알림 |
 | 대본 편집기 `src/effectsLib.ts` | 효과 파일을 넣고 뺌. 넣기 전에 위와 같은 규칙으로 검사해서 틀리면 쓰지 않음. 뺀 파일은 프로젝트 폴더의 `ui_kit_backup/effects/`에 남김(같은 이름이 있으면 `이름.날짜-시각.glsl`. 웹에서 game 폴더를 바로 골랐으면 `game/ui_kit_backup/effects/`) |
 
-새 표시: `@transition 이름 한글이름`, `@time 초`, `@fragment`(전환의 색 코드. `l__t`, `l__sec`(시작한 뒤 초), `l__uv`, `l__size`, `l__old`, `l__new`를 씀. 다른 자리의 색은 `texture2D(tex0, 자리)` 앞 그림, `texture2D(tex1, 자리)` 새 그림), `@param u__이름 최소 최대 한글이름`(막대), `@redraw always`(계속 도는 그림 효과, 예: `boil` 울렁거림. 글 상자 그림 효과 `media_fx`로 쓰면 `l__t`가 1이 된 뒤에도 `l__sec`을 늘리며 그 대사가 있는 동안 계속 그림. 대본 편집기는 이런 효과를 `media_fx` 고르기 창에만 내고(" · 계속") 나타나는 방식(`scene`·`show`) 목록에서는 뺌. 원고에 적으면 전환 시간 동안만 돎). 두 프로그램의 읽는 규칙(이름은 `[a-z][a-z0-9_]*`, 이미 있는 이름은 못 씀, 코드가 없으면 틀린 파일)은 같아야 합니다.
+새 표시: `@transition 이름 한글이름`, `@time 초`, `@fragment`(전환의 색 코드. `l__t`, `l__sec`(시작한 뒤 초), `l__uv`, `l__size`, `l__old`, `l__new`를 씀. 다른 자리의 색은 `texture2D(tex0, 자리)` 앞 그림, `texture2D(tex1, 자리)` 새 그림), `@param u__이름 최소 최대 한글이름`(막대), `@redraw always`(계속 도는 그림 효과, 예: `boil` 울렁거림. 글 상자 그림 효과 `media_fx`로 쓰면 `l__t`가 1이 된 뒤에도 `l__sec`을 늘리며 그 대사가 있는 동안 계속 그림. 대본 편집기는 이런 효과를 `media_fx` 고르기 창에만 내고(" · 계속") 나타나는 방식(`scene`·`show`) 목록에서는 뺌. 원고에 적으면 전환 시간 동안만 돎). 글자 효과(`@effect`)는 대본 편집기 고르기 창에서 새 표시 없이 이미 있는 표시로 [등장]·[지속] 칸을 나눔: `@redraw always`·`@redraw u__값`은 [지속] "계속", `u__keep` 값이 있으면 [지속] "남음"(`textShaders.ts` `textHold`). 두 프로그램의 읽는 규칙(이름은 `[a-z][a-z0-9_]*`, 이미 있는 이름은 못 씀, 코드가 없으면 틀린 파일)은 같아야 합니다.
 
 ### 8-2. 끈 효과 (`ui_kit/effects/effects_off.txt`)
 
