@@ -917,6 +917,30 @@ async function untilAsync(what, fn, ms = 10000) {
     if ((await ren([['script_flow.rpy', 'x.rpy']])) === 'ok') fail('images 밖 파일 이름을 바꿈');
     if ((await ren([['images/zz_red.png', 'movies/zz_red.png']])) === 'ok') fail('다른 폴더로 옮김');
     if ((await ren([['images/zz_red.png', 'images/zz_red.jpg']])) === 'ok') fail('확장자를 바꿈');
+    // [번역] 탭 (2026-12-16): tl에 있는 언어 더하기 → language_config.rpy, 현황 세기, 다국어 켜기, SDK가 없으면 안내만
+    {
+      const tl = path.join(proj, 'game', 'tl', 'english');
+      fs.mkdirSync(tl, { recursive: true });
+      fs.writeFileSync(
+        path.join(tl, 'script.rpy'),
+        '# game/script.rpy:3\ntranslate english start_a:\n\n    # e "안녕"\n    e "Hello"\n\n# game/script.rpy:4\ntranslate english start_b:\n\n    # e "잘 가"\n    e "잘 가"\n\ntranslate english strings:\n\n    # game/screens.rpy:1\n    old "시작"\n    new "시작"\n'
+      );
+      fs.writeFileSync(path.join(tl, 'common.rpy'), 'translate english strings:\n\n    old "Back"\n    new "Back"\n');
+      const cfg = () => fs.readFileSync(path.join(proj, 'game', 'ui_kit', 'language_config.rpy'), 'utf8');
+      await page.locator('.view-tabs [role=tab]', { hasText: '번역' }).click();
+      await page.waitForSelector('.tlv', { timeout: 10000 });
+      await page.locator('.tlv-add').selectOption('english');
+      await untilAsync('[번역] 현황 막대가 안 보임', async () => (await page.locator('.tlv-bars').innerText().catch(() => '')).includes('1 / 2'));
+      if (!/\("english", "English", None\)/.test(cfg())) fail('language_config.rpy에 english 줄이 없음');
+      if ((await page.locator('.tlv-item').count()) !== 2) fail('[번역] 안 한 글이 2개가 아님 (렌파이 기본 글은 빼야 함)');
+      await page.locator('.dub-nav', { hasText: '다국어 설정' }).click();
+      await page.locator('.tlv-card .ip-toggle', { hasText: '켬' }).click();
+      await untilAsync('다국어 켜기가 파일에 안 적힘', async () => /pygaki_lang\.enabled = True/.test(cfg()));
+      await page.locator('.dub-nav', { hasText: 'English' }).click();
+      await page.locator('.tlv-card button.primary').first().click();
+      await untilAsync('[번역 파일 만들기] SDK 없음 안내가 안 보임', async () => (await page.locator('.tlv-log').innerText().catch(() => '')).includes('SDK'));
+      console.log('번역 탭: 됨');
+    }
     // 그림 고르기 창: zz_red를 줄에 넣고, 다시 열어 F2로 "bg zz red"로 바꾸면 파일과 줄이 같이 바뀜
     await page.locator('.view-tabs [role=tab]', { hasText: '대본 편집' }).click();
     {

@@ -315,7 +315,7 @@ splash.pages에 페이지가 없습니다. (splash_config.rpy)	splash.pages に�
 '{}'를 복제해서 '{}'를 만들었습니다.	「{0}」を複製して「{1}」を作りました。	Duplicated '{0}' as '{1}'.
 페이지가 하나뿐이라 지울 수 없습니다. 스플래시를 끄려면 splash.enabled = False	ページが 1 つだけなので削除できません。スプラッシュをオフにするには splash.enabled = False	It's the only page, so it can't be deleted. To turn the splash off: splash.enabled = False
 '{}' 페이지를 지웠습니다.	「{0}」ページを削除しました。	Deleted page '{0}'.
-'{}' 페이지를 순서에서 뺐습니다. splash_config.rpy의 글은 남고, [되살리기]로 돌아옵니다.	「{0}」ページを順番から外しました。splash_config.rpy の記述は残り、[復元] で戻せます。	Removed page '{0}' from the order. Its text stays in splash_config.rpy; [Restore] brings it back.
+'{}' 페이지를 순서에서 뺐습니다. splash_config.rpy의 글은 남고, [[되살리기]로 돌아옵니다.	「{0}」ページを順番から外しました。splash_config.rpy の記述は残り、[[復元] で戻せます。	Removed page '{0}' from the order. Its text stays in splash_config.rpy; [[Restore] brings it back.
 splash_config.rpy에 있는 페이지 이름은 그 파일에서 바꿉니다.	splash_config.rpy にあるページ名はそのファイルで変えます。	Rename pages from splash_config.rpy in that file.
 저장한 페이지 이름은 바꿀 수 없습니다. 복제해서 새 이름으로 만드세요.	保存したページ名は変えられません。複製して新しい名前で作ってください。	A saved page can't be renamed. Duplicate it under a new name.
 페이지 이름은 영문, 숫자, _만 씁니다. (숫자로 시작하지 않게)	ページ名は英字、数字、_ だけを使います。(数字で始めない)	Page names use only letters, digits and _ (not starting with a digit).
@@ -1479,3 +1479,10 @@ x {}  y {}  회전 {}  크기 {}	x {0}  y {1}  回転 {2}  サイズ {3}	x {0}  
 1픽셀씩, 오른쪽·아래가 +	1ピクセルずつ、右・下が +	1 px per click, right/down is +
 Ctrl+] 위 · Ctrl+[ 아래 고르기 (Shift: 맨 위·맨 아래)	Ctrl+] 上・Ctrl+[ 下を選ぶ (Shift: 一番上・一番下)	Ctrl+] up · Ctrl+[ down to select (Shift: top/bottom)
   표를 글로 한 번에 고치기 (한 줄에 "키 | 설명")	  表をテキストでまとめて編集 (1行に「キー | 説明」)	  Edit the whole table as text (one "key | description" per line)
+단추 글은 pygaki 앱 [[번역] 탭에서 언어 이름으로 고칩니다. 가운데 화면에서 끌면 옮겨집니다.	ボタンの文字はpygakiアプリの[[翻訳]タブで言語名として変更します。中央の画面でドラッグすると移動します。	Button text is the language name set in the [[Translation] tab of the pygaki app. Drag in the center view to move.
+색 / 올렸을 때	色 / ホバー時	Color / on hover
+글자 크기	文字サイズ	Text size
+언어 고르기	言語選択	Language select
+언어 고르기 페이지는 늘 맨 앞입니다. 켜고 끄기는 pygaki 앱 [[번역] 탭에서 합니다.	言語選択ページは常に先頭です。オン・オフはpygakiアプリの[[翻訳]タブで行います。	The language page is always first. Turn it on or off in the [[Translation] tab of the pygaki app.
+언어 단추	言語ボタン	Language buttons
+줄 사이	行間	Line gap

@@ -121,6 +121,10 @@ init -9 python in ui_editor:
         def available(self):
             return (False, "")
 
+        ## 탭을 정하지 않고 열 때(F9) 지난번 탭보다 먼저 이 탭을 열지. (스플래시 페이지가 떠 있을 때 등)
+        def claim(self):
+            return False
+
         def on_open(self):
             pass
 
@@ -354,6 +358,13 @@ init -9 python in ui_editor:
             return
 
         t = get_tab(tab) if tab else None
+        if t is None:
+            ## 지금 화면을 맡은 탭이 있으면 그 탭 (스플래시 페이지가 떠 있으면 [스플래시])
+            for i in TABS:
+                c = getattr(i, "claim", None)
+                if callable(c) and c() and tab_available(i)[0]:
+                    t = i
+                    break
         if t is None or not tab_available(t)[0]:
             ## 지난번 탭을 지금도 쓸 수 있으면 그대로, 아니면 지금 화면에 맞는 탭
             ## (커서·대사 소리 탭은 어디서나 쓸 수 있으므로, 더 맞는 탭이 있으면 그쪽)

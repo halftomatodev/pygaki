@@ -15,6 +15,8 @@ interface PygakiApi {
   choose(): Promise<boolean>;
   // 렌파이에서 실행. always가 아니면 게임이 이미 켜져 있을 때 'running'만 돌려주고 켜지 않는다
   runGame?(always: boolean): Promise<'started' | 'running' | 'no-sdk' | 'failed'>;
+  // [번역] 탭: 렌파이 translate 명령으로 game/tl/<lang>를 만들거나 새 글을 더함. empty면 번역 칸을 비워 둠
+  translate?(lang: string, empty?: boolean): Promise<{ ok: boolean; code: 'done' | 'no-sdk' | 'bad-lang' | 'failed' | 'busy'; log: string }>;
   // 탐색기로 파일 하나 고르기. game 안이면 rel(game 기준), 밖이면 token(importFile로 복사할 때 씀). 취소면 null
   pickFile?(kind: 'image' | 'sound' | 'font' | 'icon'): Promise<{ name: string; rel?: string; token?: string } | null>;
   importFile?(token: string, dir: 'images' | 'movies' | 'audio' | 'fonts'): Promise<string>; // 복사한 자리 (game 기준)

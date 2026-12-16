@@ -39,7 +39,7 @@ init -6 python in splash:
     TEXT_KEYS = ("title", "body", "prompt", "dont_show_again")
 
     ## 편집기와 앱 목록에 보일 기본 페이지 이름 (그 밖의 페이지는 id)
-    PAGE_NAMES = { "logo": "로고", "warning": "경고", "controls": "조작 안내 화면" }
+    PAGE_NAMES = { "logo": "로고", "warning": "경고", "controls": "조작 안내 화면", "language": "언어 고르기" }
 
     def page_name(pid):
         return PAGE_NAMES.get(pid, pid)
@@ -95,14 +95,27 @@ init -6 python in splash:
                 value = int(round(value)) if self.digits == 0 else round(value, self.digits)
                 _ed.get_tab("splash").put(self.key, value)
 
+            def top(self, tab, v):
+                """막대 끝 값. 손잡이·휠로 막대 끝보다 크게 만든 값이면 끝을 두 배씩 늘려서
+                그 값이 막대 안에 들고 더 키울 수도 있게. 늘린 끝은 페이지마다 기억해서 끄는 동안 튀지 않음."""
+                seen = tab.__dict__.setdefault("_bar_top", { })
+                k = (tab.cur(), self.key)
+                hi = max(self.hi, seen.get(k, self.hi))
+                while self.hi > 0 and v > hi:
+                    hi *= 2
+                seen[k] = hi
+                return hi
+
             def get_adjustment(self):
-                v = _ed.get_tab("splash").val(self.key)
+                tab = _ed.get_tab("splash")
+                v = tab.val(self.key)
                 try:
                     v = float(v)
                 except Exception:
                     v = self.lo
-                v = max(self.lo, min(self.hi, v))
-                return store.ui.adjustment(range=self.hi - self.lo, value=v - self.lo, step=self.step,
+                hi = self.top(tab, v)
+                v = max(self.lo, min(hi, v))
+                return store.ui.adjustment(range=hi - self.lo, value=v - self.lo, step=self.step,
                     changed=self.changed, adjustable=True)
 
             def get_style(self):
@@ -431,7 +444,18 @@ init -6 python in splash:
 
             def is_new_page(self, pid=None):
                 pid = pid or self.cur()
-                return pid not in config_ids()
+                return pid not in config_ids() and not self.is_lang(pid)
+
+            def is_lang(self, pid=None):
+                """pygaki 번역이 맨 앞에 넣은 언어 고르기 페이지 (지우기·옮기기·이름 바꾸기 없음)"""
+                pid = pid or self.cur()
+                return pid == LANG_ID and lang_raw() is not None
+
+            def _lang_locked(self):
+                if self.is_lang():
+                    _ed.msg("언어 고르기 페이지는 늘 맨 앞입니다. 켜고 끄기는 pygaki 앱 [[번역] 탭에서 합니다.")
+                    return True
+                return False
 
             def _set_order(self, order):
                 state.order = list(order)
@@ -456,7 +480,7 @@ init -6 python in splash:
 
             def copy_page(self):
                 src = self.cur()
-                if src is None:
+                if src is None or self._lang_locked():
                     return
                 pid = self._new_id(src + "_")
                 full = merged(self.raw())
@@ -471,7 +495,7 @@ init -6 python in splash:
             def delete_page(self):
                 pid = self.cur()
                 order = self.ids()
-                if pid not in order:
+                if pid not in order or self._lang_locked():
                     return
                 if len(order) <= 1:
                     _ed.msg("페이지가 하나뿐이라 지울 수 없습니다. 스플래시를 끄려면 splash.enabled = False")
@@ -482,7 +506,7 @@ init -6 python in splash:
                     state.edits.pop(pid, None)
                     _ed.msg("'{}' 페이지를 지웠습니다.".format(pid))
                 else:
-                    _ed.msg("'{}' 페이지를 순서에서 뺐습니다. splash_config.rpy의 글은 남고, [되살리기]로 돌아옵니다.".format(pid))
+                    _ed.msg("'{}' 페이지를 순서에서 뺐습니다. splash_config.rpy의 글은 남고, [[되살리기]로 돌아옵니다.".format(pid))
                 self._set_order(order)
                 self.set_page(order[min(i, len(order) - 1)])
 
@@ -491,8 +515,12 @@ init -6 python in splash:
                 order = self.ids()
                 if pid not in order:
                     return
+                if self._lang_locked():
+                    return
                 i = order.index(pid)
                 j = max(0, min(len(order) - 1, i + step))
+                if self.is_lang(order[j]):
+                    j = i
                 if i == j:
                     return
                 order[i], order[j] = order[j], order[i]
@@ -511,7 +539,7 @@ init -6 python in splash:
             def rename_page(self, name):
                 old = self.cur()
                 name = (name or "").strip()
-                if not name or name == old:
+                if not name or name == old or self._lang_locked():
                     return
                 if not self.is_new_page(old):
                     _ed.msg("splash_config.rpy에 있는 페이지 이름은 그 파일에서 바꿉니다.")
@@ -1338,8 +1366,19 @@ init -6 python in splash:
                 if self.editing is not None:
                     self.commit_edit()
 
+            ## 스플래시 페이지가 떠 있을 때 F9: 이 탭에서 그 페이지를 고른 채 열림
+            def claim(self):
+                return showing() is not None
+
+            def on_open(self):
+                pid = showing()
+                if pid is not None and pid in self.ids():
+                    self.set_page(pid)
+
             def on_close(self):
                 self.end_edit()
+                ## 떠 있는 스플래시 페이지를 고친 값으로 다시 만들어 바로 보이게
+                refresh()
 
             def edit_box(self):
                 """입력 칸의 (가운데 x, 가운데 y, 폭, 높이)와 글자 모양."""
@@ -1391,7 +1430,7 @@ init -6 python in splash:
             def order_changed(self):
                 if state.order is None:
                     return False
-                return list(state.order) != order_ids(edits=False)
+                return order_ids(lang=False) != order_ids(edits=False, lang=False)
 
             def pending(self):
                 n = sum(len(e) for e in state.edits.values())
@@ -1400,6 +1439,8 @@ init -6 python in splash:
 
             def _merged_layout(self):
                 keep = set(config_ids()) | set(order_ids())
+                if lang_raw() is not None:
+                    keep.add(LANG_ID)
                 lay = { }
                 for pid, d in saved_layout().items():
                     drops = state.drops.get(pid, ( ))
@@ -1407,13 +1448,13 @@ init -6 python in splash:
                 for pid, e in state.edits.items():
                     lay.setdefault(pid, { }).update(e)
                 ## 새 페이지는 값이 없어도 남김 (순서에 적힌 이름이 어디에도 없으면 Lint 오류)
-                news = set(order_ids()) - set(config_ids())
+                news = set(order_ids(lang=False)) - set(config_ids())
                 for pid in news:
                     lay.setdefault(pid, { })
                 return { pid : d for pid, d in lay.items() if (d or pid in news) and pid in keep }
 
             def _order_to_save(self):
-                order = order_ids()
+                order = order_ids(lang=False)
                 if order == config_ids() and saved_order() is None:
                     return None
                 return order
@@ -1732,8 +1773,30 @@ screen ui_editor_splash_panel(tab):
             for _what, _label, _rows in tab.TEXT_ROWS:
                 if not tab.has(_what):
                     textbutton (_label + " 넣기") style "ui_editor_button" text_size 13 action Function(tab.add_text, _what)
-            if tab.val("keys") is None:
+            if tab.val("keys") is None and not tab.is_lang():
                 textbutton "조작 안내 표 넣기" style "ui_editor_button" text_size 13 action Function(tab.add_keys)
+
+        ## 언어 고르기 페이지의 언어 단추 (pygaki 번역. 단추 글은 pygaki 앱 [번역] 탭의 언어 이름)
+        if tab.is_lang():
+            text "언어 단추" style "ui_editor_text"
+            text "  단추 글은 pygaki 앱 [[번역] 탭에서 언어 이름으로 고칩니다. 가운데 화면에서 끌면 옮겨집니다." style "ui_editor_small"
+            hbox:
+                spacing 6
+                text "  색 / 올렸을 때" style "ui_editor_small" yalign 0.5 min_width 110
+                for _ck in ("key_color", "key_hover_color"):
+                    button:
+                        style "ui_editor_button"
+                        action Function(ui_editor.open_popup, "color", _ck)
+                        hbox:
+                            spacing 4
+                            add Solid(tab.get_value(_ck) or "#ffffff", xysize=(16, 16)) yalign 0.5
+                            text (tab.get_value(_ck) or "(기본)") style "ui_editor_button_text" size 13 yalign 0.5
+            for _k, _l, _lo, _hi, _st, _dg in (("key_size", "글자 크기", 10, 200, 1, 0), ("keys_spacing", "줄 사이", 0, 120, 1, 0), ("keys_rotate", "회전", -180, 180, 1, 0)):
+                hbox:
+                    spacing 6
+                    text ("  " + _l) style "ui_editor_small" yalign 0.5 min_width 110
+                    bar value splash.SplashBarValue(_k, _lo, _hi, _st, _dg) xsize 180 yalign 0.5
+                    text tab.num(_k, _dg) style "ui_editor_small" yalign 0.5
 
         ## 조작 안내 표
         if tab.val("keys") is not None:

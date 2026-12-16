@@ -484,6 +484,61 @@ ipcMain.handle('pygaki:runGame', (e, always) => {
   }
 });
 
+// ── [번역] 탭: 번역 파일 만들기 ──
+// 렌파이 SDK의 translate 명령(런처의 [번역 만들기]와 같음)으로 game/tl/<언어>를 만들거나 새 글을 더한다.
+// 이미 번역한 글은 렌파이가 그대로 둔다. 출력을 읽으려고 renpy.exe 대신 SDK 안 파이썬으로 renpy.py를 돌린다.
+// 돌려주는 값: { ok, code: 'done' | 'no-sdk' | 'bad-lang' | 'failed' | 'busy', log }
+let translating = false;
+ipcMain.handle('pygaki:translate', async (e, lang, empty) => {
+  const entry = windows.get(e.sender.id);
+  if (!entry) throw new Error('창을 찾지 못했어요');
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(String(lang || ''))) return { ok: false, code: 'bad-lang', log: '' };
+  if (translating) return { ok: false, code: 'busy', log: '' };
+  const exe = findRenpy();
+  if (!exe) return { ok: false, code: 'no-sdk', log: '' };
+  const sdk = path.dirname(exe);
+  const py = path.join(sdk, 'lib', process.platform === 'win32' ? 'py3-windows-x86_64' : 'py3-linux-x86_64', process.platform === 'win32' ? 'python.exe' : 'python');
+  const useExe = !fs.existsSync(py) || !fs.existsSync(path.join(sdk, 'renpy.py'));
+  const args = [entry.project, 'translate', String(lang)];
+  if (empty) args.push('--empty');
+  const started = Date.now();
+  translating = true;
+  try {
+    return await new Promise((resolve) => {
+      let log = '';
+      const add = (b) => {
+        log += b.toString();
+        if (log.length > 20000) log = log.slice(-20000);
+      };
+      let child;
+      try {
+        child = useExe
+          ? spawn(exe, args, { cwd: sdk, windowsHide: true })
+          : spawn(py, ['-EO', path.join(sdk, 'renpy.py'), ...args], { cwd: sdk, windowsHide: true });
+      } catch (err) {
+        return resolve({ ok: false, code: 'failed', log: String(err) });
+      }
+      const timer = setTimeout(() => child.kill(), 5 * 60 * 1000);
+      child.stdout?.on('data', add);
+      child.stderr?.on('data', add);
+      child.on('error', (err) => (clearTimeout(timer), resolve({ ok: false, code: 'failed', log: log + String(err) })));
+      child.on('exit', (code) => {
+        clearTimeout(timer);
+        // 렌파이는 오류가 나도 0으로 끝날 수 있어서, 이번에 새로 생긴 traceback.txt로 실패를 안다
+        let tb = '';
+        try {
+          const f = path.join(entry.project, 'traceback.txt');
+          if (fs.statSync(f).mtimeMs >= started - 1000) tb = fs.readFileSync(f, 'utf8').slice(0, 4000);
+        } catch {}
+        const ok = code === 0 && !tb;
+        resolve({ ok, code: ok ? 'done' : 'failed', log: (tb || log).trim() });
+      });
+    });
+  } finally {
+    translating = false;
+  }
+});
+
 // ── 게임 창 옆에 붙이기 ──
 // 게임 프로세스(실시간 연결 파일의 pid, 없으면 이 창이 켠 렌파이)의 창 자리를 PowerShell로 읽고(GetWindowRect, 실제 픽셀),
 // 앱 창을 그 오른쪽(자리가 없으면 왼쪽) 빈 곳으로 옮긴다. 게임 창은 건드리지 않는다. 윈도우에서만

@@ -57,6 +57,29 @@ init -8 python in ui_editor:
         except Exception:
             return float("inf")
 
+    def _pk_script_newer_than_loaded(cur):
+        """원고가 게임이 읽은 판(.rpyc)과 다른 내용인지.
+        날짜만 보면 안 됨: 대본 편집기가 같은 내용을 다시 쓰면 렌파이는 .rpyc를 새로 쓰지 않아서
+        원고 날짜만 늦어짐(켤 때마다 괜히 다시 불러와 처음으로 감). 그래서 렌파이가 .rpyc 끝에 적어 둔
+        원고 지문(md5(원고 + RPYC_MAGIC))과 지금 원고를 비교. 지문을 못 읽으면 바뀌지 않은 것으로 봄."""
+        if cur is None or cur[0] <= _pk_rpyc_mtime() + 0.5:
+            return False
+        import hashlib, sys
+        magic = getattr(sys.modules.get("renpy.script"), "RPYC_MAGIC", None)
+        if magic is None:
+            return False
+        try:
+            p = os.path.join(store.config.gamedir, PK_SCRIPT)
+            n = hashlib.md5().digest_size
+            with open(p + "c", "rb") as f:
+                f.seek(-n, 2)
+                old = f.read(n)
+            with open(p, "rb") as f:
+                now = hashlib.md5(f.read() + magic).digest()
+        except Exception:
+            return False
+        return now != old
+
     def _pk_script_is_pykaki():
         try:
             with open(os.path.join(store.config.gamedir, PK_SCRIPT), "rb") as f:
@@ -123,7 +146,7 @@ init -8 python in ui_editor:
             ## 다시 불러오는 도중(원고를 읽은 뒤)에 대본 편집기가 또 내보내면, 게임은 옛 원고로 켜졌는데
             ## 지금 파일을 이미 본 것으로 적어서 바뀐 것을 놓침 → 옛 줄 번호로 저장하려다 "표시가 없음"으로 막힘.
             ## 원고가 읽은 판(.rpyc)보다 나중에 바뀌었으면 바뀐 것으로 보고 한 번 더 불러옴 (같은 원고로는 한 번만)
-            if cur is not None and cur[0] > _pk_rpyc_mtime() + 0.5 and store.renpy.session.get(STALE_SESSION) != cur:
+            if store.renpy.session.get(STALE_SESSION) != cur and _pk_script_newer_than_loaded(cur):
                 store.renpy.session[STALE_SESSION] = cur
                 w.seen = (0, 0)
                 w.text = None

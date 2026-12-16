@@ -4079,3 +4079,73 @@ ${file}은(는) 왼쪽에 색, 오른쪽에 투명도를 담은 투명 영상 �
 남는 번짐	残るにじみ	Bleed that stays
 패널 폭 가득, 다섯 줄 넓은 칸으로	パネル幅いっぱい、5行の広い欄で	Full width, five-line field
 Enter 줄바꿈, ${keyOf('newLine')}나 칸 밖을 누르면 끝내기, Esc 취소	Enterで改行、{0}か欄の外をクリックで確定、Escで取消	Enter for a new line, {0} or click outside to finish, Esc to cancel
+${c} (game/tl에 있음)	{0} (game/tlにあり)	{0} (in game/tl)
+${l.code} · 번역한 글 / 전체 (렌파이 기본 글 빼고)	{0} · 翻訳済み / 全体 (Ren'Py標準テキストを除く)	{0} · translated / total (excluding Ren'Py built-in text)
+${label}: ${all}개 중 ${done}개 번역함	{0}: {1}件中{2}件翻訳済み	{0}: {2} of {1} translated
+'${code}'를 언어 목록에서 뺄까요? game/tl/${code} 폴더의 번역 파일은 지우지 않고 그대로 둬요.	「{0}」を言語リストから外しますか? game/tl/{1}フォルダーの翻訳ファイルは削除せずそのまま残します。	Remove '{0}' from the language list? The translation files in game/tl/{1} are kept, not deleted.
+(없는 파일)	(存在しないファイル)	(missing file)
++ 언어 더하기…	+ 言語を追加…	+ Add language…
+GUI 편집에서 꾸미기	GUI編集で調整	Style in GUI
+[GUI 편집]의 스플래시 칸으로 가요. 게임이 켜져 있으면 언어 고르기 페이지의 글·자리·크기를 고칠 수 있어요	[GUI編集]のスプラッシュ欄へ移動します。ゲームが起動していれば言語選択ページの文字・位置・サイズを変更できます	Goes to the splash section of [GUI]. While the game is running you can change the text, position and size of the language page
+game/tl 폴더를 탐색기로 열어요 (없으면 만들어요)	game/tlフォルダーをエクスプローラーで開きます (なければ作成)	Opens the game/tl folder in Explorer (creates it if missing)
+game/tl/${code}에 번역 파일을 만들었어요. 이미 번역한 글은 그대로 두고 새 글만 더했어요.	game/tl/{0}に翻訳ファイルを作成しました。翻訳済みのテキストはそのままで、新しいテキストだけ追加しました。	Translation files created in game/tl/{0}. Already translated text was kept; only new text was added.
+gui.rpy 그대로	gui.rpyのまま	As in gui.rpy
+language_config.rpy를 쓰지 못했어요.	language_config.rpyを書き込めませんでした。	Could not write language_config.rpy.
+tl 폴더	tlフォルダー	tl folder
+… ${leftList.length - 300}개 더 있어요.	… ほか{0}件あります。	… {0} more.
+⚙ 다국어 설정	⚙ 多言語設定	⚙ Multilingual settings
+게임을 여러 언어로 내요. 언어 더하기, 번역 파일 만들기, 번역 현황, 스플래시 맨 앞 언어 고르기, 언어마다 글꼴	ゲームを複数の言語で公開します。言語の追加、翻訳ファイルの作成、翻訳状況、スプラッシュ先頭の言語選択、言語ごとのフォント	Release your game in several languages: add languages, create translation files, track progress, language select before the splash, a font per language
+게임을 여러 언어로 낼 때 켜요. 켜면 플레이어가 언어를 고를 수 있고, 언어마다 다른 글꼴을 쓸 수 있어요.	ゲームを複数の言語で出すときにオンにします。オンにするとプレイヤーが言語を選べ、言語ごとに別のフォントを使えます。	Turn this on to release the game in several languages. Players can then choose a language, and each language can use its own font.
+게임을 처음 켤 때 로고보다 먼저 언어 고르기 화면이 나와요. 한 번 고르면 다음부터는 안 나오고, 고른 언어로 계속 켜져요.	ゲームを初めて起動したとき、ロゴより先に言語選択画面が出ます。一度選ぶと次からは出ず、選んだ言語で起動します。	The first time the game starts, a language select screen appears before the logo. Once chosen it no longer appears, and the game keeps starting in that language.
+그 언어를 골라 [번역 파일 만들기]를 눌러요. game/tl/언어 폴더에 대사와 메뉴 글이 원문 그대로 적힌 파일이 생겨요.	その言語を選んで[翻訳ファイルを作成]を押します。game/tl/言語フォルダーに、セリフとメニューの文字が原文のまま書かれたファイルができます。	Select the language and press [Create translation files]. Files with the dialogue and menu text copied from the original appear in game/tl/language.
+그 파일의 원문 아래 줄을 번역한 글로 바꿔요 (번역가에게 tl 폴더를 넘겨도 돼요).	ファイルの原文の下の行を翻訳文に書き換えます (翻訳者にtlフォルダーを渡してもかまいません)。	Replace the line under each original with the translation (you can also hand the tl folder to a translator).
+다국어 대응	多言語対応	Multilingual support
+다른 번역 파일을 만드는 중이에요. 끝난 뒤 다시 눌러 주세요.	別の翻訳ファイルを作成中です。終わってからもう一度押してください。	Other translation files are being created. Press again when it finishes.
+단추에는 언어마다 아래에 적은 이름이 그 언어의 글꼴로 나와요. 제목(처음은 "Language")과 자리, 크기는 GUI 편집 스플래시 칸에서 다른 페이지처럼 고쳐요.	ボタンには言語ごとに下で入力した名前がその言語のフォントで表示されます。タイトル(初期値は「Language」)と位置、サイズはGUI編集のスプラッシュ欄でほかのページと同じように変更します。	Each button shows the language name entered below, in that language's font. Change the title (initially "Language"), position and size in the splash section of the GUI tab, like other pages.
+대본을 고친 뒤에는 다시 [번역 파일 만들기]를 누르면, 이미 번역한 글은 두고 새 글만 더해져요.	台本を直したあとでもう一度[翻訳ファイルを作成]を押すと、翻訳済みのテキストはそのままで新しいテキストだけが追加されます。	After editing the script, press [Create translation files] again: translated text stays and only new text is added.
+대본을 쓴 언어예요. 번역 파일이 없어요	台本を書いた言語です。翻訳ファイルはありません	The language the script is written in. It has no translation files
+대본을 쓴 언어예요. 언어 고르기 단추에 나오는 이름과, 이 언어일 때 쓸 글꼴을 정해요.	台本を書いた言語です。言語選択ボタンに出る名前と、この言語のときのフォントを決めます。	The language the script is written in. Set the name shown on the language button and the font used for this language.
+두 번 누르면 이 번역 파일을 탐색기에서 보여요	ダブルクリックでこの翻訳ファイルをエクスプローラーで表示します	Double-click to show this translation file in Explorer
+렌파이 SDK로 번역 파일을 만들어요. 이미 번역한 글은 그대로 두고 새로 생긴 글만 더해요	Ren'Py SDKで翻訳ファイルを作成します。翻訳済みのテキストはそのままで、新しいテキストだけ追加します	Creates translation files with the Ren'Py SDK. Translated text stays; only new text is added
+렌파이 SDK를 찾지 못했어요. pygaki 묶음 안에서 앱을 켜 주세요.	Ren'Py SDKが見つかりません。pygakiパッケージ内からアプリを起動してください。	Ren'Py SDK not found. Start the app from inside the pygaki package.
+렌파이 기본 글	Ren'Py標準テキスト	Ren'Py built-in text
+렌파이 기본 글은 저장·불러오기 화면이나 설정 화면에 렌파이가 넣은 글(game/tl/${lang.code}/common.rpy)과 개발 모드에서만 보이는 pygaki editor 글이에요. 아래 목록에는 안 나와요.	Ren'Py標準テキストは、セーブ・ロード画面や設定画面にRen'Pyが入れた文字(game/tl/{0}/common.rpy)と、開発モードでだけ見えるpygaki editorの文字です。下のリストには出ません。	Ren'Py built-in text is the text Ren'Py puts on the save/load and preferences screens (game/tl/{0}/common.rpy) plus pygaki editor text seen only in developer mode. It is not in the list below.
+만드는 중…	作成中…	Creating…
+메뉴·화면 글	メニュー・画面の文字	Menu and screen text
+모두 번역했어요. (렌파이 기본 글 빼고)	すべて翻訳済みです。(Ren'Py標準テキストを除く)	Everything is translated. (excluding Ren'Py built-in text)
+번역	翻訳	Translation
+번역 고르기	翻訳の選択	Choose translation
+번역 칸 비워 두기	訳文欄を空にする	Leave translations empty
+번역 파일	翻訳ファイル	Translation files
+번역 파일 만들기	翻訳ファイルを作成	Create translation files
+번역 파일을 다시 세요	翻訳ファイルを数え直します	Recount the translation files
+번역 파일을 만들지 못했어요. 게임에 오류가 있으면 렌파이가 멈춰요. 아래 기록을 확인해 주세요.	翻訳ファイルを作成できませんでした。ゲームにエラーがあるとRen'Pyが止まります。下の記録を確認してください。	Could not create translation files. Ren'Py stops if the game has an error. Check the log below.
+번역은 pygaki 앱에서 렌파이 프로젝트를 열었을 때 써요.	翻訳はpygakiアプリでRen'Pyプロジェクトを開いたときに使います。	Translation is available when a Ren'Py project is open in the pygaki app.
+번역하는 차례	翻訳の手順	Translation steps
+새 글 더하기	新しいテキストを追加	Add new text
+새로 더하는 글의 번역 칸을 원문 대신 빈칸으로 둬요	新しく追加するテキストの訳文欄を、原文ではなく空にします	New entries get an empty translation instead of a copy of the original
+스플래시 맨 앞에 언어 고르기	スプラッシュの先頭に言語選択	Language select before the splash
+아직 번역 안 한 글	未翻訳のテキスト	Untranslated text
+아직 번역 안 한 글 (${st.left.length})	未翻訳のテキスト ({0})	Untranslated text ({0})
+아직 번역 파일이 없어요. [번역 파일 만들기]를 누르면 game/tl/${lang.code}에 생겨요.	まだ翻訳ファイルがありません。[翻訳ファイルを作成]を押すとgame/tl/{0}にできます。	No translation files yet. Press [Create translation files] to make them in game/tl/{0}.
+안 넣기	入れない	Don't add
+언어	言語	Languages
+언어 고르기 단추에 나오는 이름이에요. 그 언어로 적어요 (예: English, 日本語).	言語選択ボタンに出る名前です。その言語で書きます (例: English, 日本語)。	The name shown on the language button. Write it in that language (e.g. English, 日本語).
+언어 더하기	言語を追加	Add language
+언어 빼기	言語を外す	Remove language
+언어 이름	言語名	Language name
+언어 코드	言語コード	Language code
+언어 코드는 영문, 숫자, _만 써요. (숫자로 시작하지 않게)	言語コードは英字・数字・_のみです。(数字で始めない)	Language codes use only letters, digits and _ (not starting with a digit).
+왼쪽 [+ 언어 더하기]로 번역할 언어를 하나 이상 더해 주세요. 그 전에는 언어를 고를 수 없어요.	左の[+ 言語を追加]で翻訳する言語を一つ以上追加してください。それまでは言語を選べません。	Add at least one language with [+ Add language] on the left. Until then no language can be chosen.
+왼쪽 [+ 언어 더하기]로 언어를 더해요.	左の[+ 言語を追加]で言語を追加します。	Add a language with [+ Add language] on the left.
+원본 언어	原文の言語	Original language
+원본 언어 이름	原文の言語名	Original language name
+원본과 같음	原文と同じ	Same as original
+이 게임의 pygaki 플러그인이 예전 판이라 다국어 설정(언어 고르기, 언어마다 글꼴)이 게임에 안 먹어요. 렌파이 런처의 pygaki 버튼에서 플러그인을 새 판으로 바꿔 주세요. 번역 파일 만들기는 그대로 돼요.	このゲームのpygakiプラグインは古い版なので、多言語設定(言語選択、言語ごとのフォント)がゲームに反映されません。Ren'Pyランチャーのpygakiボタンからプラグインを新しい版に更新してください。翻訳ファイルの作成はそのまま使えます。	This game's pygaki plugin is an old version, so multilingual settings (language select, font per language) do not apply. Update the plugin from the pygaki button in the Ren'Py launcher. Creating translation files still works.
+이 앱 판에서는 번역 파일을 만들 수 없어요.	このアプリの版では翻訳ファイルを作成できません。	This app version cannot create translation files.
+이 언어를 목록에서 빼도 game/tl/${lang.code}의 번역 파일은 남아요.	この言語をリストから外しても、game/tl/{0}の翻訳ファイルは残ります。	Removing this language from the list keeps the translation files in game/tl/{0}.
+이 언어일 때 대사, 이름, 메뉴 글꼴을 이 글꼴로 바꿔요. 원본 글꼴에 없는 글자(예: 중국어 한자)를 쓰는 언어는 꼭 골라 주세요. 글꼴은 [글꼴] 탭에서 넣어요.	この言語のとき、セリフ・名前・メニューのフォントをこのフォントにします。原文のフォントにない文字(例: 中国語の漢字)を使う言語は必ず選んでください。フォントは[フォント]タブで追加します。	In this language, dialogue, name and menu text use this font. Be sure to pick one for languages with characters missing from the original font (e.g. Chinese). Add fonts in the [Font] tab.
+이름 (예: 한국어)	名前 (例: 한국어)	Name (e.g. 한국어)
+직접 적기…	直接入力…	Enter manually…
+찾기 (원문, 자리)	検索 (原文、位置)	Search (original, location)
+코드 (예: korean)	コード (例: korean)	Code (e.g. korean)

@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('pygaki', {
   openPlace: (id) => ipcRenderer.invoke('pygaki:openPlace', id),
   choose: () => ipcRenderer.invoke('pygaki:choose'),
   runGame: (always) => ipcRenderer.invoke('pygaki:runGame', !!always), // 렌파이에서 실행
+  translate: (lang, empty) => ipcRenderer.invoke('pygaki:translate', lang, !!empty), // [번역] 렌파이 translate 명령으로 game/tl/<lang> 만들기·새 글 더하기
   pickFile: (kind) => ipcRenderer.invoke('pygaki:pickFile', kind), // 탐색기로 그림·영상('image'), 소리('sound'), 글꼴('font'), 아이콘('icon') 고르기
   importFile: (token, dir) => ipcRenderer.invoke('pygaki:importFile', token, dir), // 밖에서 고른 파일을 game/<dir>로 복사
   voiceTrash: (rels) => ipcRenderer.invoke('pygaki:voiceTrash', rels), // game/audio/voice 소리 파일만 휴지통으로

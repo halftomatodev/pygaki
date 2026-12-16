@@ -590,6 +590,27 @@ $ cam_fx.reset(1.0)                                      # 원래대로 (reset �
 - `labels`는 제목·부제(`title`, `subtitle`), `background`는 그 메뉴 배경(`null` 타이틀은 검은 화면, ESC 메뉴는 투명), `common`은 모든 항목 공통 값(`tmenu.layout_default`).
 - ESC 메뉴 항목의 `"hidden": True`(`tmenu.pause_layout`, 타이틀 항목도 같음)는 게임에서 그리지 않고, 편집 중에는 흐리게 그립니다.
 
+## 16. 번역(다국어) 설정 (`ui_kit/language_config.rpy`, 2026-12)
+
+앱 [번역] 탭(`src/TranslateView.tsx`, `src/translateLib.ts`)이 쓰고, pygaki 플러그인 `ui_kit/engine/language.rpy`(이름공간 `pygaki_lang`)가 읽습니다. 대본 형식은 안 바뀝니다(`FEATURE` 그대로). 앱은 이 파일을 통째로 다시 씁니다(머리말 주석만 남음).
+
+```renpy
+define pygaki_lang.enabled = True                 # 다국어 대응
+define pygaki_lang.source_name = "한국어"          # 원본 언어(렌파이 언어 None)의 이름
+define pygaki_lang.source_font = None             # 원본 언어일 때 글꼴 (None = gui.rpy 그대로)
+define pygaki_lang.languages = [                  # ( 코드 = game/tl 폴더 이름, 그 언어로 쓴 이름, 글꼴 또는 None )
+    ("english", "English", None),
+    ("japanese", "日本語", "fonts/xxx.ttf"),
+]
+define pygaki_lang.splash_select = True           # 스플래시 맨 앞 언어 고르기
+```
+
+- 값은 한 줄에 하나, 글은 큰따옴표(JSON과 같은 탈출), `None`·`True`·`False`. `languages`는 `[`와 `]` 사이에 튜플 한 줄씩. 코드는 영문·숫자·`_`(숫자로 시작 안 함).
+- 글꼴: 그 언어로 바뀔 때(`config.language_callbacks`) gui의 `*_font` 값 중 `gui.text_font`·`name_text_font`·`interface_text_font`와 같은 값을 모두 그 글꼴로 바꿈. 렌파이가 언어를 바꿀 때 gui 값을 되돌리고 스타일을 다시 만들어서 다른 언어로 가면 원래대로. 다국어가 꺼져 있으면 걸지 않음.
+- 스플래시 언어 고르기: `enabled`이고 번역 언어가 하나 이상이고 `splash_select`면 splash 플러그인이 id `"language"` 페이지를 늘 맨 앞에 넣습니다(`splash.lang_raw()`, 처음 값 `pygaki_lang.SPLASH_PAGE`, `"languages": True`, 처음 한 번만 `once`). 조작 안내 표 자리(`keys`, 끌기·회전도 같음)에 언어 단추가 원본 → 번역 언어 차례로, 이름은 그 언어 글꼴로. 누르거나 ↑↓·Enter로 고르면 `renpy.change_language`. 편집기에서 고친 값은 `splash_layout.rpy`의 `"language"`에 저장되고, 페이지 순서(`splash.page_order`)에는 적지 않습니다(적혀 있어도 무시). 이 페이지는 지우기·옮기기·복제·이름 바꾸기가 없음. 단추 글자 모양은 `key_size`, `key_color`, `key_hover_color`, 줄 사이 `keys_spacing`.
+- 다시 고르기 단추: `textbutton "Language" action pygaki_lang.Choose()`(언어 고르기 페이지를 다시 보여 줌. 스플래시가 없으면 차례로 바꿈).
+- 번역 파일: 앱이 렌파이 SDK의 `translate <코드>`(필요하면 `--empty`) 명령을 돌려 `game/tl/<코드>`를 만들거나 새 글을 더함. 앱은 tl 파일을 읽어 남은 글을 셈: 대사 블록은 번역 줄이 `# 원문` 줄과 같거나 `""`이면, `strings`는 `new`가 `old`와 같거나 `""`이면 안 한 것. `common.rpy`와 `*/editor/` 파일은 "렌파이 기본 글"로 따로.
+
 ## 11. 화면 셰이더 목록 (`screen_fx/shader_list.json`, `shaders_off.txt`,. 세부 값 5.5)
 
 상자와 label에 거는 셰이더(2장)의 이름을 대본 편집기가 게임 폴더에서 읽습니다. 번호는 10장 뒤지만 쓰이는 차례 때문에 여기에 둡니다.

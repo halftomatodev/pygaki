@@ -64,6 +64,7 @@ init -10 python in splash:
         "color", "background", "background_side_mask", "background_loop",
         "image", "image_side_mask", "image_size", "image_zoom", "image_loop", "image_pos",
         "title", "body", "keys", "prompt", "dont_show_again",
+        "languages",    # 언어 고르기 페이지 (pygaki 번역, 표 자리에 언어 단추)
         "duration", "min_time", "fade_in", "fade_out",
         "sound", "music",
         "xalign", "yalign", "spacing", "width",
@@ -160,6 +161,8 @@ init -10 python in splash:
         def __init__(self):
             self.running = False        # 타이틀 전 페이지를 보여 주는 중
             self.music = False          # 이 플러그인이 음악을 틀었음
+            self.showing = None         # 지금 화면에 있는 페이지 id (편집기 F9가 이 페이지를 고름)
+            self.refresh = False        # True면 지금 페이지를 고친 값으로 다시 만듦 (편집기를 닫을 때)
             ## 편집기 (1.2): 페이지 id -> { 값 이름: 값 }
             self.edits = { }            # 고치고 아직 저장 안 한 값
             self.saved = None           # 이번 실행 중 저장한 값 (다시 불러오기 전까지 splash.layout 대신)
@@ -174,6 +177,15 @@ init -10 python in splash:
     def running():
         """타이틀 전 페이지를 보여 주는 중이면 True. (screen_fx가 범위를 정할 때 씀)"""
         return state.running
+
+    def showing():
+        """지금 화면에 있는 페이지 id. 없으면 None."""
+        return state.showing
+
+    def refresh():
+        """지금 페이지를 고친 값으로 다시 만들라고 알림 (편집기를 닫을 때 부름)."""
+        if state.showing is not None:
+            state.refresh = True
 
     ## ── 한 번 본 페이지 · 다음부터 보지 않기 ──
 
@@ -288,7 +300,7 @@ init -10 python in splash:
                 out.append("splash.page_order는 [ \"logo\", \"warning\" ] 모양의 목록이어야 합니다. (splash_layout.rpy)")
                 order = None
             else:
-                known = set(r.get("id") for r in pages if isinstance(r, dict)) | set(saved_layout())
+                known = set(r.get("id") for r in pages if isinstance(r, dict)) | set(saved_layout()) | { LANG_ID }
                 seen = set()
                 for pid in order:
                     if pid in seen:
@@ -300,7 +312,7 @@ init -10 python in splash:
         extra = [ ]
         if order is not None:
             cfg_ids = set(r.get("id") for r in pages if isinstance(r, dict))
-            extra = [ { "id": pid } for pid in order if pid not in cfg_ids and pid in saved_layout() ]
+            extra = [ { "id": pid } for pid in order if pid not in cfg_ids and pid in saved_layout() and pid != LANG_ID ]
 
         for i, raw in enumerate(list(pages) + extra):
             where = "splash.pages {} 페이지".format(_page_name(i, raw))
@@ -359,7 +371,7 @@ init -10 python in splash:
             elif dur is not None and not isinstance(dur, (int, float)):
                 out.append("{}: 'duration'은 초(숫자), None(클릭할 때까지), \"movie\"(영상이 끝날 때까지) 중 하나입니다.".format(where))
 
-            if dur is None and not d.get("skippable", True):
+            if dur is None and not d.get("skippable", True) and not d.get("languages"):
                 out.append("{}: \"skippable\": False면 'duration'을 정해야 합니다. (안 그러면 넘어갈 방법이 없음)".format(where))
 
             keys = d.get("keys")
@@ -439,22 +451,59 @@ init -10 python in splash:
     def config_ids():
         return [ r["id"] for r in (cfg("pages") or [ ]) if isinstance(r, dict) and r.get("id") ]
 
-    def order_ids(edits=True):
-        """보여 줄 페이지 id 순서. (편집 중인 순서 → 저장한 순서 → splash.pages 순서)"""
+    def order_ids(edits=True, lang=True):
+        """보여 줄 페이지 id 순서. (편집 중인 순서 → 저장한 순서 → splash.pages 순서)
+        언어 고르기 페이지는 순서에 적힌 자리와 상관없이 맨 앞 (lang=False면 뺌)."""
         if edits and state.order is not None:
-            return list(state.order)
-        o = saved_order()
-        if o is None:
-            return config_ids()
-        return [ pid for pid in o if isinstance(pid, str) ]
+            rv = list(state.order)
+        else:
+            o = saved_order()
+            if o is None:
+                rv = config_ids()
+            else:
+                rv = [ pid for pid in o if isinstance(pid, str) ]
+        rv = _no_lang(rv)
+        if lang and lang_raw() is not None:
+            rv.insert(0, LANG_ID)
+        return rv
 
     def page_raws(edits=True):
-        """순서대로 페이지 덩어리. splash_layout.rpy에만 있는 새 페이지는 { "id": … }로."""
+        """순서대로 페이지 덩어리. splash_layout.rpy에만 있는 새 페이지는 { "id": … }로.
+        언어 고르기 페이지(lang_raw)는 늘 맨 앞."""
         by_id = { }
         for r in (cfg("pages") or [ ]):
             if isinstance(r, dict) and r.get("id") and r["id"] not in by_id:
                 by_id[r["id"]] = r
+        lr = lang_raw()
+        if lr is not None:
+            by_id[LANG_ID] = lr
         return [ by_id.get(pid) or { "id": pid } for pid in order_ids(edits) ]
+
+    ## ── 언어 고르기 페이지 (pygaki 번역) ──
+    ## pygaki 플러그인(ui_kit)의 pygaki_lang이 다국어를 켜고 [스플래시 맨 앞에 언어 고르기]를 고르면
+    ## 이 id의 페이지가 늘 맨 앞에 생깁니다. 설정 파일에 같은 id 페이지가 있으면 그쪽을 그대로 씁니다.
+    ## 글·자리·모양은 다른 페이지처럼 편집기에서 고치고 splash_layout.rpy의 "language"에 저장됩니다.
+
+    LANG_ID = "language"
+
+    def lang_raw():
+        """언어 고르기 페이지 덩어리. 다국어가 꺼져 있거나 pygaki 플러그인이 없으면 None."""
+        pl = getattr(store, "pygaki_lang", None)
+        f = getattr(pl, "splash_page", None)
+        if not callable(f) or LANG_ID in config_ids():
+            return None
+        return f()
+
+    def lang_choices():
+        """[ (언어 코드, 이름, 글꼴), … ] 원본 언어(None)가 먼저."""
+        pl = getattr(store, "pygaki_lang", None)
+        f = getattr(pl, "choices", None)
+        return list(f()) if callable(f) else [ ]
+
+    def _no_lang(ids):
+        if LANG_ID in config_ids():
+            return list(ids)
+        return [ pid for pid in ids if pid != LANG_ID ]
 
     def hidden_config_ids(edits=True):
         """splash.pages에 있지만 순서에서 뺀(편집기에서 지운) 페이지."""
@@ -515,6 +564,7 @@ init -10 python in splash:
         p.keys_show = d.get("keys_show")
         p.prompt = d.get("prompt")
         p.dont_show_again = d.get("dont_show_again")
+        p.languages = bool(d.get("languages"))
 
         p.duration = d.get("duration")
         p.min_time = float(d.get("min_time") or 0.0)
@@ -713,6 +763,44 @@ init -10 python in splash:
             self.cells = cells
             return rv
 
+    class LangList(store.renpy.Displayable):
+        """언어 고르기 단추 목록. 줄마다 언어 이름을 그 언어의 글꼴로. 칸 자리(cells)를 기억합니다.
+        누르기는 SplashLayout.event가 cells로 받습니다 (게임에서만, 편집기에서는 그리기만)."""
+
+        def __init__(self, rows, spacing, **properties):
+            super(LangList, self).__init__(**properties)
+            self.rows = rows        # [ (코드, 보통 글, 올렸을 때 글), … ]
+            self.spacing = spacing
+            self.hover = None
+            self.cells = { }        # 줄 번호 -> (x, y, w, h) 목록 안 자리
+
+        def visit(self):
+            rv = [ ]
+            for _c, a, b in self.rows:
+                rv.append(a)
+                rv.append(b)
+            return rv
+
+        def render(self, width, height, st, at):
+            rs = [ ]
+            for i, (_c, a, b) in enumerate(self.rows):
+                rs.append(store.renpy.render(b if i == self.hover else a, width, height, st, at))
+            tw = max([ r.get_size()[0] for r in rs ] or [ 0 ])
+            y = 0
+            cells = { }
+            placed = [ ]
+            for i, r in enumerate(rs):
+                w, h = r.get_size()
+                x = (tw - w) / 2.0
+                placed.append((r, x, y))
+                cells[i] = (x, y, w, h)
+                y += h + (self.spacing if i < len(rs) - 1 else 0)
+            rv = store.renpy.Render(int(tw), int(y))
+            for r, x, yy in placed:
+                rv.blit(r, (int(x), int(yy)))
+            self.cells = cells
+            return rv
+
     class SplashLayout(store.renpy.Displayable):
         """페이지의 그림·제목·본문·표 묶음 (+ 편집 중이면 안내 글과 보지 않기 버튼).
         edit: 편집기가 주는 값. None이면 게임에서 보여 주는 진짜 페이지.
@@ -728,6 +816,41 @@ init -10 python in splash:
             self.cells = { }
             self._rot = { }
             self._extra = None
+            self.lang_cells = { }   # 언어 단추 줄 번호 -> (x, y, w, h) 화면 자리
+
+        def event(self, ev, x, y, st):
+            """언어 고르기 페이지: 마우스를 올리면 밝게, 누르면 그 언어로. 위·아래 키와 Enter도."""
+            run = self.run
+            t = run.keys_table
+            if self.edit is not None or not isinstance(t, LangList) or run.leaving or not run.ready:
+                return None
+            import pygame_sdl2 as pygame
+            hit = None
+            for i, (cx, cy, w, h) in self.lang_cells.items():
+                if cx - 8 <= x <= cx + w + 8 and cy - 4 <= y <= cy + h + 4:
+                    hit = i
+            n = len(t.rows)
+            def hover(i):
+                t.hover = i
+                store.renpy.redraw(t, 0)
+                store.renpy.redraw(self, 0)
+            if ev.type == pygame.MOUSEMOTION:
+                if hit != t.hover and hit is not None:
+                    hover(hit)
+                return None
+            if ev.type == pygame.MOUSEBUTTONUP and ev.button == 1 and hit is not None:
+                run.choose(t.rows[hit][0])
+                raise store.renpy.IgnoreEvent()
+            if store.renpy.map_event(ev, "focus_down") or store.renpy.map_event(ev, "focus_right"):
+                hover(0 if t.hover is None else min(n - 1, t.hover + 1))
+                raise store.renpy.IgnoreEvent()
+            if store.renpy.map_event(ev, "focus_up") or store.renpy.map_event(ev, "focus_left"):
+                hover(n - 1 if t.hover is None else max(0, t.hover - 1))
+                raise store.renpy.IgnoreEvent()
+            if store.renpy.map_event(ev, "button_select") and t.hover is not None:
+                run.choose(t.rows[t.hover][0])
+                raise store.renpy.IgnoreEvent()
+            return None
 
         def _items(self):
             run = self.run
@@ -823,8 +946,14 @@ init -10 python in splash:
 
             ## 표 칸 자리 (돌리지 않았을 때만 화면 자리로 셈)
             self.cells = { }
+            self.lang_cells = { }
             t = run.keys_table
-            if t is not None and "keys" in self.rects:
+            if isinstance(t, LangList):
+                if "keys" in self.rects:
+                    kcx, kcy, kw, kh, krot = self.rects["keys"]
+                    for i, (x, yy, w, h) in t.cells.items():
+                        self.lang_cells[i] = (kcx - kw / 2.0 + x, kcy - kh / 2.0 + yy, w, h)
+            elif t is not None and "keys" in self.rects:
                 kcx, kcy, kw, kh, krot = self.rects["keys"]
                 if not krot or "keys" in (self.edit or { }).get("straight", ( )):
                     for k, (x, yy, w, h) in t.cells.items():
@@ -927,7 +1056,28 @@ init -10 python in splash:
                 for k, v in (keys or [ ])
                 ]
             self.keys_table = KeysTable(self.keys, page.key_gap, page.keys_spacing) if self.keys else None
+
+            ## 언어 고르기 페이지: 표 자리에 언어 단추 (끌기·돌리기도 표와 같은 "keys")
+            if page.languages:
+                rows = [ ]
+                hover = page.key_props.get("hover_color", "#ffd76a")
+                kp = { k: v for k, v in page.key_props.items() if k not in ("hover_color", "min_width") }
+                for code, name, font in lang_choices():
+                    extra = { "font": font } if font else { }
+                    a = dict(kp, **extra)
+                    b = dict(a, color=hover)
+                    rows.append((code,
+                        Text(name, style="splash_key", substitute=False, **a),
+                        Text(name, style="splash_key", substitute=False, **b)))
+                self.keys_table = LangList(rows, page.keys_spacing) if rows else None
             self.layout = SplashLayout(self)
+
+        def choose(self, code):
+            """언어 고르기 페이지에서 언어를 고름: 바꾸고 다음 페이지로."""
+            if self.leaving:
+                return
+            store.renpy.change_language(code)
+            self.leave()
 
         ## 스크린에서 부르는 동작
         ## (screen의 timer는 화면이 갱신될 때 처음부터 다시 셀 수 있어서,
@@ -944,9 +1094,14 @@ init -10 python in splash:
                 store.renpy.restart_interaction()
 
         def tick(self):
-            """0.05초마다 불림. 다음 페이지로 갈 때가 되면 True를 돌려줍니다."""
+            """0.05초마다 불림. 다음 페이지로 갈 때가 되면 True를,
+            편집기에서 고친 값으로 다시 만들 때는 "refresh"를 돌려줍니다."""
             now = time.time()
             p = self.page
+
+            if state.refresh and not self.leaving:
+                state.refresh = False
+                return "refresh"
 
             if self.t0 is None:
                 self.t0 = now
@@ -1026,7 +1181,22 @@ init -10 python in splash:
                 store.renpy.music.play(p.music, loop=True, if_changed=True, fadein=p.fade_in)
                 state.music = True
 
-        store.renpy.call_screen("splash_page", run=PageRun(p, skip_min))
+        state.showing = p.id
+        state.refresh = False
+        try:
+            while True:
+                rv = store.renpy.call_screen("splash_page", run=PageRun(p, skip_min))
+                if rv != "refresh":
+                    break
+                ## 편집기를 닫았음: 고친 값(저장 안 한 값도)으로 같은 페이지를 다시 만들어 바로 보이게
+                q = resolve(p.raw) if isinstance(p.raw, dict) else None
+                if q is not None:
+                    q.fade_in = 0.0
+                    p = q
+                skip_min = True
+        finally:
+            state.showing = None
+            state.refresh = False
 
     def run(preview=False):
         """splash.pages를 순서대로 보여 줍니다. (splashscreen에서 자동으로 불림)
