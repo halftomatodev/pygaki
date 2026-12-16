@@ -296,8 +296,11 @@ function putSay(x: Line, k: SayKey, v: SayStyle[SayKey] | undefined) {
 // 카드들은 줄 종류 고르기(LineTypeMenu)와 같은 끈적한 덩어리(liquid-gooey)로 붙는다(세션 92).
 // zoom: 캔버스 확대 배율. 끈적 그림 층은 화면 크기로 재므로 캔버스 안에서는 1/zoom으로 되돌려 맞춘다
 // fold: 상자 안 편집의 글꼴 버블(세션 94 이름). 처음에는 보라 방울 [⋯]로 접혀 있고, 누르거나 단축키(기본 Alt+↑)로 펼치면 모두 한 덩어리로 보인다(세션 93). Esc로 다시 접힘
-export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false }: { targetId: string; className?: string; extra?: React.ReactNode; zoom?: number; fold?: boolean }) {
-  const tagsOn = useStore((s) => s.project.settings.allowTextTags);
+// plain: 대사가 아닌 글(앱 [GUI 편집]의 스플래시·UI 글 칸). 글자 모양 태그만 보이고, 대사에만 되는 것(효과·진행·속도·더빙·장평·플래그 값)은 숨긴다.
+// bare: 외곽선 색·루비도 숨김. 스플래시 글 칸에서만(써 보니 안 보임, 사용자가 스플래시에서만 빼라고 함 2026-12-16)
+// 그 글은 렌파이 글로 그대로 그려져 태그가 늘 켜진 것과 같아서 대본 설정 [텍스트 태그]와 상관없다
+export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false, plain = false, bare = false }: { targetId: string; className?: string; extra?: React.ReactNode; zoom?: number; fold?: boolean; plain?: boolean; bare?: boolean }) {
+  const tagsOn = useStore((s) => s.project.settings.allowTextTags) || plain;
   const opened = useStore((s) => s.tagBox);
   const root = useRef<HTMLDivElement>(null);
   const arc = useArc(root, () => (fold ? (root.current?.closest('.box') as HTMLElement | null) : null), 'right');
@@ -765,11 +768,11 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
               <span className="tb-chip">자간</span>
               <Slide cur={kV} def={0} min={-10} max={30} step={0.5} unit="px" title="고른 글의 자간 {k=}" onLive={live('k')} onCommit={(v) => putOrDrop('k', '자간', v === 0 ? null : fmt(v))} />
             </div>
-            <div className="tb-row" {...tipOn('hscale')}>
+            {!plain && <div className="tb-row" {...tipOn('hscale')}>
               <span className="tb-chip">장평</span>
               <Slide cur={hV} def={1} min={0.5} max={2} step={0.05} unit="배" title="고른 글의 장평 {hscale=}" onLive={live('hscale')} onCommit={(v) => putOrDrop('hscale', '장평', v === 1 ? null : fmt(v))} />
-            </div>
-            <div className="tb-row">
+            </div>}
+            {!bare && <div className="tb-row">
               <span className="tb-chip">외곽선</span>
               <button
                 className={'tb-btn tb-color' + (palette === 'outlinecolor' ? ' on' : '')}
@@ -778,10 +781,10 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
               >
                 <span className="tb-dot tb-ring" style={{ borderColor: outline ?? 'var(--muted)' }} />외곽선 색
               </button>
-            </div>
+            </div>}
           </TbCard>
       {palette === 'outlinecolor' && palCard()}
-          <TbCard k="fx" hue={330}>
+          {!plain && <TbCard k="fx" hue={330}>
             <div className="tb-row">
               <span className="tb-chip">효과</span>
               <select
@@ -844,7 +847,8 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
                 })}
               </div>
             ))}
-          </TbCard>
+          </TbCard>}
+      {!plain && <>
       <TbCard k="prog" hue={28}>
         <div className="tb-row">
           <span className="tb-chip">진행</span>
@@ -909,7 +913,8 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
         )}
         {onceTip}
       </TbCard>
-          <TbCard k="insert" hue={188}>
+      </>}
+          {!bare && <TbCard k="insert" hue={188}>
             <div className="tb-row">
               <span className="tb-chip">특수</span>
               <button className="tb-btn tb-ins" aria-label="루비" {...tipOn('ruby')} onClick={() => (run((x, s, e) => insertRuby(x, s, e, '읽는 법')), setMsg(RUBY_NOTE))}>루비</button>
@@ -930,8 +935,8 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
                 </button>
               )}
             </div>
-          </TbCard>
-      {ruby && (
+          </TbCard>}
+      {ruby && !bare && (
         <TbCard k="ruby" hue={330}>
           <div className="tb-row">
             <span className="tb-chip">루비 글</span>

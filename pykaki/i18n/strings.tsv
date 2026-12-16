@@ -4077,3 +4077,5 @@ ${file}은(는) 왼쪽에 색, 오른쪽에 투명도를 담은 투명 영상 �
 다 나온 뒤에도 계속 움직여요 (값으로 멈추게 할 수 있는 효과도 있어요)	出きったあとも動き続けます（値で止められる効果もあります）	Keeps moving after the text is shown (some effects can be stopped with a value)
 중간 모양이 남아요. 남는 정도는 [남는 …] 값으로 고쳐요 (0이면 깨끗한 글자로 끝나요)	途中の形が残ります。残る度合いは［残る…］の値で変えます（0ならきれいな文字で終わります）	A mid-effect shape stays. Change how much with the [… stays] value (0 ends as clean text)
 남는 번짐	残るにじみ	Bleed that stays
+패널 폭 가득, 다섯 줄 넓은 칸으로	パネル幅いっぱい、5行の広い欄で	Full width, five-line field
+Enter 줄바꿈, ${keyOf('newLine')}나 칸 밖을 누르면 끝내기, Esc 취소	Enterで改行、{0}か欄の外をクリックで確定、Escで取消	Enter for a new line, {0} or click outside to finish, Esc to cancel

@@ -536,9 +536,30 @@ async function untilAsync(what, fn, ms = 10000) {
   await page.waitForSelector('.sp-mirror .sp-m-b', { timeout: 10000 });
   await page.locator('.sp-mirror .sp-m-b', { hasText: 'ASCII' }).click();
   await until('패널 버튼 명령을 보내지 않음', () => got.some((m) => m.cmd === 'panel.do' && m.id === 'p.1' && m.t === 'ASCII'));
-  // 넓은 글 칸: 세 줄 칸으로 그리는지
-  const rows = await page.locator('.sp-mirror textarea.sp-m-in.wide').getAttribute('rows', { timeout: 10000 });
-  if (rows !== '3') fail('넓은 글 칸이 세 줄 칸이 아님: ' + rows);
+  // 넓은 글 칸: 다섯 줄 이상 칸으로 그리고, Enter는 줄바꿈, Ctrl+Enter로 끝내면 줄바꿈을 \n 두 글자로 보내는지.
+  // 커서를 두면 글꼴 버블(글자 모양만)이 뜨고 효과·진행 칸은 없는지
+  {
+    const ta = page.locator('.sp-mirror textarea.sp-m-in.wide');
+    const rows = await ta.getAttribute('rows', { timeout: 10000 });
+    if (!(Number(rows) >= 5)) fail('넓은 글 칸이 다섯 줄 칸이 아님: ' + rows);
+    await ta.click();
+    await page.waitForSelector('.sp-mirror .tagbar', { timeout: 10000 });
+    if (await page.locator('.sp-mirror .tagbar [data-arc=fx], .sp-mirror .tagbar [data-arc=prog]').count()) fail('[GUI 편집] 글 칸 글꼴 버블에 효과·진행 칸이 보임');
+    // 외곽선 색·루비는 스플래시 탭에서만 뺀다 (이 가짜 패널은 셰이더 탭이라 보여야 함)
+    if (!(await page.locator('.sp-mirror .tagbar [data-arc=insert]').count()) || !(await page.locator('.sp-mirror .tagbar .tb-chip', { hasText: '외곽선' }).count())) fail('스플래시가 아닌 탭 글꼴 버블에 외곽선·루비가 없음');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('two');
+    await page.keyboard.press('Control+Enter');
+    await until('넓은 글 칸이 줄바꿈을 \\n으로 보내지 않음', () => got.some((m) => m.cmd === 'panel.do' && m.id === 'p.3' && m.enter === true && m.value === 'long text\\ntwo'));
+    // 칸 밖을 눌러도 끝내기로 보내는지 (enter 없이 보내면 게임에 안 들어감)
+    await ta.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('3');
+    await page.locator('.sp-mirror').click({ position: { x: 2, y: 2 } });
+    await until('넓은 글 칸이 칸 밖을 누를 때 끝내기로 보내지 않음', () => got.some((m) => m.cmd === 'panel.do' && m.id === 'p.3' && m.enter === true && /3$/.test(m.value)));
+    console.log('넓은 글 칸 (다섯 줄, Enter 줄바꿈, Ctrl+Enter 끝내기, 글꼴 버블): 됨');
+  }
   // 앱 [📂] 버튼(pick, 스플래시 바탕·로고): 탐색기 창을 흉내 내서 game 안 그림을 고르면 panel.do value로 경로를 보내는지
   {
     fs.mkdirSync(path.join(proj, 'game', 'images'), { recursive: true });

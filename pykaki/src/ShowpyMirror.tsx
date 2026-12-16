@@ -2,16 +2,22 @@
 // 게임이 화면 밖에 그려 둔 패널의 위젯(버튼, 글, 막대, 입력칸, 그림, 색 견본)을 나무 모양으로 보내 주면
 // 그대로 그리고, 누르면 그 자리 번호를 panel.do로 돌려보낸다. 형식은 docs/LINK.md 9장.
 // 탭마다 화면을 따로 만들지 않아서, 게임 쪽 탭을 고치면 여기도 저절로 바뀐다.
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { liveSend, type MirrorNode, type PanelState } from './showpyLive';
 import { Thumb } from './ShowpyCustomUI';
 import { pickMediaFile } from './MediaField';
 import { desktop } from './desktop';
+import { TagBar, useTagTarget } from './TagBar';
+import { hit, keyOf } from './prefs';
 
 const press = (n: { id: string; t?: string }) => liveSend({ cmd: 'panel.do', id: n.id, t: n.t });
 
+// 스플래시 탭이면 글 칸 글꼴 버블에서 외곽선 색·루비를 뺀다(스플래시 글에서는 안 보임)
+const SplashTab = createContext(false);
+
 export function MirrorPanel({ panel }: { panel: PanelState }) {
   return (
+    <SplashTab.Provider value={panel.tab === 'splash'}>
     <div className="sp-mirror">
       {/* 고르기 창(글꼴, 색, 그림)은 맨 위에. 닫기 전에는 게임에서 다른 것을 누를 수 없어요 */}
       {panel.popup && (
@@ -22,6 +28,7 @@ export function MirrorPanel({ panel }: { panel: PanelState }) {
       )}
       {panel.body ? <Node n={panel.body} /> : <p className="tip">패널을 기다리는 중...</p>}
     </div>
+    </SplashTab.Provider>
   );
 }
 
@@ -131,8 +138,70 @@ function Bar({ n }: { n: Extract<MirrorNode, { k: 'bar' }> }) {
   );
 }
 
-// 글 칸마다 넓은 칸(세 줄)/좁은 칸을 고른 것. 이 앱에 붙는 설정이라 localStorage에 둔다
+// 글 칸마다 넓은 칸(다섯 줄 이상)/좁은 칸을 고른 것. 이 앱에 붙는 설정이라 localStorage에 둔다
 const WIDE_KEY = 'pygaki-wide-inputs';
+
+// 게임 패널 글 칸은 줄바꿈을 \n 두 글자로 주고받는다(LINK 9장). 앱의 넓은 칸에서는 진짜 줄로 보이고 쓴다.
+// 글자 그대로의 \\n(사전 칸)은 그대로 둔다
+const fromGame = (s: string) => s.replace(/(?<!\\)\\n/g, '\n');
+const toGame = (s: string) => s.replace(/\r?\n/g, '\\n');
+
+// 넓은 글 칸(스플래시 글, 조작 방법 표, UI 글 등): 패널 폭 가득, 다섯 줄 이상(글이 길면 칸도 늘어남).
+// 대본 편집 글 칸과 같게 Enter는 줄바꿈, Ctrl+Enter(같은 화자로 새 줄 단축키)로 끝내기, Esc 취소.
+// 커서를 두면 글꼴 버블(글자 모양만)이 위에 떠서 고른 글을 렌파이 글자 태그로 감싼다
+function WideInput({ n, txt, setTxt, send, wideBtn }: {
+  n: Extract<MirrorNode, { k: 'in' }>;
+  txt: string | null;
+  setTxt: (f: string | null | ((t: string | null) => string | null)) => void;
+  send: (enter: boolean) => void;
+  wideBtn: React.ReactNode;
+}) {
+  const id = 'mi-' + n.id.replace(/[^\w-]/g, '_');
+  const tagHere = useTagTarget((s) => s.id === id);
+  const splash = useContext(SplashTab);
+  const shown = fromGame(txt ?? n.t);
+  const rows = Math.min(20, Math.max(5, shown.split('\n').length + 1));
+  return (
+    <div
+      className="sp-m-inwrap wide"
+      // 글꼴 버블 안(크기 칸, 글꼴 고르기 등)으로 포커스가 가도 아직 보내지 않는다. 이 묶음 밖으로 나갈 때 끝내기로 보냄.
+      // (enter 없이 보내면 게임은 "고치는 중"으로만 들고 있어서 화면·저장에 안 들어감. Enter가 줄바꿈이라 칸 밖을 누르는 게 끝내기)
+      // 안 고쳤으면 보내지 않음(같은 글을 끝내기로 보내도 게임은 편집기 글로 적음)
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        if (txt !== null && txt !== n.t) send(true);
+        else setTxt(null);
+      }}
+    >
+      <div className="sp-m-incol">
+        {tagHere && <TagBar targetId={id} className="tagbar-look sp-m-tags" plain bare={splash} />}
+        <textarea
+          id={id}
+          className="sp-m-in wide"
+          rows={rows}
+          value={shown}
+          data-tags="1"
+          onFocus={() => setTxt((t) => t ?? n.t)}
+          onChange={(e) => setTxt(toGame(e.target.value))}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
+            if (hit(e.nativeEvent, 'newLine')) {
+              e.preventDefault();
+              if (txt !== null && txt !== n.t) send(true);
+              e.currentTarget.blur();
+            } else if (e.key === 'Escape') {
+              e.stopPropagation();
+              setTxt(null);
+              e.currentTarget.blur();
+            }
+          }}
+          title={`Enter 줄바꿈, ${keyOf('newLine')}나 칸 밖을 누르면 끝내기, Esc 취소`}
+        />
+      </div>
+      {wideBtn}
+    </div>
+  );
+}
 const loadWide = (): Record<string, boolean> => {
   try {
     return JSON.parse(localStorage.getItem(WIDE_KEY) || '{}') ?? {};
@@ -155,7 +224,7 @@ function Input({ n }: { n: Extract<MirrorNode, { k: 'in' }> }) {
     setWideMap(m);
   };
   const wideBtn = (
-    <button className="sp-m-wide" onClick={toggleWide} title={wide ? '한 줄 좁은 칸으로' : '패널 폭 가득, 세 줄 넓은 칸으로'}>
+    <button className="sp-m-wide" onClick={toggleWide} title={wide ? '한 줄 좁은 칸으로' : '패널 폭 가득, 다섯 줄 넓은 칸으로'}>
       {wide ? '좁게' : '넓게'}
     </button>
   );
@@ -173,23 +242,7 @@ function Input({ n }: { n: Extract<MirrorNode, { k: 'in' }> }) {
       e.currentTarget.blur();
     }
   };
-  // 넓은 글 칸(스플래시 글, UI 글 등): 패널 폭 가득, 세 줄이 보이게. 줄바꿈은 게임처럼 \n으로 적음
-  if (wide)
-    return (
-      <div className="sp-m-inwrap wide">
-        <textarea
-          className="sp-m-in wide"
-          rows={3}
-          value={txt ?? n.t}
-          onFocus={() => setTxt(n.t)}
-          onChange={(e) => setTxt(e.target.value.replace(/\n/g, '\\n'))}
-          onBlur={() => send(false)}
-          onKeyDown={keys}
-          title="Enter 끝내기, Esc 취소. 줄바꿈은 \n"
-        />
-        {wideBtn}
-      </div>
-    );
+  if (wide) return <WideInput n={n} txt={txt} setTxt={setTxt} send={send} wideBtn={wideBtn} />;
   return (
     <span className="sp-m-inwrap">
       <input

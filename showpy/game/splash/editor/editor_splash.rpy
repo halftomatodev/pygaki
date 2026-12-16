@@ -152,6 +152,8 @@ init -6 python in splash:
 
             def _cur(self):
                 t = _ed.get_tab("splash")
+                if self.key == "keys_text":
+                    return t.rows_text()
                 if self.key == "keys":
                     rows = t.key_rows()
                     if self.index is None or self.index >= len(rows):
@@ -171,7 +173,9 @@ init -6 python in splash:
             def enter(self):
                 s = (self.text if self.text is not None else self.get_text()).replace("\\n", "\n")
                 t = _ed.get_tab("splash")
-                if self.key == "keys":
+                if self.key == "keys_text":
+                    t.set_rows_text(s)
+                elif self.key == "keys":
                     t.set_cell(self.index, self.part, s)
                 else:
                     t.set_text(self.key, s)
@@ -771,6 +775,20 @@ init -6 python in splash:
                 if not rows[index][0].strip() and not rows[index][1].strip():
                     del rows[index]
                 self.put("keys", [ tuple(r) for r in rows ])
+
+            ## 표 전체를 글 한 덩어리로: 한 줄에 "키 | 설명" (앱의 넓은 칸에서 여러 줄로 씀)
+            def rows_text(self):
+                return "\n".join((a or "") + " | " + (b or "") for a, b in self.key_rows())
+
+            def set_rows_text(self, s):
+                rows = [ ]
+                for line in s.split("\n"):
+                    if not line.strip():
+                        continue
+                    a, _sep, b = line.partition("|")
+                    rows.append((a.strip(), b.strip()))
+                self.keys_sel = None
+                self.put("keys", rows if rows else None)
 
             def add_row(self):
                 rows = self.key_rows()
@@ -1767,7 +1785,16 @@ screen ui_editor_splash_panel(tab):
                             xsize 370
                             yminimum 36
                             action splash.panel_input("keys", _i, 1).Toggle()
-                            input value splash.panel_input("keys", _i, 1) style "ui_editor_text" size 15 length 300 xmaximum 350
+                            ## 앱에서 넓은 칸(xmaximum 300 이상)이 되지 않게: 긴 표는 위 [표를 글로 한 번에 고치기]로
+                            input value splash.panel_input("keys", _i, 1) style "ui_editor_text" size 15 length 300 xmaximum 296
+                ## 표 전체를 글로 한 번에 (한 줄에 "키 | 설명")
+                text "  표를 글로 한 번에 고치기 (한 줄에 \"키 | 설명\")" style "ui_editor_small"
+                button:
+                    style "ui_editor_button"
+                    xsize 620
+                    yminimum 120
+                    action splash.panel_input("keys_text").Toggle()
+                    input value splash.panel_input("keys_text") style "ui_editor_text" size 15 length 4000 xmaximum 596
                 hbox:
                     spacing 4
                     textbutton "줄 더하기" style "ui_editor_button" text_size 13 action Function(tab.add_row)

@@ -1478,3 +1478,4 @@ x {}  y {}  회전 {}  크기 {}	x {0}  y {1}  回転 {2}  サイズ {3}	x {0}  
 위치 조정	位置調整	Nudge position
 1픽셀씩, 오른쪽·아래가 +	1ピクセルずつ、右・下が +	1 px per click, right/down is +
 Ctrl+] 위 · Ctrl+[ 아래 고르기 (Shift: 맨 위·맨 아래)	Ctrl+] 上・Ctrl+[ 下を選ぶ (Shift: 一番上・一番下)	Ctrl+] up · Ctrl+[ down to select (Shift: top/bottom)
+  표를 글로 한 번에 고치기 (한 줄에 "키 | 설명")	  表をテキストでまとめて編集 (1行に「キー | 説明」)	  Edit the whole table as text (one "key | description" per line)
