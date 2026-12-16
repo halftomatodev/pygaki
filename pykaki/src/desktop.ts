@@ -18,7 +18,7 @@ interface PygakiApi {
   // [번역] 탭: 렌파이 translate 명령으로 game/tl/<lang>를 만들거나 새 글을 더함. empty면 번역 칸을 비워 둠
   translate?(lang: string, empty?: boolean): Promise<{ ok: boolean; code: 'done' | 'no-sdk' | 'bad-lang' | 'failed' | 'busy'; log: string }>;
   // 탐색기로 파일 하나 고르기. game 안이면 rel(game 기준), 밖이면 token(importFile로 복사할 때 씀). 취소면 null
-  pickFile?(kind: 'image' | 'sound' | 'font' | 'icon'): Promise<{ name: string; rel?: string; token?: string } | null>;
+  pickFile?(kind: 'image' | 'sound' | 'font' | 'icon' | 'csv'): Promise<{ name: string; rel?: string; token?: string } | null>;
   importFile?(token: string, dir: 'images' | 'movies' | 'audio' | 'fonts'): Promise<string>; // 복사한 자리 (game 기준)
   // [더빙] 탭: game/audio/voice 안 소리 파일만. 경로는 프로젝트 기준 (game/audio/voice/…)
   voiceTrash?(rels: string[]): Promise<number>; // 휴지통으로 보냄. 보낸 수
@@ -29,7 +29,7 @@ interface PygakiApi {
   pickMaskSource?(): Promise<{ name: string; token: string; size: number }[] | null>;
   readPicked?(token: string): Promise<Uint8Array>;
   // [이미지 편집] 저장: 저장 창을 띄움. 처음 자리는 game/<dir>/<name>, 다른 폴더를 고르면 밖으로 내보내기. 취소면 null
-  saveFile?(dir: string, name: string, kind: 'webm' | 'png', data: Uint8Array): Promise<{ path: string; rel: string | null } | null>;
+  saveFile?(dir: string, name: string, kind: 'webm' | 'png' | 'csv', data: Uint8Array): Promise<{ path: string; rel: string | null } | null>;
   showFile?(rel: string): Promise<void>; // 프로젝트 기준 파일을 탐색기에서 골라 보이게
   showSaved?(full: string): Promise<void>; // saveFile이 돌려준 경로를 탐색기에서
   snapToGame?(): Promise<'right' | 'left' | 'over' | 'no-game' | 'no-window'>; // 앱 창을 게임 창 옆으로

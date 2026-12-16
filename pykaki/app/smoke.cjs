@@ -926,19 +926,70 @@ async function untilAsync(what, fn, ms = 10000) {
         '# game/script.rpy:3\ntranslate english start_a:\n\n    # e "안녕"\n    e "Hello"\n\n# game/script.rpy:4\ntranslate english start_b:\n\n    # e "잘 가"\n    e "잘 가"\n\ntranslate english strings:\n\n    # game/screens.rpy:1\n    old "시작"\n    new "시작"\n'
       );
       fs.writeFileSync(path.join(tl, 'common.rpy'), 'translate english strings:\n\n    old "Back"\n    new "Back"\n');
+      // 묶음·태그 (2026-12-16): 앞뒤 태그를 감싼 대사, pygaki 대본이 아닌 rpy의 대사(대본 밖 대사 묶음, 처음엔 숨김)
+      fs.writeFileSync(path.join(proj, 'game', 'zz_other.rpy'), 'label zz_other:\n    "예시 대사"\n    return\n');
+      fs.writeFileSync(
+        path.join(tl, 'zz.rpy'),
+        '# game/zz_flow.rpy:2\ntranslate english zz_wrap:\n\n    # "{b}굵게{/b}{nw}"\n    "{b}굵게{/b}{nw}"\n\n# game/zz_other.rpy:2\ntranslate english zz_other_a:\n\n    # "예시 대사"\n    "예시 대사"\n',
+      );
       const cfg = () => fs.readFileSync(path.join(proj, 'game', 'ui_kit', 'language_config.rpy'), 'utf8');
       await page.locator('.view-tabs [role=tab]', { hasText: '번역' }).click();
       await page.waitForSelector('.tlv', { timeout: 10000 });
       await page.locator('.tlv-add').selectOption('english');
-      await untilAsync('[번역] 현황 막대가 안 보임', async () => (await page.locator('.tlv-bars').innerText().catch(() => '')).includes('1 / 2'));
+      await untilAsync('[번역] 현황 막대가 안 보임', async () => (await page.locator('.tlv-bars').innerText().catch(() => '')).includes('1 / 3'));
       if (!/\("english", "English", None\)/.test(cfg())) fail('language_config.rpy에 english 줄이 없음');
-      if ((await page.locator('.tlv-item').count()) !== 2) fail('[번역] 안 한 글이 2개가 아님 (렌파이 기본 글은 빼야 함)');
+      await untilAsync('[번역] 번역 표에 안 한 글 3개가 안 보임 (렌파이 기본 글·대본 밖 대사는 빼야 함)', async () => (await page.locator('.tlv-tr').count()) === 3);
+      if ((await page.locator('.tlv-chip', { hasText: '대본 밖 대사' }).getAttribute('aria-pressed')) !== 'false') fail('[번역] 대본 밖 대사 묶음이 처음부터 켜져 있음');
+      await page.locator('.tlv-chip', { hasText: '대본 밖 대사' }).click();
+      await untilAsync('[번역] 대본 밖 대사 묶음을 켜도 예시 대사가 안 보임', async () => (await page.locator('.tlv-tr', { hasText: '예시 대사' }).count()) === 1);
+      if (!(await page.locator('.tlv-tr', { hasText: '예시 대사' }).innerText()).includes('pygaki 대본이 아닌')) fail('[번역] 대본 밖 대사 안내가 없음');
+      await page.locator('.tlv-chip', { hasText: '대본 밖 대사' }).click();
+      // 앞뒤 태그: 칸에는 안쪽 글만, 넣으면 원문 태그를 다시 붙임
+      const zzText = () => fs.readFileSync(path.join(tl, 'zz.rpy'), 'utf8');
+      await page.locator('.tlv-tr', { hasText: '굵게' }).locator('.tlv-tr-btn').click();
+      if ((await page.locator('.tlv-input').inputValue()) !== '굵게') fail('[번역] 앞뒤 태그를 벗긴 글이 칸에 안 나옴: ' + (await page.locator('.tlv-input').inputValue()));
+      await page.locator('.tlv-input').fill('Bold');
+      await page.locator('.tlv-input').press('Control+Enter');
+      await untilAsync('[번역] 앞뒤 태그가 번역에 다시 안 붙음', async () => zzText().includes('    "{b}Bold{/b}{nw}"\n'));
+      // 번역 표 (2단계): 칸을 눌러 쓰고 Tab → 그 줄 따옴표 안만 바뀜, 다음 줄 칸이 열림
+      const tlText = () => fs.readFileSync(path.join(tl, 'script.rpy'), 'utf8');
+      await page.locator('.tlv-tr', { hasText: '잘 가' }).locator('.tlv-tr-btn').click();
+      await page.locator('.tlv-input').fill('Bye "pal"\nsee you');
+      await page.locator('.tlv-input').press('Tab');
+      await untilAsync('[번역] 번역 표에서 쓴 글이 파일에 안 들어감', async () => tlText().includes('    e "Bye \\"pal\\"\\nsee you"\n'));
+      if (!tlText().includes('    # e "잘 가"\n')) fail('[번역] 번역 표가 원문 주석을 바꿈');
+      await untilAsync('[번역] Tab으로 다음 줄 칸이 안 열림', async () => (await page.locator('.tlv-tr.editing').innerText().catch(() => '')).includes('시작'));
+      await page.locator('.tlv-input').press('Escape');
+      // 표 내보내기·받기: 저장·열기 창을 흉내 냄
+      const csvOut = path.join(proj, 'zz_english.csv');
+      const csvIn = path.join(proj, 'zz_english_in.csv');
+      fs.writeFileSync(csvIn, '﻿id,kind,where,source,translation\r\n시작,string,game/screens.rpy:1,시작,Start\r\nstart_b,say,,잘 가,\r\nnope_1,say,,,X\r\n');
+      await app.evaluate(({ dialog }, f) => {
+        globalThis.__zzSave = dialog.showSaveDialog;
+        globalThis.__zzOpen2 = dialog.showOpenDialog;
+        dialog.showSaveDialog = async () => ({ canceled: false, filePath: f.out });
+        dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f.in] });
+      }, { out: csvOut, in: csvIn });
+      await page.locator('.tlv-left button', { hasText: '표로 내보내기' }).click();
+      await until('[번역] 표로 내보내기 파일이 안 생김', () => fs.existsSync(csvOut) && /^﻿id,kind,group,where,note,source,translation\r\n/.test(fs.readFileSync(csvOut, 'utf8')) && fs.readFileSync(csvOut, 'utf8').includes('"Bye ""pal""\nsee you"'));
+      await page.locator('.tlv-left button', { hasText: '표 받기' }).click();
+      await untilAsync('[번역] 표 받기 미리 보기가 안 나옴', async () => (await page.locator('.tlv-plan').innerText().catch(() => '')).includes('1'));
+      await page.locator('.tlv-plan button.primary').click();
+      await untilAsync('[번역] 표 받기가 파일에 안 들어감', async () => tlText().includes('    new "Start"\n'));
+      if (!tlText().includes('Bye \\"pal\\"')) fail('[번역] 표의 빈 번역 칸이 있던 번역을 지움');
+      await app.evaluate(({ dialog }) => {
+        dialog.showSaveDialog = globalThis.__zzSave;
+        dialog.showOpenDialog = globalThis.__zzOpen2;
+      });
       await page.locator('.dub-nav', { hasText: '다국어 설정' }).click();
       await page.locator('.tlv-card .ip-toggle', { hasText: '켬' }).click();
       await untilAsync('다국어 켜기가 파일에 안 적힘', async () => /pygaki_lang\.enabled = True/.test(cfg()));
       await page.locator('.dub-nav', { hasText: 'English' }).click();
       await page.locator('.tlv-card button.primary').first().click();
       await untilAsync('[번역 파일 만들기] SDK 없음 안내가 안 보임', async () => (await page.locator('.tlv-log').innerText().catch(() => '')).includes('SDK'));
+      // [게임에서 이 언어로 보기]: 게임이 연결되지 않았으면 막힘 (2026-12-16)
+      const glb = page.locator('.tlv-card button', { hasText: '게임에서 이 언어로 보기' });
+      if ((await glb.count()) !== 1 || !(await glb.isDisabled())) fail('[번역] 게임 연결 없이 [게임에서 이 언어로 보기]가 눌림');
       console.log('번역 탭: 됨');
     }
     // 그림 고르기 창: zz_red를 줄에 넣고, 다시 열어 F2로 "bg zz red"로 바꾸면 파일과 줄이 같이 바뀜

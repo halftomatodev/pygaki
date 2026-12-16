@@ -755,7 +755,15 @@ init -8 python in ui_editor:
             panel=_panel_state(),
             splash=_splash_state(),
             menus=_menus_live(),
+            game_lang=_game_lang_state(),
             )
+
+    def _game_lang_state():
+        """게임 언어 (2026-12): cur = 지금 언어(None = 원본), known = game/tl에 있는 언어"""
+        try:
+            return dict(cur=store._preferences.language, known=sorted(store.renpy.known_languages()))
+        except Exception:
+            return None
 
     def _menus_live():
         try:
@@ -1026,6 +1034,15 @@ init -8 python in ui_editor:
         ## 편집 화면 언어 (pygaki v1.9): 앱 언어를 따름. 붙을 때와 앱에서 언어를 바꿀 때 옴
         if cmd == "lang":
             set_lang(c.get("lang"))
+            return True
+
+        ## 게임 언어 (2026-12, 앱 [번역] 탭 [게임에서 이 언어로 보기]): code = game/tl 안 언어 이름, 없으면 원본 언어.
+        ## 그 언어의 번역 파일이 게임이 읽은 뒤 바뀌었으면 보던 자리 그대로 다시 불러옴 (editor_preview.rpy tl_reload)
+        if cmd == "game_lang":
+            code = c.get("code") or None
+            store.renpy.change_language(code)
+            if code and tl_changed(code):
+                tl_reload()
             return True
 
         if cmd == "bands":

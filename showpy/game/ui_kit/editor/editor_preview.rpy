@@ -3,7 +3,7 @@
 ##
 ## 개발 모드에서 게임을 켜 두면, PyKaki가 내보낸 원고(script_flow.rpy)가 바뀔 때
 ## 다시 불러오고, PyKaki가 적어 둔 줄(pykaki_goto.json)로 옮겨 갑니다.
-## 화면 원고(pykaki_screens.rpy)만 바뀌어도 다시 불러옵니다(2.0).
+## 화면 원고(pykaki_screens.rpy)만 바뀌어도 다시 불러옵니다(2.0). 지금 언어의 번역 파일(game/tl)이 바뀌어도(2026-12).
 ## 파일 형식은 pygaki 저장소의 docs/LINK.md 7장에 있습니다. 배포판에는 들어가지 않습니다.
 ##
 ## 예전의 실시간 미리보기([렌파이에서 보기], pykaki_preview.json)는 없앴습니다.
@@ -237,6 +237,83 @@ init -8 python in ui_editor:
         _carry_edits()
         store.renpy.reload_script()
 
+    ## ── 번역 파일(game/tl/<언어>)이 바뀌어도 다시 불러오기 (2026-12) ──
+    ## 렌파이는 번역 파일도 켤 때만 읽습니다. 대본 편집기 [번역] 탭에서 번역을 넣으면 tl 파일만 바뀌므로,
+    ## 지금 언어의 tl 파일이 게임이 읽은 뒤에 바뀌었으면 보던 자리 그대로 다시 불러옵니다.
+    ## 다른 언어의 파일만 바뀌었으면 그 언어로 바꿀 때(앱의 game_lang 명령 등) 다시 불러옵니다.
+
+    class _TlWatch(store.NoRollback):
+        def __init__(self):
+            self.seen = None        # 게임이 읽을 때의 { 경로: (mtime, 크기) }
+            self.last = None        # 바로 전에 본 바뀐 것
+            self.told = None
+            self.next = 0.0
+
+    tl_watch = _TlWatch()
+
+    def _tl_stamps():
+        rv = { }
+        base = os.path.join(store.config.gamedir, "tl")
+        for root, dirs, files in os.walk(base):
+            for n in files:
+                if n.endswith(".rpy"):
+                    p = os.path.join(root, n)
+                    try:
+                        st = os.stat(p)
+                    except Exception:
+                        continue
+                    rv[os.path.relpath(p, base).replace("\\", "/")] = (st.st_mtime, st.st_size)
+        return rv
+
+    def tl_changed(lang=None):
+        """게임이 읽은 뒤 바뀐(새로 생긴 것 포함) 그 언어의 번역 파일 목록. lang이 None이면 지금 언어."""
+        w = tl_watch
+        if w.seen is None:
+            return [ ]
+        if lang is None:
+            lang = store._preferences.language
+        if not lang:
+            return [ ]
+        head = lang + "/"
+        now = _tl_stamps()
+        return sorted(k for k, v in now.items() if k.startswith(head) and w.seen.get(k) != v)
+
+    def tl_reload():
+        """보던 자리 그대로 다시 불러옴. 저장 안 한 편집기 값이 있으면 알리기만 하고 False."""
+        if _editor_pending():
+            store.renpy.notify("번역 파일이 바뀌었어요. pygaki editor에 저장 안 한 값이 있어서 다시 불러오지 않았어요. 저장하거나 버린 뒤 Shift+R")
+            return False
+        k = _keep_place(script_watch.text, script_watch.text)
+        if k is not None:
+            store.renpy.session[KEEP_SESSION] = k
+        _carry_edits()
+        store.renpy.reload_script()
+        return True
+
+    def tl_poll():
+        """지금 언어의 번역 파일이 바뀌었으면 다시 불러옵니다. 1초마다 봅니다."""
+        w = tl_watch
+        if w.seen is None:
+            w.seen = _tl_stamps()
+            return
+        now = time.time()
+        if now < w.next:
+            return
+        w.next = now + 1.0
+        ch = tl_changed()
+        if not ch:
+            w.last = None
+            return
+        ## 쓰는 도중일 수 있으니, 같은 것을 두 번 본 뒤에
+        key = tuple((k, _tl_stamps().get(k)) for k in ch)
+        if w.last != key:
+            w.last = key
+            return
+        if w.told == key:
+            return
+        w.told = key
+        tl_reload()
+
     GOTO_FILE = "pykaki_goto.json"
     GOTO_SESSION = "_pykaki_goto"
     KEEP_SESSION = "_pykaki_keep"
@@ -349,4 +426,4 @@ init 990 python in ui_editor:
 
 ## 원고가 바뀌는지 지켜보는 보이지 않는 화면 (개발 모드에서만 띄움)
 screen ui_editor_pk_watch():
-    timer 0.25 repeat True action [ Function(ui_editor.script_poll, _update_screens=False), Function(ui_editor.screens_poll, _update_screens=False) ]
+    timer 0.25 repeat True action [ Function(ui_editor.script_poll, _update_screens=False), Function(ui_editor.screens_poll, _update_screens=False), Function(ui_editor.tl_poll, _update_screens=False) ]

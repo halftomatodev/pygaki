@@ -2628,3 +2628,39 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .tlv-kind.say { color: var(--accent); }
 .tlv-src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tlv-where { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tlv-body.wide { max-width: 1180px; }
+.tlv-body.wide > .tlv-card:not(.tlv-left) { max-width: 760px; }
+.tlv-grid { display: flex; flex-direction: column; max-height: 62vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tlv-grid-head, .tlv-tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 6px 8px; align-items: start; }
+.tlv-grid-head { position: sticky; top: 0; z-index: 1; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+.tlv-tr { border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font-size: 13px; }
+.tlv-tr:last-of-type { border-bottom: 0; }
+.tlv-tr.editing { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.tlv-tr .tlv-kind { padding-top: 3px; }
+.tlv-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tlv-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.tlv-tr-btn { all: unset; box-sizing: border-box; display: block; cursor: text; min-height: 26px; padding: 2px 6px; margin: -2px -6px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.tlv-tr-btn:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.tlv-tr-btn:focus-visible { outline: 2px solid var(--accent); }
+.tlv-ph { color: var(--muted); font-style: italic; }
+.tlv-input { width: 100%; box-sizing: border-box; font: inherit; line-height: 1.5; padding: 2px 6px; margin: -3px 0 -3px -7px; border: 1px solid var(--accent); border-radius: 6px; resize: vertical; background: var(--bg, var(--panel)); color: var(--text); }
+.tlv-locked { display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.tlv-link { all: unset; cursor: pointer; color: var(--accent); font-size: 12px; margin-left: 6px; }
+.tlv-link:hover { text-decoration: underline; }
+.tlv-locked .tlv-link { margin-left: 0; align-self: flex-start; }
+.tlv-more { margin: 6px auto; }
+.tlv-plan { border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.tlv-plan p { margin: 0; }
+.tlv-note { margin: 0; font-size: 12.5px; color: var(--accent); }
+.tlv-note.bad { color: var(--danger); }
+/* 번역 표 묶음 칩·태그 칩·쓰는 자리 안내 */
+.tlv-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12.5px; cursor: pointer; transition: background var(--dur-pop) var(--ease), color var(--dur-pop) var(--ease), border-color var(--dur-pop) var(--ease); }
+.tlv-chip:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.tlv-chip.on { background: var(--accent-soft); color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tlv-chip-n { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.tlv-tag { display: inline-block; margin: 0 1px; padding: 0 4px; border-radius: 4px; font: 11px/1.6 var(--mono); color: var(--muted); background: color-mix(in srgb, var(--text) 7%, transparent); vertical-align: 1px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.tlv-tag.var { color: var(--accent); background: var(--accent-soft); }
+.tlv-tag.wrap { cursor: help; }
+.tlv-hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.tlv-warn { font-size: 11.5px; color: var(--danger); }

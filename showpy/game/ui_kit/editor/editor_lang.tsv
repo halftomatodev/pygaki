@@ -1486,3 +1486,4 @@ Ctrl+] 위 · Ctrl+[ 아래 고르기 (Shift: 맨 위·맨 아래)	Ctrl+] 上・
 언어 고르기 페이지는 늘 맨 앞입니다. 켜고 끄기는 pygaki 앱 [[번역] 탭에서 합니다.	言語選択ページは常に先頭です。オン・オフはpygakiアプリの[[翻訳]タブで行います。	The language page is always first. Turn it on or off in the [[Translation] tab of the pygaki app.
 언어 단추	言語ボタン	Language buttons
 줄 사이	行間	Line gap
+번역 파일이 바뀌었어요. pygaki editor에 저장 안 한 값이 있어서 다시 불러오지 않았어요. 저장하거나 버린 뒤 Shift+R	翻訳ファイルが変わりました。pygaki editor に未保存の値があるので読み込み直していません。保存するか破棄してから Shift+R	The translation files changed. pygaki editor has unsaved values, so the game did not reload. Save or discard them, then press Shift+R

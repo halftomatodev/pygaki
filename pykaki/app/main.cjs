@@ -602,6 +602,8 @@ const PICK_KINDS = {
   font: { dir: 'fonts', name: '글꼴', ext: ['ttf', 'otf', 'ttc'] },
   // [아이콘] 창: 창 아이콘·exe 아이콘의 원본. 복사하지 않고 readPicked로 읽기만 한다 (ico는 exe 칸에서 그대로 씀)
   icon: { dir: 'gui', name: '아이콘 그림', ext: ['png', 'jpg', 'jpeg', 'webp', 'ico'] },
+  // [번역] 탭 번역가용 표 받기. 처음 자리는 프로젝트 폴더(내보낼 때 거기 둠, game 밖이라 게임 배포판에 안 들어감)
+  csv: { dir: null, name: '번역 표', ext: ['csv', 'tsv', 'txt'] },
 };
 const picked = new Map(); // token → 고른 파일의 전체 경로
 ipcMain.handle('pygaki:pickFile', async (e, kind) => {
@@ -609,7 +611,7 @@ ipcMain.handle('pygaki:pickFile', async (e, kind) => {
   if (!k) throw new Error('모르는 종류예요: ' + kind);
   const project = projectOf(e);
   const game = path.join(project, 'game');
-  const start = fs.existsSync(path.join(game, k.dir)) ? path.join(game, k.dir) : game;
+  const start = !k.dir ? project : fs.existsSync(path.join(game, k.dir)) ? path.join(game, k.dir) : game;
   const w = windows.get(e.sender.id);
   const r = await dialog.showOpenDialog(w?.win, { title: k.name + ' 파일 고르기', defaultPath: start, properties: ['openFile'], filters: [{ name: k.name, extensions: k.ext }] });
   if (r.canceled || !r.filePaths[0]) return null;
@@ -663,6 +665,8 @@ ipcMain.handle('pygaki:pickMaskSource', async (e) => {
 const SAVE_KINDS = {
   webm: { name: 'webm 영상', ext: ['webm'] },
   png: { name: 'PNG 그림', ext: ['png'] },
+  // [번역] 탭 번역가용 표. 처음 자리는 프로젝트 폴더 (game 밖이라 게임 배포판에 안 들어감)
+  csv: { name: '번역 표 (CSV)', ext: ['csv'], root: true },
 };
 const savedPaths = new Set();
 ipcMain.handle('pygaki:saveFile', async (e, dir, name, kind, data) => {
@@ -670,7 +674,7 @@ ipcMain.handle('pygaki:saveFile', async (e, dir, name, kind, data) => {
   if (!k) throw new Error('모르는 종류예요: ' + kind);
   const game = path.join(projectOf(e), 'game');
   const safe = String(name).replace(/[\\/:*?"<>|]/g, '_') || 'untitled.' + k.ext[0];
-  const start = path.join(inside(projectOf(e), path.join('game', String(dir))), safe);
+  const start = path.join(k.root ? projectOf(e) : inside(projectOf(e), path.join('game', String(dir))), safe);
   const w = windows.get(e.sender.id);
   const r = await dialog.showSaveDialog(w?.win, { title: k.name + ' 저장', defaultPath: start, filters: [{ name: k.name, extensions: k.ext }] });
   if (r.canceled || !r.filePath) return null;

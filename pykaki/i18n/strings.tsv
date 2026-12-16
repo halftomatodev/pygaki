@@ -4149,3 +4149,103 @@ tl 폴더	tlフォルダー	tl folder
 직접 적기…	直接入力…	Enter manually…
 찾기 (원문, 자리)	検索 (原文、位置)	Search (original, location)
 코드 (예: korean)	コード (例: korean)	Code (e.g. korean)
+원문	原文	Source
+번역 표	翻訳表	Translation table
+걸러 보기	絞り込み	Filter
+넣는 중…	反映中…	Applying…
+모든 파일	すべてのファイル	All files
+파일 보기	ファイルを表示	Show file
+⤒ 표 받기	⤒ 表を取り込む	⤒ Import table
+번역 쓰기…	翻訳を入力…	Write translation…
+⤓ 표로 내보내기	⤓ 表に書き出す	⤓ Export table
+눌러서 번역 쓰기	クリックして翻訳を入力	Click to write the translation
+모두 번역했어요.	すべて翻訳しました。	Everything is translated.
+보일 글이 없어요.	表示するテキストがありません。	Nothing to show.
+건너뛴 줄은 없어요.	スキップした行はありません。	No rows skipped.
+이 번역 파일의 글만 보기	この翻訳ファイルのテキストだけ表示	Show only text in this translation file
+표 파일을 읽지 못했어요.	表ファイルを読み込めませんでした。	Couldn't read the table file.
+찾기 (원문, 번역, 자리)	検索（原文、翻訳、場所）	Search (source, translation, location)
+전부 ${counts.all}	すべて {0}	All {0}
+한 것 ${counts.done}	済み {0}	Done {0}
+안 한 것 ${counts.all - counts.done}	未翻訳 {0}	To do {0}
+이 앱 판에서는 표를 받을 수 없어요.	このバージョンのアプリでは表を取り込めません。	This version of the app can't import tables.
+이 앱 판에서는 표를 내보낼 수 없어요.	このバージョンのアプリでは表を書き出せません。	This version of the app can't export tables.
+이미 같은 번역 ${plan.same}개	すでに同じ翻訳 {0}件	{0} already the same
+표로 내보냈어요: ${list.length}줄	表に書き出しました：{0}行	Exported the table: {0} rows
+표를 넣다가 멈췄어요. 앞 파일들은 넣었어요.	表の反映が途中で止まりました。それまでのファイルは反映済みです。	Stopped while applying the table. Earlier files were already applied.
+표에서 번역 ${r.changed}개를 넣었어요.	表から翻訳を{0}件反映しました。	Applied {0} translations from the table.
+${rows.length - limit}개 더 보기	さらに{0}件表示	Show {0} more
+번역 칸이 빈 줄 ${plan.blank}개 건너뜀	翻訳欄が空の行 {0}件をスキップ	Skipped {0} rows with an empty translation
+번역 파일 game/tl/${code}/${e.file}	翻訳ファイル game/tl/{0}/{1}	Translation file game/tl/{0}/{1}
+여기서 못 고치는 대사 ${plan.locked}개 건너뜀	ここで編集できないセリフ {0}件をスキップ	Skipped {0} lines that can't be edited here
+번역 파일에 넣을 것 ${plan.edits.length}개	翻訳ファイルに反映するもの {0}件	{0} to apply to the translation files
+(한 블록에 줄이 여러 개인 대사 ${locked}개는 뺐어요)	（1ブロックに複数行あるセリフ{0}件は除外しました）	({0} lines with several rows in one block were left out)
+game/tl/${code}/${r.file} 파일을 쓰지 못했어요.	game/tl/{0}/{1} に書き込めませんでした。	Couldn't write game/tl/{0}/{1}.
+한 블록에 줄이 여러 개인 대사라 여기서는 못 고쳐요. 번역 파일을 탐색기에서 보여요	1ブロックに複数行あるセリフなのでここでは編集できません。翻訳ファイルをエクスプローラーで表示します	This line has several rows in one block, so it can't be edited here. Shows the translation file in Explorer
+번역가가 채운 표(CSV)를 받아 번역 파일에 넣어요. 넣기 전에 무엇이 바뀌는지 먼저 보여요	翻訳者が埋めた表（CSV）を取り込んで翻訳ファイルに反映します。反映する前に何が変わるかを表示します	Imports a table (CSV) filled in by a translator into the translation files. Shows what will change before applying
+지금 번역 파일에 없는 줄 ${plan.missing.length}개 (대사를 고쳤거나 지웠으면 생겨요)	今の翻訳ファイルにない行 {0}件（セリフを直したり消したりすると出ます）	{0} rows not in the current translation files (happens when lines were changed or deleted)
+이 파일에는 id, translation 열이 없어요. [표로 내보내기]로 만든 표를 채워서 받아 주세요.	このファイルには id、translation 列がありません。［表に書き出す］で作った表を埋めて取り込んでください。	This file has no id and translation columns. Fill in a table made with [Export table] and import that.
+game/tl/${code}/${r.file} 파일이 그 사이 바뀌었어요. 다시 읽을게요. 표를 다시 받아 주세요.	game/tl/{0}/{1} がその間に変わりました。読み直します。表をもう一度取り込んでください。	game/tl/{0}/{1} changed in the meantime. Reloading. Please import the table again.
+game/tl/${code}/${r.file} 파일이 그 사이 바뀌었어요. 다시 읽을게요. 고친 글을 다시 넣어 주세요.	game/tl/{0}/{1} がその間に変わりました。読み直します。直したテキストをもう一度入力してください。	game/tl/{0}/{1} changed in the meantime. Reloading. Please enter your edit again.
+대본	台本	Script
+묶음	グループ	Groups
+알림	通知	Notification
+대사창	台詞ウィンドウ	Dialogue window
+창 제목	ウィンドウタイトル	Window title
+빠른 메뉴	クイックメニュー	Quick menu
+저장 화면	セーブ画面	Save screen
+글 넣기 창	テキスト入力ウィンドウ	Text input window
+단축키 안내	ショートカット案内	Shortcut guide
+도움말 화면	ヘルプ画面	Help screen
+언어 고르기	言語選択	Language select
+NVL 화면	NVL画面	NVL screen
+게임 메뉴 틀	ゲームメニューの枠	Game menu frame
+대본 밖 대사	台本外の台詞	Dialogue outside the script
+불러오기 화면	ロード画面	Load screen
+환경설정 화면	環境設定画面	Preferences screen
+렌파이 글 태그	Ren'Pyテキストタグ	Ren'Py text tag
+배포 파일 이름	配布ファイル名	Distribution file name
+버전 정보 화면	バージョン情報画面	About screen
+빨리 넘기기 표시	スキップ表示	Skip indicator
+타이틀 메뉴 단추	タイトルメニューのボタン	Title menu buttons
+pygaki 화면	pygaki画面	pygaki screens
+설정 ${name}	設定 {0}	Setting {0}
+저장·불러오기 화면	セーブ・ロード画面	Save/load screen
+화면 ${name}	画面 {0}	Screen {0}
+도움말 › 마우스 탭	ヘルプ › マウスタブ	Help › Mouse tab
+도움말 › 키보드 탭	ヘルプ › キーボードタブ	Help › Keyboard tab
+도움말 › 게임패드 탭	ヘルプ › ゲームパッドタブ	Help › Gamepad tab
+확인 창 (예/아니요)	確認ウィンドウ（はい/いいえ）	Confirm dialog (yes/no)
+'${key}' 키 설명	「{0}」キーの説明	Description of the '{0}' key
+버전 정보 화면의 소개 글	バージョン情報画面の紹介文	Intro text on the about screen
+{} 자리에 숫자가 들어가요	{} の所に数字が入ります	A number goes where {} is
+게임 이름 (창 제목·타이틀)	ゲーム名（ウィンドウタイトル・タイトル）	Game name (window title, title screen)
+게임이 값으로 바꿔 넣는 자리	ゲームが値に置き換える場所	Replaced with a value by the game
+빠른 메뉴 (대사창 아래 단추)	クイックメニュー（台詞ウィンドウ下のボタン）	Quick menu (buttons under the dialogue window)
+스플래시 › ${page} 페이지	スプラッシュ › {0}ページ	Splash › {0} page
+pygaki 대본의 대사와 선택지	pygaki台本の台詞と選択肢	Dialogue and choices from the pygaki script
+메뉴 단추 (타이틀·게임 메뉴 왼쪽)	メニューボタン（タイトル・ゲームメニューの左）	Menu buttons (left of title and game menu)
+원문의 ${tags}가 번역에 없어요	原文の {0} が翻訳にありません	{0} from the source is missing in the translation
+앞뒤 태그는 넣을 때 원문 그대로 붙어요	前後のタグは反映するとき原文のまま付きます	The surrounding tags are added back from the source when applied
+스플래시(게임을 켤 때 나오는 페이지) 글	スプラッシュ（ゲーム起動時に出るページ）のテキスト	Text on the splash (pages shown when the game starts)
+{a=…}…{/a}는 누르면 열리는 링크예요	{a=…}…{/a} はクリックで開くリンクです	{a=…}…{/a} is a link that opens when clicked
+끝 태그는 그대로 붙어요: ${w.trail}	末尾のタグはそのまま付きます：{0}	The ending tags stay as they are: {0}
+내보낼 줄이 없어요. 위 묶음을 골라 주세요.	書き出す行がありません。上のグループを選んでください。	Nothing to export. Pick groups above.
+[ ] 안은 게임이 값으로 바꿔 넣어요. 그대로 두세요	[ ] の中はゲームが値に置き換えます。そのままにしてください	The game replaces what is inside [ ] with a value. Leave it as is
+빠른 메뉴 단추처럼 pygaki 플러그인이 보여 주는 글	クイックメニューのボタンのように、pygakiプラグインが表示するテキスト	Text shown by the pygaki plugin, such as the quick menu buttons
+{#…}는 같은 글을 나누는 표시라 화면에 안 보여요. 그대로 두세요	{#…} は同じテキストを区別する印で、画面には出ません。そのままにしてください	{#…} only tells identical texts apart and is not shown on screen. Leave it as is
+앞뒤 태그는 그대로 붙어요: ${w.lead} … ${w.trail}	前後のタグはそのまま付きます：{0} … {1}	The surrounding tags stay as they are: {0} … {1}
+렌파이가 넣은 기본 글(common.rpy)과 개발 모드에서만 보이는 pygaki editor 글	Ren'Pyが入れた標準テキスト（common.rpy）と、開発モードでだけ見えるpygaki editorのテキスト	Built-in text from Ren'Py (common.rpy) and pygaki editor text that only appears in developer mode
+pygaki 대본이 아닌 파일의 대사 (새 프로젝트의 예시 대사 등, 게임에서 안 나올 수 있어요)	pygaki台本ではないファイルの台詞（新規プロジェクトのサンプル台詞など。ゲームでは出ないことがあります）	Dialogue from a file that is not the pygaki script (such as a new project's sample lines; it may never appear in the game)
+날짜·시간 형식이에요 (%A 요일, %B 달, %d 날, %Y 해, %H:%M 시각). % 표시는 그대로 두고 순서·글만 바꿔요	日付・時刻の書式です（%A 曜日、%B 月、%d 日、%Y 年、%H:%M 時刻）。% の記号はそのままにして、順番と文字だけ変えます	This is a date and time format (%A weekday, %B month, %d day, %Y year, %H:%M time). Keep the % codes and change only the order and words
+pygaki 대본이 아닌 rpy 파일의 대사. 새 프로젝트에 들어 있던 예시 대사(script.rpy)처럼 게임에서 안 나오는 것이 많아요	pygaki台本ではないrpyファイルの台詞。新規プロジェクトに入っていたサンプル台詞（script.rpy）のように、ゲームでは出ないものが多いです	Dialogue in rpy files that are not the pygaki script. Much of it, like the sample lines a new project comes with (script.rpy), never appears in the game
+번역가에게 보낼 표(CSV, 엑셀로 열림)를 만들어요. 아래에서 고른 묶음·파일의 줄만 담아요. translation 칸만 채워서 돌려받으면 돼요	翻訳者に送る表（CSV、Excelで開けます）を作ります。下で選んだグループ・ファイルの行だけ入れます。translation欄だけ埋めて返してもらえばOKです	Makes a table (CSV, opens in Excel) for a translator, with only the rows of the groups and file picked below. They only need to fill the translation column and send it back
+타이틀 메뉴, 환경설정, 저장·불러오기, 도움말 같은 화면 글 (screens.rpy, options.rpy). 한꺼번에 표로 내보내 자동 번역에 맡기기 좋아요	タイトルメニュー、環境設定、セーブ・ロード、ヘルプなどの画面の文字（screens.rpy、options.rpy）。まとめて表に書き出して自動翻訳に任せやすいです	Screen text such as the title menu, preferences, save/load and help (screens.rpy, options.rpy). Easy to export as one table and hand to machine translation
+번역 칸을 누르면 써요. Enter 줄바꿈, Ctrl+Enter나 Tab은 넣고 다음 줄, 칸 밖을 누르면 넣기, Esc는 취소예요. 앞뒤를 감싼 태그는 알아서 붙고, 가운데 {태그}와 [변수]는 원문 그대로 남겨 주세요. 원문에 마우스를 올리면 그 글이 있는 파일의 앞뒤 줄이 보여요.	翻訳欄をクリックして入力します。Enterで改行、Ctrl+EnterかTabで反映して次の行へ、欄の外をクリックで反映、Escで取り消しです。前後を囲むタグは自動で付きます。途中の{タグ}と[変数]は原文のまま残してください。原文にマウスを乗せると、そのテキストがあるファイルの前後の行が見えます。	Click a translation cell to write. Enter adds a line break, Ctrl+Enter or Tab applies and moves to the next row, clicking outside applies, Esc cancels. Surrounding tags are added automatically; keep {tags} and [variables] in the middle as in the source. Hover over the source to see the nearby lines of its file.
+렌파이 기본 글은 저장·불러오기 화면이나 설정 화면에 렌파이가 넣은 글(game/tl/${lang.code}/common.rpy)과 개발 모드에서만 보이는 pygaki editor 글이에요. 아래 번역 표에서는 [렌파이 기본 글] 묶음을 누르면 나와요. pygaki 대본이 아닌 파일의 대사(새 프로젝트의 script.rpy 같은 것)는 [대본 밖 대사] 묶음에 따로 있고, 위 막대에는 세지 않아요.	Ren'Py標準テキストは、セーブ・ロード画面や設定画面にRen'Pyが入れたテキスト（game/tl/{0}/common.rpy）と、開発モードでだけ見えるpygaki editorのテキストです。下の翻訳表では[Ren'Py標準テキスト]グループを押すと出ます。pygaki台本ではないファイルの台詞（新規プロジェクトのscript.rpyなど）は[台本外の台詞]グループに分けてあり、上のバーには数えません。	Ren'Py built-in text is the text Ren'Py put in the save, load and preferences screens (game/tl/{0}/common.rpy) and pygaki editor text that only appears in developer mode. In the translation table below, click the [Ren'Py built-in text] group to show it. Dialogue from files that are not the pygaki script (such as a new project's script.rpy) is in its own [Dialogue outside the script] group and is not counted in the bars above.
+✓ 게임에서 보는 중	✓ ゲームで表示中	✓ Showing in the game
+▶ 게임에서 이 언어로 보기	▶ ゲームでこの言語にする	▶ Show this language in the game
+게임에 이 언어의 번역 파일이 없어요. [번역 파일 만들기]를 먼저 눌러 주세요	ゲームにこの言語の翻訳ファイルがありません。先に[翻訳ファイルを作る]を押してください	The game has no translation files for this language. Click [Make translation files] first
+게임이 연결되지 않았어요. [▶ 렌파이에서 실행]으로 게임을 켜 두면 저절로 붙어요	ゲームが接続されていません。[▶ Ren'Pyで実行]でゲームを起動しておくと自動でつながります	The game is not connected. Start it with [▶ Run in Ren'Py] and it connects automatically
+켜져 있는 게임을 이 언어로 바꿔요. 번역 파일을 고쳤으면 게임이 보던 자리 그대로 다시 불러와요	起動中のゲームをこの言語に切り替えます。翻訳ファイルを直していれば、ゲームが見ていた場所のまま再読み込みします	Switches the running game to this language. If the translation files changed, the game reloads and stays where it was
+게임의 pygaki 플러그인이 예전 판이라 앱에서 게임 언어를 못 바꿔요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームのpygakiプラグインが古い版なので、アプリからゲームの言語を切り替えられません。ランチャーの[プラグインを更新]で更新してください	The game's pygaki plugin is an older version, so the app can't switch the game language. Update it with [Update plugin] in the launcher

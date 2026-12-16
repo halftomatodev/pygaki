@@ -139,6 +139,7 @@ export interface GameState {
   panel?: PanelState | null; // pygaki 플러그인. 편집기가 열려 있고 게임 안 패널이 숨어 있을 때만
   splash?: SplashPages | null; // pygaki 플러그인 (페이지 목록). 없으면 예전 판
   menus?: MenusSnapshot | null; // 메뉴 사본 (2026-12). 없으면 예전 판
+  game_lang?: { cur: string | null; known: string[] } | null; // 게임 언어 (2026-12, LINK.md 9장). 없으면 예전 판
 }
 
 // 스플래시 페이지 (LINK.md 9장). new는 splash_config.rpy에 없고 편집기에서 만든 페이지

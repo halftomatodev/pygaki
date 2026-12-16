@@ -1,18 +1,19 @@
 // [번역] 화면 (데스크톱 앱만, 2026-12-16 사용자): 게임을 여러 언어로 낼 때 쓰는 것을 한 곳에.
 // 왼쪽: [다국어 설정] + 언어 목록(원본, 번역 언어마다 남은 글 수) + 언어 더하기.
 // 가운데: 다국어 설정 카드(켜기, 스플래시 맨 앞 언어 고르기, 원본 이름·글꼴) 또는 고른 언어 카드
-//   (이름·글꼴, [번역 파일 만들기 / 새 글 더하기], 번역 현황 막대, 아직 번역 안 한 글 목록).
+//   (이름·글꼴, [번역 파일 만들기 / 새 글 더하기], 번역 현황 막대, 원문/번역 두 칸 번역 표와 표 내보내기·받기 = TranslateTable.tsx).
 // 설정은 game/ui_kit/language_config.rpy 하나에 (translateLib.ts, LINK.md "번역(다국어) 설정"),
 // 번역 글은 렌파이 방식 그대로 game/tl/<코드>. 번역 파일은 렌파이 SDK의 translate 명령으로 만든다(main.cjs).
 import { useEffect, useMemo, useState } from 'react';
 import { desktop, isDesktop } from './desktop';
 import { useGameFolder } from './gameFolder';
-import { useLive } from './showpyLive';
+import { liveSend, useLive } from './showpyLive';
 import { gameFonts } from './fontsLib';
 import {
-  okCode, PRESETS, readLangCfg, saveLangCfg, tlFolders, tlStats,
-  type Lang, type LangCfg, type TlStats,
+  okCode, PRESETS, readLangCfg, saveLangCfg, statsOf, tlEntries, tlFolders, tlStats,
+  type Lang, type LangCfg, type TlEntry, type TlStats,
 } from './translateLib';
+import { TranslateTable } from './TranslateTable';
 
 const SETUP = '\u0000setup';
 const fileName = (p: string) => p.split('/').pop() ?? p;
@@ -27,6 +28,32 @@ function Bar({ done, all, label }: { done: number; all: number; label: string })
       </span>
       <span className="tlv-bar-num">{all ? `${done} / ${all}` : '없음'}</span>
     </div>
+  );
+}
+
+// 켜 둔 게임을 이 언어로 바꿔 보기 (code null = 원본 언어). 번역 파일이 게임이 읽은 뒤 바뀌었으면 게임이 다시 불러옴
+function GameLangButton({ code }: { code: string | null }) {
+  const on = useLive((s) => s.on);
+  const gl = useLive((s) => s.st?.game_lang);
+  const now = on && gl ? gl.cur ?? null : undefined;
+  const here = now === code;
+  const why = !on
+    ? '게임이 연결되지 않았어요. [▶ 렌파이에서 실행]으로 게임을 켜 두면 저절로 붙어요'
+    : gl === undefined
+      ? '게임의 pygaki 플러그인이 예전 판이라 앱에서 게임 언어를 못 바꿔요. 런처의 [플러그인 올리기]로 올려 주세요'
+      : code && !gl?.known.includes(code)
+        ? '게임에 이 언어의 번역 파일이 없어요. [번역 파일 만들기]를 먼저 눌러 주세요'
+        : '';
+  return (
+    <button
+      className={here ? 'on' : ''}
+      aria-pressed={here}
+      disabled={!!why}
+      onClick={() => liveSend({ cmd: 'game_lang', code })}
+      title={why || '켜져 있는 게임을 이 언어로 바꿔요. 번역 파일을 고쳤으면 게임이 보던 자리 그대로 다시 불러와요'}
+    >
+      {here ? '✓ 게임에서 보는 중' : '▶ 게임에서 이 언어로 보기'}
+    </button>
   );
 }
 
@@ -58,8 +85,8 @@ export function TranslateView() {
   const [empty, setEmpty] = useState(false);
   const [adding, setAdding] = useState('');
   const [custom, setCustom] = useState({ code: '', name: '' });
-  const [q, setQ] = useState('');
   const [seq, setSeq] = useState(0);
+  const [table, setTable] = useState<{ code: string; entries: TlEntry[]; files: number } | null>(null);
 
   useEffect(() => {
     if (!isDesktop) return;
@@ -78,6 +105,21 @@ export function TranslateView() {
     })();
     return () => void (stop = true);
   }, [codes.join(','), seq]);
+
+  // 고른 언어의 번역 항목 (번역 표)
+  const [tableSeq, setTableSeq] = useState(0);
+  useEffect(() => {
+    let stop = false;
+    if (pick === SETUP) return setTable(null);
+    void tlEntries(pick).then((r) => !stop && setTable(r && { code: pick, ...r }));
+    return () => void (stop = true);
+  }, [pick, seq, tableSeq]);
+  // 표에서 고친 뒤: next가 있으면 다시 읽지 않고 그 항목으로, 없으면 파일을 다시 읽음
+  const reloadTable = (next?: TlEntry[]) => {
+    if (!next || !table) return setTableSeq((n) => n + 1);
+    setTable({ ...table, entries: next });
+    setStats((s) => ({ ...s, [table.code]: statsOf(next, table.files) }));
+  };
 
   if (!isDesktop)
     return (
@@ -145,7 +187,6 @@ export function TranslateView() {
   };
 
   const st = lang ? stats[lang.code] : undefined;
-  const leftList = st ? st.left.filter((x) => !q || x.src.includes(q) || x.where.includes(q)) : [];
 
   return (
     <div className="sp-view dub tlv">
@@ -221,7 +262,10 @@ export function TranslateView() {
             </section>
 
             <section className="tlv-card">
-              <h3>원본 언어</h3>
+              <div className="tlv-row">
+                <h3 className="grow">원본 언어</h3>
+                <GameLangButton code={null} />
+              </div>
               <p className="tip">대본을 쓴 언어예요. 언어 고르기 단추에 나오는 이름과, 이 언어일 때 쓸 글꼴을 정해요.</p>
               <label className="tlv-field">
                 <span>이름</span>
@@ -244,11 +288,12 @@ export function TranslateView() {
             </section>
           </div>
         ) : (
-          <div className="tlv-body">
+          <div className="tlv-body wide">
             <section className="tlv-card">
               <div className="tlv-row">
                 <h3 className="grow">{lang.name || lang.code}</h3>
                 <code className="tip">game/tl/{lang.code}</code>
+                <GameLangButton code={lang.code} />
               </div>
               <label className="tlv-field">
                 <span>이름</span>
@@ -287,31 +332,10 @@ export function TranslateView() {
                 <button onClick={() => setSeq((n) => n + 1)} title="번역 파일을 다시 세요">↻</button>
               </div>
               {log && log.code === lang.code && <pre className={'tlv-log' + (log.ok ? '' : ' bad')}>{log.text}</pre>}
-              <p className="tip">{`렌파이 기본 글은 저장·불러오기 화면이나 설정 화면에 렌파이가 넣은 글(game/tl/${lang.code}/common.rpy)과 개발 모드에서만 보이는 pygaki editor 글이에요. 아래 목록에는 안 나와요.`}</p>
+              <p className="tip">{`렌파이 기본 글은 저장·불러오기 화면이나 설정 화면에 렌파이가 넣은 글(game/tl/${lang.code}/common.rpy)과 개발 모드에서만 보이는 pygaki editor 글이에요. 아래 번역 표에서는 [렌파이 기본 글] 묶음을 누르면 나와요. pygaki 대본이 아닌 파일의 대사(새 프로젝트의 script.rpy 같은 것)는 [대본 밖 대사] 묶음에 따로 있고, 위 막대에는 세지 않아요.`}</p>
             </section>
 
-            {st && (
-              <section className="tlv-card tlv-left">
-                <div className="tlv-row">
-                  <h3 className="grow">{st.left.length ? `아직 번역 안 한 글 (${st.left.length})` : '아직 번역 안 한 글'}</h3>
-                  {st.left.length > 0 && <input className="dub-search" value={q} placeholder="찾기 (원문, 자리)" onChange={(e) => setQ(e.target.value)} aria-label="찾기" />}
-                </div>
-                {!st.left.length ? (
-                  <p className="tip">모두 번역했어요. (렌파이 기본 글 빼고)</p>
-                ) : (
-                  <div className="tlv-table" role="list">
-                    {leftList.slice(0, 300).map((x) => (
-                      <div key={x.file + ':' + x.line} className="tlv-item" role="listitem" onDoubleClick={() => void desktop?.showFile?.(`game/tl/${lang.code}/${x.file}`)} title="두 번 누르면 이 번역 파일을 탐색기에서 보여요">
-                        <span className={'tlv-kind ' + x.kind}>{x.kind === 'say' ? '대사' : '글'}</span>
-                        <span className="tlv-src">{x.src || <em className="tip">(빈 글)</em>}</span>
-                        <code className="tlv-where">{x.where || `${x.file}:${x.line}`}</code>
-                      </div>
-                    ))}
-                    {leftList.length > 300 && <p className="tip">{`… ${leftList.length - 300}개 더 있어요.`}</p>}
-                  </div>
-                )}
-              </section>
-            )}
+            {st && table?.code === lang.code && <TranslateTable code={lang.code} entries={table.entries} reload={reloadTable} />}
 
             <section className="tlv-card">
               <div className="tlv-row">
