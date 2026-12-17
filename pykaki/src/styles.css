@@ -2283,6 +2283,22 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .wm-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .wm-stage { display: flex; justify-content: center; align-items: center; min-height: 240px; border-radius: 10px; padding: 8px; border: 1px solid var(--line); }
 .wm-stage canvas { max-width: 100%; max-height: 50vh; image-rendering: pixelated; }
+.wm-stage.set { outline: none; }
+.wm-stage.set:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.wm-frame { position: relative; display: inline-flex; max-width: 100%; }
+.wm-frame canvas { display: block; }
+.wm-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; cursor: move; }
+.wm-frame .wm-edge { fill: none; stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wm-frame .wm-box { fill: transparent; stroke: #ffd400; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.wm-frame .wm-arm { stroke: #ff4fa3; stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wm-frame .wm-h { fill: #ffd400; stroke: #222; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.wm-frame .wm-rot { fill: #ff4fa3; stroke: #fff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; }
+.wm-tip { font-size: 12px; }
+.wm-grid { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: 13px; }
+.wm-grid input { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+.wm-grid .wm-lock { grid-column: span 2; }
+.wm-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.wm-btns button { font-size: 12px; padding: 3px 8px; }
 .wm-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .wm-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; }
 .wm-th { flex: 0 0 auto; width: 100px; border: 2px solid var(--line); border-radius: 8px; padding: 4px; background: var(--panel); text-align: center; cursor: grab; }

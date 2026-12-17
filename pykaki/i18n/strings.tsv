@@ -4249,3 +4249,29 @@ pygaki 대본이 아닌 rpy 파일의 대사. 새 프로젝트에 들어 있던 
 게임이 연결되지 않았어요. [▶ 렌파이에서 실행]으로 게임을 켜 두면 저절로 붙어요	ゲームが接続されていません。[▶ Ren'Pyで実行]でゲームを起動しておくと自動でつながります	The game is not connected. Start it with [▶ Run in Ren'Py] and it connects automatically
 켜져 있는 게임을 이 언어로 바꿔요. 번역 파일을 고쳤으면 게임이 보던 자리 그대로 다시 불러와요	起動中のゲームをこの言語に切り替えます。翻訳ファイルを直していれば、ゲームが見ていた場所のまま再読み込みします	Switches the running game to this language. If the translation files changed, the game reloads and stays where it was
 게임의 pygaki 플러그인이 예전 판이라 앱에서 게임 언어를 못 바꿔요. 런처의 [플러그인 올리기]로 올려 주세요	ゲームのpygakiプラグインが古い版なので、アプリからゲームの言語を切り替えられません。ランチャーの[プラグインを更新]で更新してください	The game's pygaki plugin is an older version, so the app can't switch the game language. Update it with [Update plugin] in the launcher
+화면 크기	画面サイズ	Screen size
+그림에 맞춤	画像に合わせる	Fit to images
+크기 정하기	サイズを指定	Set size
+가장 큰 그림 크기로 만들고, 모든 그림을 가운데에 놓아요.	一番大きい画像のサイズで作り、すべての画像を中央に置きます。	Uses the size of the largest image and centers every image.
+크기 고르기…	サイズを選ぶ…	Choose a size…
+게임 화면 ${look.width}×${look.height}	ゲーム画面 {0}×{1}	Game screen {0}×{1}
+그림에 맞춤 크기 ${FW}×${FH}	画像に合わせたサイズ {0}×{1}	Fit-to-images size {0}×{1}
+바탕을 이 색으로 채워요 (투명 없음).	背景をこの色で塗ります(透明なし)。	Fills the background with this color (no transparency).
+바탕은 투명해요.	背景は透明です。	The background is transparent.
+바탕은 검은색이에요 (sidemask가 꺼짐).	背景は黒です(sidemaskがオフ)。	The background is black (sidemask is off).
+화면 밖으로 나간 부분은 잘려요.	画面の外に出た部分は切り取られます。	Anything outside the screen is cropped.
+고른 그림 (${sel + 1}번)	選んだ画像({0}番)	Selected image (#{0})
+가로 %	横 %	Width %
+세로 %	縦 %	Height %
+비율 유지	比率を保つ	Keep ratio
+가로 %나 세로 %를 바꾸면 다른 쪽도 같은 비율로	横 %か縦 %を変えると、もう片方も同じ比率で変わります	Changing width % or height % scales the other by the same ratio
+화면에 맞춤	画面に合わせる	Fit screen
+비율을 지키며 화면 안에 다 들어가게	比率を保ったまま画面に全部収めます	Keeps the ratio and fits entirely inside the screen
+화면 채우기	画面を埋める	Fill screen
+비율을 지키며 화면을 꽉 채우게 (넘치는 곳은 잘림)	比率を保ったまま画面いっぱいに(はみ出た所は切り取り)	Keeps the ratio and fills the screen (overflow is cropped)
+원래대로	元に戻す	Reset
+가운데, 원래 크기, 회전 없음	中央、元のサイズ、回転なし	Centered, original size, no rotation
+모든 장에 같게	全フレームに同じく	Apply to all frames
+이 그림의 자리·크기·회전을 다른 장에도 똑같이	この画像の位置・サイズ・回転を他のフレームにも同じく適用	Copies this image's position, size and rotation to the other frames
+화면 크기가 너무 커요 (가로·세로 최대 ${MAX_SIDE}).	画面サイズが大きすぎます(縦横最大 {0})。	The screen size is too large (max {0} per side).
+끌기 이동 · 노란 점 크기(Ctrl 비율 유지) · 분홍 점 회전(Shift 15도씩) · 방향키·Q/E·휠	ドラッグで移動 · 黄色い点でサイズ(Ctrl 比率を保つ) · ピンクの点で回転(Shift 15度ずつ) · 矢印キー・Q/E・ホイール	Drag to move · yellow dots resize (Ctrl keeps ratio) · pink dot rotates (Shift: 15° steps) · arrow keys, Q/E, wheel
