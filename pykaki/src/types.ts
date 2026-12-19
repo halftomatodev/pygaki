@@ -63,6 +63,13 @@ export interface SayStyle {
   layer_z?: number; // 대사 묶음을 그림과 같은 층의 이 zorder에 (없으면 늘 그림 앞)
   order?: string[]; // 대사 안 차례 (뒤 → 앞): "name" 이름 칸, "media" 그림 상자의 그림, "what" 대사 글
   vertical?: boolean; // 세로 쓰기 (FEATURE 51, 글꼴 버블 [특수]). 원고 what_vertical=True (렌파이 원래 이름, 플러그인 say_style.rpy가 대사창을 세로 글에 맞춤)
+  // 외곽선·그림자 (FEATURE 54, 글꼴 버블 [투명도] 묶음). 원고 what_outlines=[...] (렌파이 원래 이름, 플러그인 없이도 됨).
+  // 하나라도 있으면 게임 글자 스타일의 외곽선 대신 이 줄의 것만 그린다. 외곽선 겹을 쓰는 글자 효과(색 잔상 등)와는 같이 못 씀
+  outline?: number; // 외곽선 굵기 (픽셀). 0이면 외곽선 없음, 없으면 게임대로
+  outline_color?: string; // 외곽선 색 (없으면 검정)
+  shadow?: number[]; // 그림자 [가로, 세로] 거리 (픽셀, 오른쪽·아래가 +). 있으면 그림자를 그림
+  shadow_color?: string; // 그림자 색 (없으면 검정)
+  shadow_alpha?: number; // 그림자 불투명도 0~1 (없으면 0.5)
 }
 
 export type ImageKind = 'char' | 'bg' | 'etc';

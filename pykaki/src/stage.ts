@@ -275,6 +275,30 @@ export const tagEffectNames = (text?: string) => (text ? shaderTags(text).flatMa
 export const lineCps = (s?: SayStyle, text?: string) =>
   s?.cps ?? ((s?.effect && effectNames(s.effect).some(typed)) || tagEffectNames(text).some(typed) ? DEFAULT_CPS : undefined);
 
+// 외곽선·그림자 (FEATURE 54): 렌파이 outlines 목록 [굵기, 색, x, y]. 렌파이는 목록 앞부터 뒤에 깔아서 그림자를 먼저 둔다.
+// 둘 다 없으면 null(게임 스타일대로). 외곽선 0에 그림자 없음이면 빈 목록(외곽선 없앰). 그림자도 외곽선 굵기만큼 두껍게
+export function sayOutlines(s?: SayStyle): [number, string, number, number][] | null {
+  if (!s || (s.outline === undefined && !s.shadow)) return null;
+  const size = Math.max(0, Math.round(s.outline ?? 0));
+  const o: [number, string, number, number][] = [];
+  if (s.shadow) o.push([size, alphaColor(s.shadow_color ?? '#000000', s.shadow_alpha ?? SHADOW_ALPHA), Math.round(s.shadow[0] ?? 0), Math.round(s.shadow[1] ?? 0)]);
+  if (size > 0) o.push([size, s.outline_color ?? '#000000', 0, 0]);
+  return o;
+}
+export const SHADOW_ALPHA = 0.5;
+export const SHADOW_DEF = [3, 3];
+// "#rgb"·"#rrggbb"(·"#rrggbbaa")에 불투명도를 붙여 "#rrggbbaa"로. 원래 불투명도가 있으면 곱함
+export function alphaColor(c: string, a: number): string {
+  let h = c.replace('#', '');
+  if (h.length === 3 || h.length === 4) h = [...h].map((x) => x + x).join('');
+  const base = /^[0-9a-f]{6}/i.test(h) ? h.slice(0, 6) : '000000';
+  const a0 = h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+  const v = Math.round(Math.max(0, Math.min(1, a * a0)) * 255);
+  return '#' + base.toLowerCase() + v.toString(16).padStart(2, '0');
+}
+// 외곽선 겹을 쓰는 글자 효과(색 잔상 등)가 줄에 있는지. 그러면 이 줄의 외곽선·그림자는 쓰지 않는다 (효과의 겹이 깨짐)
+export const outlineEffect = (e?: string) => !!e && effectNames(e).some((n) => !!shaderEffect(n)?.outlines.length);
+
 // showpy가 없는 게임에서는 렌파이 원래 이름으로 내보낸다. 그러면 플러그인 없이도 오류가 나지 않는다
 const NATIVE: Record<keyof SayStyle, string> = {
   size: 'what_size', font: 'what_font', color: 'what_color', cps: 'what_slow_cps', effect: 'what_textshader',
@@ -286,6 +310,7 @@ const NATIVE: Record<keyof SayStyle, string> = {
   name_zoom: '', name_angle: '', name_quad: '', // 이름 칸 크기·회전·네 점 변형도 (FEATURE 43)
   layer_z: '', order: '', // 앞뒤도 플러그인이 있어야 함 (FEATURE 44)
   vertical: 'what_vertical', // 세로 쓰기 (FEATURE 51): 플러그인이 있어도 렌파이 원래 이름으로 적음
+  outline: '', outline_color: '', shadow: '', shadow_color: '', shadow_alpha: '', // 외곽선·그림자 (FEATURE 54): sayOutlines로 what_outlines 하나에 모아 적음
   name_size: 'who_size', name_font: 'who_font', name_color: 'who_color',
   x: 'what_xpos', y: 'what_ypos', name_x: 'namebox_xpos', name_y: 'namebox_ypos',
 };
@@ -347,6 +372,9 @@ export function sayArgs(s0?: SayStyle, native = false, text?: string, oldGroup =
   num('name_y');
   // 세로 쓰기 (FEATURE 51): 렌파이 원래 이름이라 예전 플러그인·플러그인 없이도 멈추지 않음. 새 플러그인(say_style.rpy)은 대사창을 화면 높이로 늘려 세로 줄이 길게 나오게 함
   if (s.vertical) a.push('what_vertical=True');
+  // 외곽선·그림자 (FEATURE 54): 렌파이 원래 이름이라 플러그인 없이도 됨. 외곽선 겹을 쓰는 효과(색 잔상 등)면 그 효과의 겹을 지키려고 적지 않음
+  const ol = sayOutlines(s);
+  if (ol && !outlineEffect(s.effect)) a.push(`what_outlines=[${ol.map(([z, c, x, y]) => `(${z}, ${pyStr(c)}, ${x}, ${y})`).join(', ')}]`);
   // 앞뒤 (FEATURE 44). 예전 플러그인은 모르는 값이라 적지 않음
   if (!native && !oldOrder) a.push(...orderArgs(s));
   return a;

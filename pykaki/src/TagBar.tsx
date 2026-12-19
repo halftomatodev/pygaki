@@ -7,7 +7,7 @@ import { useStore } from './store';
 import type { Flag, Line, SayStyle } from './types';
 import { fileUrl, soundUrl, useGameFolder } from './gameFolder';
 import { hit, keyOf } from './prefs';
-import { EFFECTS, lineCps, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, parseEffect } from './stage';
+import { EFFECTS, lineCps, effectKnobs, R86_TIP, knobNum, knobText, formatEffect, parseEffect, outlineEffect, SHADOW_ALPHA, SHADOW_DEF } from './stage';
 import { shaderEffect } from './fx/textShaders';
 import { RUBY_NOTE, insertRuby, insertTag, removeTag, retag, rubyAt, setRubyStyle, setTagValue, stepSize, tagsAt, toggleTag, type Edit } from './tagEdit';
 import { TagDemo, type Tip } from './TagDemo';
@@ -203,7 +203,10 @@ function Slide({ cur, def, min, max, step = 1, stops, pre, unit, title, onCommit
   onCommit(v: number): void; onLive?(v: number | null): void;
 }) {
   const [drag, setDrag] = useState<number | null>(null);
-  const [typing, setTyping] = useState<string | null>(null);
+  const [typing, setTypingState] = useState<string | null>(null);
+  // 적는 중인 값은 ref에도 둔다: Enter로 넣은 바로 뒤 다시 그리기 전에 blur가 오면 옛 값으로 한 번 더 넣었다(smoke 속도 태그)
+  const typingRef = useRef<string | null>(null);
+  const setTyping = (x: string | null) => ((typingRef.current = x), setTypingState(x));
   // 놓을 때(keyup·pointerup) 넣고 나면 글 칸으로 포커스가 옮겨 가며 blur가 또 온다. 그때는 이미 넣었으니 ref로 한 번만
   const dragRef = useRef<number | null>(null);
   const v = drag ?? cur ?? def;
@@ -216,9 +219,10 @@ function Slide({ cur, def, min, max, step = 1, stops, pre, unit, title, onCommit
     onCommit(x);
   };
   const typed = () => {
-    const x = Number((typing ?? '').trim().replace(/^[*×x]/, ''));
+    const t = typingRef.current;
+    const x = Number((t ?? '').trim().replace(/^[*×x]/, ''));
     setTyping(null);
-    if (typing?.trim() && Number.isFinite(x)) onCommit(Math.min(max, Math.max(min, x)));
+    if (t?.trim() && Number.isFinite(x)) onCommit(Math.min(max, Math.max(min, x)));
   };
   return (
     <>
@@ -245,9 +249,22 @@ function Slide({ cur, def, min, max, step = 1, stops, pre, unit, title, onCommit
         title={title + '  (숫자를 적고 Enter)'}
         onFocus={(e) => (setTyping(fmt(v)), e.target.select())}
         onChange={(e) => setTyping(e.target.value)}
-        onBlur={() => setTyping(null)}
+        onBlur={() => {
+          // Tab·다른 곳 누르기도 적은 값을 넣음 (Esc만 취소). 바뀐 게 없으면 그대로
+          const t = typingRef.current;
+          if (t !== null && t.trim() !== fmt(v)) typed();
+          else setTyping(null);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') (e.preventDefault(), typed());
+          // Esc: 적던 값을 버리고 원래 값으로 (포커스는 그대로. 빼면 BODY로 빠져 버블째 닫힘). 고칠 게 없으면 버블이 Esc를 받음
+          else if (e.key === 'Escape' && typingRef.current !== null && typingRef.current.trim() !== fmt(v)) {
+            e.preventDefault();
+            e.stopPropagation();
+            const t = e.currentTarget;
+            setTyping(fmt(v));
+            requestAnimationFrame(() => t.select());
+          }
         }}
       />
       {unit && <span className="tb-unit">{unit}</span>}
@@ -280,7 +297,7 @@ const LINE_STOPS = [0, ...CPS_STOPS];
 
 // 대사 소리와 줄 속도 (SayStyle.sound, cps): 예전 오른쪽 "대사 소리와 속도" 카드를 글꼴 버블로 합침.
 // 글을 고르지 않으면 속도 막대는 줄 전체에, 고르면(또는 {cps} 태그 안이면) 그 글에만 {cps=N}
-type SayKey = 'cps' | 'sound';
+type SayKey = 'cps' | 'sound' | 'outline' | 'outline_color' | 'shadow' | 'shadow_color' | 'shadow_alpha';
 const isSay = (l: Line) => l.type === 'say' || l.type === 'narration';
 function putSay(x: Line, k: SayKey, v: SayStyle[SayKey] | undefined) {
   const say: SayStyle = { ...(x.say ?? {}) };
@@ -313,6 +330,10 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
     const r = root.current;
     if (!fold || !opened || !r) return;
     let shift = 0;
+    // 2026-12-19: 오른쪽 칸(.right-panel 카드)이 버블 오른쪽 끝을 가렸다 → 겹치는 동안 캔버스를 칸 위로 올린다(.canvas.tb-up).
+    // 왼쪽으로 밀면 고치는 대사 줄을 가려서 안 밂
+    const cv = r.closest('.canvas') as HTMLElement | null;
+    let up = false;
     let id = 0;
     const tick = () => {
       const rr = r.getBoundingClientRect();
@@ -324,18 +345,25 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
         shift = want;
         r.style.translate = shift ? `0 ${shift}px` : '';
       }
+      // 오른쪽 칸 안의 카드 하나라도 버블과 실제로 겹칠 때만 (칸 자체는 넓고 비어 있는 곳이 많음)
+      const over = [...document.querySelectorAll('.right-scroll > *, .right-scroll > .insp > *')].some((c) => {
+        const k = c.getBoundingClientRect();
+        return k.width > 0 && k.left < rr.right && k.right > rr.left && k.top < rr.bottom && k.bottom > rr.top;
+      });
+      if (over !== up && cv) cv.classList.toggle('tb-up', (up = over));
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(id);
       r.style.translate = '';
+      cv?.classList.remove('tb-up');
     };
   }, [fold, opened]);
   const flags = useStore((s) => s.project.variables);
   const update = useStore((s) => s.update);
   const [, redraw] = useReducer((x: number) => x + 1, 0);
-  const [palette, setPalette] = useState<false | 'color' | 'outlinecolor' | 'rubycolor'>(false);
+  const [palette, setPalette] = useState<false | 'color' | 'outlinecolor' | 'rubycolor' | 'lineoutline' | 'shadowcolor'>(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [size, setSize] = useState<string | null>(null); // 크기 칸에 치는 중인 값
   const [knobsOpen, setKnobsOpen] = useState(readKnobs); // 고른 글에만 효과의 [세부 값]
@@ -620,10 +648,16 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
     const name = palette || 'color';
     saveRecent(c);
     setPalette(false);
+    // 고르기 창(격자)에 있던 포커스를 글 칸으로 돌려놓는다. 안 그러면 창이 사라지며 포커스가 빠져 버블째 닫힘
+    el()?.focus();
     if (name === 'rubycolor') return run((x, s, e) => setRubyStyle(x, s, e, 'color', c));
+    // 이 대사 전체의 외곽선·그림자 색 (FEATURE 54). 태그가 아니라 줄 값
+    if (name === 'lineoutline') return setLine((x) => putSay(x, 'outline_color', c));
+    if (name === 'shadowcolor') return setLine((x) => putSay(x, 'shadow_color', c));
     run((x, s, e) => setTagValue(x, s, e, name, c));
   };
   const outline = at.get('outlinecolor');
+  const fxOutl = !!say && outlineEffect(say.effect); // 외곽선 겹을 쓰는 효과면 이 대사의 외곽선·그림자를 못 씀 (FEATURE 54)
   const curFont = at.get('font');
   const curFx = at.get('shader');
   // 고른 글에만 거는 효과: 켜 둔 글자 효과 가운데 외곽선 겹을 쓰는 것(색 잔상 등)은 뺀다. 외곽선은 줄 전체에 걸려서 일부에만 넣을 수 없다
@@ -690,12 +724,15 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
         <TbCard k="palette" hue={palette === 'color' ? 215 : palette === 'rubycolor' ? 330 : 268}>
           <Palette
             key={palette}
-            current={palette === 'color' ? color : palette === 'rubycolor' ? ruby?.color : outline}
+            current={palette === 'color' ? color : palette === 'rubycolor' ? ruby?.color : palette === 'lineoutline' ? say?.outline_color : palette === 'shadowcolor' ? say?.shadow_color : outline}
             onPick={pickColor}
             onRemove={() => {
               const name = palette || 'color';
               setPalette(false);
+              el()?.focus();
               if (name === 'rubycolor') return run((x, s, e) => setRubyStyle(x, s, e, 'color', null));
+              if (name === 'lineoutline') return setLine((x) => putSay(x, 'outline_color', undefined));
+              if (name === 'shadowcolor') return setLine((x) => putSay(x, 'shadow_color', undefined));
               run((x, s, e) => removeTag(x, s, e, name, name === 'color' ? '색' : '외곽선 색'));
             }}
             onClose={() => (setPalette(false), el()?.focus())}
@@ -772,17 +809,73 @@ export function TagBar({ targetId, className = '', extra, zoom = 1, fold = false
               <span className="tb-chip">장평</span>
               <Slide cur={hV} def={1} min={0.5} max={2} step={0.05} unit="배" title="고른 글의 장평 {hscale=}" onLive={live('hscale')} onCommit={(v) => putOrDrop('hscale', '장평', v === 1 ? null : fmt(v))} />
             </div>}
+            {!bare && say && !fxOutl && (
+              <div className="tb-row">
+                <span className="tb-chip">외곽선</span>
+                <Slide cur={say.outline} def={0} min={0} max={12} unit="px" title="이 대사 전체의 외곽선 굵기. 0이면 외곽선 없음. [게임대로]를 누르면 게임 글자 스타일을 따라요" onCommit={(v) => setLine((x) => putSay(x, 'outline', Math.round(v)))} />
+                <button className={'tb-btn tb-color' + (palette === 'lineoutline' ? ' on' : '')} title="이 대사 전체의 외곽선 색" onClick={() => setPalette((v) => (v === 'lineoutline' ? false : 'lineoutline'))}>
+                  <span className="tb-dot tb-ring" style={{ borderColor: say.outline_color ?? '#000000' }} />색
+                </button>
+                {(say.outline !== undefined || say.outline_color !== undefined) && (
+                  <button className="tb-btn" title="이 대사의 외곽선 굵기·색을 빼고 게임 글자 스타일대로" onClick={() => setLine((x) => (putSay(x, 'outline', undefined), putSay(x, 'outline_color', undefined)))}>게임대로</button>
+                )}
+              </div>
+            )}
             {!bare && <div className="tb-row">
-              <span className="tb-chip">외곽선</span>
+              <span className="tb-chip">{say ? '고른 글' : '외곽선'}</span>
               <button
                 className={'tb-btn tb-color' + (palette === 'outlinecolor' ? ' on' : '')}
-                title="외곽선 색 {outlinecolor=}: 글자 스타일에 외곽선(outlines)이 있을 때만 게임에서 보여요"
+                title="고른 글의 외곽선 색 {outlinecolor=}: 외곽선(이 대사의 굵기나 글자 스타일의 외곽선)이 있을 때만 게임에서 보여요. 그림자 색도 같이 바뀌어요"
                 onClick={() => setPalette((v) => (v === 'outlinecolor' ? false : 'outlinecolor'))}
               >
                 <span className="tb-dot tb-ring" style={{ borderColor: outline ?? 'var(--muted)' }} />외곽선 색
               </button>
             </div>}
+            {say && !bare && fxOutl && (
+              <div className="tb-row">
+                <span className="tb-chip">그림자</span>
+                <span className="tb-hint">이 대사의 글자 효과가 외곽선 겹을 써서 외곽선 굵기·그림자는 못 바꿔요</span>
+              </div>
+            )}
+            {say && !bare && !fxOutl && (
+              <div className="tb-row">
+                <span className="tb-chip">그림자</span>
+                <button
+                  className={'tb-btn' + (say.shadow ? ' on' : '')}
+                  aria-pressed={!!say.shadow}
+                  title="이 대사 전체의 글자 뒤에 그림자를 깔아요. 외곽선 굵기만큼 그림자도 두꺼워져요"
+                  onClick={() => setLine((x) => {
+                    if (x.say?.shadow) for (const k of ['shadow', 'shadow_color', 'shadow_alpha'] as const) putSay(x, k, undefined);
+                    else putSay(x, 'shadow', [...SHADOW_DEF]);
+                  })}
+                >
+                  {say.shadow ? '켜짐' : '켜기'}
+                </button>
+                {say.shadow && (
+                  <button className={'tb-btn tb-color' + (palette === 'shadowcolor' ? ' on' : '')} title="그림자 색" onClick={() => setPalette((v) => (v === 'shadowcolor' ? false : 'shadowcolor'))}>
+                    <span className="tb-dot" style={{ background: say.shadow_color ?? '#000000' }} />색
+                  </button>
+                )}
+              </div>
+            )}
+            {say && !bare && !fxOutl && say.shadow && (
+              <>
+                <div className="tb-row">
+                  <span className="tb-chip">불투명도</span>
+                  <Slide cur={say.shadow_alpha} def={SHADOW_ALPHA} min={0} max={1} step={0.05} title="그림자 불투명도 (0 안 보임 ~ 1 진하게)" onCommit={(v) => setLine((x) => putSay(x, 'shadow_alpha', Math.abs(v - SHADOW_ALPHA) < 0.001 ? undefined : Math.round(v * 100) / 100))} />
+                </div>
+                <div className="tb-row">
+                  <span className="tb-chip">가로</span>
+                  <Slide cur={say.shadow[0]} def={SHADOW_DEF[0]} min={-20} max={20} unit="px" title="그림자 가로 거리 (오른쪽이 +)" onCommit={(v) => setLine((x) => putSay(x, 'shadow', [Math.round(v), x.say?.shadow?.[1] ?? SHADOW_DEF[1]]))} />
+                </div>
+                <div className="tb-row">
+                  <span className="tb-chip">세로</span>
+                  <Slide cur={say.shadow[1]} def={SHADOW_DEF[1]} min={-20} max={20} unit="px" title="그림자 세로 거리 (아래가 +)" onCommit={(v) => setLine((x) => putSay(x, 'shadow', [x.say?.shadow?.[0] ?? SHADOW_DEF[0], Math.round(v)]))} />
+                </div>
+              </>
+            )}
           </TbCard>
+      {(palette === 'lineoutline' || palette === 'shadowcolor') && palCard()}
       {palette === 'outlinecolor' && palCard()}
           {!plain && <TbCard k="fx" hue={330}>
             <div className="tb-row">

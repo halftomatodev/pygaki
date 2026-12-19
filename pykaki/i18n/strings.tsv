@@ -4275,3 +4275,25 @@ pygaki 대본이 아닌 rpy 파일의 대사. 새 프로젝트에 들어 있던 
 이 그림의 자리·크기·회전을 다른 장에도 똑같이	この画像の位置・サイズ・回転を他のフレームにも同じく適用	Copies this image's position, size and rotation to the other frames
 화면 크기가 너무 커요 (가로·세로 최대 ${MAX_SIDE}).	画面サイズが大きすぎます(縦横最大 {0})。	The screen size is too large (max {0} per side).
 끌기 이동 · 노란 점 크기(Ctrl 비율 유지) · 분홍 점 회전(Shift 15도씩) · 방향키·Q/E·휠	ドラッグで移動 · 黄色い点でサイズ(Ctrl 比率を保つ) · ピンクの点で回転(Shift 15度ずつ) · 矢印キー・Q/E・ホイール	Drag to move · yellow dots resize (Ctrl keeps ratio) · pink dot rotates (Shift: 15° steps) · arrow keys, Q/E, wheel
+게임대로	ゲーム通り	Game default
+부드러움	なめらかさ	Softness
+그림자 색	影の色	Shadow color
+깜빡이는 초	点滅する秒数	Blink seconds
+깜빡이는 횟수	点滅の回数	Blink count
+잦아드는 정도	おさまり具合	Fade out amount
+점멸 (계속)	点滅（ずっと）	Flicker (loop)
+글자마다 어긋남	文字ごとのずれ	Per-letter offset
+꺼졌을 때 밝기	消えたときの明るさ	Brightness when off
+점멸 후 잦아듦	点滅してから落ち着く	Flicker then settle
+글자마다 제멋대로	文字ごとにばらばら	Random per letter
+한 번 깜빡이는 초	1回の点滅の秒数	Seconds per blink
+이 대사 전체의 외곽선 색	このセリフ全体の縁取りの色	Outline color for this whole line
+그림자 세로 거리 (아래가 +)	影の縦の距離（下が+）	Shadow vertical offset (down is +)
+그림자 가로 거리 (오른쪽이 +)	影の横の距離（右が+）	Shadow horizontal offset (right is +)
+그림자 불투명도 (0 안 보임 ~ 1 진하게)	影の不透明度（0 見えない〜1 濃い）	Shadow opacity (0 invisible to 1 solid)
+이 대사의 외곽선 굵기·색을 빼고 게임 글자 스타일대로	このセリフの縁取りの太さ・色を外してゲームの文字スタイル通りに	Remove this line's outline width and color and follow the game's text style
+이 대사의 글자 효과가 외곽선 겹을 써서 외곽선 굵기·그림자는 못 바꿔요	このセリフの文字エフェクトが縁取りの層を使うので、縁取りの太さ・影は変えられません	This line's text effect uses outline layers, so outline width and shadow can't be changed
+이 대사 전체의 글자 뒤에 그림자를 깔아요. 외곽선 굵기만큼 그림자도 두꺼워져요	このセリフ全体の文字の後ろに影を敷きます。縁取りの太さの分だけ影も太くなります	Puts a shadow behind the text of this whole line. The shadow gets as thick as the outline
+이 대사 전체의 외곽선 굵기. 0이면 외곽선 없음. [게임대로]를 누르면 게임 글자 스타일을 따라요	このセリフ全体の縁取りの太さ。0なら縁取りなし。［ゲーム通り］を押すとゲームの文字スタイルに従います	Outline width for this whole line. 0 means no outline. Press [Game default] to follow the game's text style
+고른 글의 외곽선 색 {outlinecolor=}: 외곽선(이 대사의 굵기나 글자 스타일의 외곽선)이 있을 때만 게임에서 보여요. 그림자 색도 같이 바뀌어요	選んだ文字の縁取りの色 {outlinecolor=}：縁取り（このセリフの太さか文字スタイルの縁取り）があるときだけゲームで見えます。影の色も一緒に変わります	Outline color of the selected text {outlinecolor=}: shows in the game only when there is an outline (this line's width or the text style's outline). The shadow color changes too
+고른 글	選んだ文字	Selected text

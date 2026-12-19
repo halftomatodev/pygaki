@@ -56,6 +56,8 @@ pygaki 앱의 **[효과]** 화면에서는 효과를 샘플로 돌려 보고, **
 | `blackmail.glsl` | 글자 | `blackmail` 협박 편지 | 신문·잡지에서 오려 붙인 것처럼 글자마다 종이 조각(가위로 자른 네모, 손으로 찢은 조각)이 깔리고 글자가 툭 붙음. 조각 색은 팔레트 네 색(`u__c1`~`u__c4`)에서 글자마다 고르고, 글자 색은 같은 팔레트의 반대쪽 색. 몇몇 글자는 다른 색 조각이 한 장 더 밑에(`u__under`), 찢은 비율 `u__torn` |
 | `shaking.glsl` | 글자 | `shaking` 흔들 | 글자마다 통째로 조금씩 자리가 옮겨지고 기울며(`u__tilt`) 1초에 몇 번(`u__fps`)씩 뚝뚝 흔들림. 폭(`u__amount` 픽셀), 돌려 쓰는 모양 수(`u__frames`) |
 | `floating.glsl` | 글자 | `floating` 둥둥 | 글자가 물 위에 뜬 것처럼 위아래로 천천히 오르내림. 글자마다 조금씩 늦게 움직여 물결처럼 보임(`u__wave`, 0이면 다 같이). 폭(`u__amount` 픽셀), 한 번 오르내리는 초(`u__period`). 다 나온 뒤에도 계속 떠 있음 |
+| `flicker.glsl` | 글자 | `flicker` 점멸 (계속) | 글자가 켜졌다 꺼졌다 하며 계속 깜빡임. 다 나온 뒤에도 그 대사가 있는 동안 계속(`u__period` 한 번 깜빡이는 초, `u__low` 꺼졌을 때 밝기, `u__duty` 켜져 있는 비율, `u__soft` 부드러움, `u__wave` 옆 글자와 차례로 어긋남, `u__rand` 글자마다 제멋대로) |
+| `flickerin.glsl` | 글자 | `flickerin` 점멸 후 잦아듦 | 글자가 나오자마자 몇 번 깜빡이다가 깜빡임이 점점 잦아들어 켜진 채 남음(`u__time` 깜빡이는 초, `u__count` 횟수, `u__low` 꺼졌을 때 밝기, `u__fade` 잦아드는 정도, 0이면 끝까지 똑같이, `u__rand` 글자마다 어긋남) |
 | `bob.glsl` | 그림 | `bob` 둥둥 | 그림이 위아래로 천천히 오르내리며 서서히 나타남. 폭(`amount` 픽셀), 한 번 오르내리는 초(`period`). **계속 도는 효과**: 글 상자의 `media_fx`로 쓰면 그 대사가 있는 동안 계속 떠 있음. `scene`·`show`에 쓰면 걸리는 시간 동안만(시간이 `period`의 배수면 제자리에서 멈춤, 계속 띄우려면 카메라 효과 `float`). 그림 네모 안에서만 움직여서 둘레가 투명한 그림에 알맞음 |
 
 ```renpy
@@ -102,6 +104,9 @@ e "FOG" (cps=8, effect="fume")
 e "PANTER" (cps=20, effect="refraction")
 e "돈을 준비해라" (cps=12, effect="blackmail")
 e "다 알고 있다" (effect="blackmail:u__torn=1:u__under=0.8:u__c2=#a0302a")
+e "경고" (effect="flicker")
+e "네온" (effect="flicker:u__period=0.4:u__rand=1:u__low=0.3")
+e "번쩍" (cps=20, effect="flickerin")
 ```
 
 `boiling`은 글자 네모 안에서만 그려서, 폭(`u__amount`)을 3픽셀보다 크게 하면 네모 끝에서 획이 곧게 잘립니다. 덩어리(`u__grain`)가 작을 때 폭을 키우면 글자가 찢어져 보입니다.

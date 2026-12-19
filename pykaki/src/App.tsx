@@ -18,6 +18,7 @@ import { EditCaret } from './Caret';
 import { useStore } from './store';
 import { exportRpyFile, saveProject } from './files';
 import { addBoxCenter, deleteLine, focusField, goNextBox, toggleFocus } from './actions';
+import { useTagTarget } from './TagBar';
 import { hit } from './prefs';
 import { Resizer } from './Resizer';
 import { isTyping } from './util';
@@ -79,7 +80,18 @@ function Keys() {
         })
       else if (s.inlineEdit && hit(e, 'flowMenu'))
         run(() => (s.flowMenu ? document.querySelector<HTMLInputElement>('.side-flow .fm-keys')?.focus() : useStore.setState({ flowMenu: true })));
-      else if (s.inlineEdit && hit(e, 'tagBox')) run(() => useStore.setState({ tagBox: !s.tagBox }));
+      // 2026-12-19: 포커스가 글 칸 밖으로 빠지면 버블은 사라져도 tagBox는 켜진 채 남아, 다음 Alt+↑가 끄기만 해서 한 번 더 눌러야 열렸다
+      // → 화면에 펼친 버블이 실제로 있을 때만 닫고, 없으면 연다
+      // 버블은 대사 글 칸에 포커스가 있어야 그려져서, 열 때 포커스가 밖(툴바 등)이면 쓰던 줄의 글 칸으로 돌려준다
+      else if (s.inlineEdit && hit(e, 'tagBox'))
+        run(() => {
+          const open = !(s.tagBox && document.querySelector('.tagbar-box.tb-open'));
+          useStore.setState({ tagBox: open });
+          if (!open) return;
+          const a = document.activeElement;
+          if (a instanceof HTMLTextAreaElement && a.dataset.tags) useTagTarget.setState({ id: a.id });
+          else if (s.activeLine) focusField('in-' + s.activeLine);
+        });
       // 대사 버블(줄 종류 고르기): 상자 안에서 쓰는 중이면 그 줄, 아니면 오른쪽 [대사] 카드에서 쓰는 줄
       else if (s.typeMenu && hit(e, 'lineType')) run(() => document.querySelector<HTMLInputElement>('.lt-menu .fm-keys')?.focus());
       else if (s.activeLine && hit(e, 'lineType') && (s.inlineEdit || (e.target as HTMLElement).closest?.('.insp')))

@@ -1,7 +1,7 @@
 // 대사 미리보기: 글자 효과 카드의 미리보기와 [효과] 화면 샘플이 같이 쓴다 (예전 PyKaki 안 플레이 화면에서 남긴 부분)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Line, SayStyle } from './types';
-import { hasQuad, isMovieFile, lineCps, mediaMasked, sayHasShape, zoomXY } from './stage';
+import { hasQuad, isMovieFile, lineCps, mediaMasked, outlineEffect, sayHasShape, sayOutlines, zoomXY } from './stage';
 import type { Zoom } from './types';
 import { MaskMovie } from './maskVideo/MaskMovie';
 import { shaderTags } from './tagEdit';
@@ -190,14 +190,15 @@ export function MediaBg({ path, fit, x, y, zoom, angle, mask, alpha, quad }: { p
 // 등장 효과를 WebGL로 그릴 수 있으면 셰이더를, 아니면 null (CSS 흉내로 그림)
 // 글의 일부에만 건 효과({shader=이름})가 있으면 그 글자들만 그 효과로 그린다. 줄에 효과가 없으면 나머지 글자는 한 글자씩 나오기로
 // once: 한 번에(cps=0)인 줄. 글자가 하나씩 나올 때 움직이는 효과는 모든 글자에 같이 건다 (textShaders.ts 한 번에 판)
-function useShader(effect: string | undefined, parsed: Tagged, once = false) {
+// outlined: 이 줄에 외곽선·그림자(FEATURE 54)가 있음. 효과가 없어도 WebGL로 그려 외곽선 겹을 보인다
+function useShader(effect: string | undefined, parsed: Tagged, once = false, outlined = false) {
   const [failed, setFailed] = useState<string | null>(null);
   const tags = useMemo(() => [...new Set(parsed.glyphs.map((g) => g.shader).filter((v): v is string => !!v))].sort().join('\n'), [parsed]);
-  const key = (effect ?? '') + '\n' + tags + (once ? '\nonce' : '');
+  const key = (effect ?? '') + '\n' + tags + (once ? '\nonce' : '') + (outlined ? '\nol' : '');
   const fxSeq = useGameFolder((s) => s.fxSeq); // 효과 폴더를 다시 읽으면 태그의 효과도 다시 찾는다
   const { ts, tagTs } = useMemo(() => {
     const none = { ts: null, tagTs: undefined };
-    const base = effect || (tags ? 'typewriter' : '');
+    const base = effect || (tags || outlined ? 'typewriter' : '');
     if (!base || !webglOk || failed === key) return none;
     try {
       const ts = parseTextShader(base, false, once && !!effect);
@@ -243,7 +244,16 @@ function PreviewBody({ line, tagsOn, cps, look, vertical, onReplay }: { line: Li
   const text = line.text.trim() ? (project.variables.length ? fillFlags(line.text, testVars(project, vals)) : line.text) : tr('효과 미리보기');
   const parsed = useMemo(() => parseTagged(text, tagsOn, gameFont), [text, tagsOn]);
   const { shown, click, fast, limit, holding } = useReveal(parsed, cps);
-  const { ts, tagTs, onFail } = useShader(line.say?.effect, parsed, line.say?.cps === 0);
+  const lineOl = outlineEffect(line.say?.effect) ? null : sayOutlines(line.say);
+  const { ts: ts0, tagTs, onFail } = useShader(line.say?.effect, parsed, line.say?.cps === 0, !!lineOl);
+  // 이 줄의 외곽선·그림자: 칸에 맞춘 글자 크기 / 게임 글자 크기만큼 키워서 효과의 외곽선 겹 자리에 넣는다
+  const [fit, setFit] = useState(0);
+  const olKey = JSON.stringify(lineOl);
+  const ts = useMemo(() => {
+    if (!ts0 || !lineOl) return ts0;
+    const f = fit > 0 ? fit / Math.max(1, line.say?.size ?? look.textSize) : 1;
+    return { ...ts0, outlines: lineOl.map(([z, c, x, y]) => [z * f, c, x * f, y * f] as [number, string, number, number]) };
+  }, [ts0, olKey, fit, line.say?.size, look.textSize]);
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const style = line.say ?? {};
@@ -273,6 +283,7 @@ function PreviewBody({ line, tagsOn, cps, look, vertical, onReplay }: { line: Li
       else hi = mid - 1;
     }
     t.style.fontSize = lo + 'px';
+    setFit(lo);
   }, [text, style.font, style.box, tagsOn, vertical]);
 
   return (

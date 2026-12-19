@@ -165,9 +165,12 @@ function open(project, tab = null) {
     height: 900,
     title: `pygaki - ${path.basename(project)}`,
     backgroundColor: '#15171f',
-    autoHideMenuBar: true,
+    // 2026-12-19: autoHideMenuBar면 Alt를 누를 때 숨은 메뉴 막대가 키를 가져가 Alt+↑(글꼴 버블) 같은 단축키가 가끔 안 먹었다
+    // → 메뉴 막대는 숨긴 채로 두고 Alt로 보이지도 않게
+    autoHideMenuBar: false,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true },
   });
+  win.setMenuBarVisibility(false);
   const id = win.webContents.id;
   const entry = { win, project, watcher: null, rootWatcher: null, live: null, liveTimer: null, game: null, reloading: null, openTab: tab };
   windows.set(id, entry);
