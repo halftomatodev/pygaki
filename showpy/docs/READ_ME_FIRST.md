@@ -1,6 +1,6 @@
 # pygaki 플러그인 (먼저 읽기)
 
-pygaki v2.0
+pygaki v2.1-beta1
 
 예전 이름은 "렌파이 UI 플러그인 묶음"이었습니다.
 
@@ -21,6 +21,17 @@ pygaki v2.0
 - `screen_fx`는 예전의 `watermorph`, `vhs_crt` 두 플러그인을 합친 것입니다.
 - 합친 기능들은 각자 설정 파일의 스위치(`enabled`)로 따로 끌 수 있고, 끄면 렌파이 기본(효과 없음)과 똑같이 보입니다.
 - `screen_fx`는 넣자마자 VHS 덮개가 화면 전체에 켜집니다. 처음에는 깨끗한 화면으로 보고 싶다면 `screen_fx/screen_fx_config.rpy`의 `screen_fx.overlay`를 `False`로(평소엔 깨끗하고 `use()`나 `fx_overlay=True`로 켤 때만 효과), 타이틀 일렁임은 `screen_fx/screen_fx_config.rpy`의 `screen_fx.title_shaders`를 `("none", "none")`으로 바꾸세요(5.5부터. 예전 방식은 `watermorph_config.rpy`).
+
+## v2.1-beta1에서 바뀐 점
+
+**pygaki 플러그인**
+
+- 글자 효과 둘: "점멸 (계속)"(`flicker`), "점멸 후 잦아듦"(`flickerin`).
+
+**pygaki 앱 (대본 편집기)**
+
+- 글꼴 버블에서 대사마다 외곽선 굵기·색과 그림자(색·불투명도·가로·세로)를 정합니다. 대사 미리보기에도 보입니다.
+- 버블 숫자 칸은 Tab으로 옮겨도 값이 들어가고, 색을 골라도 버블이 닫히지 않습니다.
 
 ## v2.0에서 바뀐 점
 
