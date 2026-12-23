@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "pygaki 데스크톱 앱 (렌파이 대본 편집 + GUI 편집)",
   "author": "halftomato",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -20,7 +20,7 @@
     "appId": "dev.halftomato.pykaki",
     "productName": "pygaki",
     "directories": { "output": "out" },
-    "files": ["main.cjs", "preload.cjs", "web/index.html", "web/effects/**", "package.json"],
+    "files": ["main.cjs", "preload.cjs", "web/index.html", "web/effects/**", "web/sticker-fonts/**", "package.json"],
     "win": { "target": "dir", "executableName": "pygaki" }
   }
 }

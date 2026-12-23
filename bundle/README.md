@@ -48,7 +48,7 @@ Actions 화면에서 손으로 돌리면(Run workflow) Releases에는 안 올리
 | `pygaki/pygaki_안내서.html` | 모든 안내를 모은 HTML 한 파일(목차, 찾기, 효과 견본 영상). 묶을 때 `bundle/guide/build_guide.py`가 저장소 문서로 다시 만들어 넣음 |
 | `pygaki/pygaki_guide_ja.html`, `pygaki_guide_en.html` | 그 안내서의 일본어판, 영어판 |
 | `pygaki/읽어주세요.txt` | 쓰는 법 |
-| `pygaki/LICENSE-pygaki.txt` | pygaki 라이선스 |
+| `pygaki/LICENSE-pygaki.txt`, `LICENSE-EXCEPTION.md` | pygaki 라이선스(GPL v3 이상)와 게임 예외 |
 | `pygaki/fonts/` | 모든 Pygaki 새 프로젝트에 넣는 한글 픽셀 글꼴 갈무리 세트(7·9·11·11 Bold·11 Condensed·14, Mono 7·9·11)와 그 라이선스(OFL). 레트로 해상도는 갈무리9가 기본 글꼴. 저장소 `bundle/fonts/` |
 | `pygaki_넣는법.txt` | (덧붙임에만) SDK 폴더에 넣는 법, 빼는 법 |
 

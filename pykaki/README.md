@@ -38,9 +38,9 @@ cd app && npm ci && npm start   # 데스크톱 앱
 
 ## 라이선스
 
-[MIT](LICENSE) © halftomato
-누구나 자유롭게 쓰고, 고치고, 다시 배포할 수 있어요. 저작권 표시와 라이선스 문구만 남겨 주세요.
+[GPL v3](LICENSE) 이상 + [게임 예외](../LICENSE-EXCEPTION.md) © halftomato
+누구나 쓰고, 고치고, 다시 배포할 수 있어요. 고친 앱을 나눠 줄 때는 같은 GPL로 소스를 함께 주세요. 앱으로 만든 게임과 내보낸 원고·그림·영상은 자유롭게 쓰세요.
 
 pygaki는 Ren'Py의 공식 도구가 아니에요.
 
-함께 들어 있는 글꼴 **Pretendard**(길형진)는 SIL Open Font License 1.1을 따라요 ([라이선스](licenses/OFL-Pretendard.txt)).
+함께 들어 있는 글꼴 **Pretendard**(길형진)는 SIL Open Font License 1.1을 따라요 ([라이선스](licenses/OFL-Pretendard.txt)). 스티커 제작기의 글꼴 Black Han Sans, Do Hyeon, Jua, Gothic A1, Anton, Archivo Narrow, Poppins도 SIL Open Font License 1.1이에요 ([라이선스](licenses/OFL-sticker-fonts.txt)). 앱에 들어 있는 라이브러리의 라이선스는 [licenses](licenses/) 폴더에 있어요.

@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/develop.md @ e643e6efe2 -->
+<!-- 원본: bundle/guide/parts/develop.md @ 0574a85a51 -->
 # Changing it yourself
 
 For people who want to adapt pygaki to their game, add features, or share their changes with others. If you only want to change settings values, the "Plugin customization guide" chapter is enough; this chapter is for editing code and effect files directly.
@@ -39,7 +39,7 @@ Rules:
 * An `init` number plus the file's `init offset` must stay within -999 to 999 (`init 999` becomes 1000 and Lint warns).
 * Don't use `·` (middle dot) or `≡` in text shown on screen. Ren'Py's default Korean font lacks them and shows boxes. Write `[` in screen text as `[[`.
 * Shader colors are premultiplied by alpha. To change a color, unpremultiply with `rgb / a` and output `vec4(col * a, a)`.
-* For shaders or code from the internet, check the license and don't copy them; write new code using only the look as reference (no GPL code).
+* For shaders or code from the internet, check the license and don't copy them; write new code using only the look as reference (no GPL code from others: pygaki's game exception doesn't cover it, so including it would put your game under the GPL).
 * When raising a version, update the engine's `VERSION`, that folder's `README.md`, the documents in `showpy/docs/` and `showpy/CHANGELOG.md` together.
 
 ## Adding an effect (effects folder)

@@ -16,5 +16,10 @@
 - `screen_fx/fonts/neodgm.ttf`(Neo둥근모)는 SIL OFL 1.1입니다. 게임에 넣어 배포·판매할 수 있고, 배포할 때 `neodgm_OFL.txt`를 같이 두세요.
 - 새 프로젝트의 `game/fonts/` 안 `Galmuri*.ttf`, `GalmuriMono*.ttf`(갈무리)도 SIL OFL 1.1입니다. 배포할 때 `Galmuri-OFL.txt`를 같이 두세요.
 - pygaki editor(게임 안 편집 화면) 패널 글꼴 `ui_kit/editor/fonts/Galmuri9.ttf`(갈무리9, SIL OFL 1.1, `Galmuri-OFL.txt`가 같은 폴더에)는 개발 모드에서만 쓰고 배포판에서는 빠집니다.
-- pygaki 플러그인은 MIT 라이선스입니다. 글꼴처럼 라이선스가 다른 파일은 저장소의 `THIRD_PARTY.md`를 보세요.
-- pygaki 앱은 MIT 라이선스입니다. 함께 넣은 글꼴과 라이브러리의 라이선스는 저장소의 `pykaki/licenses/` 폴더에 있습니다.
+- pygaki(플러그인과 앱)는 GPL v3 이상에 게임 예외를 더한 라이선스입니다. 정식 문구는 `pygaki/LICENSE-EXCEPTION.md`에 있습니다.
+  - **pygaki로 만든 게임**은 자유롭게 배포하고 팔 수 있습니다. 게임의 라이선스는 만든 사람이 정하고, 소스를 공개하지 않아도 됩니다. 게임에 맞게 고친 플러그인이 들어 있어도 같습니다.
+  - 앱에서 내보낸 원고, 그림, 영상, 스티커도 자유롭게 씁니다.
+  - pygaki를 고치거나 확장해서 **도구로** 나눠 줄 때는 GPL v3 이상으로, 소스와 함께 주세요.
+  - v2.1-beta1까지의 판은 MIT 라이선스로 나왔고, 그 판들은 계속 MIT입니다.
+- 플러그인에서 글꼴처럼 라이선스가 다른 파일은 저장소의 `showpy/THIRD_PARTY.md`를 보세요.
+- 앱에 함께 넣은 글꼴과 라이브러리의 라이선스는 저장소의 `pykaki/licenses/` 폴더에 있습니다.

@@ -190,7 +190,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 <p>When you build the game for release, leave out <code>*.flow.json</code>, <code>ui_kit_backup/</code> and the link files above. Each plugin's <code>README.md</code> is left out automatically when building.</p>
 </div>
 <div class="blk"><h2 id="inside-the-bundle-you-downloaded">Inside the bundle you downloaded</h2>
-<div class="tbl"><table><thead><tr><th>Where</th><th>What</th></tr></thead><tbody><tr><td><code>renpy.exe</code>, <code>launcher/</code>, <code>renpy/</code>, <code>lib/</code> …</td><td>the Ren'Py SDK as is (not in the add-on zip)</td></tr><tr><td><code>launcher/game/pygaki_launcher.rpy</code></td><td>the [Edit with pygaki], [pygaki guide] and [Update plugins] buttons on the launcher's first screen, and the "Basic (Vanilla)" / "Pygaki" choice when creating a project. It doesn't change Ren'Py's own files; it only adds this one file</td></tr><tr><td><code>pygaki/template/</code></td><td>the plugin template laid over new Pygaki projects</td></tr><tr><td><code>pygaki/app/pygaki.exe</code></td><td>the pygaki desktop app. Started on its own, it asks you to choose a project folder</td></tr><tr><td><code>pygaki/pygaki_안내서.html</code>, <code>pygaki_guide_ja.html</code>, <code>pygaki_guide_en.html</code></td><td>this guide (Korean, Japanese, English)</td></tr><tr><td><code>pygaki/읽어주세요.txt</code></td><td>short instructions (Korean)</td></tr><tr><td><code>pygaki/LICENSE-pygaki.txt</code></td><td>the pygaki license (MIT)</td></tr><tr><td><code>pygaki_넣는법.txt</code></td><td>(add-on only) how to add it to and remove it from the SDK folder (Korean)</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Where</th><th>What</th></tr></thead><tbody><tr><td><code>renpy.exe</code>, <code>launcher/</code>, <code>renpy/</code>, <code>lib/</code> …</td><td>the Ren'Py SDK as is (not in the add-on zip)</td></tr><tr><td><code>launcher/game/pygaki_launcher.rpy</code></td><td>the [Edit with pygaki], [pygaki guide] and [Update plugins] buttons on the launcher's first screen, and the "Basic (Vanilla)" / "Pygaki" choice when creating a project. It doesn't change Ren'Py's own files; it only adds this one file</td></tr><tr><td><code>pygaki/template/</code></td><td>the plugin template laid over new Pygaki projects</td></tr><tr><td><code>pygaki/app/pygaki.exe</code></td><td>the pygaki desktop app. Started on its own, it asks you to choose a project folder</td></tr><tr><td><code>pygaki/pygaki_안내서.html</code>, <code>pygaki_guide_ja.html</code>, <code>pygaki_guide_en.html</code></td><td>this guide (Korean, Japanese, English)</td></tr><tr><td><code>pygaki/읽어주세요.txt</code></td><td>short instructions (Korean)</td></tr><tr><td><code>pygaki/LICENSE-pygaki.txt</code></td><td>the pygaki license (GPL v3 or later)</td></tr><tr><td><code>pygaki/LICENSE-EXCEPTION.md</code></td><td>the game exception (distribute and sell your games freely)</td></tr><tr><td><code>pygaki_넣는법.txt</code></td><td>(add-on only) how to add it to and remove it from the SDK folder (Korean)</td></tr></tbody></table></div>
 <p>To remove the add-on, delete <code>launcher/game/pygaki_launcher.rpy</code> (and its <code>.rpyc</code>) and the <code>pygaki</code> folder.</p>
 </div>
 <div class="blk"><h2 id="inside-a-new-game-project">Inside a new game project</h2>
@@ -2421,6 +2421,7 @@ $ screen_fx.set_warp(5.0, duration=2.0)   # by script: grow gradually over 2 s</
 <tr><td><code>gradmap</code></td><td>Gradient map</td><td></td></tr>
 <tr><td><code>rings</code></td><td>Ring offset</td><td></td></tr>
 <tr><td><code>camcorder</code></td><td>Old camcorder</td><td></td></tr>
+<tr><td><code>liquid</code></td><td>Liquid pattern</td><td></td></tr>
 </tbody></table></div></div></section>
 <section class="chapter" id="develop"><h1 id="develop-h"><span class="n">6</span>Changing it yourself</h1>
 <div class="blk"><p>For people who want to adapt pygaki to their game, add features, or share their changes with others. If you only want to change settings values, the "Plugin customization guide" chapter is enough; this chapter is for editing code and effect files directly.</p>
@@ -2461,7 +2462,7 @@ $ screen_fx.set_warp(5.0, duration=2.0)   # by script: grow gradually over 2 s</
 </li>
 <li>Shader colors are premultiplied by alpha. To change a color, unpremultiply with <code>rgb / a</code> and output <code>vec4(col * a, a)</code>.
 </li>
-<li>For shaders or code from the internet, check the license and don't copy them; write new code using only the look as reference (no GPL code).
+<li>For shaders or code from the internet, check the license and don't copy them; write new code using only the look as reference (no GPL code from others: pygaki's game exception doesn't cover it, so including it would put your game under the GPL).
 </li>
 <li>When raising a version, update the engine's <code>VERSION</code>, that folder's <code>README.md</code>, the documents in <code>showpy/docs/</code> and <code>showpy/CHANGELOG.md</code> together.
 </li></ul>
@@ -2538,13 +2539,20 @@ cd pykaki/app &amp;&amp; npm run dist  # Windows app folder (pykaki/app/out/win-
 </li>
 <li>The pygaki editor (in-game editor) panel font <code>ui_kit/editor/fonts/Galmuri9.ttf</code> (Galmuri9, SIL OFL 1.1, with <code>Galmuri-OFL.txt</code> in the same folder) is used only in developer mode and is left out of distributions.
 </li>
-<li><code>Galmuri*.ttf</code> and <code>GalmuriMono*.ttf</code> (Galmuri) in <code>game/fonts/</code> of new projects are also SIL OFL 1.1; when you distribute, put <code>Galmuri-OFL.txt</code> alongside.
+<li>pygaki (the plugins and the app) is licensed under GPL v3 or later with a game exception. The official text is in <code>pygaki/LICENSE-EXCEPTION.md</code>.
+<ul>
+<li><b>Games made with pygaki</b> can be distributed and sold freely. You choose the license of your game, and you don't have to publish its source, even if it includes plugins you changed for that game.
 </li>
-<li>The pygaki editor (in-game editing screen) panel font <code>ui_kit/editor/fonts/Galmuri9.ttf</code> (Galmuri9, SIL OFL 1.1, with <code>Galmuri-OFL.txt</code> in the same folder) is used only in developer mode and is left out of distributions.
+<li>Scripts, images, videos and stickers exported from the app are also free to use.
 </li>
-<li>The pygaki plugins are MIT-licensed. For files with other licenses, like fonts, see <code>THIRD_PARTY.md</code> in the repository.
+<li>If you change or extend pygaki and share it <b>as a tool</b>, share it under GPL v3 or later, together with its source.
 </li>
-<li>The pygaki app is MIT-licensed. Licenses of the bundled fonts and libraries are in the <code>pykaki/licenses/</code> folder of the repository.
+<li>Versions up to and including v2.1-beta1 were released under the MIT license and stay under it.
+</li></ul>
+</li>
+<li>For plugin files with other licenses, like fonts, see <code>showpy/THIRD_PARTY.md</code> in the repository.
+</li>
+<li>Licenses of the fonts and libraries bundled in the app are in the <code>pykaki/licenses/</code> folder of the repository.
 </li></ul></div></section>
 <p class="nohit hide" id="nohit">No section contains that word.</p>
 </main>

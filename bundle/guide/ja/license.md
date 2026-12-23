@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/license.md @ 02e968934b -->
+<!-- 원본: bundle/guide/parts/license.md @ d95e887271 -->
 # 注意とライセンス
 
 ## ほかのコードと一緒に使うとき
@@ -17,7 +17,10 @@
 - `screen_fx/fonts/neodgm.ttf`(Neo둥근모)は SIL OFL 1.1 です。ゲームに入れて配布・販売でき、配布するときは `neodgm_OFL.txt` も一緒に置いてください。
 - 新しいプロジェクトの `game/fonts/` にある `Galmuri*.ttf`、`GalmuriMono*.ttf`(Galmuri)も SIL OFL 1.1 です。配布するときは `Galmuri-OFL.txt` も一緒に置いてください。
 - pygaki editor(ゲーム内編集画面)のパネルのフォント `ui_kit/editor/fonts/Galmuri9.ttf`(Galmuri9、SIL OFL 1.1、`Galmuri-OFL.txt` が同じフォルダーに)は開発モードでだけ使い、配布版からは外れます。
-- 新しいプロジェクトの `game/fonts/` の `Galmuri*.ttf`、`GalmuriMono*.ttf`(Galmuri)も SIL OFL 1.1 です。配布するときは `Galmuri-OFL.txt` も一緒に置いてください。
-- pygaki editor(ゲーム内の編集画面)のパネルのフォント `ui_kit/editor/fonts/Galmuri9.ttf`(Galmuri9、SIL OFL 1.1、`Galmuri-OFL.txt` が同じフォルダに)は開発モードでだけ使い、配布版からは外れます。
-- pygaki プラグインは MIT ライセンスです。フォントのようにライセンスが違うファイルは、リポジトリの `THIRD_PARTY.md` を見てください。
-- pygaki アプリは MIT ライセンスです。同梱のフォントとライブラリのライセンスはリポジトリの `pykaki/licenses/` フォルダーにあります。
+- pygaki(プラグインとアプリ)は、GPL v3 以降にゲーム例外を加えたライセンスです。正式な文面は `pygaki/LICENSE-EXCEPTION.md`(英語)にあります。
+  - **pygaki で作ったゲーム**は自由に配布・販売できます。ゲームのライセンスは作った人が決め、ソースを公開する必要はありません。ゲームに合わせて直したプラグインが入っていても同じです。
+  - アプリから書き出したスクリプト、画像、動画、ステッカーも自由に使えます。
+  - pygaki を改変・拡張して**ツールとして**配布するときは、GPL v3 以降で、ソースと一緒に配布してください。
+  - v2.1-beta1 までの版は MIT ライセンスで公開され、その版はこれからも MIT のままです。
+- プラグインの中でフォントのようにライセンスが違うファイルは、リポジトリの `showpy/THIRD_PARTY.md` を見てください。
+- アプリに同梱のフォントとライブラリのライセンスはリポジトリの `pykaki/licenses/` フォルダーにあります。

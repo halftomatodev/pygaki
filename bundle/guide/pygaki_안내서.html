@@ -186,7 +186,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 <p>게임을 배포용으로 빌드할 때는 <code>*.flow.json</code>, <code>ui_kit_backup/</code>, 위의 연결 파일을 빼 주세요. 각 플러그인의 <code>README.md</code>는 빌드할 때 저절로 빠집니다.</p>
 </div>
 <div class="blk"><h2 id="받은-묶음-안">받은 묶음 안</h2>
-<div class="tbl"><table><thead><tr><th>자리</th><th>무엇</th></tr></thead><tbody><tr><td><code>renpy.exe</code>, <code>launcher/</code>, <code>renpy/</code>, <code>lib/</code> …</td><td>렌파이 SDK 그대로 (덧붙임 zip에는 없음)</td></tr><tr><td><code>launcher/game/pygaki_launcher.rpy</code></td><td>런처 첫 화면의 [pygaki로 편집], [pygaki 안내서], [플러그인 올리기] 단추와, 새 프로젝트 만들기의 "기본 (Vanilla)" / "Pygaki" 고르기. 렌파이의 원래 파일은 고치지 않고 이 파일 하나만 더합니다</td></tr><tr><td><code>pygaki/template/</code></td><td>Pygaki 새 프로젝트에 얹을 플러그인 템플릿</td></tr><tr><td><code>pygaki/app/pygaki.exe</code></td><td>pygaki 데스크톱 앱. 앱만 따로 켜면 프로젝트 폴더를 고르는 창이 뜹니다</td></tr><tr><td><code>pygaki/pygaki_안내서.html</code>, <code>pygaki_guide_ja.html</code>, <code>pygaki_guide_en.html</code></td><td>이 안내서 (한국어, 일본어, 영어)</td></tr><tr><td><code>pygaki/읽어주세요.txt</code></td><td>짧은 쓰는 법</td></tr><tr><td><code>pygaki/LICENSE-pygaki.txt</code></td><td>pygaki 라이선스 (MIT)</td></tr><tr><td><code>pygaki_넣는법.txt</code></td><td>(덧붙임에만) SDK 폴더에 넣는 법, 빼는 법</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>자리</th><th>무엇</th></tr></thead><tbody><tr><td><code>renpy.exe</code>, <code>launcher/</code>, <code>renpy/</code>, <code>lib/</code> …</td><td>렌파이 SDK 그대로 (덧붙임 zip에는 없음)</td></tr><tr><td><code>launcher/game/pygaki_launcher.rpy</code></td><td>런처 첫 화면의 [pygaki로 편집], [pygaki 안내서], [플러그인 올리기] 단추와, 새 프로젝트 만들기의 "기본 (Vanilla)" / "Pygaki" 고르기. 렌파이의 원래 파일은 고치지 않고 이 파일 하나만 더합니다</td></tr><tr><td><code>pygaki/template/</code></td><td>Pygaki 새 프로젝트에 얹을 플러그인 템플릿</td></tr><tr><td><code>pygaki/app/pygaki.exe</code></td><td>pygaki 데스크톱 앱. 앱만 따로 켜면 프로젝트 폴더를 고르는 창이 뜹니다</td></tr><tr><td><code>pygaki/pygaki_안내서.html</code>, <code>pygaki_guide_ja.html</code>, <code>pygaki_guide_en.html</code></td><td>이 안내서 (한국어, 일본어, 영어)</td></tr><tr><td><code>pygaki/읽어주세요.txt</code></td><td>짧은 쓰는 법</td></tr><tr><td><code>pygaki/LICENSE-pygaki.txt</code></td><td>pygaki 라이선스 (GPL v3 이상)</td></tr><tr><td><code>pygaki/LICENSE-EXCEPTION.md</code></td><td>게임 예외 (만든 게임은 자유롭게 배포·판매)</td></tr><tr><td><code>pygaki_넣는법.txt</code></td><td>(덧붙임에만) SDK 폴더에 넣는 법, 빼는 법</td></tr></tbody></table></div>
 <p>덧붙임을 빼려면 <code>launcher/game/pygaki_launcher.rpy</code>(와 <code>.rpyc</code>), <code>pygaki</code> 폴더를 지웁니다.</p>
 </div>
 <div class="blk"><h2 id="새로-만든-게임-프로젝트-안">새로 만든 게임 프로젝트 안</h2>
@@ -2419,6 +2419,7 @@ $ screen_fx.set_warp(5.0, duration=2.0)   # 스크립트로: 2초 동안 서서�
 <tr><td><code>gradmap</code></td><td>그라데이션 맵</td><td></td></tr>
 <tr><td><code>rings</code></td><td>동심원 어긋남</td><td></td></tr>
 <tr><td><code>camcorder</code></td><td>옛 캠코더</td><td></td></tr>
+<tr><td><code>liquid</code></td><td>액체 무늬</td><td></td></tr>
 </tbody></table></div></div></section>
 <section class="chapter" id="develop"><h1 id="develop-h"><span class="n">6</span>직접 고치기</h1>
 <div class="blk"><p>pygaki를 내 게임에 맞게 고치거나, 기능을 더하거나, 고친 것을 다른 사람과 나누려는 사람을 위한 장입니다. 설정 값만 바꾸려면 "플러그인 커스텀 가이드" 장으로 충분하고, 이 장은 코드와 효과 파일을 직접 고칠 때 봅니다.</p>
@@ -2459,7 +2460,7 @@ $ screen_fx.set_warp(5.0, duration=2.0)   # 스크립트로: 2초 동안 서서�
 </li>
 <li>셰이더의 색은 투명도를 곱한 값입니다. 색을 바꿀 때는 <code>rgb / a</code>로 풀고 <code>vec4(col * a, a)</code>로 내보냅니다.
 </li>
-<li>인터넷에서 받은 셰이더나 코드는 라이선스를 보고, 그대로 가져오지 말고 모양만 참고해서 새로 씁니다(GPL 코드는 가져오지 않습니다).
+<li>인터넷에서 받은 셰이더나 코드는 라이선스를 보고, 그대로 가져오지 말고 모양만 참고해서 새로 씁니다(남의 GPL 코드는 가져오지 않습니다. pygaki의 게임 예외가 그 코드에는 적용되지 않아서, 넣으면 만든 게임에 GPL이 걸립니다).
 </li>
 <li>판을 올릴 때는 엔진의 <code>VERSION</code>, 그 폴더 <code>README.md</code>, <code>showpy/docs/</code> 문서, <code>showpy/CHANGELOG.md</code>를 같이 고칩니다.
 </li></ul>
@@ -2536,9 +2537,20 @@ cd pykaki/app &amp;&amp; npm run dist  # 윈도우 앱 폴더 (pykaki/app/out/wi
 </li>
 <li>pygaki editor(게임 안 편집 화면) 패널 글꼴 <code>ui_kit/editor/fonts/Galmuri9.ttf</code>(갈무리9, SIL OFL 1.1, <code>Galmuri-OFL.txt</code>가 같은 폴더에)는 개발 모드에서만 쓰고 배포판에서는 빠집니다.
 </li>
-<li>pygaki 플러그인은 MIT 라이선스입니다. 글꼴처럼 라이선스가 다른 파일은 저장소의 <code>THIRD_PARTY.md</code>를 보세요.
+<li>pygaki(플러그인과 앱)는 GPL v3 이상에 게임 예외를 더한 라이선스입니다. 정식 문구는 <code>pygaki/LICENSE-EXCEPTION.md</code>에 있습니다.
+<ul>
+<li><b>pygaki로 만든 게임</b>은 자유롭게 배포하고 팔 수 있습니다. 게임의 라이선스는 만든 사람이 정하고, 소스를 공개하지 않아도 됩니다. 게임에 맞게 고친 플러그인이 들어 있어도 같습니다.
 </li>
-<li>pygaki 앱은 MIT 라이선스입니다. 함께 넣은 글꼴과 라이브러리의 라이선스는 저장소의 <code>pykaki/licenses/</code> 폴더에 있습니다.
+<li>앱에서 내보낸 원고, 그림, 영상, 스티커도 자유롭게 씁니다.
+</li>
+<li>pygaki를 고치거나 확장해서 <b>도구로</b> 나눠 줄 때는 GPL v3 이상으로, 소스와 함께 주세요.
+</li>
+<li>v2.1-beta1까지의 판은 MIT 라이선스로 나왔고, 그 판들은 계속 MIT입니다.
+</li></ul>
+</li>
+<li>플러그인에서 글꼴처럼 라이선스가 다른 파일은 저장소의 <code>showpy/THIRD_PARTY.md</code>를 보세요.
+</li>
+<li>앱에 함께 넣은 글꼴과 라이브러리의 라이선스는 저장소의 <code>pykaki/licenses/</code> 폴더에 있습니다.
 </li></ul></div></section>
 <p class="nohit hide" id="nohit">찾는 낱말이 들어 있는 곳이 없어요.</p>
 </main>

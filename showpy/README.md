@@ -45,4 +45,4 @@ pygaki에서 글을 쓴다 → Ctrl+E → 렌파이에서 바로 본다
 
 ## 라이선스
 
-[MIT 라이선스](LICENSE)예요. 함께 들어 있는 글꼴과 참고한 셰이더는 [THIRD_PARTY.md](THIRD_PARTY.md)를 보세요.
+[GPL v3](LICENSE) 이상에 [게임 예외](../LICENSE-EXCEPTION.md)를 더한 라이선스예요. 플러그인이 들어간 게임은 자유롭게 배포하고 팔 수 있고(소스 공개 안 해도 됨), 플러그인을 고쳐 도구로 나눠 줄 때는 GPL로 소스를 함께 줘요. 함께 들어 있는 글꼴과 참고한 셰이더는 [THIRD_PARTY.md](THIRD_PARTY.md)를 보세요.

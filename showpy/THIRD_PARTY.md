@@ -1,6 +1,6 @@
 # 함께 들어 있는 것, 참고한 것
 
-showpy의 코드는 [MIT 라이선스](LICENSE)입니다. 아래는 그 밖의 것들입니다.
+pygaki 플러그인의 코드는 [GPL v3](LICENSE) 이상에 [게임 예외](../LICENSE-EXCEPTION.md)를 더한 라이선스입니다. 아래는 그 밖의 것들입니다.
 
 ## 함께 배포하는 파일
 
@@ -8,6 +8,13 @@ showpy의 코드는 [MIT 라이선스](LICENSE)입니다. 아래는 그 밖의 �
 |---|---|---|
 | `game/screen_fx/fonts/neodgm.ttf` | [Neo둥근모](https://neodgm.dalgona.dev/), Copyright (c) 2017-2021, Eunbin Jeong (Dalgona.) | SIL Open Font License 1.1 (`game/screen_fx/fonts/neodgm_OFL.txt`). MIT가 아니며, 글꼴과 라이선스 파일을 함께 배포해야 합니다 |
 | 묶음 `pygaki/fonts/Galmuri*.ttf`, `GalmuriMono*.ttf` (저장소 `bundle/fonts/`) | [갈무리](https://github.com/quiple/galmuri) v2.40.4, Copyright (c) 2019-2025 Lee Minseo | SIL Open Font License 1.1 (`Galmuri-OFL.txt`). 런처가 모든 Pygaki 새 프로젝트의 `game/fonts/`에 넣고, 레트로 해상도는 갈무리9를 기본 글꼴로 씀. 글꼴과 라이선스 파일을 함께 배포해야 합니다 |
+
+## 가져온 코드
+
+| 파일 | 출처 | 라이선스 |
+|---|---|---|
+| `game/screen_fx/engine/liquid.rpy`의 노이즈 함수 | [webgl-noise](https://github.com/stegu/webgl-noise), Ashima Arts, Stefan Gustavson | MIT (문구가 파일 맨 위에 있고, 지우지 않아야 합니다) |
+| `game/ui_kit/effects/`의 `boiling`, `crack`, `fume`, `inkbleed`, `shaking`, `spray` 속 해시 함수 | Hash without Sine, Copyright (c) 2014 David Hoskins | MIT ([문구](../pykaki/licenses/MIT-hash-without-sine.txt)) |
 
 ## 참고한 셰이더
 
@@ -25,4 +32,4 @@ showpy의 코드는 [MIT 라이선스](LICENSE)입니다. 아래는 그 밖의 �
 
 ## 샘플
 
-`examples/pykaki_sample`의 그림과 소리는 이 저장소를 위해 코드로 만든 시험용이며 MIT로 함께 배포합니다.
+`examples/pykaki_sample`의 그림과 소리는 이 저장소를 위해 코드로 만든 시험용이며 pygaki와 같은 라이선스(게임 예외 포함)로 함께 배포합니다.

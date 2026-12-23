@@ -322,4 +322,4 @@ define splash.pages = [
 
 `game/splash` 폴더를 **`.rpyc` 파일까지 포함해** 통째로 지우면 렌파이 기본(바로 타이틀)으로 돌아갑니다. 스크립트에서 `call splash_play`, `splash.ShowPage(…)`를 썼다면 그 줄도 지우세요.
 
-MIT 라이선스입니다. 저장소의 `LICENSE`, `THIRD_PARTY.md`를 보세요.
+GPL v3 이상에 게임 예외를 더한 라이선스입니다. 이 플러그인이 들어간 게임은 고친 플러그인까지 포함해 자유롭게 배포하고 팔 수 있고, 소스를 공개하지 않아도 됩니다. 플러그인을 고쳐 도구로 나눠 줄 때는 GPL로 소스를 함께 줍니다. 전문: https://github.com/halftomatodev/pygaki/blob/main/LICENSE-EXCEPTION.md

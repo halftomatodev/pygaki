@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 0ed1e112ea -->
+<!-- 원본: bundle/guide/parts/overview.md @ afc3e3938b -->
 # At a glance: where docs and files are
 
 What is where in the bundle you downloaded, in a game project you made, and in the repository. Look here when you wonder "can I delete this file?" or "where is my work saved?".
@@ -28,7 +28,8 @@ When you build the game for release, leave out `*.flow.json`, `ui_kit_backup/` a
 | `pygaki/app/pygaki.exe` | the pygaki desktop app. Started on its own, it asks you to choose a project folder |
 | `pygaki/pygaki_안내서.html`, `pygaki_guide_ja.html`, `pygaki_guide_en.html` | this guide (Korean, Japanese, English) |
 | `pygaki/읽어주세요.txt` | short instructions (Korean) |
-| `pygaki/LICENSE-pygaki.txt` | the pygaki license (MIT) |
+| `pygaki/LICENSE-pygaki.txt` | the pygaki license (GPL v3 or later) |
+| `pygaki/LICENSE-EXCEPTION.md` | the game exception (distribute and sell your games freely) |
 | `pygaki_넣는법.txt` | (add-on only) how to add it to and remove it from the SDK folder (Korean) |
 
 To remove the add-on, delete `launcher/game/pygaki_launcher.rpy` (and its `.rpyc`) and the `pygaki` folder.

@@ -23,4 +23,9 @@
 
 ## 라이선스
 
-MIT. 각 폴더의 `LICENSE`와 `pykaki/licenses/`, `showpy/THIRD_PARTY.md`를 보세요.
+pygaki는 [GPL v3](LICENSE) 이상에 [게임 예외](LICENSE-EXCEPTION.md)를 더한 라이선스예요. 렌파이가 초보자에게 더 쉬워지도록 누구나 가져가서 고치고 확장해 주세요.
+
+- **pygaki로 만든 게임은 자유예요.** 팔아도 되고, 소스를 공개하지 않아도 되고, 게임의 라이선스는 만든 사람이 정해요. 게임에 들어가는 플러그인을 고쳤어도 같아요.
+- **pygaki를 고치거나 확장해서 도구로 나눠 줄 때는** 같은 GPL로 소스를 함께 주세요.
+- 함께 들어 있는 글꼴과 라이브러리는 각자의 라이선스를 따라요: `pykaki/licenses/`, `showpy/THIRD_PARTY.md`.
+- v2.1-beta1까지의 판은 MIT예요.

@@ -120,3 +120,7 @@ define hotkeys.layout = {
 ```
 
 1.1 편집 화면이 만든 줄(`"bindings"`의 `"do"`)은 읽을 때 표로 옮기고, 다음 저장 때 `"keys"`로 적습니다.
+
+## 라이선스
+
+GPL v3 이상에 게임 예외를 더한 라이선스입니다. 이 플러그인이 들어간 게임은 고친 플러그인까지 포함해 자유롭게 배포하고 팔 수 있고, 소스를 공개하지 않아도 됩니다. 플러그인을 고쳐 도구로 나눠 줄 때는 GPL로 소스를 함께 줍니다. 전문: https://github.com/halftomatodev/pygaki/blob/main/LICENSE-EXCEPTION.md

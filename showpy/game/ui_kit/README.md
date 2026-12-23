@@ -839,7 +839,7 @@ ffmpeg -c:v libvpx-vp9 -i input.webm -filter_complex "(위와 같음)"... output
 - 원고에 `stage.pos(…)`, `stage.move(…)`, `stage.ease(…)`, `stage.zoom(…)`을 썼다면 폴더를 지울 때 그 줄도 렌파이 기본 표현(`at left`, `with moveinleft` 등)으로 바꿔야 합니다. `movies/` 영상을 `show 이름`으로 쓰고 있었다면 `image 이름 = Movie(play="movies/….webm")`를 직접 정의하세요.
 - `ui_kit_backup/` 폴더(원고 백업)는 배포판에 들어가지 않습니다. 필요 없어지면 지워도 됩니다.
 - 다른 사람에게 줄 때는 `*_layout.rpy`(이 프로젝트의 배치)와 `.rpyc` 파일을 빼고 줍니다. 설정 파일도 이 프로젝트 값이 들어 있다면 배포용 기본 설정으로 바꿔서 주세요.
-- MIT 라이선스입니다. 저장소의 `LICENSE`, `THIRD_PARTY.md`를 보세요.
+- GPL v3 이상에 게임 예외를 더한 라이선스입니다. 이 플러그인이 들어간 게임은 고친 플러그인까지 포함해 자유롭게 배포하고 팔 수 있고, 소스를 공개하지 않아도 됩니다. 플러그인을 고쳐 도구로 나눠 줄 때는 GPL로 소스를 함께 줍니다. 전문: https://github.com/halftomatodev/pygaki/blob/main/LICENSE-EXCEPTION.md
 
 ---
 

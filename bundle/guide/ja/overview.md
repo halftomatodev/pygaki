@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 0ed1e112ea -->
+<!-- 원본: bundle/guide/parts/overview.md @ afc3e3938b -->
 # ひと目で:文書とファイルの場所
 
 ダウンロードしたパック、作ったゲームのプロジェクト、リポジトリのどこに何があるかをまとめました。「このファイルは消していいか」「自分の作業はどこに保存されるか」が気になったときに見ます。
@@ -28,7 +28,8 @@
 | `pygaki/app/pygaki.exe` | pygaki デスクトップアプリ。アプリだけを起動すると、プロジェクトフォルダーを選ぶ画面が出ます |
 | `pygaki/pygaki_안내서.html`、`pygaki_guide_ja.html`、`pygaki_guide_en.html` | この案内書(韓国語、日本語、英語) |
 | `pygaki/읽어주세요.txt` | 短い使い方(韓国語) |
-| `pygaki/LICENSE-pygaki.txt` | pygaki のライセンス(MIT) |
+| `pygaki/LICENSE-pygaki.txt` | pygaki のライセンス(GPL v3 以降) |
+| `pygaki/LICENSE-EXCEPTION.md` | ゲーム例外(作ったゲームは自由に配布・販売) |
 | `pygaki_넣는법.txt` | (追加用のみ)SDK フォルダーへの入れ方、外し方(韓国語) |
 
 追加分を外すには、`launcher/game/pygaki_launcher.rpy`(と `.rpyc`)、`pygaki` フォルダーを消します。

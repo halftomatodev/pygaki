@@ -27,7 +27,8 @@
 | `pygaki/app/pygaki.exe` | pygaki 데스크톱 앱. 앱만 따로 켜면 프로젝트 폴더를 고르는 창이 뜹니다 |
 | `pygaki/pygaki_안내서.html`, `pygaki_guide_ja.html`, `pygaki_guide_en.html` | 이 안내서 (한국어, 일본어, 영어) |
 | `pygaki/읽어주세요.txt` | 짧은 쓰는 법 |
-| `pygaki/LICENSE-pygaki.txt` | pygaki 라이선스 (MIT) |
+| `pygaki/LICENSE-pygaki.txt` | pygaki 라이선스 (GPL v3 이상) |
+| `pygaki/LICENSE-EXCEPTION.md` | 게임 예외 (만든 게임은 자유롭게 배포·판매) |
 | `pygaki_넣는법.txt` | (덧붙임에만) SDK 폴더에 넣는 법, 빼는 법 |
 
 덧붙임을 빼려면 `launcher/game/pygaki_launcher.rpy`(와 `.rpyc`), `pygaki` 폴더를 지웁니다.

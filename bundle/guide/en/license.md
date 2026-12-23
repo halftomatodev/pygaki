@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/license.md @ 02e968934b -->
+<!-- 원본: bundle/guide/parts/license.md @ d95e887271 -->
 # Notes and licenses
 
 ## Using it with other code
@@ -17,7 +17,10 @@
 - `screen_fx/fonts/neodgm.ttf` (NeoDunggeunmo) is SIL OFL 1.1. You may include it in a game and distribute or sell it; when you distribute, put `neodgm_OFL.txt` alongside.
 - `Galmuri*.ttf` and `GalmuriMono*.ttf` (Galmuri) in `game/fonts/` of a new project are also SIL OFL 1.1. When you distribute, put `Galmuri-OFL.txt` alongside.
 - The pygaki editor (in-game editor) panel font `ui_kit/editor/fonts/Galmuri9.ttf` (Galmuri9, SIL OFL 1.1, with `Galmuri-OFL.txt` in the same folder) is used only in developer mode and is left out of distributions.
-- `Galmuri*.ttf` and `GalmuriMono*.ttf` (Galmuri) in `game/fonts/` of new projects are also SIL OFL 1.1; when you distribute, put `Galmuri-OFL.txt` alongside.
-- The pygaki editor (in-game editing screen) panel font `ui_kit/editor/fonts/Galmuri9.ttf` (Galmuri9, SIL OFL 1.1, with `Galmuri-OFL.txt` in the same folder) is used only in developer mode and is left out of distributions.
-- The pygaki plugins are MIT-licensed. For files with other licenses, like fonts, see `THIRD_PARTY.md` in the repository.
-- The pygaki app is MIT-licensed. Licenses of the bundled fonts and libraries are in the `pykaki/licenses/` folder of the repository.
+- pygaki (the plugins and the app) is licensed under GPL v3 or later with a game exception. The official text is in `pygaki/LICENSE-EXCEPTION.md`.
+  - **Games made with pygaki** can be distributed and sold freely. You choose the license of your game, and you don't have to publish its source, even if it includes plugins you changed for that game.
+  - Scripts, images, videos and stickers exported from the app are also free to use.
+  - If you change or extend pygaki and share it **as a tool**, share it under GPL v3 or later, together with its source.
+  - Versions up to and including v2.1-beta1 were released under the MIT license and stay under it.
+- For plugin files with other licenses, like fonts, see `showpy/THIRD_PARTY.md` in the repository.
+- Licenses of the fonts and libraries bundled in the app are in the `pykaki/licenses/` folder of the repository.
