@@ -1487,3 +1487,26 @@ Ctrl+] 위 · Ctrl+[ 아래 고르기 (Shift: 맨 위·맨 아래)	Ctrl+] 上・
 언어 단추	言語ボタン	Language buttons
 줄 사이	行間	Line gap
 번역 파일이 바뀌었어요. pygaki editor에 저장 안 한 값이 있어서 다시 불러오지 않았어요. 저장하거나 버린 뒤 Shift+R	翻訳ファイルが変わりました。pygaki editor に未保存の値があるので読み込み直していません。保存するか破棄してから Shift+R	The translation files changed. pygaki editor has unsaved values, so the game did not reload. Save or discard them, then press Shift+R
+액체 무늬	液体模様	Liquid pattern
+원본	元の画像	Original
+원본 보이기	元の画像を見せる	Show original
+원본 휘기	元の画像のゆがみ	Bend original
+원본 밝기로 띠	元の明るさで帯	Bands from brightness
+일그러짐	ゆがみ	Distortion
+무늬 크기	模様の細かさ	Pattern scale
+휘는 세기	曲がる強さ	Warp strength
+잔결	細かさ	Detail
+무늬 번호	模様の番号	Pattern number
+일렁이는 속도	揺らぐ速さ	Morph speed
+띠	帯	Band
+띠 개수	帯の数	Band count
+번지는 속도	広がる速さ	Spread speed
+띠 모양	帯の形	Band shape
+경계 선명도	境界のくっきり度	Edge sharpness
+어두운 선	暗い線	Dark lines
+띠마다 색 바꾸기	帯ごとに色を変える	Color shift per band
+색 반복	色の繰り返し	Color repeat
+색 도는 속도	色が巡る速さ	Color cycle speed
+색 섞임	色の混ざり	Color blending
+색 4	色 4	Color 4
+색 5	色 5	Color 5

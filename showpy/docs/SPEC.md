@@ -43,7 +43,7 @@
 | 그 밖 | `_game_menu_screen`, `gui.main_menu_background` |
 | 세이브 값 | `screen_fx.current`, `cur_overlay`, `cur_target`, `cur_cursor`, `overrides`, `changes`, `stage.cur_box` |
 | persistent | `splash_seen`, `splash_hidden`, `screen_fx_off`, `vhs_crt_off`, `ascii_off`, `retro_term_off`, `gameboy_off`, `_ui_kit_text_cps`, `_pygaki_editor_lang`(편집기 언어 ko/ja/en, 4.12) |
-| 프로젝트 폴더 | `ui_kit_backup/` (원고 백업), `game/showpy_inbox.json` (대본 편집기 전달, 배포판 제외), `game/pykaki_goto.json` (대본 편집기가 적는 옮겨 갈 줄, 배포판 제외), `game/pykaki_preview.json` (없앤 실시간 미리보기의 파일. 예전 프로젝트에 남아 있으면 배포판에서만 뺌) |
+| 프로젝트 폴더 | `ui_kit_backup/` (원고 백업), 대본 편집기의 대본 원본 `*.flow.json`·번역 표 `*_translation.csv`·스티커 보관함 `.pygaki_stickers.json`(셋 다 `engine/ui_kit.rpy`가 배포판에서 뺌. 원고 `game/script_flow.rpy`도 빼고 `.rpyc`만 넣음, 2026-12-23), `game/showpy_inbox.json` (대본 편집기 전달, 배포판 제외), `game/pykaki_goto.json` (대본 편집기가 적는 옮겨 갈 줄, 배포판 제외), `game/pykaki_preview.json` (없앤 실시간 미리보기의 파일. 예전 프로젝트에 남아 있으면 배포판에서만 뺌) |
 
 ## 4. 스크립트 문법
 
@@ -409,6 +409,7 @@ $ screen_fx.set_values("shards", count=80, colors=2, color="#d22", color2="#811"
 | `relief` | 양각 | 소벨 기울기로 면을 만들고 비스듬한 빛(확산 + 반짝임), 판 색, 원래 색 남기기, `invert` 음각, 도는 빛 | `depth`, `radius`, `angle`, `metal`, `shine`, `gloss` |
 | `gradmap` | 그라데이션 맵 | 밝기 → 세 색(`shadow`, `mid`, `light`, `mid_pos`), `levels` 포스터화, 4x4 바이어 `dither`, 흐르는 색(`shift`) | `brightness`, `contrast` |
 | `rings` | 동심원 어긋남 | 한 점을 둘러싼 고리마다 돌림·밀림·확대가 다르고 천천히 흔들림, `halves` 반으로 가름, 경계선 | `width`, `twist`, `shift`, `zoom`, `speed`, `line` |
+| `liquid` | 액체 무늬 | 심플렉스 노이즈로 좌표를 두 번 휘고(`warp`, `curl`) 그 높낮이에 동심원 띠와 다섯 색 팔레트를 돌림. 원본은 같은 휨으로 비치고(`image_mix`, `image_warp`) 밝기가 띠에 더해짐(`image_lum`). 노이즈 함수는 webgl-noise(MIT, 문구는 엔진 파일) | `scale`, `rings`, `ring_flow`, `color_cycle`, `color1`~`color5` |
 
 **글자 효과** (효과 폴더, `@effect`. 처음에 넣은 `drip` 녹아내리기는 사용자 말로 뺌: `REMOVED_EFFECTS`로 한 글자씩)
 

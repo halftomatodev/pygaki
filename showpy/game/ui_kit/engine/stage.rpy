@@ -408,12 +408,29 @@ init -10 python in stage:
         if sfx is not None and hasattr(sfx, "tidy_image"):
             sfx.tidy_image(tag, layer)
 
+    def _default_at(name, tag, layer, what, at_list):
+        """처음 보이는 그림의 at이 계속 거는 셰이더뿐이면 렌파이 기본 자리(가운데 아래)를 앞에 붙임.
+        렌파이는 at이 하나라도 있으면 기본 자리를 안 줘서 그림이 왼쪽 위로 갔음 (2026-12-23).
+        이미 떠 있던 그림은 렌파이가 예전 자리를 물려주니 그대로 둠"""
+        try:
+            base = store.config.default_transform
+            if base is None or isinstance(what, store.renpy.display.transform.Transform) or not fx_only(at_list):
+                return at_list
+            t = tag or (name[0] if isinstance(name, (tuple, list)) else str(name).split()[0])
+            lay = store.renpy.default_layer(layer, t)
+            if store.renpy.game.context().scene_lists.get_displayable_by_tag(lay, t) is not None:
+                return at_list
+            return [ base ] + list(at_list)
+        except Exception:
+            return at_list
+
     def _show(name, at_list=[ ], layer=None, what=None, zorder=None, tag=None, behind=[ ], atl=None, **kwargs):
         import renpy
 
         script_at = bool(at_list)
 
         if not on():
+            at_list = _default_at(name, tag, layer, what, at_list)
             at_list = _cam_keep(name, tag, layer, at_list)
             rv = _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
             if script_at:
@@ -482,6 +499,7 @@ init -10 python in stage:
                 except Exception:
                     pass
 
+        at_list = _default_at(name, tag, layer, what, at_list)
         at_list = _cam_keep(name, tag, layer, at_list)
         rv = _old["show"](name, at_list=at_list, layer=layer, what=what, zorder=zorder, tag=tag, behind=behind, atl=atl, **kwargs)
 

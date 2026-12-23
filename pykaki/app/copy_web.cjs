@@ -20,3 +20,12 @@ if (!n) {
 fs.rmSync(path.join(__dirname, 'web', 'effects'), { recursive: true, force: true });
 fs.cpSync(fx, path.join(__dirname, 'web', 'effects'), { recursive: true });
 console.log('web/effects 복사함 (' + n + '개)');
+// 스티커 제작기 글꼴 (public/sticker-fonts → dist/sticker-fonts, imageTools/stickerKit.ts)
+const sf = path.join(__dirname, '..', 'dist', 'sticker-fonts');
+if (!fs.existsSync(path.join(sf, 'H.css'))) {
+  console.error('dist/sticker-fonts가 비었어요. pykaki 폴더에서 빌드를 다시 하세요: ' + sf);
+  process.exit(1);
+}
+fs.rmSync(path.join(__dirname, 'web', 'sticker-fonts'), { recursive: true, force: true });
+fs.cpSync(sf, path.join(__dirname, 'web', 'sticker-fonts'), { recursive: true });
+console.log('web/sticker-fonts 복사함');

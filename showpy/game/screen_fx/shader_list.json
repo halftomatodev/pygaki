@@ -1,5 +1,5 @@
 {
- "pygaki": "1.9",
+ "pygaki": "2.1-beta1",
  "shaders": [
   {
    "extra": true,
@@ -4756,6 +4756,344 @@
     ]
    },
    "prefix": "u_camcorder_"
+  },
+  {
+   "extra": false,
+   "glsl": [
+    {
+     "fragment": [
+      [
+       300,
+       "\n        vec4 lq_orig = texture2D(tex0, v_tex_coord, u_lod_bias);\n        float lq_asp = u_model_size.x / max(u_model_size.y, 1.0);\n        vec2 lq_p = (v_tex_coord - 0.5) * vec2(lq_asp, 1.0) * u_liquid_scale + u_liquid_seed * vec2(3.17, -2.41);\n\n        // 노이즈의 셋째 축을 시간으로 써서 무늬가 제자리에서 변함\n        vec4 lq_z = vec4(0.0, 3.7, 7.9, 12.3) + u_time * u_liquid_speed;\n        float lq_ring_t = fract(u_time * u_liquid_ring_flow);\n        float lq_color_t = fract(u_time * u_liquid_color_cycle);\n\n        // ── 좌표를 두 번 휨 ──\n        vec2 lq_q = vec2(lq_fbm(vec3(lq_p, lq_z.x), 2.0),\n                         lq_fbm(vec3(lq_p + vec2(31.7, -12.4), lq_z.y), 2.0));\n        vec2 lq_s = lq_p + lq_q * u_liquid_warp;\n        vec2 lq_r = vec2(lq_fbm(vec3(lq_s + vec2(-8.6, 21.9), lq_z.z), 2.0),\n                         lq_fbm(vec3(lq_s + vec2(14.2, 6.8), lq_z.w), 2.0));\n        vec2 lq_d = lq_q * u_liquid_warp + lq_r * u_liquid_curl;\n        float lq_n = lq_fbm(vec3(lq_p + lq_d, lq_z.x + 20.0), u_liquid_detail) * 0.5 + 0.5;\n\n        // ── 휘어 비치는 원본 ──\n        vec2 lq_lo = 0.5 / max(u_model_size, vec2(1.0));\n        vec2 lq_uv = v_tex_coord + (lq_q + lq_r) * u_liquid_image_warp / vec2(max(lq_asp, 0.001), 1.0);\n        vec4 lq_tex = texture2D(tex0, clamp(lq_uv, lq_lo, 1.0 - lq_lo), u_lod_bias);\n        vec3 lq_img = lq_tex.rgb / max(lq_tex.a, 0.0001);\n        lq_n += dot(lq_img, vec3(0.299, 0.587, 0.114)) * u_liquid_image_lum;\n\n        // ── 띠 ──\n        float lq_f = fract(lq_n * u_liquid_rings - lq_ring_t);\n        float lq_wave = 0.5 + 0.5 * cos(6.28319 * lq_f);\n        float lq_saw = lq_f * (1.0 - smoothstep(0.9, 1.0, lq_f));\n        float lq_edge = 0.5 * mix(1.0, 0.08, u_liquid_ring_sharp);\n        float lq_w = smoothstep(0.5 - lq_edge, 0.5 + lq_edge, mix(lq_wave, lq_saw, u_liquid_ring_shape));\n\n        // ── 색 ──\n        vec3 lq_pal = lq_palette(lq_n * u_liquid_color_repeat + lq_w * u_liquid_ring_tint - lq_color_t,\n                                 max(u_liquid_color_soft, 0.02),\n                                 u_liquid_color1, u_liquid_color2, u_liquid_color3, u_liquid_color4, u_liquid_color5);\n        vec3 lq_col = mix(vec3(clamp(lq_n, 0.0, 1.0)), lq_pal, u_liquid_color_mix);\n        lq_col *= mix(1.0, lq_w, u_liquid_ring_dark);\n        lq_col = clamp(mix(lq_col, lq_img, u_liquid_image_mix), 0.0, 1.0);\n\n        gl_FragColor = mix(lq_orig, vec4(lq_col * lq_tex.a, lq_tex.a), clamp(u_liquid_strength, 0.0, 1.0));\n    "
+      ]
+     ],
+     "fragment_functions": "\n        vec3 lq_mod289(vec3 x) {\n          return x - floor(x * (1.0 / 289.0)) * 289.0;\n        }\n        vec4 lq_mod289(vec4 x) {\n          return x - floor(x * (1.0 / 289.0)) * 289.0;\n        }\n        vec4 lq_permute(vec4 x) {\n             return lq_mod289(((x*34.0)+10.0)*x);\n        }\n        vec4 lq_taylorInvSqrt(vec4 r)\n        {\n          return 1.79284291400159 - 0.85373472095314 * r;\n        }\n        float lq_snoise(vec3 v)\n          {\n          const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;\n          const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);\n          vec3 i  = floor(v + dot(v, C.yyy) );\n          vec3 x0 =   v - i + dot(i, C.xxx) ;\n          vec3 g = step(x0.yzx, x0.xyz);\n          vec3 l = 1.0 - g;\n          vec3 i1 = min( g.xyz, l.zxy );\n          vec3 i2 = max( g.xyz, l.zxy );\n          vec3 x1 = x0 - i1 + C.xxx;\n          vec3 x2 = x0 - i2 + C.yyy;\n          vec3 x3 = x0 - D.yyy;\n          i = lq_mod289(i);\n          vec4 p = lq_permute( lq_permute( lq_permute(\n                     i.z + vec4(0.0, i1.z, i2.z, 1.0 ))\n                   + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))\n                   + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));\n          float n_ = 0.142857142857;\n          vec3  ns = n_ * D.wyz - D.xzx;\n          vec4 j = p - 49.0 * floor(p * ns.z * ns.z);\n          vec4 x_ = floor(j * ns.z);\n          vec4 y_ = floor(j - 7.0 * x_ );\n          vec4 x = x_ *ns.x + ns.yyyy;\n          vec4 y = y_ *ns.x + ns.yyyy;\n          vec4 h = 1.0 - abs(x) - abs(y);\n          vec4 b0 = vec4( x.xy, y.xy );\n          vec4 b1 = vec4( x.zw, y.zw );\n          vec4 s0 = floor(b0)*2.0 + 1.0;\n          vec4 s1 = floor(b1)*2.0 + 1.0;\n          vec4 sh = -step(h, vec4(0.0));\n          vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;\n          vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;\n          vec3 p0 = vec3(a0.xy,h.x);\n          vec3 p1 = vec3(a0.zw,h.y);\n          vec3 p2 = vec3(a1.xy,h.z);\n          vec3 p3 = vec3(a1.zw,h.w);\n          vec4 norm = lq_taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));\n          p0 *= norm.x;\n          p1 *= norm.y;\n          p2 *= norm.z;\n          p3 *= norm.w;\n          vec4 m = max(0.5 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);\n          m = m * m;\n          return 105.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1),\n                                        dot(p2,x2), dot(p3,x3) ) );\n          }\n        float lq_fbm(vec3 p, float octaves) {\n          float sum = 0.0;\n          float amp = 0.5;\n          float total = 0.0;\n          for (int i = 0; i < 5; i++) {\n            if (float(i) >= octaves) break;\n            sum += amp * lq_snoise(p);\n            total += amp;\n            amp *= 0.5;\n            p = vec3(p.xy * 2.03 + 17.3, p.z * 1.4 + 5.1);\n          }\n          return sum / total;\n        }\n        vec3 lq_palette(float t, float soft, vec3 c1, vec3 c2, vec3 c3, vec3 c4, vec3 c5) {\n          t = fract(t) * 5.0;\n          float k = smoothstep(0.5 - 0.5 * soft, 0.5 + 0.5 * soft, fract(t));\n          if (t < 1.0) return mix(c1, c2, k);\n          if (t < 2.0) return mix(c2, c3, k);\n          if (t < 3.0) return mix(c3, c4, k);\n          if (t < 4.0) return mix(c4, c5, k);\n          return mix(c5, c1, k);\n        }\n    ",
+     "name": "liquid.effect",
+     "variables": "\n        uniform sampler2D tex0;\n        uniform float u_lod_bias;\n        uniform float u_time;\n        uniform vec2 u_model_size;\n        attribute vec2 a_tex_coord;\n        varying vec2 v_tex_coord;\n\n        uniform float u_liquid_strength;\n        uniform float u_liquid_image_mix;\n        uniform float u_liquid_image_warp;\n        uniform float u_liquid_image_lum;\n        uniform float u_liquid_scale;\n        uniform float u_liquid_warp;\n        uniform float u_liquid_curl;\n        uniform float u_liquid_detail;\n        uniform float u_liquid_seed;\n        uniform float u_liquid_speed;\n        uniform float u_liquid_rings;\n        uniform float u_liquid_ring_flow;\n        uniform float u_liquid_ring_shape;\n        uniform float u_liquid_ring_sharp;\n        uniform float u_liquid_ring_dark;\n        uniform float u_liquid_ring_tint;\n        uniform float u_liquid_color_mix;\n        uniform float u_liquid_color_repeat;\n        uniform float u_liquid_color_cycle;\n        uniform float u_liquid_color_soft;\n        uniform vec3 u_liquid_color1;\n        uniform vec3 u_liquid_color2;\n        uniform vec3 u_liquid_color3;\n        uniform vec3 u_liquid_color4;\n        uniform vec3 u_liquid_color5;\n    ",
+     "vertex": [
+      [
+       200,
+       "\n            v_tex_coord = a_tex_coord;\n        "
+      ]
+     ],
+     "vertex_functions": ""
+    }
+   ],
+   "groups": [
+    [
+     "원본",
+     [
+      [
+       "strength",
+       "전체 세기",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "image_mix",
+       "원본 보이기",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "image_warp",
+       "원본 휘기",
+       0.0,
+       0.4,
+       0.005,
+       3
+      ],
+      [
+       "image_lum",
+       "원본 밝기로 띠",
+       0.0,
+       2.0,
+       0.01,
+       2
+      ]
+     ]
+    ],
+    [
+     "일그러짐",
+     [
+      [
+       "scale",
+       "무늬 크기",
+       0.4,
+       6.0,
+       0.05,
+       2
+      ],
+      [
+       "warp",
+       "휘는 세기",
+       0.0,
+       3.0,
+       0.02,
+       2
+      ],
+      [
+       "curl",
+       "소용돌이",
+       0.0,
+       3.0,
+       0.02,
+       2
+      ],
+      [
+       "detail",
+       "잔결",
+       1.0,
+       5.0,
+       1.0,
+       0
+      ],
+      [
+       "seed",
+       "무늬 번호",
+       0.0,
+       100.0,
+       1.0,
+       0
+      ],
+      [
+       "speed",
+       "일렁이는 속도",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ]
+     ]
+    ],
+    [
+     "띠",
+     [
+      [
+       "rings",
+       "띠 개수",
+       0.0,
+       30.0,
+       0.1,
+       1
+      ],
+      [
+       "ring_flow",
+       "번지는 속도",
+       -2.0,
+       2.0,
+       0.05,
+       2
+      ],
+      [
+       "ring_shape",
+       "띠 모양",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "ring_sharp",
+       "경계 선명도",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "ring_dark",
+       "어두운 선",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "ring_tint",
+       "띠마다 색 바꾸기",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ]
+     ]
+    ],
+    [
+     "색",
+     [
+      [
+       "color_mix",
+       "색 입히기",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "color_repeat",
+       "색 반복",
+       0.0,
+       8.0,
+       0.05,
+       2
+      ],
+      [
+       "color_cycle",
+       "색 도는 속도",
+       -1.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "color_soft",
+       "색 섞임",
+       0.0,
+       1.0,
+       0.01,
+       2
+      ],
+      [
+       "color1",
+       "색 1",
+       "color"
+      ],
+      [
+       "color2",
+       "색 2",
+       "color"
+      ],
+      [
+       "color3",
+       "색 3",
+       "color"
+      ],
+      [
+       "color4",
+       "색 4",
+       "color"
+      ],
+      [
+       "color5",
+       "색 5",
+       "color"
+      ]
+     ]
+    ]
+   ],
+   "id": "liquid",
+   "label": "액체 무늬",
+   "name": "액체 무늬",
+   "order": 71,
+   "overlay_only": false,
+   "params": {
+    "color1": [
+     "color",
+     "#2a0a4a"
+    ],
+    "color2": [
+     "color",
+     "#8a2be0"
+    ],
+    "color3": [
+     "color",
+     "#111018"
+    ],
+    "color4": [
+     "color",
+     "#3fb8b4"
+    ],
+    "color5": [
+     "color",
+     "#c0309a"
+    ],
+    "color_cycle": [
+     "float",
+     0.06
+    ],
+    "color_mix": [
+     "float",
+     1.0
+    ],
+    "color_repeat": [
+     "float",
+     1.6
+    ],
+    "color_soft": [
+     "float",
+     0.7
+    ],
+    "curl": [
+     "float",
+     0.6
+    ],
+    "detail": [
+     "float",
+     1.0
+    ],
+    "image_lum": [
+     "float",
+     0.6
+    ],
+    "image_mix": [
+     "float",
+     0.35
+    ],
+    "image_warp": [
+     "float",
+     0.08
+    ],
+    "ring_dark": [
+     "float",
+     0.55
+    ],
+    "ring_flow": [
+     "float",
+     0.25
+    ],
+    "ring_shape": [
+     "float",
+     0.0
+    ],
+    "ring_sharp": [
+     "float",
+     0.25
+    ],
+    "ring_tint": [
+     "float",
+     0.25
+    ],
+    "rings": [
+     "float",
+     8.0
+    ],
+    "scale": [
+     "float",
+     1.4
+    ],
+    "seed": [
+     "float",
+     7.0
+    ],
+    "speed": [
+     "float",
+     0.08
+    ],
+    "strength": [
+     "float",
+     1.0
+    ],
+    "warp": [
+     "float",
+     0.5
+    ]
+   },
+   "prefix": "u_liquid_"
   }
  ],
  "version": 3

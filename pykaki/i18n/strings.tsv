@@ -4297,3 +4297,186 @@ pygaki 대본이 아닌 rpy 파일의 대사. 새 프로젝트에 들어 있던 
 이 대사 전체의 외곽선 굵기. 0이면 외곽선 없음. [게임대로]를 누르면 게임 글자 스타일을 따라요	このセリフ全体の縁取りの太さ。0なら縁取りなし。［ゲーム通り］を押すとゲームの文字スタイルに従います	Outline width for this whole line. 0 means no outline. Press [Game default] to follow the game's text style
 고른 글의 외곽선 색 {outlinecolor=}: 외곽선(이 대사의 굵기나 글자 스타일의 외곽선)이 있을 때만 게임에서 보여요. 그림자 색도 같이 바뀌어요	選んだ文字の縁取りの色 {outlinecolor=}：縁取り（このセリフの太さか文字スタイルの縁取り）があるときだけゲームで見えます。影の色も一緒に変わります	Outline color of the selected text {outlinecolor=}: shows in the game only when there is an outline (this line's width or the text style's outline). The shadow color changes too
 고른 글	選んだ文字	Selected text
+액체 무늬	液体模様	Liquid pattern
+원본 보이기	元の画像を見せる	Show original
+원본 휘기	元の画像のゆがみ	Bend original
+원본 밝기로 띠	元の明るさで帯	Bands from brightness
+일그러짐	ゆがみ	Distortion
+잔결	細かさ	Detail
+무늬 번호	模様の番号	Pattern number
+일렁이는 속도	揺らぐ速さ	Morph speed
+띠 개수	帯の数	Band count
+번지는 속도	広がる速さ	Spread speed
+띠 모양	帯の形	Band shape
+경계 선명도	境界のくっきり度	Edge sharpness
+어두운 선	暗い線	Dark lines
+띠마다 색 바꾸기	帯ごとに色を変える	Color shift per band
+색 반복	色の繰り返し	Color repeat
+색 도는 속도	色が巡る速さ	Color cycle speed
+색 섞임	色の混ざり	Color blending
+색 5	色 5	Color 5
+때	汚れ	Dirt
+일	仕事	Jobs
+차	車	Vehicles
+갈색	茶色	Brown
+강조	強調	Accent
+검정	黒	Black
+구김	しわ	Creases
+문구	文言	Line
+보조	補助	Secondary
+상호	屋号	Business name
+새것	新品	New
+생활	暮らし	Services
+제목	タイトル	Title
+타원	だ円	Ellipse
+검색창	検索窓	Search box
+레미콘	生コン	Ready-mix concrete
+몇 년	数年	A few years
+벗겨짐	はがれ	Peeling
+보관함	保管箱	Saved stickers
+빛바램	色あせ	Fading
+테이프	テープ	Tape
+한 달	1か月	A month
+회사명	会社名	Company name
+흰 벽	白い壁	White wall
+끝 문구	最後の文言	Last line
+노란 띠	黄色い帯	Yellow band
+뜯긴 것	はがされた	Torn off
+띠 문구	帯の文言	Band text
+맨 아래	一番下	Bottom
+문구 1	文言 1	Line 1
+문구 2	文言 2	Line 2
+번호 뒤	番号の後ろ	Number end
+번호 앞	番号の前	Number start
+설명 1	説明 1	Description 1
+설명 2	説明 2	Description 2
+설명 3	説明 3	Description 3
+스카이차	高所作業車	Boom lift
+왼쪽 1	左 1	Left 1
+왼쪽 2	左 2	Left 2
+왼쪽 3	左 3	Left 3
+왼쪽 띠	左の帯	Left band
+원래 색	元の色	Original colors
+위 곡선	上の曲線	Top curve
+위 문구	上の文言	Top line
+전화 1	電話 1	Phone 1
+전화 2	電話 2	Phone 2
+전화 3	電話 3	Phone 3
+전화번호	電話番号	Phone number
+제목 1	タイトル 1	Title 1
+제목 2	タイトル 2	Title 2
+지역번호	市外局番	Area code
+지점 1	支店 1	Branch 1
+지점 2	支店 2	Branch 2
+큰 글자	大きい文字	Large text
+가로 크기	横の大きさ	Width
+가운데 1	中央 1	Middle 1
+가운데 2	中央 2	Middle 2
+가짜 번호	架空の番号	Fake number
+강조 글자	強調文字	Accent text
+강조 문구	強調の文言	Accent line
+검은 상자	黒い箱	Black box
+검정 철근	黒の鉄筋	Black rebar
+낡은 정도	古び具合	Wear
+노란 인력	黄色の人材	Yellow labor
+녹슨 철판	さびた鉄板	Rusty steel
+별 세 개	星三つ	Three stars
+분홍 폐차	ピンクの廃車	Pink car scrap
+붉은 상자	赤い箱	Red box
+빨간 문구	赤い文言	Red line
+빨간 제목	赤いタイトル	Red title
+세로 상자	縦の箱	Vertical box
+아래 곡선	下の曲線	Bottom curve
+아래 문구	下の文言	Bottom line
+옅은 문구	薄い文言	Faint line
+오른쪽 1	右 1	Right 1
+오른쪽 2	右 2	Right 2
+오른쪽 3	右 3	Right 3
+오른쪽 띠	右の帯	Right band
+왼쪽 글씨	左の文字	Left text
+왼쪽 문구	左の文言	Left line
+작은 글씨	小さい文字	Small text
+작은 문구	小さい文言	Small line
+제목 글꼴	タイトルのフォント	Title font
+초록 바탕	緑の背景	Green background
+타원 1%	だ円 1%	Ellipse 1%
+파란 고철	青い鉄くず	Blue scrap metal
+파란 문구	青い文言	Blue line
+파란 제목	青いタイトル	Blue title
+폭탄 마크	爆弾マーク	Burst mark
+흑백 수리	白黒の修理	Black and white repair
+↶ 되돌리기	↶ 元に戻す	↶ Undo
+가운데 문구	中央の文言	Middle line
+각진 간판체	角ばった看板文字	Angular sign lettering
+검은 꼬리표	黒い札	Black tag
+검은 줄 1	黒い行 1	Black line 1
+검은 줄 2	黒い行 2	Black line 2
+교육생 모집	受講生募集	Trainees wanted
+글자 비우기	文字を空にする	Clear text
+남색 하수구	紺色の排水溝	Navy drain
+두꺼운 고딕	太いゴシック	Heavy gothic
+둥근 손글씨	丸い手書き	Rounded handwriting
+미리보기 벽	プレビューの壁	Preview wall
+반듯한 고딕	端正なゴシック	Clean gothic
+붉은 줄 1	赤い行 1	Red line 1
+붉은 줄 2	赤い行 2	Red line 2
+스티커 기본	ステッカーの基本	Sticker default
+스티커 분류	ステッカーの分類	Sticker categories
+오른쪽 글씨	右の文字	Right text
+오른쪽 문구	右の文言	Right line
+오른쪽 세로	右の縦書き	Right vertical
+처음 글자로	最初の文字に戻す	Reset text
+하늘색 빌라	水色のヴィラ	Sky blue villa
+화살표 문구	矢印の文言	Arrow text
+검색창 지게차	検索窓フォークリフト	Search box forklift
+글자만 폐기물	文字だけの廃棄物	Text-only waste
+동그라미 인력	丸の人材	Circle labor
+무단투기 금지	不法投棄禁止	No dumping
+보관함에 담기	保管箱に入れる	Save sticker
+붉은 테 상품	赤い枠の商品	Red-framed goods
+비둘기 안내문	ハトのお知らせ	Pigeon notice
+스티커 제작기	ステッカーメーカー	Sticker maker
+열어서 고치기	開いて直す	Open to edit
+왼쪽 큰 글자	左の大きい文字	Large left text
+작은 글씨 1	小さい文字 1	Small text 1
+작은 글씨 2	小さい文字 2	Small text 2
+작은 글씨 3	小さい文字 3	Small text 3
+작은 사다리차	小さいはしご車	Small ladder truck
+주황 퀵서비스	オレンジのバイク便	Orange courier
+흰 바탕 철거	白地の解体	White demolition
+흰 종이 인력	白い紙の人材	White paper labor
+PNG 저장…	PNG を保存…	Save PNG…
+검은 띠 지게차	黒帯のフォークリフト	Black band forklift
+노란 타원 인력	黄色いだ円の人材	Yellow ellipse labor
+빨간 작은 글씨	赤い小さい文字	Small red text
+스티커 미리보기	ステッカーのプレビュー	Sticker preview
+오른쪽 큰 글자	右の大きい文字	Large right text
+큰 번호 지게차	大きい番号のフォークリフト	Big number forklift
+파격 폭탄 마크	激安の爆弾マーク	Bargain burst
+파란 붓칠 광고	青い筆塗りの広告	Blue brush ad
+흰 여백 두르기	白い余白をつける	White border
+겹테두리 건설인력	二重枠の建設人材	Double-framed construction labor
+빨강 파랑 두 색	赤と青の二色	Red and blue
+지점 두 곳 인력	支店二か所の人材	Two-branch labor
+파란 테두리 인력	青い枠の人材	Blue-framed labor
+둥근 글씨 사다리차	丸文字のはしご車	Rounded ladder truck
+빨간 제목 파란 띠	赤いタイトルと青い帯	Red title, blue band
+이 판에 없는 스티커	この版にないステッカー	Not in this version
+🎲 다른 모양으로 낡게	🎲 別の形に古びさせる	🎲 Shuffle wear
+빈 칸은 그리지 않아요.	空の欄は描きません。	Empty fields are not drawn.
+보관함에 저장하지 못했어요:	保管箱に保存できませんでした:	Could not save the sticker:
+보관함에 담았어요: ${fileName}	保管箱に入れました: ${fileName}	Sticker saved: ${fileName}
+보관함에서 빼기 (저장한 PNG는 그대로)	保管箱から出す (保存した PNG はそのまま)	Remove from saved stickers (your PNG stays)
+PNG 크기 ${outW} × ${outH}	PNG の大きさ ${outW} × ${outH}	PNG size ${outW} × ${outH}
+벽은 보기만 하는 것이고 PNG에는 안 들어가요	壁は見るだけのもので、PNG には入りません	The wall is only for preview and is not in the PNG
+실제로 쓰이지 않는 번호(010-0…)로 채워요	実際に使われていない番号(010-0…)で埋めます	Fills in numbers that are not in use (010-0…)
+낡은 정도는 그대로 두고 얼룩과 찢긴 자리만 바꿔요	古び具合はそのままで、しみと破れの場所だけ変えます	Keeps the amount of wear and only moves the stains and tears
+PNG를 만들지 못했어요. 가로 크기를 줄여 보세요.	PNG を作れませんでした。横の大きさを小さくしてみてください。	Could not create the PNG. Try a smaller width.
+저장 창이 game/images/stickers에서 열려요	保存ウィンドウが game/images/stickers で開きます	The save window opens in game/images/stickers
+길거리 전단 꼴 스티커를 글자·색·낡은 정도를 바꿔 투명 PNG로	街頭チラシ風ステッカーの文字・色・古び具合を変えて透明 PNG に	Street-flyer stickers with your own text, colors, and wear, as transparent PNGs
+영문 소문자, 숫자, 빈칸, _ 만. 렌파이에서 show 뒤에 적는 이름이에요	英小文字、数字、空白、_ のみ。Ren'Py で show の後に書く名前です	Lowercase letters, numbers, spaces, and _ only. This is the name you write after show in Ren'Py
+[보관함에 담기]를 누르면 이 프로젝트에 남아서 나중에 다시 열어 고칠 수 있어요.	[保管箱に入れる] を押すとこのプロジェクトに残り、後で開いて直せます。	Click [Save sticker] to keep it in this project so you can open and edit it later.
+여백, 테이프, 기울기만큼 PNG가 조금 더 커져요. 게임에 보일 크기로 저장하면 가장 또렷해요.	余白、テープ、傾きの分だけ PNG が少し大きくなります。ゲームで見せる大きさで保存すると一番くっきりします。	The border, tape, and tilt make the PNG slightly larger. It looks sharpest saved at the size shown in the game.
+투명 영상, webm 제작기, pixel 제작기, 패턴 메이커, 스티커 제작기, 영상 자르기, 아이콘	透明動画、webm メーカー、pixel メーカー、パターンメーカー、ステッカーメーカー、動画の切り取り、アイコン	Transparent video, webm maker, pixel maker, pattern maker, sticker maker, video trimmer, icons
+길거리 전단 꼴 스티커를 골라 글자와 색을 바꾸고, 낡게 만들어 투명 PNG로 저장해요. 글자는 칸에 맞춰 저절로 늘고 줄어요.	街頭チラシ風のステッカーを選んで文字と色を変え、古びさせて透明 PNG で保存します。文字は枠に合わせて自動で伸び縮みします。	Pick a street-flyer sticker, change its text and colors, age it, and save it as a transparent PNG. Text stretches to fit its box.
+보관함 파일을 읽지 못했어요. 덮어쓰지 않도록 잠가 두었어요. 프로젝트 폴더의 .pygaki_stickers.json을 확인해 주세요.	保管箱のファイルを読めませんでした。上書きしないようにロックしました。プロジェクトフォルダーの .pygaki_stickers.json を確認してください。	Could not read the saved stickers file. It is locked so it will not be overwritten. Check .pygaki_stickers.json in the project folder.

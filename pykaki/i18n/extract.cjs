@@ -28,7 +28,11 @@ function walk(dir) {
 }
 function file(p) {
   const sf = ts.createSourceFile(p, fs.readFileSync(p, 'utf8'), ts.ScriptTarget.Latest, true, p.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  // 스티커 파일(imageTools/stickers): 칸 이름만 화면 글. 견본 글자와 그림 안 글은 번역하지 않음
+  const isSticker = /[\\/]stickers[\\/]\d/.test(p);
   const visit = (n) => {
+    if (isSticker && ts.isPropertyAssignment(n) && n.name.getText(sf) === 'draw') return;
+    if (isSticker && ts.isArrayLiteralExpression(n) && n.elements.length === 3) return visit(n.elements[1]);
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) add(n.text);
     else if (ts.isTemplateExpression(n)) {
       // 화면에서는 ${…} 자리가 바뀌는 값이라 원문 모양(${식}) 그대로 열쇠로

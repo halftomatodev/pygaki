@@ -2683,3 +2683,28 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 
 /* 2026-12-19: 펼친 글꼴 버블이 오른쪽 칸 카드와 겹치는 동안 캔버스를 칸 위로 (TagBar.tsx tick이 .tb-up을 붙였다 뗌) */
 .main > .canvas.tb-up { z-index: 6; }
+
+/* ── [이미지 편집] ⑦ 스티커 제작기 (imageTools/StickerMaker.tsx). 칸 꼴은 패턴 메이커(ptm-*)를 같이 씀 ── */
+.stk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; max-height: 232px; overflow: auto; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--faint); }
+.stk-th { display: flex; align-items: center; justify-content: center; height: 100px; padding: 6px; border: 2px solid transparent; border-radius: 8px; background: none; overflow: hidden; }
+.stk-th.on { border-color: var(--accent); background: var(--accent-soft); }
+.stk-th canvas { display: block; max-width: 100%; max-height: 100%; }
+/* 오른쪽 설정을 내려도 왼쪽 미리보기는 그대로 보이게 */
+.stk-body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+.stk-view { position: sticky; top: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.stk-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (max-width: 900px) { .stk-body { grid-template-columns: minmax(0, 1fr); } .stk-view { position: static; } }
+.stk-stage { display: flex; align-items: center; justify-content: center; height: 46vh; min-height: 260px; padding: 18px; border: 1.5px solid var(--line); border-radius: 10px; }
+.stk-stage canvas { display: block; max-width: 100%; max-height: 100%; }
+.stk-stage.panel { background: linear-gradient(90deg, #0000 0 calc(100% - 3px), #0002 0) 0 / 33.4% 100%, #e6e5e1; }
+.stk-stage.steel { background: linear-gradient(90deg, #7a3a1c 0 10px, #5b2a14 10px 16px, #8f9799 16px 30px, transparent 30px) 0 / 33.4% 100%, linear-gradient(#858d8f, #747c7e); }
+.stk .wm-bar .sp { flex: 1; }
+.stk-text > input { grid-column: 2 / 4; min-width: 0; }
+.stk-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; }
+.stk-colors label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.stk-colors input { width: 30px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.stk-colors button { font-size: 12px; padding: 3px 8px; }
+.stk-kept { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.stk-card { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--faint); }
+.stk-name { padding: 0 4px 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stk-del { position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; min-height: 0; padding: 0; border: none; border-radius: 50%; background: rgba(38, 34, 30, 0.75); color: #fff; font-size: 10px; }

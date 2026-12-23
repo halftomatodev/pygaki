@@ -63,7 +63,7 @@ export const FX_BASE: [string, string][] = [
   ['ripple', '일렁임'], ['waves', '물결'], ['wobble', '일렁거림'], ['filmgrain', '옛날 필름'], ['fisheye', '어안렌즈'],
   ['photocopy', '복사기'], ['relief', '양각'], ['gradmap', '그라데이션 맵'], ['rings', '동심원 어긋남'], ['camcorder', '옛 캠코더'],
   // showpy pygaki 플러그인
-  ['macroblock', '블록 깨짐'],
+  ['macroblock', '블록 깨짐'], ['liquid', '액체 무늬'],
   ['none', '효과 없음'], ['default', '기본으로'],
 ];
 

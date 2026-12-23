@@ -287,3 +287,8 @@ init 990 python in ui_kit:
     store.build.classify(ROOT + "/**.tsv", None)
     ## pygaki editor 패널 글꼴(갈무리9)도 개발 모드에서만 씀 (pygaki v1.9)
     store.build.classify(ROOT + "/editor/fonts/**", None)
+    ## 대본 편집기가 프로젝트 폴더에 두는 것: 대본 원본, 번역가용 표, 스티커 보관함, 원고와 그 백업.
+    ## 원고(script_flow.rpy)에는 메모 줄까지 글로 들어 있어서 뺌. 게임은 같이 들어가는 .rpyc로 돌아감
+    for i in ("**.flow.json", "**_translation.csv", "**.pygaki_stickers.json", "game/script_flow.rpy", "game/**.rpy.bak",
+              "save_dump.txt"):  ## 저장이 실패할 때 렌파이가 남기는 기록
+        store.build.classify(i, None)

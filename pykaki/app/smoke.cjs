@@ -912,6 +912,64 @@ async function untilAsync(what, fn, ms = 10000) {
     if (!/^완료: 960×100 · 0:01\.40/.test(await trMsg())) fail('영상 자르기 결과가 다름: ' + (await trMsg()));
     console.log('영상 자르기:', (await trMsg()).slice(0, 60));
 
+    // 스티커 제작기 (2026-12-23): 모두 그려지는지, 글꼴이 들어오는지, 보관함에 담고 다시 열기, PNG
+    // 고치던 스티커는 앱에 기억되므로(사용자 앱과 같은 자리) 비우고 시작해서 끝나면 되돌림
+    await page.locator('.itl-item', { hasText: '투명 영상' }).click();
+    const stkOld = await page.evaluate(() => {
+      const v = localStorage.getItem('pygaki-sticker');
+      localStorage.removeItem('pygaki-sticker');
+      return v;
+    });
+    await page.locator('.itl-item', { hasText: '스티커 제작기' }).click();
+    await page.waitForSelector('.stk-stage canvas', { timeout: 10000 });
+    const nStk = fs.readdirSync(path.join(__dirname, '..', 'src', 'imageTools', 'stickers')).filter((f) => /^\d.*\.ts$/.test(f)).length;
+    if ((await page.locator('.stk-list .stk-th').count()) !== nStk) fail('스티커 수가 파일 수와 다름');
+    await untilAsync('스티커 글꼴이 안 들어옴', () => page.evaluate(() => [...document.fonts].some((f) => /Black Han Sans/.test(f.family) && f.status === 'loaded')), 20000);
+    const blank = await page.locator('.stk-list canvas').evaluateAll((a) => a.filter((c) => c.width < 100 || !c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3]).length);
+    if (blank) fail('안 그려진 스티커 ' + blank + '개');
+    const pic = () => page.locator('.stk-stage canvas').evaluate((c) => c.toDataURL());
+    // 글꼴 조각이 더 들어와 다시 그려지는 동안은 기다림 (1초 동안 그대로면 다 된 것)
+    const settled = async () => {
+      let was = '', same = 0;
+      await untilAsync('스티커 그림이 멈추지 않음', async () => {
+        const now = (await page.evaluate(() => document.fonts.status)) === 'loaded' ? await pic() : ''; // 느린 컴퓨터에서 글꼴이 늦으면 덜 그린 그림을 처음 모양으로 잡았음
+        same = now && now === was ? same + 1 : 0;
+        was = now;
+        return same >= 5;
+      }, 20000);
+      return was;
+    };
+    const before = await settled();
+    await page.locator('.stk-text input').first().fill('시험상호');
+    await page.locator('.stk .ptm-chips button', { hasText: '몇 년' }).click();
+    const worn = await settled();
+    if (worn === before) fail('글자·낡은 정도를 바꿔도 그림이 그대로');
+    await page.locator('.stk button', { hasText: '보관함에 담기' }).click();
+    const boxFile = path.join(proj, '.pygaki_stickers.json');
+    await until('보관함 파일이 안 생김', () => fs.existsSync(boxFile) && JSON.parse(fs.readFileSync(boxFile, 'utf8')).stickers.length === 1);
+    if (process.env.ZZ_STK_SHOT) await page.locator('.itl-pane.stk').screenshot({ path: process.env.ZZ_STK_SHOT });
+    await page.locator('.stk button', { hasText: '되돌리기' }).click();
+    await page.locator('.stk button', { hasText: '되돌리기' }).click();
+    await untilAsync('되돌리기로 처음 모양이 안 됨', async () => (await pic()) === before);
+    await page.locator('.stk-list .stk-th').nth(3).click();
+    await page.locator('.stk-kept .stk-th').click();
+    await untilAsync('보관함에서 연 스티커가 담은 것과 다름', async () => (await pic()) === worn);
+    // 저장 창은 사람 대신 처음 자리를 그대로 고른 것으로
+    await app.evaluate(({ dialog }) => {
+      dialog.zzOld = dialog.showSaveDialog;
+      dialog.showSaveDialog = async (...a) => ({ canceled: false, filePath: a[a.length - 1].defaultPath });
+    });
+    await page.locator('.stk button', { hasText: 'PNG 저장' }).click();
+    const stkPng = path.join(proj, 'game', 'images', 'stickers', 'sticker labor.png');
+    await until('스티커 PNG가 안 생김', () => fs.existsSync(stkPng));
+    await untilAsync('스티커 원고 줄이 다름', async () => (await page.locator('.stk .wm-rpy').innerText().catch(() => '')) === 'show sticker labor');
+    const wh = [fs.readFileSync(stkPng).readUInt32BE(16), fs.readFileSync(stkPng).readUInt32BE(20)].join(' × ');
+    if (!(await page.locator('.stk-out').innerText()).endsWith(wh)) fail('PNG 크기가 화면에 적힌 것과 다름: ' + wh);
+    await app.evaluate(({ dialog }) => void (dialog.showSaveDialog = dialog.zzOld));
+    await page.locator('.itl-item', { hasText: '투명 영상' }).click();
+    await page.evaluate((v) => (v === null ? localStorage.removeItem('pygaki-sticker') : localStorage.setItem('pygaki-sticker', v)), stkOld);
+    console.log('스티커 제작기:', nStk + '종, PNG', wh);
+
     // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만
     const ren = (pairs) => page.evaluate((p) => window.pygaki.renameMedia(p).then(() => 'ok', (e) => 'blocked: ' + e.message), pairs);
     if ((await ren([['script_flow.rpy', 'x.rpy']])) === 'ok') fail('images 밖 파일 이름을 바꿈');

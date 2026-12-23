@@ -35,6 +35,7 @@
 | 동심원 어긋남 (`rings`) | 화면을 동그란 고리로 잘라 고리마다 조금씩 돌리고 밀어 어긋나게. `halves = True`면 고리를 반으로  | `rings_config.rpy` |
 | 옛 캠코더 (`camcorder`) | 옛날 캠코더로 찍어 낮은 화질로 옮긴 영상처럼 화면 톤만: 가로로 뭉개짐, 어두운 물체 둘레 하얀 테두리, 색 번짐, 따뜻한 색감, 들뜬 검정, 비네팅. 프리셋 `light`, `tape`, `cold`  | `camcorder_config.rpy` |
 | 블록 깨짐 (`macroblock`) | 디지털 영상이 깨질 때처럼 네모 칸이 한 색으로 뭉개지고, 줄무늬가 생기고, 엉뚱한 자리의 그림이 들어가고 색이 틀어짐. 평소에는 가끔, `always`면 계속. 프리셋 `subtle`, `broken`, `smear`  | `macroblock_config.rpy` |
+| 액체 무늬 (`liquid`) | 물감을 푼 액체처럼 일렁이는 무늬. 소용돌이치는 동심원 띠가 번져 나가고 다섯 색이 돌며, 원본이 무늬와 같이 휘어 비침(`image_mix = 0`이면 무늬만). 그림 하나에 걸면 투명한 곳은 그대로. 프리셋 `eye`, `marble`, `flesh`, `deepsea`, `film`, `poster` | `liquid_config.rpy` |
 | 타이틀 일렁임 (`watermorph`) | 타이틀 화면을 투명한 액체 너머로 보는 것처럼. 바꾸기 기능과 상관없이 타이틀에서만 따로 켜짐 | `watermorph_config.rpy` |
 
 효과마다 **글자 빼기**로 대사, 이름 / 선택지 / 메뉴, 화면 중 효과를 씌우지 않을 글자를 골라서 뺄 수 있습니다. (기본은 글자까지 전부 씌움. ASCII만 글자를 전부 빼는 게 기본)
@@ -47,6 +48,7 @@ VHS 셰이더 원본: [VHS and CRT monitor effect](https://godotshaders.com/shad
 레트로 터미널은 [cool-retro-term](https://github.com/Swordfish90/cool-retro-term)의 모습과 설정 목록을 참고해 새로 썼습니다(코드는 가져오지 않음).
 게임보이는 [Retro dither](https://godotshaders.com/shader/retro-dither/) (tcmug, CC0)의 4×4 디더링 무늬와 [Gameboy Classic Shader](https://github.com/HarlequinVG/shaders/tree/master/gameboy_shader) (Harlequin, GPL v3)의 LCD 모습(점 격자·점 그림자)을 참고해 새로 썼습니다(코드는 가져오지 않음).
 ASCII 효과는 [ASCII shader](https://godotshaders.com/shader/ascii-shader/) (Daniel Bologna, Acerola의 아이디어, MIT)를 참고해 렌파이용으로 새로 썼습니다. 글꼴은 [Neo둥근모](https://neodgm.dalgona.dev/) (SIL OFL 1.1)입니다.
+액체 무늬의 노이즈 함수는 [webgl-noise](https://github.com/stegu/webgl-noise) (Ashima Arts, Stefan Gustavson, MIT)의 것입니다. 라이선스 문구가 `engine/liquid.rpy` 맨 위에 있으니 지우지 말고 게임과 함께 배포하세요.
 
 ## 1. 파일 구성
 
@@ -87,6 +89,7 @@ game/screen_fx/
 │   └── waves.rpy, wobble.rpy, filmgrain.rpy, fisheye.rpy, photocopy.rpy,
 │       relief.rpy, gradmap.rpy, rings.rpy, camcorder.rpy   5.7에 더한 셰이더
 │       macroblock.rpy                                     5.8에 더한 셰이더 (블록 깨짐)
+│       liquid.rpy                                         액체 무늬 셰이더
 ├── editor/
 │   └── editor_fx.rpy            pygaki editor(게임 안 편집 화면) 탭 (pygaki이 없으면 아무것도 안 함)
 ├── fonts/
@@ -1722,4 +1725,4 @@ $ glitch.preset("heavy", duration=0.3)    # 값 바꾸기
   > Gameboy Classic Shader — Harlequin (GPL v3)
   > https://github.com/HarlequinVG/shaders/tree/master/gameboy_shader
 - TV 전환 셰이더와 12장의 흑백 견본 셰이더는 이 플러그인에서 새로 만든 것입니다.
-- MIT 라이선스입니다. 저장소의 `LICENSE`, `THIRD_PARTY.md`를 보세요.
+- GPL v3 이상에 게임 예외를 더한 라이선스입니다. 이 플러그인이 들어간 게임은 고친 플러그인까지 포함해 자유롭게 배포하고 팔 수 있고, 소스를 공개하지 않아도 됩니다. 플러그인을 고쳐 도구로 나눠 줄 때는 GPL로 소스를 함께 줍니다. 전문: https://github.com/halftomatodev/pygaki/blob/main/LICENSE-EXCEPTION.md

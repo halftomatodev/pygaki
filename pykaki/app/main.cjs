@@ -668,7 +668,7 @@ ipcMain.handle('pygaki:pickMaskSource', async (e) => {
 const SAVE_KINDS = {
   webm: { name: 'webm 영상', ext: ['webm'] },
   png: { name: 'PNG 그림', ext: ['png'] },
-  // [번역] 탭 번역가용 표. 처음 자리는 프로젝트 폴더 (game 밖이라 게임 배포판에 안 들어감)
+  // [번역] 탭 번역가용 표. 처음 자리는 프로젝트 폴더 (렌파이는 game 밖 파일도 배포판에 넣어서 플러그인 ui_kit.rpy 끝에서 뺌)
   csv: { name: '번역 표 (CSV)', ext: ['csv'], root: true },
 };
 const savedPaths = new Set();
@@ -678,13 +678,28 @@ ipcMain.handle('pygaki:saveFile', async (e, dir, name, kind, data) => {
   const game = path.join(projectOf(e), 'game');
   const safe = String(name).replace(/[\\/:*?"<>|]/g, '_') || 'untitled.' + k.ext[0];
   const start = path.join(k.root ? projectOf(e) : inside(projectOf(e), path.join('game', String(dir))), safe);
+  // 처음 자리 폴더가 없으면(images/stickers) 저장 창이 엉뚱한 곳에서 열려서 먼저 만들고, 안 쓰면 지움
+  const dirAt = path.dirname(start);
+  const made = !fs.existsSync(dirAt);
+  if (made) fs.mkdirSync(dirAt, { recursive: true });
+  const tidy = () => {
+    try {
+      if (made && !fs.readdirSync(dirAt).length) fs.rmdirSync(dirAt);
+    } catch {
+      // 남아도 됨
+    }
+  };
   const w = windows.get(e.sender.id);
   const r = await dialog.showSaveDialog(w?.win, { title: k.name + ' 저장', defaultPath: start, filters: [{ name: k.name, extensions: k.ext }] });
-  if (r.canceled || !r.filePath) return null;
+  if (r.canceled || !r.filePath) {
+    tidy();
+    return null;
+  }
   let full = path.resolve(r.filePath);
   if (!k.ext.includes(path.extname(full).slice(1).toLowerCase())) full += '.' + k.ext[0];
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, Buffer.from(data));
+  tidy();
   savedPaths.add(full);
   const rel = full.startsWith(game + path.sep) ? path.relative(game, full).split(path.sep).join('/') : null;
   return { path: full, rel };
