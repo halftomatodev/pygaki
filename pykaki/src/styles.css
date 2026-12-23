@@ -2708,3 +2708,60 @@ button.bt-pill:hover { filter: brightness(.96); box-shadow: 0 0 0 1.5px currentC
 .stk-card { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--faint); }
 .stk-name { padding: 0 4px 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stk-del { position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; min-height: 0; padding: 0; border: none; border-radius: 50%; background: rgba(38, 34, 30, 0.75); color: #fff; font-size: 10px; }
+
+/* ── [이미지 편집] ⑧ 서류 제작기 (imageTools/DocMaker.tsx). 큰 틀은 스티커 제작기(stk-*)를 같이 씀 ── */
+.doc .stk-body { grid-template-columns: minmax(0, 1fr) 380px; }
+@media (max-width: 900px) { .doc .stk-body { grid-template-columns: minmax(0, 1fr); } }
+.doc-stage { position: relative; height: 66vh; background: #59636b; }
+.doc-stage canvas { filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.45)); }
+.doc-stage.width, .doc-stage.real { display: block; overflow: auto; }
+.doc-stage.width canvas { width: 100%; max-height: none; }
+.doc-stage.real canvas { max-width: none; max-height: none; margin: 0 auto; }
+.doc-busy { position: absolute; right: 10px; bottom: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; background: rgba(0, 0, 0, 0.6); color: #fff; }
+.doc-fold { display: flex; justify-content: space-between; align-items: center; min-height: 0; margin: -4px 0; padding: 4px 0; border: none; background: none; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; text-align: left; }
+.doc-fold i, .doc-drug i { font-style: normal; color: var(--muted); }
+.doc-row { align-items: start; }
+.doc-row > span:first-child { padding-top: 5px; }
+.doc-row > div { grid-column: 2 / 4; min-width: 0; }
+.doc-area { align-items: start; }
+.doc-area > span:first-child { padding-top: 6px; }
+.doc-area > textarea { grid-column: 2 / 4; min-width: 0; resize: vertical; font: inherit; line-height: 1.5; }
+.doc-color > input { width: 38px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.doc-pre { grid-column: 2 / 4; display: flex; align-items: center; gap: 5px; min-width: 0; }
+.doc-pre i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.doc-pre input { flex: 1; min-width: 0; }
+.doc-img { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.doc-img img { max-width: 60px; max-height: 34px; border-radius: 4px; background: #fff; }
+.doc-img button { font-size: 12px; padding: 3px 8px; }
+.doc .ptm-chips button { display: inline-flex; align-items: center; gap: 5px; }
+.doc .stk-side .ptm-chips button { padding: 3px 9px; }
+.doc .ptm-chips svg { width: 16px; height: 15px; }
+.doc .stk-side .ptm-chips button.doc-pic { padding: 3px 5px; border-radius: 8px; }
+.doc .stk-side .ptm-chips button.doc-pic, .doc .stk-side .ptm-chips button.doc-pic.on { background: #f4f3ef; }
+.doc .stk-side .ptm-chips button.doc-pic.on { box-shadow: 0 0 0 2px var(--accent); }
+.doc-more canvas, .doc-so canvas { border-radius: 4px; background: #f4f3ef; }
+.doc-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.2); }
+.doc-block { display: flex; flex-direction: column; gap: 5px; }
+.doc-item, .doc-custom { display: flex; flex-direction: column; gap: 7px; padding: 8px 10px; border-radius: 8px; background: var(--faint); font-size: 12px; }
+.doc-custom { border: 1px solid var(--line); background: var(--panel); }
+.doc-item h5 { margin: 6px 0 0; font-size: 12px; }
+.doc-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.doc-drug { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px 0; border: none; background: none; text-align: left; }
+.doc-drug b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-drug canvas { flex: none; }
+.doc-moves { display: flex; }
+.doc-moves button, .doc-so button { min-height: 0; width: 24px; height: 26px; padding: 0; border: none; background: none; color: var(--muted); }
+.doc-cells { display: flex; gap: 6px; }
+.doc-cells label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.doc-cells input { width: 100%; min-width: 0; color: var(--text); }
+.doc-sort { display: flex; flex-wrap: wrap; gap: 5px; }
+.doc-so { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 12px; user-select: none; }
+.doc-so.drag { border-color: var(--accent); background: var(--accent-soft); }
+.doc-grip { display: flex; align-items: center; gap: 5px; cursor: grab; touch-action: none; }
+.doc-so.drag .doc-grip { cursor: grabbing; }
+.doc .stk-side .ptm-chips button.doc-new { border: 1px dashed var(--line); background: none; }
+.doc-pad { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.doc-pad > canvas { width: 150px; height: 150px; border: 1px solid var(--line); border-radius: 8px; background: #fff; touch-action: none; cursor: crosshair; }
+.doc-thick { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.doc-thick input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.doc .stk-kept .stk-th img { max-width: 100%; max-height: 100%; }

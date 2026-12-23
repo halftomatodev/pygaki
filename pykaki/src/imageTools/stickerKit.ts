@@ -13,6 +13,7 @@ export interface Sticker {
   w: number;
   h: number;
   colors: Record<string, string>; // bg 바탕, k 글자, r 강조, s 보조
+  shape?: () => Path2D; // 네모가 아닐 때의 겉모양 (좌표 단위). 없으면 네모
   fields: [key: string, label: string, sample: string][]; // 전화번호 칸은 p, p2, p3
   fake?: Record<string, string>; // [가짜 번호]가 채울 꼴 (# = 아무 숫자). 없으면 견본 번호 꼴대로
   draw: (v: Record<string, string>, c: Record<string, string>) => void;
@@ -134,6 +135,8 @@ export function render(p: Sticker, s: Spec, px: number, out: HTMLCanvasElement =
   g = a.getContext('2d')!;
   g.scale(k, k);
   TF = s.font;
+  const shape = p.shape?.();
+  if (shape) g.clip(shape);
   g.fillStyle = c.bg;
   g.fillRect(0, 0, p.w, p.h);
   p.draw(values(p, s.v), c);
@@ -141,8 +144,17 @@ export function render(p: Sticker, s: Spec, px: number, out: HTMLCanvasElement =
   if (e) {
     b = mk((p.w + 2 * e) * k, (p.h + 2 * e) * k);
     g = b.getContext('2d')!;
-    g.fillStyle = '#fbfaf7';
-    g.fillRect(0, 0, b.width, b.height);
+    g.fillStyle = g.strokeStyle = '#fbfaf7';
+    if (shape) {
+      g.save();
+      g.scale(k, k);
+      g.translate(e, e);
+      g.lineWidth = 2 * e;
+      g.lineJoin = 'round';
+      g.fill(shape);
+      g.stroke(shape);
+      g.restore();
+    } else g.fillRect(0, 0, b.width, b.height);
     g.drawImage(a, e * k, e * k);
     g.scale(k, k);
   }
@@ -157,6 +169,7 @@ export function render(p: Sticker, s: Spec, px: number, out: HTMLCanvasElement =
     g.scale(k, k);
     const q = rng(x.seed + 9);
     for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      if (shape && j < 0) continue; // 위 모서리가 빈 모양은 아래만 붙임
       g.save();
       g.translate(i * (w / 2 - 14), j * (h / 2 - 14));
       g.rotate(i * j * -0.785 + (q() - 0.5) * 0.5);
@@ -179,6 +192,31 @@ export function render(p: Sticker, s: Spec, px: number, out: HTMLCanvasElement =
   }
   return out;
 }
+
+/** 읽히지 않는 가짜 QR (모서리 눈 셋 + 씨앗으로 뿌린 점, 정보 없음) */
+export const QR = (x: number, y: number, s: number, c: string, seed = 5) => {
+  const n = 25, u = s / n, q = rng(seed);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const eye = (i < 8 || i > 16) && j < 8 || i < 8 && j > 16;
+    if (!eye && q() < 0.48) R(x + i * u, y + j * u, u + 0.4, u + 0.4, c);
+  }
+  for (const [a, b] of [[0, 0], [18, 0], [0, 18]]) {
+    B(x + a * u, y + b * u, 7 * u, 7 * u, u, c);
+    R(x + (a + 2) * u, y + (b + 2) * u, 3 * u, 3 * u, c);
+  }
+};
+/** 금지 표시: 빨간 동그라미와 왼쪽 위 → 오른쪽 아래 사선 (r은 선 가운데까지) */
+export const Ban = (x: number, y: number, r: number, l: number, c: string) => {
+  const d = r * Math.SQRT1_2;
+  g.strokeStyle = c;
+  g.lineWidth = l;
+  g.lineCap = 'butt';
+  g.beginPath();
+  g.arc(x, y, r, 0, 7);
+  g.moveTo(x - d, y - d);
+  g.lineTo(x + d, y + d);
+  g.stroke();
+};
 
 const digits = (s: string) => s.replace(/#/g, () => String((Math.random() * 10) | 0));
 /** 쓰이지 않는 번호만: 010-0으로 시작하는 국번 */

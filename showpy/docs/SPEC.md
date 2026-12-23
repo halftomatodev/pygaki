@@ -43,7 +43,7 @@
 | 그 밖 | `_game_menu_screen`, `gui.main_menu_background` |
 | 세이브 값 | `screen_fx.current`, `cur_overlay`, `cur_target`, `cur_cursor`, `overrides`, `changes`, `stage.cur_box` |
 | persistent | `splash_seen`, `splash_hidden`, `screen_fx_off`, `vhs_crt_off`, `ascii_off`, `retro_term_off`, `gameboy_off`, `_ui_kit_text_cps`, `_pygaki_editor_lang`(편집기 언어 ko/ja/en, 4.12) |
-| 프로젝트 폴더 | `ui_kit_backup/` (원고 백업), 대본 편집기의 대본 원본 `*.flow.json`·번역 표 `*_translation.csv`·스티커 보관함 `.pygaki_stickers.json`(셋 다 `engine/ui_kit.rpy`가 배포판에서 뺌. 원고 `game/script_flow.rpy`도 빼고 `.rpyc`만 넣음, 2026-12-23), `game/showpy_inbox.json` (대본 편집기 전달, 배포판 제외), `game/pykaki_goto.json` (대본 편집기가 적는 옮겨 갈 줄, 배포판 제외), `game/pykaki_preview.json` (없앤 실시간 미리보기의 파일. 예전 프로젝트에 남아 있으면 배포판에서만 뺌) |
+| 프로젝트 폴더 | `ui_kit_backup/` (원고 백업), 대본 편집기의 대본 원본 `*.flow.json`·번역 표 `*_translation.csv`·스티커 보관함 `.pygaki_stickers.json`·서류 보관함 `.pygaki_docs.json`(셋 다 `engine/ui_kit.rpy`가 배포판에서 뺌. 원고 `game/script_flow.rpy`도 빼고 `.rpyc`만 넣음, 2026-12-23), `game/showpy_inbox.json` (대본 편집기 전달, 배포판 제외), `game/pykaki_goto.json` (대본 편집기가 적는 옮겨 갈 줄, 배포판 제외), `game/pykaki_preview.json` (없앤 실시간 미리보기의 파일. 예전 프로젝트에 남아 있으면 배포판에서만 뺌) |
 
 ## 4. 스크립트 문법
 

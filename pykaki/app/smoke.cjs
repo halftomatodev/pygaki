@@ -939,21 +939,36 @@ async function untilAsync(what, fn, ms = 10000) {
       }, 20000);
       return was;
     };
+    // 지금 미리보기가 그 그림과 같은지. 그림판이 GPU로 그릴 때와 아닐 때 색이 1쯤 달라져서 2까지는 같은 것으로 봄
+    const looks = (url) => page.evaluate(async (u) => {
+      const im = new Image();
+      im.src = u;
+      await im.decode();
+      const c = document.querySelector('.stk-stage canvas');
+      if (im.width !== c.width || im.height !== c.height) return false;
+      const o = document.createElement('canvas');
+      o.width = c.width;
+      o.height = c.height;
+      const g = o.getContext('2d');
+      g.drawImage(im, 0, 0);
+      const A = g.getImageData(0, 0, c.width, c.height).data, B = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      return A.every((x, i) => Math.abs(x - B[i]) <= 2);
+    }, url);
     const before = await settled();
     await page.locator('.stk-text input').first().fill('시험상호');
     await page.locator('.stk .ptm-chips button', { hasText: '몇 년' }).click();
     const worn = await settled();
-    if (worn === before) fail('글자·낡은 정도를 바꿔도 그림이 그대로');
+    if (await looks(before)) fail('글자·낡은 정도를 바꿔도 그림이 그대로');
     await page.locator('.stk button', { hasText: '보관함에 담기' }).click();
     const boxFile = path.join(proj, '.pygaki_stickers.json');
     await until('보관함 파일이 안 생김', () => fs.existsSync(boxFile) && JSON.parse(fs.readFileSync(boxFile, 'utf8')).stickers.length === 1);
     if (process.env.ZZ_STK_SHOT) await page.locator('.itl-pane.stk').screenshot({ path: process.env.ZZ_STK_SHOT });
     await page.locator('.stk button', { hasText: '되돌리기' }).click();
     await page.locator('.stk button', { hasText: '되돌리기' }).click();
-    await untilAsync('되돌리기로 처음 모양이 안 됨', async () => (await pic()) === before);
+    await untilAsync('되돌리기로 처음 모양이 안 됨', () => looks(before));
     await page.locator('.stk-list .stk-th').nth(3).click();
     await page.locator('.stk-kept .stk-th').click();
-    await untilAsync('보관함에서 연 스티커가 담은 것과 다름', async () => (await pic()) === worn);
+    await untilAsync('보관함에서 연 스티커가 담은 것과 다름', () => looks(worn));
     // 저장 창은 사람 대신 처음 자리를 그대로 고른 것으로
     await app.evaluate(({ dialog }) => {
       dialog.zzOld = dialog.showSaveDialog;
@@ -969,6 +984,72 @@ async function untilAsync(what, fn, ms = 10000) {
     await page.locator('.itl-item', { hasText: '투명 영상' }).click();
     await page.evaluate((v) => (v === null ? localStorage.removeItem('pygaki-sticker') : localStorage.setItem('pygaki-sticker', v)), stkOld);
     console.log('스티커 제작기:', nStk + '종, PNG', wh);
+
+    // 서류 제작기 (2026-12-23): 번호 앞자리 0, 문양은 늘 하나, PNG 파일 정보, 보관함. 끄면 안 되는 장치라 꼭 확인
+    {
+      const old = await page.evaluate(() => {
+        const v = localStorage.getItem('pygaki-propdoc');
+        localStorage.removeItem('pygaki-propdoc');
+        // 그림에 찍히는 글자와 기본 문양의 안쪽 동그라미를 엿봄
+        const P = CanvasRenderingContext2D.prototype;
+        window.zzDoc = { text: '', ring: 0, fill: P.fillText, arc: P.arc };
+        P.fillText = function (t, ...a) { window.zzDoc.text += t; return window.zzDoc.fill.call(this, t, ...a); };
+        P.arc = function (...a) { if (!a[0] && !a[1] && a[2] === 0.84) window.zzDoc.ring++; return window.zzDoc.arc.apply(this, a); };
+        return v;
+      });
+      await page.locator('.itl-item', { hasText: '서류 제작기' }).click();
+      const idle = () => untilAsync('서류가 다 그려지지 않음', async () => {
+        await page.waitForTimeout(900); // 고친 뒤 그리기를 시작할 때까지
+        return (await page.locator('.doc-stage').getAttribute('aria-busy')) === 'false' && (await page.locator('.doc-stage canvas').evaluate((c) => c.width)) > 400;
+      }, 30000);
+      const kind = (t) => page.locator('.doc > .ptm-chips button', { hasText: t }).click();
+      await idle();
+      await kind('카드전표');
+      const put = (l, v) => page.locator('.doc .stk-text', { has: page.locator('span', { hasText: new RegExp('^' + l + '$') }) }).locator('input').first().fill(v);
+      for (const [l, v] of [['사업자번호', '123-45-67890'], ['전화', '02-123-4567'], ['가맹점번호', '123456789'], ['카드 끝자리', '1234567890123456'], ['승인번호', '98765432']]) await put(l, v);
+      await idle();
+      const seen = await page.evaluate(() => window.zzDoc.text);
+      const twice = (t) => [...t].map((c) => c + c).join(''); // 굵은 글씨는 두 번 겹쳐 찍음
+      for (const w of ['사업자번호:000-00-12345', 'TEL:000-123-4567', '가맹점번호:000456789', twice('0000-00**-****-3456'), '승인번호:' + twice('00005432')]) if (!seen.includes(w)) fail('서류 번호 앞자리가 0이 아님: ' + w);
+      await page.locator('.doc-fold', { hasText: '구석 문양' }).click();
+      await page.locator('.doc .ptm-chips button', { hasText: '직접 그리기' }).click();
+      await idle();
+      await page.evaluate(() => (window.zzDoc.ring = 0));
+      await page.locator('.doc button', { hasText: '얼룩 자리 바꾸기' }).click();
+      await idle();
+      if (!(await page.evaluate(() => window.zzDoc.ring))) fail('문양 그림이 비었을 때 달 문양이 안 찍힘');
+      await kind('복약안내표');
+      for (const t of ['약국 서식', '약 정보형', '바랜 표']) {
+        await page.locator('.doc .stk-side .ptm-chips button', { hasText: t }).click();
+        await idle();
+      }
+      if (await page.locator('.doc .mask-alert.err').count()) fail('서류 오류: ' + (await page.locator('.doc .mask-alert.err').innerText()));
+      if (process.env.ZZ_DOC_SHOT) await page.locator('.itl-pane.doc').screenshot({ path: process.env.ZZ_DOC_SHOT });
+      await page.locator('.doc button', { hasText: '보관함에 담기' }).click();
+      const box = path.join(proj, '.pygaki_docs.json');
+      await until('서류 보관함 파일이 안 생김', () => fs.existsSync(box) && JSON.parse(fs.readFileSync(box, 'utf8')).docs.length === 1);
+      await kind('영수증 1');
+      await page.locator('.doc .stk-kept .stk-th').click();
+      await untilAsync('보관함에서 서류가 안 열림', async () => (await page.locator('.doc > .ptm-chips button.on').innerText()) === '복약안내표');
+      await app.evaluate(({ dialog }) => {
+        dialog.zzOld = dialog.showSaveDialog;
+        dialog.showSaveDialog = async (...a) => ({ canceled: false, filePath: a[a.length - 1].defaultPath });
+      });
+      await page.locator('.doc button', { hasText: 'PNG 저장' }).click();
+      const png = path.join(proj, 'game', 'images', 'docs', 'doc_med.png');
+      await until('서류 PNG가 안 생김', () => fs.existsSync(png));
+      if (!fs.readFileSync(png).includes('Fictional game prop')) fail('서류 PNG에 설명이 없음');
+      await untilAsync('서류 원고 줄이 다름', async () => (await page.locator('.doc .wm-rpy').innerText().catch(() => '')) === 'show doc_med');
+      await app.evaluate(({ dialog }) => void (dialog.showSaveDialog = dialog.zzOld));
+      await page.locator('.itl-item', { hasText: '투명 영상' }).click();
+      await page.evaluate((v) => {
+        const P = CanvasRenderingContext2D.prototype;
+        P.fillText = window.zzDoc.fill;
+        P.arc = window.zzDoc.arc;
+        v === null ? localStorage.removeItem('pygaki-propdoc') : localStorage.setItem('pygaki-propdoc', v);
+      }, old);
+      console.log('서류 제작기: 번호 앞자리, 문양, PNG 정보, 보관함');
+    }
 
     // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만
     const ren = (pairs) => page.evaluate((p) => window.pygaki.renameMedia(p).then(() => 'ok', (e) => 'blocked: ' + e.message), pairs);

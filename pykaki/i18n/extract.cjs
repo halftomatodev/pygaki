@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const HANGUL = /[가-힣]/;
-const SKIP_FILES = new Set(['sample.ts', 'i18n.ts']);
+const SKIP_FILES = new Set(['sample.ts', 'i18n.ts', 'docDefaults.ts']);
 const out = new Set();
 const add = (t) => {
   t = t.trim();
@@ -30,7 +30,14 @@ function file(p) {
   const sf = ts.createSourceFile(p, fs.readFileSync(p, 'utf8'), ts.ScriptTarget.Latest, true, p.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   // 스티커 파일(imageTools/stickers): 칸 이름만 화면 글. 견본 글자와 그림 안 글은 번역하지 않음
   const isSticker = /[\\/]stickers[\\/]\d/.test(p);
-  const visit = (n) => {
+  // 서류 제작기 엔진(imageTools/propDoc.ts): 고르기 단추에 나오는 이름 목록만. 서류에 찍히는 글은 번역하지 않음
+  const isDoc = /[\\/]propDoc\.ts$/.test(p);
+  const DOC_LISTS = new Set(['EMBLEMS', 'COLORS', 'SHAPES', 'OTHER', 'SYM', 'CAUTIONS', 'COLS']);
+  if (isDoc) {
+    const find = (n) => (ts.isVariableDeclaration(n) && DOC_LISTS.has(n.name.getText(sf)) ? visit(n) : ts.forEachChild(n, find));
+    return find(sf);
+  }
+  function visit(n) {
     if (isSticker && ts.isPropertyAssignment(n) && n.name.getText(sf) === 'draw') return;
     if (isSticker && ts.isArrayLiteralExpression(n) && n.elements.length === 3) return visit(n.elements[1]);
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) add(n.text);
@@ -41,7 +48,7 @@ function file(p) {
       add(s);
     } else if (ts.isJsxText(n)) add(n.text.replace(/\s+/g, ' '));
     ts.forEachChild(n, visit);
-  };
+  }
   visit(sf);
 }
 walk(SRC);

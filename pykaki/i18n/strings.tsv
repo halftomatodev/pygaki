@@ -4333,7 +4333,7 @@ pygaki 대본이 아닌 rpy 파일의 대사. 새 프로젝트에 들어 있던 
 레미콘	生コン	Ready-mix concrete
 몇 년	数年	A few years
 벗겨짐	はがれ	Peeling
-보관함	保管箱	Saved stickers
+보관함	保管箱	Saved items
 빛바램	色あせ	Fading
 테이프	テープ	Tape
 한 달	1か月	A month
@@ -4432,7 +4432,7 @@ pygaki 대본이 아닌 rpy 파일의 대사. 새 프로젝트에 들어 있던 
 글자만 폐기물	文字だけの廃棄物	Text-only waste
 동그라미 인력	丸の人材	Circle labor
 무단투기 금지	不法投棄禁止	No dumping
-보관함에 담기	保管箱に入れる	Save sticker
+보관함에 담기	保管箱に入れる	Keep in project
 붉은 테 상품	赤い枠の商品	Red-framed goods
 비둘기 안내문	ハトのお知らせ	Pigeon notice
 스티커 제작기	ステッカーメーカー	Sticker maker
@@ -4464,9 +4464,9 @@ PNG 저장…	PNG を保存…	Save PNG…
 이 판에 없는 스티커	この版にないステッカー	Not in this version
 🎲 다른 모양으로 낡게	🎲 別の形に古びさせる	🎲 Shuffle wear
 빈 칸은 그리지 않아요.	空の欄は描きません。	Empty fields are not drawn.
-보관함에 저장하지 못했어요:	保管箱に保存できませんでした:	Could not save the sticker:
-보관함에 담았어요: ${fileName}	保管箱に入れました: ${fileName}	Sticker saved: ${fileName}
-보관함에서 빼기 (저장한 PNG는 그대로)	保管箱から出す (保存した PNG はそのまま)	Remove from saved stickers (your PNG stays)
+보관함에 저장하지 못했어요:	保管箱に保存できませんでした:	Could not save to the project:
+보관함에 담았어요: ${fileName}	保管箱に入れました: {0}	Kept in project: {0}
+보관함에서 빼기 (저장한 PNG는 그대로)	保管箱から出す (保存した PNG はそのまま)	Remove from saved items (your PNG stays)
 PNG 크기 ${outW} × ${outH}	PNG の大きさ ${outW} × ${outH}	PNG size ${outW} × ${outH}
 벽은 보기만 하는 것이고 PNG에는 안 들어가요	壁は見るだけのもので、PNG には入りません	The wall is only for preview and is not in the PNG
 실제로 쓰이지 않는 번호(010-0…)로 채워요	実際に使われていない番号(010-0…)で埋めます	Fills in numbers that are not in use (010-0…)
@@ -4475,8 +4475,327 @@ PNG를 만들지 못했어요. 가로 크기를 줄여 보세요.	PNG を作れ�
 저장 창이 game/images/stickers에서 열려요	保存ウィンドウが game/images/stickers で開きます	The save window opens in game/images/stickers
 길거리 전단 꼴 스티커를 글자·색·낡은 정도를 바꿔 투명 PNG로	街頭チラシ風ステッカーの文字・色・古び具合を変えて透明 PNG に	Street-flyer stickers with your own text, colors, and wear, as transparent PNGs
 영문 소문자, 숫자, 빈칸, _ 만. 렌파이에서 show 뒤에 적는 이름이에요	英小文字、数字、空白、_ のみ。Ren'Py で show の後に書く名前です	Lowercase letters, numbers, spaces, and _ only. This is the name you write after show in Ren'Py
-[보관함에 담기]를 누르면 이 프로젝트에 남아서 나중에 다시 열어 고칠 수 있어요.	[保管箱に入れる] を押すとこのプロジェクトに残り、後で開いて直せます。	Click [Save sticker] to keep it in this project so you can open and edit it later.
+[보관함에 담기]를 누르면 이 프로젝트에 남아서 나중에 다시 열어 고칠 수 있어요.	[保管箱に入れる] を押すとこのプロジェクトに残り、後で開いて直せます。	Click [Keep in project] to save it here so you can open and edit it later.
 여백, 테이프, 기울기만큼 PNG가 조금 더 커져요. 게임에 보일 크기로 저장하면 가장 또렷해요.	余白、テープ、傾きの分だけ PNG が少し大きくなります。ゲームで見せる大きさで保存すると一番くっきりします。	The border, tape, and tilt make the PNG slightly larger. It looks sharpest saved at the size shown in the game.
-투명 영상, webm 제작기, pixel 제작기, 패턴 메이커, 스티커 제작기, 영상 자르기, 아이콘	透明動画、webm メーカー、pixel メーカー、パターンメーカー、ステッカーメーカー、動画の切り取り、アイコン	Transparent video, webm maker, pixel maker, pattern maker, sticker maker, video trimmer, icons
 길거리 전단 꼴 스티커를 골라 글자와 색을 바꾸고, 낡게 만들어 투명 PNG로 저장해요. 글자는 칸에 맞춰 저절로 늘고 줄어요.	街頭チラシ風のステッカーを選んで文字と色を変え、古びさせて透明 PNG で保存します。文字は枠に合わせて自動で伸び縮みします。	Pick a street-flyer sticker, change its text and colors, age it, and save it as a transparent PNG. Text stretches to fit its box.
 보관함 파일을 읽지 못했어요. 덮어쓰지 않도록 잠가 두었어요. 프로젝트 폴더의 .pygaki_stickers.json을 확인해 주세요.	保管箱のファイルを読めませんでした。上書きしないようにロックしました。プロジェクトフォルダーの .pygaki_stickers.json を確認してください。	Could not read the saved stickers file. It is locked so it will not be overwritten. Check .pygaki_stickers.json in the project folder.
+꽃	花	Flower
+눈	目	Eye
+달	月	Moon
+물	水	Water
+손	手	Hand
+술	酒	Alcohol
+약	薬	Medicine
+집	家	House
+펜	ペン	Pen
+가게	店	Shop
+거래	取引	Transaction
+결제	支払い	Payment
+과세	課税	Tax
+글씨	文字	Lettering
+금액	金額	Amount
+기관	機関	Agency
+기기	機器	Device
+남색	紺	Navy
+내용	内容	Contents
+단가	単価	Unit price
+대표	代表	Owner
+땅콩	ピーナッツ	Peanut
+매장	店舗	Store
+밑줄	下線	Underline
+반달	半月	Half moon
+성명	氏名	Name
+수량	数量	Qty
+시계	時計	Clock
+시럽	シロップ	Syrup
+식사	食事	Meal
+아침	朝	Morning
+약국	薬局	Pharmacy
+양식	様式	Layout
+연고	軟膏	Ointment
+연두	黄緑	Yellow-green
+우유	牛乳	Milk
+운전	運転	Driving
+원형	円形	Round
+위로	上へ	Move up
+위장	胃腸	Stomach
+일수	日数	Days
+일시	日時	Date and time
+자주	赤紫	Magenta
+저녁	夕	Evening
+전화	電話	Phone
+점심	昼	Noon
+정제	錠剤	Tablet
+제형	剤形	Form
+졸음	眠気	Drowsiness
+주소	住所	Address
+주의	注意	Caution
+청록	青緑	Teal
+컬러	カラー	Color
+품목	品目	Items
+하양	白	White
+하트	ハート	Heart
+할부	分割払い	Installments
+할인	割引	Discount
+햇빛	日光	Sunlight
+흐림	ぼかし	Blur
+흑백	白黒	Black and white
+가맹점	加盟店	Merchant
+굴림체	グリム体	GulimChe
+그리기	描く	Draw
+글자만	文字だけ	Text only
+눈송이	雪の結晶	Snowflake
+대표자	代表者	Owner
+돋움체	ドドゥム体	DotumChe
+맺음말	結びの言葉	Closing line
+며칠분	何日分	How many days
+바탕체	バタン体	BatangChe
+분할선	割線	Score line
+브랜드	ブランド	Brand
+비과세	非課税	Tax-free
+사각형	四角形	Square
+삼각형	三角形	Triangle
+생김새	見た目	Appearance
+아래로	下へ	Move down
+아래쪽	下の部分	Bottom part
+약품명	薬品名	Medicine name
+어린이	子ども	Child
+오각형	五角形	Pentagon
+오래됨	古い	Old
+외용제	外用剤	External use
+육각형	六角形	Hexagon
+이미지	画像	Image
+장방형	長方形	Oblong
+점안액	点眼液	Eye drops
+조제일	調剤日	Dispensed on
+지우개	消しゴム	Eraser
+찢어짐	破れ	Torn
+취침전	就寝前	Bedtime
+카페인	カフェイン	Caffeine
+타원형	楕円形	Oval
+통신망	通信網	Network
+팔각형	八角形	Octagon
+(-)형	(-)型	(-) type
+(+)형	(+)型	(+) type
+1회 양	1回の量	Per dose
+강조 뒤	強調の後ろ	After the emphasis
+거래일시	取引日時	Transaction time
+경질캡슐	硬カプセル	Hard capsule
+고유번호	固有番号	Unique ID
+라벨 색	ラベルの色	Label color
+마름모형	ひし形	Diamond
+매입사명	買取会社名	Acquirer
+먹는 때	飲む時間	When to take
+바꾸기…	変更…	Replace…
+바랜 표	色あせた表	Faded table
+반듯하게	まっすぐ	Straight
+번호 칸	番号欄	Number box
+복약안내	服薬案内	Directions
+빽빽하게	びっしり	Packed
+사진으로	写真で	Use a photo
+상자 안	枠の中	In the box
+상품코드	商品コード	Item code
+서식 색	書式の色	Form color
+설명 글	説明文	Note
+승인번호	承認番号	Approval no.
+식전즉시	食直前	Right before meals
+식후즉시	食直後	Right after meals
+아이콘만	アイコンだけ	Icons only
+약 사진	薬の写真	Pill photo
+약 이름	薬の名前	Medicine name
+약품사진	薬品写真	Pill photo
+연질캡슐	軟カプセル	Soft capsule
+왼쪽 색	左の色	Left color
+일련번호	シリアル番号	Serial no.
+주의사항	注意事項	Cautions
+줄 간격	行間	Line spacing
+카드전표	カード伝票	Card slip
+칸 순서	列の順番	Column order
+폭 맞춤	幅に合わせる	Fit width
+호출번호	呼び出し番号	Call number
+1~3글자	1~3文字	1–3 letters
+1일 횟수	1日の回数	Times a day
+가맹점번호	加盟店番号	Merchant no.
+거래 구분	取引区分	Transaction type
+거친 입자	粗い粒子	Grain
+검은 바탕	黒地	Black background
+결제 수단	支払い方法	Payment method
+구석 문양	隅の紋様	Corner emblem
+굵은 글씨	太字	Bold
+금연 표지	禁煙の標識	No-smoking sign
+기타 모양	その他の形	Other shape
+냉장 보관	冷蔵保管	Refrigerate
+다 됐어요	できました	Done
+둥근 문구	円形の文	Curved text
+뒷면 글자	裏面の文字	Back imprint
+뒷면 사진	裏面の写真	Back photo
+라벨 글자	ラベルの文字	Label text
+맑은 고딕	Malgun Gothic	Malgun Gothic
+매장 주소	店舗の住所	Store address
+먼지와 때	ほこりと汚れ	Dust and dirt
+문양 자리	紋様の位置	Emblem position
+문양 크기	紋様の大きさ	Emblem size
+문의 문구	問い合わせ文	Contact line
+물에 젖음	水に濡れた	Water-damaged
+보라 계열	紫系	Purples
+복약안내표	服薬案内表	Medication guide
+복용 시점	服用のタイミング	Timing
+본사 주소	本社の住所	Head office address
+빨간 강조	赤い強調	Red emphasis
+빨강 계열	赤系	Reds
+사업자번호	事業者番号	Business no.
+서류 종류	書類の種類	Document type
+서명 표시	署名の表示	Signature note
+세금 안내	税金の案内	Tax note
+세로 간격	縦の間隔	Vertical gap
+승인 방식	承認方式	Approval type
+시작 위치	開始位置	Start position
+식전30분	食前30分	30 min before meals
+식후 복용	食後に服用	Take after meals
+식후30분	食後30分	30 min after meals
+실제 크기	実際の大きさ	Actual size
+안내 문구	案内文	Notice
+앞면 글자	表面の文字	Front imprint
+앞면 사진	表面の写真	Front photo
+약 정보형	薬情報型	Medicine info
+약국 서식	薬局の書式	Pharmacy form
+약효 분류	薬効分類	Drug class
+오른쪽 색	右の色	Right color
+운전 주의	運転注意	Caution when driving
+음주 금지	飲酒禁止	No alcohol
+이름 없음	名前なし	No name
+인쇄 상태	印刷の状態	Print condition
+잉크 바램	インクの色あせ	Ink fade
+작은 안내	小さな案内	Small note
+제목 빨강	タイトル 赤	Title, red
+제목 파랑	タイトル 青	Title, blue
+졸음 주의	眠気注意	May cause drowsiness
+종이 규격	紙の規格	Paper setup
+짧은 분류	短い分類	Short category
+초록 계열	緑系	Greens
+추가 문구	追加の文	Extra text
+출력 배율	出力倍率	Output scale
+카드 이름	カード名	Card name
+파랑 계열	青系	Blues
+프린터 줄	プリンターの筋	Printer streaks
+화폐 단위	通貨単位	Currency unit
+회사 이름	会社名	Company name
+1일 몇 회	1日何回	Times a day
+가루약(포)	粉薬（包）	Powder sachet
+굵은 기울임	太字の斜体	Bold italic
+그리는 중…	描画中…	Drawing…
+그림 올리기	画像を入れる	Upload image
+노란 칸 1	黄色い欄 1	Yellow box 1
+노란 칸 2	黄色い欄 2	Yellow box 2
+노란 칸 3	黄色い欄 3	Yellow box 3
+단말기 정보	端末の情報	Terminal info
+동그라미 안	丸の中	In the circle
+뒤 워터마크	背面の透かし	Background watermark
+맨 위 문구	一番上の文	Top line
+맨 위 빨강	一番上 赤	Top, red
+맨 위 주소	一番上のアドレス	Top address
+맨 위 파랑	一番上 青	Top, blue
+모두 지우기	すべて消す	Clear all
+문지른 얼룩	こすれた跡	Smudges
+바코드 숫자	バーコードの数字	Barcode digits
+번호 칸 뒤	番号欄の後ろ	After the number box
+보관용 구분	控えの区分	Copy type
+브랜드 이름	ブランド名	Brand name
+새 주의사항	新しい注意事項	New caution
+생김새 설명	見た目の説明	Appearance text
+서류 제작기	書類メーカー	Document maker
+설명 4 뒤	説明 4 の後ろ	After line 4
+성분, 용량	成分、容量	Ingredient, strength
+씹지 말 것	かまないこと	Do not chew
+어린이 주의	子どもに注意	Keep from children
+원래 순서로	元の順番に	Original order
+유제품 주의	乳製品注意	Avoid dairy
+전화번호 1	電話番号 1	Phone 1
+전화번호 2	電話番号 2	Phone 2
+전화번호 3	電話番号 3	Phone 3
+직접 그리기	自分で描く	Draw your own
+카드 끝자리	カード末尾	Card last digits
+카페인 주의	カフェイン注意	Avoid caffeine
+톱니 절취선	ギザギザの切り取り線	Serrated edge
+회사, 지점	会社、支店	Company, branch
+POS 번호	POS 番号	POS no.
+＋ 약 더하기	＋ 薬を追加	＋ Add medicine
+그림 올리기…	画像を入れる…	Upload image…
+끌어서 옮기기	ドラッグで移動	Drag to move
+눌러서 더하기	押して追加	Click to add
+물 빠진 컬러	色落ちしたカラー	Washed-out color
+미리보기 크기	プレビューの大きさ	Preview size
+배부함 이름표	配布箱の名札	Newspaper box label
+번호 1 이름	番号 1 の名前	Number 1 label
+번호 2 이름	番号 2 の名前	Number 2 label
+번호 3 이름	番号 3 の名前	Number 3 label
+복용 표시 칸	服用の表示欄	Dosage checkboxes
+서류 미리보기	書類のプレビュー	Document preview
+설명 4 빨강	説明 4 赤	Line 4, red
+소액결제 흑백	少額決済 白黒	Quick cash, black and white
+오른쪽 위 1	右上 1	Top right 1
+오른쪽 위 3	右上 3	Top right 3
+워터마크 인쇄	透かしを印刷	Print watermark
+위장장애 주의	胃腸障害注意	May upset stomach
+처음 내용으로	最初の内容に戻す	Reset contents
+취침 전 복용	就寝前に服用	Take at bedtime
+파격조건 분양	破格条件の分譲	Apartment sale flyer
+한 줄에 하나	1行に1つ	One per row
+흔들어서 사용	振って使用	Shake before use
+＋ 새로 만들기	＋ 新しく作る	＋ Create new
+＋ 품목 더하기	＋ 品目を追加	＋ Add item
+구겨진 채 발견	くしゃくしゃで発見	Found crumpled
+금지 사선 긋기	禁止の斜線を引く	Add a prohibition slash
+따옴표 문구 1	引用文 1	Quote 1
+따옴표 문구 2	引用文 2	Quote 2
+문양 그리는 칸	紋様を描く欄	Emblem drawing area
+생활정보 배부함	生活情報の配布箱	Local paper box sign
+시간 지켜 복용	時間を守って服用	Take on schedule
+아이콘 + 글자	アイコン + 文字	Icon + text
+이름 대신 로고	名前の代わりにロゴ	Logo instead of name
+충분한 물 섭취	十分な水で服用	Take with plenty of water
+한 줄 글자 수	1行の文字数	Characters per line
+햇빛 노출 자제	日光を避ける	Avoid sunlight
+그리지 못했어요:	描画できませんでした:	Could not draw:
+노란 칸 1 빨강	黄色い欄 1 赤	Yellow box 1, red
+노란 칸 1 아래	黄色い欄 1 の下	Below yellow box 1
+노란 칸 3 빨강	黄色い欄 3 赤	Yellow box 3, red
+노란 칸 3 아래	黄色い欄 3 の下	Below yellow box 3
+설정 파일 열기…	設定ファイルを開く…	Open settings file…
+투약량/횟수/일수	投薬量/回数/日数	Dose/times/days
+프린터 도트 글자	プリンターのドット文字	Dot-printer letters
+다른 글꼴 올리기…	別のフォントを入れる…	Upload another font…
+둥근 테두리 두르기	丸い枠で囲む	Add a round border
+모든 약에서 지우기	すべての薬から削除	Delete from all medicines
+신문 무단수거 금지	新聞の無断回収禁止	Do not take newspapers
+과세 (부가세 자동)	課税（付加税は自動）	Taxed (VAT calculated)
+설정 파일을 열었어요	設定ファイルを開きました	Opened the settings file
+앞자리는 늘 0이에요	先頭の桁は常に 0 です	The leading digits are always 0
+영수증 2 (브랜드)	レシート 2（ブランド）	Receipt 2 (brand)
+품목 ${i + 1}	品目 {0}	Item {0}
+🎲 얼룩 자리 바꾸기	🎲 汚れの位置を変える	🎲 Move the stains
+그림을 읽지 못했어요.	画像を読めませんでした。	Could not read the image.
+영수증 1 (워터마크)	レシート 1（透かし）	Receipt 1 (watermark)
+오른쪽 위 2 (빨강)	右上 2（赤）	Top right 2 (red)
+네 서류 모두 이 문양으로	4つの書類すべてをこの紋様に	Use this emblem on all four
+칸 순서 (끌거나 화살표로)	列の順番（ドラッグか矢印で）	Column order (drag or use arrows)
+비워 두면 달 문양이 찍혀요.	空のままだと月の紋様が入ります。	If left empty, the moon emblem is printed.
+"의사 지시대로 사용"으로 찍기	「医師の指示どおり使用」と印刷	Print "Use as directed by doctor"
+합계와 부가세는 저절로 계산돼요.	合計と付加税は自動で計算されます。	Totals and VAT are calculated for you.
+--- 만 적은 줄은 구분선이 돼요	--- だけの行は区切り線になります	A line with only --- becomes a divider
+이 컴퓨터의 굴림체로 찍고 있어요.	このパソコンのグリム体で印刷しています。	Printing with this computer's GulimChe font.
+네 서류의 문양을 모두 이것으로 바꿨어요	4つの書類の紋様をすべてこれに変えました	All four documents now use this emblem
+정도는 그대로 두고 얼룩과 구김 자리만 바꿔요	度合いはそのままで、汚れとしわの位置だけ変えます	Keeps the amounts and only moves the stains and creases
+웹판 서류 제작기에서 [설정 저장]으로 받은 파일	ウェブ版の書類メーカーの [설정 저장] で保存したファイル	A file saved with [설정 저장] in the web version
+저장 창이 game/images/docs에서 열려요	保存ウィンドウは game/images/docs で開きます	The save window opens in game/images/docs
+글자 가운데에 | 를 넣으면 분할선 양쪽으로 나뉘어요.	文字の間に | を入れると割線の両側に分かれます。	Put | in the middle to split the text across the score line.
+PNG 크기 ${size[0]} × ${size[1]}	PNG の大きさ {0} × {1}	PNG size {0} × {1}
+이 컴퓨터에 굴림체가 없어서 맑은 고딕으로 찍고 있어요.	このパソコンにグリム体がないので Malgun Gothic で印刷しています。	GulimChe is not on this computer, so Malgun Gothic is used.
+글꼴을 읽지 못했어요. TTF, OTF, WOFF만 돼요.	フォントを読めませんでした。TTF、OTF、WOFF だけ使えます。	Could not read the font. Only TTF, OTF, and WOFF work.
+서류 제작기에서 저장한 설정 파일이 아니라서 열지 못했어요.	書類メーカーで保存した設定ファイルではないので開けませんでした。	Could not open it: this is not a document maker settings file.
+올린 글꼴로 찍고 있어요. 앱을 다시 켜면 또 올려야 해요.	入れたフォントで印刷しています。アプリを開き直したら、もう一度入れてください。	Printing with your uploaded font. Upload it again after restarting the app.
+게임에 나올 영수증, 카드전표, 복약안내표를 채워서 투명 PNG로	ゲームに出すレシート、カード伝票、服薬案内表を埋めて透明 PNG に	In-game receipts, card slips, and medication guides as transparent PNGs
+올린 그림이 커서 고치던 것을 기억하지 못해요. 다른 화면으로 가기 전에 [보관함에 담기]를 눌러 두세요.	入れた画像が大きくて、作業中の内容を記憶できません。ほかの画面へ移る前に [保管箱に入れる] を押してください。	The uploaded images are too large to remember your work. Click [Keep in project] before leaving this screen.
+투명 영상, webm 제작기, pixel 제작기, 패턴 메이커, 스티커 제작기, 서류 제작기, 영상 자르기, 아이콘	透明動画、webm メーカー、pixel メーカー、パターンメーカー、ステッカーメーカー、書類メーカー、動画の切り取り、アイコン	Transparent video, webm maker, pixel maker, pattern maker, sticker maker, document maker, video trimmer, icons
+보관함 파일을 읽지 못했어요. 덮어쓰지 않도록 잠가 두었어요. 프로젝트 폴더의 .pygaki_docs.json을 확인해 주세요.	保管箱のファイルを読めませんでした。上書きしないようにロックしました。プロジェクトフォルダーの .pygaki_docs.json を確認してください。	Could not read the saved documents file. It is locked so it will not be overwritten. Check .pygaki_docs.json in the project folder.
+게임에 나올 영수증, 카드전표, 복약안내표를 채워서 투명 PNG로 저장해요. 실제 증빙으로 쓰이지 않도록 번호 앞자리는 늘 0으로 찍혀요.	ゲームに出すレシート、カード伝票、服薬案内表を埋めて透明 PNG で保存します。実際の証明書類として使われないよう、番号の先頭は常に 0 で印刷されます。	Fill in receipts, card slips, and medication guides for your game and save them as transparent PNGs. The leading digits of every number are always printed as 0 so they cannot pass as real documents.
