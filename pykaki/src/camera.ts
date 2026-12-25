@@ -16,6 +16,7 @@ export const CAM_DEFAULTS: Record<string, number | null> = {
   enter: 0, fade: 0,
   boil: null, bfps: 10, bsize: 40,
   bob: null, bobsec: 2,
+  scroll: 0, way: 0,
 };
 // 값 막대의 한글 이름 (파일에 @param이 없을 때)
 export const CAM_VALUE_LABEL: Record<string, string> = {
@@ -24,23 +25,38 @@ export const CAM_VALUE_LABEL: Record<string, string> = {
   ease: '이징', cover: '빈 곳 가리기', reset: '처음 모습에서',
   enter: '등장', fade: '서서히 나타나기', boil: '울렁거림 폭', bfps: '1초에 바뀌는 수', bsize: '무늬 크기',
   bob: '둥둥 폭', bobsec: '한 번 오르내리는 초',
+  scroll: '스크롤 거리 (화면 픽셀)', way: '그림이 가는 방향',
 };
 // FEATURE 46에 더한 값 이름 (예전 camera.rpy는 모르는 이름이라 오류로 멈춤)
 export const NEW_CAM_KEYS = ['enter', 'fade', 'boil', 'bfps', 'bsize'];
 // FEATURE 50에 더한 값 이름 (둥둥. 그 전 camera.rpy는 모르는 이름이라 오류로 멈춤)
 export const BOB_CAM_KEYS = ['bob', 'bobsec'];
+// FEATURE 55에 더한 값 이름 (스크롤. 그 전 camera.rpy는 모르는 이름이라 오류로 멈춤)
+export const SCROLL_CAM_KEYS = ['scroll', 'way'];
+export const WAYS: [number, string][] = [[0, '위로 (종)'], [1, '아래로 (종)'], [2, '왼쪽으로 (횡)'], [3, '오른쪽으로 (횡)']];
 // 예전 등장 전용 움직임 파일 (@set enter 1, FEATURE 46 첫 판에만 있었음): 목록에서 뺀다
 export const isEnterMove = (m?: CamMove) => !!m?.values.enter;
 // 원래대로 (@set reset 1): 그림 효과의 [카메라 효과] 탭에서는 뺀다
 export const isResetMove = (m?: CamMove) => !!m?.values.reset;
+// 스크롤: 빈 곳 가리기(cover)가 스크롤을 세지 않아서 그 체크를 보이지 않는다
+export const isScrollMove = (m?: CamMove) => !!m?.values.scroll;
 // 그림 효과의 [카메라 효과] (보이기 줄 cam): 그 움직임을 그대로 하고 제자리에서 멈춤. 기본은 서서히 나타나기
 export const CAM_ENTER: Record<string, number> = { enter: 1, fade: 1 };
+// 움직임 파일이 fade를 정했으면 그것 (스크롤은 길게 흘러가서 0: 처음부터 다 보임)
+export const camEnterValues = (m?: CamMove): Record<string, number> => ({ ...CAM_ENTER, ...(m?.values.fade !== undefined ? { fade: m.values.fade } : {}) });
 // 예전 등장 움직임 이름 → 같은 꼴의 보통 움직임 (판에 안 나간 FEATURE 46 첫 판 대본을 열 때)
 export const OLD_ENTER: Record<string, string> = { enter_zoom: 'zoomin', enter_spin: 'rotate', enter_rise: 'tilt' };
 // 등장에 쓰는 거꾸로 값: 옮김·각도는 반대로, 배율은 역수로 (camera.rpy _undo와 같음)
 export function camUndo(v: Record<string, number | null>): Record<string, number | null> {
   const zoom = v.zoom ?? 0;
-  return { ...v, x: -(v.x ?? 0), y: -(v.y ?? 0), angle: -(v.angle ?? 0), zoom: (1 / Math.max(0.01, 1 + zoom / 100) - 1) * 100 };
+  // 스크롤은 거꾸로 하지 않음: 제자리에서 시작
+  return { ...v, x: -(v.x ?? 0), y: -(v.y ?? 0), angle: -(v.angle ?? 0), zoom: (1 / Math.max(0.01, 1 + zoom / 100) - 1) * 100, scroll: 0 };
+}
+// 스크롤로 옮길 화면 픽셀 (camera.rpy _scroll과 같음)
+export function camScroll(v: Record<string, number | null>): [number, number] {
+  const n = v.scroll ?? 0;
+  const k = Math.round(v.way ?? 0);
+  return k === 1 ? [0, n] : k === 2 ? [-n, 0] : k === 3 ? [n, 0] : [0, -n];
 }
 export const EASES: [number, string][] = [[0, '일정하게'], [1, '천천히 시작·멈춤'], [2, '천천히 시작'], [3, '천천히 멈춤']];
 
@@ -124,7 +140,7 @@ export const camMove = (name?: string) => moves.find((m) => m.name === name);
 // ── 원고 ──
 // 줄의 값: 파일 기본값 위에 줄에 적은 값
 export function camValues(l: Line): Record<string, number | null> {
-  return { ...CAM_DEFAULTS, ...(camMove(l.cam?.name)?.values ?? {}), ...(l.type === 'show' ? CAM_ENTER : {}), ...(l.cam?.v ?? {}) };
+  return { ...CAM_DEFAULTS, ...(camMove(l.cam?.name)?.values ?? {}), ...(l.type === 'show' ? camEnterValues(camMove(l.cam?.name)) : {}), ...(l.cam?.v ?? {}) };
 }
 export function camTime(l: Line) {
   return l.cam?.time ?? camMove(l.cam?.name)?.time ?? 1;
@@ -201,13 +217,14 @@ function splitArgs(s: string) {
 }
 
 // ── 계산 (camera.rpy Move와 같음) ──
-// alpha 투명도(등장), hand 손떨림, boil 울렁거림(폭·bfps·bsize), bob 둥둥(폭·bobsec)은 끝나도 남는 값
-export interface CamLook { zoom: number; angle: number; tx: number; ty: number; hand: number; hspeed: number; alpha: number; boil: number; bfps: number; bsize: number; bob: number; bobsec: number }
-export const CAM_IDENTITY: CamLook = { zoom: 1, angle: 0, tx: 0, ty: 0, hand: 0, hspeed: 1, alpha: 1, boil: 0, bfps: 10, bsize: 40, bob: 0, bobsec: 2 };
+// alpha 투명도(등장), hand 손떨림, boil 울렁거림(폭·bfps·bsize), bob 둥둥(폭·bobsec)은 끝나도 남는 값.
+// sx, sy는 스크롤로 옮긴 화면 픽셀 (tx, ty와 따로 두어 cover가 세지 않게)
+export interface CamLook { zoom: number; angle: number; tx: number; ty: number; hand: number; hspeed: number; alpha: number; boil: number; bfps: number; bsize: number; bob: number; bobsec: number; sx: number; sy: number }
+export const CAM_IDENTITY: CamLook = { zoom: 1, angle: 0, tx: 0, ty: 0, hand: 0, hspeed: 1, alpha: 1, boil: 0, bfps: 10, bsize: 40, bob: 0, bobsec: 2, sx: 0, sy: 0 };
 // 모습 s에서 end로 이징 뒤 진행 p만큼 (camera.rpy _toward)
 function toward(s: CamLook, end: CamLook, p: number): CamLook {
   const mix = (a: number, b: number) => a + (b - a) * p;
-  return { ...end, zoom: s.zoom * Math.pow(end.zoom / s.zoom, p), angle: mix(s.angle, end.angle), tx: mix(s.tx, end.tx), ty: mix(s.ty, end.ty), alpha: mix(s.alpha, end.alpha) };
+  return { ...end, zoom: s.zoom * Math.pow(end.zoom / s.zoom, p), angle: mix(s.angle, end.angle), tx: mix(s.tx, end.tx), ty: mix(s.ty, end.ty), alpha: mix(s.alpha, end.alpha), sx: mix(s.sx, end.sx), sy: mix(s.sy, end.sy) };
 }
 const ease = (k: number, e: number) => {
   e = Math.min(1, Math.max(0, e));
@@ -222,10 +239,12 @@ const rot = (a: number, x: number, y: number): [number, number] => {
 export function camLook(s0: CamLook, v: Record<string, number | null>, e: number, w: number, h: number): CamLook {
   const p = ease(v.ease ?? 1, e);
   if (v.enter) {
-    // 등장: 그 움직임을 그대로 하고 처음 모습에서 멈춘다. 값을 거꾸로 한 모습(투명도 1 - fade)에서 처음 모습으로. 손떨림·울렁거림·둥둥은 값대로 남음
+    // 등장: 그 움직임을 그대로 하고 처음 모습에서 멈춘다. 값을 거꾸로 한 모습(투명도 1 - fade)에서 처음 모습으로. 손떨림·울렁거림·둥둥은 값대로 남음.
+    // 스크롤만은 제자리에서 시작해 간 자리에서 멈춘다
+    const [ex, ey] = camScroll(v);
     const from = camLook(CAM_IDENTITY, { ...camUndo(v), enter: 0, reset: 0, ease: 0 }, 1, w, h);
     from.alpha = 1 - Math.min(1, Math.max(0, v.fade ?? 0));
-    return toward(from, { ...CAM_IDENTITY, hand: from.hand, hspeed: from.hspeed, boil: from.boil, bfps: from.bfps, bsize: from.bsize, bob: from.bob, bobsec: from.bobsec }, p);
+    return toward(from, { ...CAM_IDENTITY, hand: from.hand, hspeed: from.hspeed, boil: from.boil, bfps: from.bfps, bsize: from.bsize, bob: from.bob, bobsec: from.bobsec, sx: ex, sy: ey }, p);
   }
   if (v.reset) {
     // 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 간다 (한 번에 튀지 않게)
@@ -238,6 +257,9 @@ export function camLook(s0: CamLook, v: Record<string, number | null>, e: number
   const cx = w / 2, cy = h / 2;
   const px = (v.px ?? 0.5) * w, py = (v.py ?? 0.5) * h;
   const [rx, ry] = rot(phi, cx + s.tx - px, cy + s.ty - py);
+  // 스크롤로 옮겨 둔 만큼도 같이 키우고 돌린 뒤, 이번 스크롤을 더함
+  const [ox, oy] = rot(phi, s.sx, s.sy);
+  const [mx, my] = camScroll(v);
   const hand = v.hand ?? s.hand;
   const hspeed = v.hand != null ? (v.hspeed ?? 1) : s.hspeed;
   const boiled = v.boil != null;
@@ -255,6 +277,8 @@ export function camLook(s0: CamLook, v: Record<string, number | null>, e: number
     ty: py - cy + k * ry - ((v.y ?? 0) / 100) * h * p,
     hand,
     hspeed,
+    sx: k * ox + mx * p,
+    sy: k * oy + my * p,
   };
 }
 // 흔들림·손떨림·둥둥 (픽셀). e는 움직임 진행(0~1), st는 줄이 시작된 뒤 초
@@ -311,12 +335,13 @@ export function camPlaceInverse(pl: CamPlace, w: number, h: number, x: number, y
 // 자리 잡은 그림의 CSS transform. 칸은 left 0, top 0에 원래 크기×scale, transform-origin 50% 50%
 export function camPlacedCss(look: CamLook, dx: number, dy: number, w: number, h: number, pl: CamPlace, scale = 1) {
   const [cx, cy] = camPlaceCenter(pl, w, h, look.tx, look.ty);
-  const x = (cx + dx - w / 2) * scale, y = (cy + dy - h / 2) * scale;
+  const x = (cx + dx + look.sx - w / 2) * scale, y = (cy + dy + look.sy - h / 2) * scale;
   return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${look.angle.toFixed(3)}deg) scale(${look.zoom.toFixed(4)}) rotate(${pl.angle.toFixed(3)}deg) scale(${(pl.zoom * pl.xzoom).toFixed(4)}, ${(pl.zoom * pl.yzoom).toFixed(4)})`;
 }
 // 모습 → CSS transform (칸의 가운데를 축으로: transform-origin 50% 50%). 화면 전체면 cover를 적용
 export function camCss(look: CamLook, dx: number, dy: number, w: number, h: number, cover: boolean, scale = 1) {
   const tx = look.tx + dx, ty = look.ty + dy;
   const z = cover ? coverZoom(look.zoom, look.angle, tx, ty, w, h) : look.zoom;
-  return `translate(${(tx * scale).toFixed(2)}px, ${(ty * scale).toFixed(2)}px) rotate(${look.angle.toFixed(3)}deg) scale(${z.toFixed(4)})`;
+  const f = z / look.zoom; // 스크롤은 cover로 더 키운 만큼만 같이 늘림
+  return `translate(${((tx + look.sx * f) * scale).toFixed(2)}px, ${((ty + look.sy * f) * scale).toFixed(2)}px) rotate(${look.angle.toFixed(3)}deg) scale(${z.toFixed(4)})`;
 }

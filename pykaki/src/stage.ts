@@ -2,7 +2,7 @@
 import type { Line, LineFx, LineType, SayStyle, ScreenDef, ShakeKind, Zoom } from './types';
 import { holdFx, IMAGE_FX, RENPY_SHADERS, SHOWPY_SHADERS, shaderEffect } from './fx/textShaders';
 import { shaderTags } from './tagEdit';
-import { CAM_ENTER, camCode } from './camera';
+import { camCode, camEnterValues, camMove } from './camera';
 import { pyVal } from './shader';
 
 export const STAGE_TYPES: LineType[] = ['scene', 'show', 'hide', 'music', 'sound', 'pause', 'shake', 'camera', 'hud', 'fx'];
@@ -540,7 +540,7 @@ export function stageCode(l: Line, screens?: ScreenDef[]): { code: string | null
       // 그림 효과의 [카메라 효과] (FEATURE 46): 보인 그림에 그 카메라 움직임을 등장으로 걸고(enter=1, 기다리지 않음) 전환은 그 뒤 with 줄로.
       // at에 넣지 않는 것은 게임 안 편집으로 정한 자리(원고에 at이 없을 때만 씀)를 그대로 쓰려고
       if (l.cam?.name) {
-        const cam = camCode({ ...l, type: 'camera', cam: { ...l.cam, tag: n.split(' ')[0], v: { ...CAM_ENTER, ...(l.cam.v ?? {}) } }, wait: false }).code;
+        const cam = camCode({ ...l, type: 'camera', cam: { ...l.cam, tag: n.split(' ')[0], v: { ...camEnterValues(camMove(l.cam.name)), ...(l.cam.v ?? {}) } }, wait: false }).code;
         return { code: `${head}\n${cam}${l.trans ? `\nwith ${l.trans}` : ''}` + waitCode(l), problem: null };
       }
       return { code: `${head}${w}` + waitCode(l), problem: null };

@@ -5,7 +5,7 @@ type Opt = [value: string, label: string];
 export interface FieldDef {
   k: string;
   l: string;
-  t?: 'text' | 'area' | 'select' | 'check' | 'color' | 'range' | 'image' | 'items' | 'drugs' | 'order' | 'cm' | 'chips' | 'multi';
+  t?: 'text' | 'area' | 'select' | 'check' | 'color' | 'range' | 'image' | 'items' | 'drugs' | 'order' | 'cm' | 'chips' | 'multi' | 'shelf';
   pre?: string; // 늘 0으로 찍히는 앞자리 (엔진이 붙임. 보이기만 함)
   min?: number;
   max?: number;
@@ -64,6 +64,7 @@ export const SCHEMA: Record<DocKind, Section[]> = {
         { k: 'photoMode', l: '약 사진', t: 'select', o: [['color', '컬러'], ['faded', '물 빠진 컬러'], ['mono', '흑백']] }, FONT,
       ],
     },
+    { t: '약 세트와 템플릿', f: [{ k: 'shelf', l: '', t: 'shelf' }] },
     { t: '약', f: [{ k: 'drugs', l: '', t: 'drugs' }] },
     { t: '아래쪽', f: [{ k: 'foot', l: '추가 문구', t: 'area' }] },
     {

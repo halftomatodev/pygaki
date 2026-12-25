@@ -615,7 +615,7 @@ export function StageFields({ l, set, firstId, nd = '' }: { l: Line; set: SetLin
     </div>}
     {camOn && (
       <section className="tp-sec">
-        <div className="look-title">카메라 효과<Hint text="이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 그림 효과(서서히 등)와 같이 써요. 고르기는 이 창의 [카메라 효과] 탭" /></div>
+        <div className="look-title">카메라 효과<Hint text="이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 스크롤만은 제자리에서 시작해 간 자리에 멈춰요. 그림 효과(서서히 등)와 같이 써요. 고르기는 이 창의 [카메라 효과] 탭" /></div>
         <CamFields l={l} set={set} nd={nd} enter />
       </section>
     )}

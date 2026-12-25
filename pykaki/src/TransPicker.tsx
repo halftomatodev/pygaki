@@ -15,7 +15,7 @@ import { holdFx, shaderEffect } from './fx/textShaders';
 import { imageFxCode, parseImageFx } from './stage';
 import { shaderInfo, shaderList, shaderOff } from './shader';
 import { pictureFile, useGameFolder } from './gameFolder';
-import { CAM_ENTER, camMove, camMoves, isEnterMove, isResetMove } from './camera';
+import { camEnterValues, camMove, camMoves, isEnterMove, isResetMove } from './camera';
 import { CamStage } from './CamGallery';
 import { useMediaPic } from './ScreensView';
 
@@ -247,11 +247,11 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, detail, onClose }: 
   );
   const camTab = cam && (
     <>
-      {grid('카메라 움직임', '그 움직임을 하며 나타나고, 끝나면 제자리', [
+      {grid('카메라 움직임', '그 움직임을 하며 나타나고, 끝나면 제자리 (스크롤은 제자리에서 시작해 간 자리에 멈춤)', [
         ...(hit('없음') ? [card('c-', !cam.value, '없음', 'none', () => pickCam(''), stillImg, undefined, undefined, '카메라 움직임 없이 나타나요')] : []),
         ...moves.filter((m) => hit(m.name, m.label)).map((m) =>
           card('c' + m.name, cam.value === m.name, m.label, m.name, () => pickCam(m.name), stillImg,
-            <div className="tp-cam"><CamStage move={m} values={CAM_ENTER} target="image" img={picUrl} live /></div>,
+            <div className="tp-cam"><CamStage move={m} values={camEnterValues(m)} target="image" img={picUrl} live /></div>,
             cam.value === m.name ? <span className="sp-badge fp-now">지금</span> : <span className="sp-badge">{m.time}초</span>, m.note ?? m.name)),
       ])}
       {!moves.length && <p className="tip">게임의 ui_kit/camera 폴더에 움직임 파일이 없어요.</p>}

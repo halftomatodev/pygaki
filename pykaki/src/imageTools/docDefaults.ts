@@ -1,8 +1,10 @@
 // 서류 제작기의 처음 내용과 저장 꼴 (화면은 DocMaker.tsx, 그리기는 propDoc.ts).
 // 실제 상호, 로고, 약 이름은 넣지 않는다. 여기 글은 서류에 찍히는 견본이라 번역하지 않음 (i18n/extract.cjs에서 뺌)
+import { drug, type Rec } from './drugList';
+import { EMPTY, takeDrugs } from './drugStore';
 import { PropDoc, type DocKind } from './propDoc';
 
-export type Rec = Record<string, any>;
+export { drug, type Rec };
 export interface Doc { d: Rec; fx: Rec; wm: Rec }
 export type Docs = Record<DocKind, Doc>;
 
@@ -16,7 +18,6 @@ const wm = (o: Rec = {}): Rec => ({ on: false, text: '', img: '', size: 92, opac
 const mark = (): Rec => ({ emblem: '달', emblemDraw: '', emblemImg: '', emblemRing: true, emblemSize: 140, markPos: 'l' });
 export const MARK_KEYS = Object.keys(mark());
 
-export const drug = (o: Rec = {}): Rec => ({ name: '새 약', klass: '', ingr: '', cat: '', guide: '', caution: '', badges: [], qty: '1', times: '3', days: '3', useDoc: false, color: '하양', color2: '하양', shape: '원형', other: '하트', form: '정제', formEtc: '점안액', score: '없음', front: '', back: '', look: '', photo: '', photo2: '', ...o });
 export const item = (o: Rec = {}): Rec => ({ name: '새 품목', price: '1000', qty: '1', disc: '0', code: '', ...o });
 
 export const defaults = (): Docs => ({
@@ -58,10 +59,7 @@ export const defaults = (): Docs => ({
       ...mark(), font: 'gulim', layout: 'table', photoMode: 'faded', accent: '#2f9a6c', title: '복약안내문', patient: '김○○', date: D, pharmacy: '초승약국', foot: '',
       bTimes: '3', bDays: '3', when: '식후30분', slots: ['아침', '점심', '저녁'], order: {}, cm: { table: 'both', card: 'both', app: 'both' }, customs: [],
       drugs: [
-        drug({ name: '달무리캡슐40밀리그램', klass: '위산과다증약', ingr: '루나졸 40mg', cat: '위장질환치료제', guide: '위산분비를 감소시켜 속쓰림을 가라앉힙니다.', caution: '설사, 어지러움 주의하세요', badges: ['졸음 주의'], form: '경질캡슐', color: '갈색', color2: '주황', front: 'LN|40', times: '1' }),
-        drug({ name: '초록별정80밀리그램', klass: '혈액순환제', ingr: '스텔라민 80mg', cat: '말초혈관확장제', guide: '말초혈관확장제로 어지러움, 이명, 기억력 감퇴 등을 개선합니다.', caution: '가벼운 위장관 불쾌감 주의하세요', badges: ['위장장애 주의'], color: '초록', shape: '장방형', front: 'ST', back: '80' }),
-        drug({ name: '시린나정', klass: '소염진통제', ingr: '시리노펜 68mg', cat: '소염진통제', guide: '열을 내리고 통증을 줄입니다.', caution: '위장장애, 부종에 주의하세요', badges: ['충분한 물 섭취', '위장장애 주의'], score: '(-)형', front: 'SR|13' }),
-        drug({ name: '이슬론점안액', klass: '안약', cat: '인공누액', guide: '눈의 건조감이나 이물감을 덜어 줍니다.', badges: ['점안액'], form: '기타', formEtc: '점안액', color: '파랑', front: 'ISLON', useDoc: true, times: '4', days: '7' }),
+        ...takeDrugs(EMPTY, ['b_acid', 'b_blood', 'b_nsaid', 'b_eye'].map((id) => ({ id }))),
       ],
     },
     fx: fx({ bleed: 30, blur: 16, fade: 30, smudge: 45, streak: 0, dirt: 22, crease: 12, paper: '#fbfbfa', edge: 'none' }),

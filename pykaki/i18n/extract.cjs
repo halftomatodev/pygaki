@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const HANGUL = /[가-힣]/;
-const SKIP_FILES = new Set(['sample.ts', 'i18n.ts', 'docDefaults.ts']);
+const SKIP_FILES = new Set(['sample.ts', 'i18n.ts', 'docDefaults.ts', 'drugList.ts']);
 const out = new Set();
 const add = (t) => {
   t = t.trim();

@@ -6,10 +6,10 @@ import { useGameFolder } from './gameFolder';
 import { useMediaPic } from './ScreensView';
 import { imageName, lineImage } from './stage';
 import type { Line, Project } from './types';
-import { CamPicker } from './CamGallery';
+import { CamKnobs, CamPicker } from './CamGallery';
 import { DescSelect, type DescItem } from './DescSelect';
 import { Hint } from './Help';
-import { CAM_ENTER, CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCss, camLook, camPlaceInverse, camPlacePoint, camPlacedCss, type CamPlace, camMove, camMoves, camTime, camValues, camWobble, isEnterMove, type CamLook, type CamParam } from './camera';
+import { CAM_IDENTITY, camCss, camEnterValues, camLook, camPlaceInverse, camPlacePoint, camPlacedCss, type CamPlace, camMove, camMoves, camTime, camValues, camWobble, isEnterMove, isScrollMove, type CamLook, type CamParam } from './camera';
 import { camExtras, camExtrasDrop } from './camBoil';
 
 type SetLine = (fn: (x: Line) => void, key?: string) => void;
@@ -86,7 +86,7 @@ export function CamFields({ l, set, nd, firstId, enter }: { l: Line; set: SetLin
     }, key);
   const setVal = (k: string, n: number | null) =>
     setCam((c) => {
-      const def = enter && k in CAM_ENTER ? CAM_ENTER[k] : mv?.values[k];
+      const def = (enter ? camEnterValues(mv)[k] : undefined) ?? mv?.values[k];
       c.v = { ...(c.v ?? {}) };
       if (n === null || n === def) delete c.v[k];
       else c.v[k] = n;
@@ -142,30 +142,8 @@ export function CamFields({ l, set, nd, firstId, enter }: { l: Line; set: SetLin
       {mv && (
         <div className="cam-body">
           <div className="cam-knobs">
-            {params.filter((p) => p.name !== 'px' && p.name !== 'py').map((p) => (
-              <label key={p.name} className="cam-knob" title={CAM_VALUE_LABEL[p.name]}>
-                <span>{p.label}</span>
-                {p.name === 'ease' ? (
-                  <select className={nd} value={Math.round(v.ease ?? 1)} onChange={(e) => setVal('ease', Number(e.target.value))}>
-                    {EASES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-                  </select>
-                ) : p.name === 'sdir' ? (
-                  <select className={nd} value={Math.round(v.sdir ?? 0)} onChange={(e) => setVal('sdir', Number(e.target.value))}>
-                    <option value={0}>모두</option><option value={1}>가로</option><option value={2}>세로</option>
-                  </select>
-                ) : (
-                  <>
-                    <input type="range" min={p.min} max={p.max} step={stepOf(p)} value={v[p.name] ?? 0} onChange={(e) => setVal(p.name, Number(e.target.value))} />
-                    <input type="number" className={nd + ' sf-num'} min={p.min} max={p.max} step={stepOf(p)} value={v[p.name] ?? 0}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        setVal(p.name, e.target.value.trim() === '' || !Number.isFinite(n) ? null : Math.max(p.min, Math.min(p.max, n)));
-                      }} />
-                  </>
-                )}
-              </label>
-            ))}
-            {!tag && (
+            <CamKnobs params={params} values={v} onSet={setVal} nd={nd} />
+            {!tag && !isScrollMove(mv) && (
               <label className="cam-knob" title="화면을 돌리거나 줄이면 모서리에 빈 곳(검은 곳)이 보여요. 켜면 알아서 조금 키워서 가려요">
                 <span>빈 곳 가리기</span>
                 <input type="checkbox" checked={(v.cover ?? 1) >= 0.5} onChange={(e) => setVal('cover', e.target.checked ? 1 : 0)} />
@@ -178,7 +156,6 @@ export function CamFields({ l, set, nd, firstId, enter }: { l: Line; set: SetLin
     </div>
   );
 }
-const stepOf = (p: CamParam) => (p.max - p.min > 20 ? 1 : 0.05);
 
 // 다음으로: 기본은 움직임이 끝나면 (사용자 2026-12-04). 항목마다 설명이 보이는 고르기 (DescSelect)
 const CAM_WAITS: DescItem[] = [

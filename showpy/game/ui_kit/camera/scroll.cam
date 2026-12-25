@@ -1,0 +1,10 @@
+// scroll: 스크롤. 지금 자리에서 고른 방향으로 정한 픽셀만큼 흘러가 그 자리에 멈춤. 화면보다 크거나 긴 그림을 훑을 때 (그림이 모자라면 빈 곳이 보임)
+@camera scroll 스크롤 (종/횡)
+@time 3.0
+@set scroll 500
+@set way 1
+@set ease 0
+@set fade 0
+@param way 0 3 그림이 가는 방향
+@param scroll 0 20000 거리 (픽셀)
+@param ease 0 3 이징

@@ -75,6 +75,7 @@ interface F {
   camera: boolean | null; // 카메라 줄(cam_fx, FEATURE 45)을 아는지 (engine/camera.rpy가 있는지). 모르면 null
   camEnter: boolean | null; // 그림 효과의 카메라 효과·울렁거림(FEATURE 46, camera.rpy DEFAULTS의 enter·boil)을 아는지. 모르면 null
   camBob: boolean | null; // 카메라 둥둥(FEATURE 50, camera.rpy DEFAULTS의 bob)을 아는지. 모르면 null
+  camScroll: boolean | null; // 카메라 스크롤(FEATURE 55, camera.rpy DEFAULTS의 scroll)을 아는지. 모르면 null
   hscale: boolean | null; // 장평 {hscale=}(FEATURE 47, say_style.rpy의 custom_text_tags["hscale"])을 아는지. 모르면 null
   imgSfx: boolean | null; // 그림 줄의 계속 걸기(FEATURE 52, stage.rpy fx_only와 screen_fx 폴더)를 아는지. 모르면 null
   keep: boolean | null; // 상자 끝까지 남기기(FEATURE 48, say_style.rpy가 retain_layer를 대사 층으로 맞추는지). 모르면 null
@@ -113,6 +114,7 @@ export const useGameFolder = create<F>((set) => ({
   camera: null,
   camEnter: null,
   camBob: null,
+  camScroll: null,
   hscale: null,
   imgSfx: null,
   keep: null,
@@ -432,6 +434,7 @@ export async function scanFolder() {
   const camera = engine ? camText !== null : null;
   const camEnter = camText === null ? null : /enter=0\.0/.test(camText) && /boil=None/.test(camText);
   const camBob = camText === null ? null : /bob=None/.test(camText);
+  const camScroll = camText === null ? null : /scroll=0\.0/.test(camText);
   const ssText = engine ? await readText(engine, 'say_style.rpy') : null;
   const hscale = ssText === null ? null : /custom_text_tags\["hscale"\]/.test(ssText);
   const keep = ssText === null ? null : /retain_layer/.test(ssText);
@@ -445,7 +448,7 @@ export async function scanFolder() {
   const g = useGameFolder.getState();
   if (fxErrors.length && JSON.stringify(fxErrors) !== JSON.stringify(g.fxErrors))
     useStore.getState().say('효과 폴더에서 못 읽은 파일: ' + fxErrors.map(([f, why]) => `${f} (${why})`).join(' / '));
-  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, layerOrder, waitEnd, camera, camEnter, camBob, hscale, keep, imgSfx, camErrors, sceneUi, scriptUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
+  g.set({ name: g.name ?? dir.name, media, look, startClash, hasShowpy, endMarks, newMark, mediaBox, mediaGroup, textShape, shapeXY, layerOrder, waitEnd, camera, camEnter, camBob, camScroll, hscale, keep, imgSfx, camErrors, sceneUi, scriptUi, imageBook, fxErrors, fxSeq: g.fxSeq + 1, fxFiles: packs.map((f) => f.name).sort(), fxOff, shOff });
   setTimeout(() => oldUrls.forEach((u) => URL.revokeObjectURL(u)), 5000);
 }
 

@@ -4799,3 +4799,65 @@ PNG 크기 ${size[0]} × ${size[1]}	PNG の大きさ {0} × {1}	PNG size {0} × 
 투명 영상, webm 제작기, pixel 제작기, 패턴 메이커, 스티커 제작기, 서류 제작기, 영상 자르기, 아이콘	透明動画、webm メーカー、pixel メーカー、パターンメーカー、ステッカーメーカー、書類メーカー、動画の切り取り、アイコン	Transparent video, webm maker, pixel maker, pattern maker, sticker maker, document maker, video trimmer, icons
 보관함 파일을 읽지 못했어요. 덮어쓰지 않도록 잠가 두었어요. 프로젝트 폴더의 .pygaki_docs.json을 확인해 주세요.	保管箱のファイルを読めませんでした。上書きしないようにロックしました。プロジェクトフォルダーの .pygaki_docs.json を確認してください。	Could not read the saved documents file. It is locked so it will not be overwritten. Check .pygaki_docs.json in the project folder.
 게임에 나올 영수증, 카드전표, 복약안내표를 채워서 투명 PNG로 저장해요. 실제 증빙으로 쓰이지 않도록 번호 앞자리는 늘 0으로 찍혀요.	ゲームに出すレシート、カード伝票、服薬案内表を埋めて透明 PNG で保存します。実際の証明書類として使われないよう、番号の先頭は常に 0 で印刷されます。	Fill in receipts, card slips, and medication guides for your game and save them as transparent PNGs. The leading digits of every number are always printed as 0 so they cannot pass as real documents.
+${t.p.name} 고치기	{0} を編集	Edit {0}
+← 목록	← 一覧	← Back to list
+✎ 고치기	✎ 編集	✎ Edit
+고치기	編集	Edit
+고친 것을 버리고 처음 모양으로 되돌릴까요?	変更を捨てて最初の状態に戻しますか?	Discard your changes and restore the original?
+고친 대로 템플릿 바꾸기	この内容でテンプレートを更新	Update template with these changes
+누르면 이름과 아이콘을 바꿔요. 앞으로 넣는 약에 바뀐 모양으로 나와요.	押すと名前とアイコンを変えられます。これから入れる薬に反映されます。	Click one to change its name and icon. Medicines you add from now on will use it.
+다음에 만드는 서류에서도 이 모양으로 나와요	次に作る書類でもこのアイコンになります	Documents you make later will use this too
+새 세트	新しいセット	New set
+새 템플릿으로 담기	新しいテンプレートとして保存	Save as new template
+세트	セット	Sets
+세트 이름	セット名	Set name
+약 세트와 템플릿	薬のセットとテンプレート	Medicine sets and templates
+약 템플릿을 저장하지 못했어요:	薬のテンプレートを保存できませんでした:	Could not save the medicine templates:
+약을 누르면 서류에 들어가요. ✎를 누르면 그림과 내용을 바꿔요.	薬を押すと書類に入ります。✎ を押すと絵と内容を変えられます。	Click a medicine to add it to the document. Click ✎ to change its picture and details.
+원래 아이콘으로	元のアイコンに戻す	Restore original icon
+이 서류에서 이 주의사항을 쓰는 약이 모두 같이 바뀌어요.	この書類でこの注意事項を使う薬がすべて一緒に変わります。	Changes every medicine in this document that uses this caution.
+이 세트로 바꾸기	このセットに入れ替え	Replace with this set
+이 약 템플릿 고치기	この薬のテンプレートを編集	Edit this medicine template
+이 주의사항을 쓰는 템플릿이 모두 같이 바뀌어요.	この注意事項を使うテンプレートがすべて一緒に変わります。	Changes every template that uses this caution.
+이 템플릿을 지울까요? 이미 만든 서류는 그대로예요.	このテンプレートを削除しますか? 作成済みの書類はそのままです。	Delete this template? Documents you already made stay as they are.
+이름과 들어 있는 약 바꾸기	名前と中の薬を変える	Change the name and medicines
+이름과 아이콘 바꾸기	名前とアイコンを変える	Change name and icon
+주의 아이콘	注意アイコン	Caution icons
+지금 서류의 아이콘도 바꾸기	今の書類のアイコンも変える	Update the icon in this document too
+지금 서류의 약 뒤에 이어서 넣어요	今の書類の薬の後ろに続けて入れます	Adds these after the medicines already in this document
+지금 서류의 약들을 세트로 담기	今の書類の薬をセットとして保存	Save this document's medicines as a set
+지금 서류의 약을 빼고 이 세트로 채워요	今の書類の薬を外して、このセットで埋めます	Removes this document's medicines and fills it with this set
+지금 서류의 이 약도 바꾸기	今の書類のこの薬も変える	Update this medicine in the document too
+처음 모양으로	最初の状態に戻す	Restore original
+템플릿	テンプレート	Template
+템플릿 종류	テンプレートの種類	Template type
+템플릿 지우기	テンプレートを削除	Delete template
+템플릿과 같은 내용이에요.	テンプレートと同じ内容です。	Same as the template.
+템플릿대로 되돌리기	テンプレートの内容に戻す	Revert to template
+템플릿에 없던 약 ${r.made}개도 같이 담았어요	テンプレートになかった薬 {0} 個も一緒に保存しました	Also saved {0} medicines that had no template
+템플릿에도 담기	テンプレートにも保存	Save to templates too
+템플릿에서 꺼낸 뒤 고친 약이에요.	テンプレートから入れた後に変更した薬です。	Edited since it was added from a template.
+템플릿으로 담아 두면 다른 서류에서도 꺼내 쓸 수 있어요.	テンプレートにしておくと、ほかの書類でも使えます。	Save it as a template to reuse it in other documents.
+흰 바탕은 비치고 진한 부분만 찍혀요.	白い背景は透けて、濃い部分だけ印刷されます。	White areas become transparent; only the dark parts are printed.
+＋ 뒤에 넣기	＋ 後ろに追加	＋ Add after
+＋ 새 약 템플릿	＋ 新しい薬のテンプレート	＋ New medicine template
+감기약	風邪薬	Cold medicine
+목감기 (항생제)	のどの風邪 (抗生物質)	Sore throat (antibiotic)
+속쓰림, 소화불량	胸やけ、消化不良	Heartburn and indigestion
+근육통	筋肉痛	Muscle pain
+잠이 안 올 때	眠れないとき	Trouble sleeping
+눈, 알레르기	目、アレルギー	Eyes and allergies
+매일 먹는 약 (한 달)	毎日飲む薬 (1 か月)	Daily medicine (one month)
+어린이 감기	子どもの風邪	Children's cold
+수상한 약	怪しい薬	Suspicious medicine
+스크롤 (종/횡)	スクロール (縦/横)	Scroll (vertical/horizontal)
+위로 (종)	上へ (縦)	Up (vertical)
+아래로 (종)	下へ (縦)	Down (vertical)
+왼쪽으로 (횡)	左へ (横)	Left (horizontal)
+오른쪽으로 (횡)	右へ (横)	Right (horizontal)
+그림이 가는 방향	画像が動く方向	Direction the picture moves
+거리 (픽셀)	距離 (ピクセル)	Distance (pixels)
+스크롤 거리 (화면 픽셀)	スクロールの距離 (画面ピクセル)	Scroll distance (screen pixels)
+그 움직임을 하며 나타나고, 끝나면 제자리 (스크롤은 제자리에서 시작해 간 자리에 멈춤)	その動きをしながら現れ、終わると元の位置 (スクロールは元の位置から始まり、動いた先で止まる)	Appears with that move, then settles in place (scroll starts in place and stops where it ends up)
+이 그림이 고른 카메라 움직임을 하면서 나타나고, 끝나면 제자리에 서요. 스크롤만은 제자리에서 시작해 간 자리에 멈춰요. 그림 효과(서서히 등)와 같이 써요. 고르기는 이 창의 [카메라 효과] 탭	この画像が選んだカメラの動きをしながら登場し、終わると元の位置に止まります。スクロールだけは元の位置から始まり、動いた先で止まります。画像エフェクト(ディゾルブなど)と一緒に使えます。選ぶのはこの画面の [カメラ効果] タブ	This picture appears with the chosen camera move and stops in place. Only scroll starts in place and stops where it ends up. Works together with a picture effect (dissolve etc.). Pick it in this window's [Camera effect] tab
+게임의 pygaki 플러그인이 예전 판이라 울렁거림·등장·둥둥·스크롤 값이 든 카메라 줄을 내보내지 않았어요. 런처의 [플러그인 올리기]로 올려 주세요 (${b.title || b.id})	ゲームの pygaki プラグインが古い版なので、うねり・登場・ふわふわ・スクロールの値が入ったカメラ行を書き出しませんでした。ランチャーの [プラグインを更新] で更新してください ({0})	The game's pygaki plugin is an older version, so camera lines with boil, entrance, float or scroll values were not exported. Update it with [Update plugin] in the launcher ({0})

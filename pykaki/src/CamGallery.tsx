@@ -11,7 +11,7 @@ import { Card } from './Card';
 import { SegTabs } from './SegTabs';
 import { Resizer } from './Resizer';
 import { GalleryCard, GallerySwitch } from './FxGallery';
-import { CAM_DEFAULTS, CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCode, camCss, camLook, camMove, camMoves, camWobble, isEnterMove, type CamLook, type CamMove, type CamParam } from './camera';
+import { CAM_DEFAULTS, CAM_IDENTITY, CAM_VALUE_LABEL, EASES, camCode, camCss, camLook, camMove, camMoves, camWobble, isEnterMove, isScrollMove, WAYS, type CamLook, type CamMove, type CamParam } from './camera';
 import { camExtras, camExtrasDrop } from './camBoil';
 import type { Line } from './types';
 
@@ -225,10 +225,10 @@ function allLines(p: { nodes: { id: string; title?: string; lines: Line[] }[] })
 const stepOf = (p: CamParam) => (p.max - p.min > 20 ? 1 : 0.05);
 
 // 값 막대 (대본 편집 카메라 칸과 같은 모양). 축(px, py)은 미리보기를 눌러 찍는다
-export function CamKnobs({ move, values, onSet, nd = '' }: { move: CamMove; values: Record<string, number | null>; onSet(k: string, n: number | null): void; nd?: string }) {
+export function CamKnobs({ params, values, onSet, nd = '' }: { params: CamParam[]; values: Record<string, number | null>; onSet(k: string, n: number | null): void; nd?: string }) {
   return (
     <>
-      {move.params.filter((p) => p.name !== 'px' && p.name !== 'py').map((p) => (
+      {params.filter((p) => p.name !== 'px' && p.name !== 'py').map((p) => (
         <label key={p.name} className="cam-knob" title={CAM_VALUE_LABEL[p.name]}>
           <span>{p.label}</span>
           {p.name === 'ease' ? (
@@ -239,9 +239,14 @@ export function CamKnobs({ move, values, onSet, nd = '' }: { move: CamMove; valu
             <select className={nd} value={Math.round(values.sdir ?? 0)} onChange={(e) => onSet('sdir', Number(e.target.value))}>
               <option value={0}>모두</option><option value={1}>가로</option><option value={2}>세로</option>
             </select>
+          ) : p.name === 'way' ? (
+            <select className={nd} value={Math.round(values.way ?? 0)} onChange={(e) => onSet('way', Number(e.target.value))}>
+              {WAYS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+            </select>
           ) : (
             <>
-              <input type="range" min={p.min} max={p.max} step={stepOf(p)} value={values[p.name] ?? 0} onChange={(e) => onSet(p.name, Number(e.target.value))} />
+              {/* 스크롤 거리는 그림마다 크게 달라서 막대는 화면 두 개만큼만, 더 길면 숫자로 */}
+              <input type="range" min={p.min} max={p.name === 'scroll' ? Math.min(p.max, 4000) : p.max} step={stepOf(p)} value={values[p.name] ?? 0} onChange={(e) => onSet(p.name, Number(e.target.value))} />
               <input type="number" className={nd + ' sf-num'} min={p.min} max={p.max} step={stepOf(p)} value={values[p.name] ?? 0}
                 onChange={(e) => {
                   const n = Number(e.target.value);
@@ -385,8 +390,8 @@ export function CamEffects({ bar }: { bar: React.ReactNode }) {
                       });
                     }} />
                 </label>
-                <CamKnobs move={sel} values={all} onSet={setVal} />
-                {target === 'screen' && (
+                <CamKnobs params={sel.params} values={all} onSet={setVal} />
+                {target === 'screen' && !isScrollMove(sel) && (
                   <label className="cam-knob" title="화면을 돌리거나 줄이면 모서리에 빈 곳(검은 곳)이 보여요. 켜면 알아서 조금 키워서 가려요">
                     <span>빈 곳 가리기</span>
                     <input type="checkbox" checked={(all.cover ?? 1) >= 0.5} onChange={(e) => setVal('cover', e.target.checked ? 1 : 0)} />

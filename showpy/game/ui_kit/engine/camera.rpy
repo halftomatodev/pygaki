@@ -40,6 +40,10 @@
 ##             끝나도 계속 울렁임. 없으면 앞 모습 그대로, 0이면 멈춤. bfps 1초에 바뀌는 수, bsize 무늬 크기(픽셀)
 ##   bob       둥둥 폭(픽셀). 물 위에 뜬 것처럼 위아래로 천천히 오르내림. 끝나도 계속 떠 있음.
 ##             없으면 앞 모습 그대로, 0이면 멈춤. bobsec 한 번 오르내리는 초
+##   scroll    스크롤 거리(화면 픽셀). 지금 자리에서 way 쪽으로 그만큼 흘러가 그 자리에 멈춤.
+##             cover가 스크롤한 만큼은 키우지 않음(화면보다 큰 그림을 훑는 데 씀). 등장(enter)에서도 제자리로
+##             돌아오지 않고, 제자리에서 시작해 간 자리에 멈춤
+##   way       스크롤로 그림이 가는 방향: 0 위로, 1 아래로, 2 왼쪽으로, 3 오른쪽으로
 ##
 ## 이 플러그인이 만드는 이름:
 ##   store.cam_fx                 함수가 들어 있는 이름공간
@@ -74,6 +78,7 @@ init -9 python in cam_fx:
         enter=0.0, fade=0.0,
         boil=None, bfps=10.0, bsize=40.0,
         bob=None, bobsec=2.0,
+        scroll=0.0, way=0.0,
         )
 
     ## ── 움직임 파일 읽기 ──────────────────────────────────────────────────────
@@ -177,9 +182,10 @@ init -9 python in cam_fx:
 
     class Look(object):
         """카메라의 한 모습: 그림 칸(가로 w, 세로 h)의 점 q가 c + (tx, ty) + zoom·회전(q - c)로 갑니다. c는 칸 가운데.
-        alpha 투명도(등장), hand 손떨림, boil 울렁거림, bob 둥둥은 끝나도 남는 값."""
+        alpha 투명도(등장), hand 손떨림, boil 울렁거림, bob 둥둥은 끝나도 남는 값.
+        sx, sy는 스크롤로 옮긴 화면 픽셀 (tx, ty와 따로 두어 cover가 세지 않게)."""
 
-        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0, alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0, bob=0.0, bobsec=2.0):
+        def __init__(self, zoom=1.0, angle=0.0, tx=0.0, ty=0.0, hand=0.0, hspeed=1.0, alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0, bob=0.0, bobsec=2.0, sx=0.0, sy=0.0):
             self.zoom = zoom
             self.angle = angle
             self.tx = tx
@@ -192,10 +198,12 @@ init -9 python in cam_fx:
             self.bsize = bsize
             self.bob = bob
             self.bobsec = bobsec
+            self.sx = sx
+            self.sy = sy
 
         def __setstate__(self, d):
-            ## 예전 판에서 저장한 모습 (alpha, boil, bob 없음)
-            self.__dict__.update(dict(alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0, bob=0.0, bobsec=2.0))
+            ## 예전 판에서 저장한 모습 (alpha, boil, bob, sx·sy 없음)
+            self.__dict__.update(dict(alpha=1.0, boil=0.0, bfps=10.0, bsize=40.0, bob=0.0, bobsec=2.0, sx=0.0, sy=0.0))
             self.__dict__.update(d)
 
     def _undo(v):
@@ -203,13 +211,27 @@ init -9 python in cam_fx:
         w = dict(v)
         w["x"], w["y"], w["angle"] = -v["x"], -v["y"], -v["angle"]
         w["zoom"] = (1.0 / max(0.01, 1.0 + v["zoom"] / 100.0) - 1.0) * 100.0
+        w["scroll"] = 0.0   # 스크롤은 거꾸로 하지 않음: 제자리에서 시작
         return w
+
+    def _scroll(v):
+        """스크롤로 옮길 화면 픽셀 (가로, 세로). pykaki src/camera.ts camScroll과 같음."""
+        n = v.get("scroll", 0.0)
+        k = int(round(v.get("way", 0.0)))
+        if k == 1:
+            return (0.0, n)
+        if k == 2:
+            return (-n, 0.0)
+        if k == 3:
+            return (n, 0.0)
+        return (0.0, -n)
 
     def _toward(s, end, p):
         """모습 s에서 end로 이징 뒤 진행 p만큼 (배율은 비율로, 각도·옮김·투명도는 고르게). 끝나도 남는 값은 end 것."""
         mix = lambda a, b: a + (b - a) * p
         return Look(s.zoom * math.pow(end.zoom / s.zoom, p), mix(s.angle, end.angle), mix(s.tx, end.tx), mix(s.ty, end.ty),
-            end.hand, end.hspeed, mix(s.alpha, end.alpha), end.boil, end.bfps, end.bsize, end.bob, end.bobsec)
+            end.hand, end.hspeed, mix(s.alpha, end.alpha), end.boil, end.bfps, end.bsize, end.bob, end.bobsec,
+            mix(s.sx, end.sx), mix(s.sy, end.sy))
 
     class Move(object):
         """움직임 하나. 시작 모습(start)에서 값만큼 시간(time) 동안. 화면 전체면 screen이 참."""
@@ -226,7 +248,7 @@ init -9 python in cam_fx:
 
         def __setstate__(self, d):
             self.__dict__.update(d)
-            for k in ("enter", "fade", "boil", "bfps", "bsize", "bob", "bobsec"):
+            for k in ("enter", "fade", "boil", "bfps", "bsize", "bob", "bobsec", "scroll", "way"):
                 self.v.setdefault(k, DEFAULTS[k])
 
         def look(self, e):
@@ -236,10 +258,12 @@ init -9 python in cam_fx:
             p = _ease(v["ease"], e)
             if v.get("enter"):
                 ## 등장: 그 움직임을 그대로 하고 원래 모습에서 멈춤. 그래서 값을 거꾸로 한 모습(투명도 1 - fade)에서 시작해
-                ## 원래 모습으로 감 (팬 오른쪽이면 그림이 왼쪽으로 미끄러져 들어옴, 줌인이면 작게 시작). 손떨림·울렁거림·둥둥은 값대로 남음
+                ## 원래 모습으로 감 (팬 오른쪽이면 그림이 왼쪽으로 미끄러져 들어옴, 줌인이면 작게 시작). 손떨림·울렁거림·둥둥은 값대로 남음.
+                ## 스크롤만은 제자리에서 시작해 간 자리에서 멈춤
                 frm = self._apply(Look(), _undo(v), 1.0)
                 frm.alpha = 1.0 - min(1.0, max(0.0, v.get("fade", 0.0)))
-                end = Look(hand=frm.hand, hspeed=frm.hspeed, boil=frm.boil, bfps=frm.bfps, bsize=frm.bsize, bob=frm.bob, bobsec=frm.bobsec)
+                sx, sy = _scroll(v)
+                end = Look(sx=sx, sy=sy, hand=frm.hand, hspeed=frm.hspeed, boil=frm.boil, bfps=frm.bfps, bsize=frm.bsize, bob=frm.bob, bobsec=frm.bobsec)
                 return _toward(frm, end, p)
             if v.get("reset"):
                 ## 원래대로: 처음 모습에서 값을 더한 끝 모습으로, 지금 모습에서 서서히 감 (한 번에 튀지 않게)
@@ -257,6 +281,11 @@ init -9 python in cam_fx:
             rx, ry = _rot(phi, cx + s.tx - px, cy + s.ty - py)
             tx = px - cx + k * rx - v["x"] / 100.0 * self.w * p
             ty = py - cy + k * ry - v["y"] / 100.0 * self.h * p
+            ## 스크롤로 옮겨 둔 만큼도 같이 키우고 돌린 뒤, 이번 스크롤을 더함
+            sx, sy = _rot(phi, s.sx, s.sy)
+            dx, dy = _scroll(v)
+            sx = k * sx + dx * p
+            sy = k * sy + dy * p
             hand = v["hand"] if v.get("hand") is not None else s.hand
             hs = v["hspeed"] if v.get("hand") is not None else s.hspeed
             if v.get("boil") is not None:
@@ -267,7 +296,7 @@ init -9 python in cam_fx:
                 bob, bobsec = v["bob"], v.get("bobsec", 2.0)
             else:
                 bob, bobsec = s.bob, s.bobsec
-            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs, s.alpha, boil, bfps, bsize, bob, bobsec)
+            return Look(s.zoom * k, s.angle + phi, tx, ty, hand, hs, s.alpha, boil, bfps, bsize, bob, bobsec, sx, sy)
 
         def shake(self, e):
             v = self.v
@@ -323,15 +352,17 @@ init -9 python in cam_fx:
                 trans.ypos = 0.5
                 trans.xanchor = 0.5
                 trans.yanchor = 0.5
-                trans.xoffset = tx
-                trans.yoffset = ty
+                ## 스크롤은 cover가 세지 않고, cover로 더 키운 만큼만 같이 늘림 (보이는 가운데가 그대로)
+                f = z / lk.zoom
+                trans.xoffset = tx + lk.sx * f
+                trans.yoffset = ty + lk.sy * f
             else:
                 ## 그림 하나: 모습은 원래 그림 크기(self.w, self.h) 기준. 그림의 자리·기준점·배율·회전
                 ## (stage.pos, at left, 게임 안 편집으로 줄이고 기울인 것)은 안쪽 변형에서 읽어서,
                 ## 카메라를 그 위에 겹침. 그림 가운데가 갈 화면 자리를 직접 정하고 가운데를 축으로 키우고 돌림
                 cx, cy = _inner_center(trans.child, self.w, self.h, lk.tx, lk.ty)
-                trans.xpos = _abs(cx + dx)
-                trans.ypos = _abs(cy + dy)
+                trans.xpos = _abs(cx + dx + lk.sx)
+                trans.ypos = _abs(cy + dy + lk.sy)
                 trans.xanchor = 0.5
                 trans.yanchor = 0.5
                 trans.xoffset = 0

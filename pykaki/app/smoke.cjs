@@ -1025,9 +1025,41 @@ async function untilAsync(what, fn, ms = 10000) {
       }
       if (await page.locator('.doc .mask-alert.err').count()) fail('서류 오류: ' + (await page.locator('.doc .mask-alert.err').innerText()));
       if (process.env.ZZ_DOC_SHOT) await page.locator('.itl-pane.doc').screenshot({ path: process.env.ZZ_DOC_SHOT });
-      await page.locator('.doc button', { hasText: '보관함에 담기' }).click();
+      // 약 세트와 템플릿 (2026-12-23): 세트로 바꾸기 → 템플릿 이름 고치기 → 서류의 약도 바꾸기, 주의 아이콘 바꾸기, 세트로 담기
       const box = path.join(proj, '.pygaki_docs.json');
-      await until('서류 보관함 파일이 안 생김', () => fs.existsSync(box) && JSON.parse(fs.readFileSync(box, 'utf8')).docs.length === 1);
+      const boxed = () => (fs.existsSync(box) ? JSON.parse(fs.readFileSync(box, 'utf8')) : {});
+      const shelf = page.locator('.doc-sec', { has: page.locator('.doc-fold', { hasText: '약 세트와 템플릿' }) });
+      const drugNames = () => page.locator('.doc-sec', { has: page.locator('.doc-fold', { hasText: /^약\s*▾/ }) }).locator('.doc-drug b').allInnerTexts();
+      const shelfTab = (t) => shelf.locator('[role=radiogroup]').first().locator('button', { hasText: new RegExp('^' + t + '$') }).click();
+      await shelf.locator('.doc-set', { hasText: '감기약' }).locator('button', { hasText: '이 세트로 바꾸기' }).click();
+      await untilAsync('약 세트가 서류에 안 들어감', async () => (await drugNames()).join() === '솜구름정500밀리그램,마른이슬정,고요새시럽,맑은샘캡슐');
+      await shelfTab('약');
+      await shelf.locator('.doc-tpl', { hasText: '솜구름정' }).locator('.doc-pen').click();
+      await shelf.locator('.stk-text', { has: page.locator('span', { hasText: /^약 이름$/ }) }).locator('input').fill('시험약정');
+      await shelf.locator('button', { hasText: '지금 서류의 이 약도 바꾸기' }).click();
+      await untilAsync('고친 약 템플릿이 서류에 안 들어감', async () => (await drugNames())[0] === '시험약정');
+      await shelfTab('주의 아이콘');
+      await shelf.locator('.doc-more button', { hasText: '음주 금지' }).click();
+      await shelf.locator('.doc-custom button[title="눈송이"]').click();
+      await shelf.locator('button', { hasText: '지금 서류의 아이콘도 바꾸기' }).click();
+      await shelfTab('세트');
+      await shelf.locator('button', { hasText: '지금 서류의 약들을 세트로 담기' }).click();
+      await until('약 템플릿이 보관함 파일에 안 남음', () => {
+        const b = boxed().book;
+        return b?.sets.length === 1 && b.sets[0].items.length === 4 && b.sets[0].items[0].id === 'b_fever' && b.drugs.length === 1 && b.drugs[0].p.name === '시험약정' && b.cautions[0]?.sym === '눈송이';
+      });
+      await idle();
+      await page.locator('.doc button', { hasText: '보관함에 담기' }).click();
+      await until('서류 보관함 파일이 안 생김', () => boxed().docs?.length === 1);
+      if (boxed().book.drugs.length !== 1) fail('서류를 담을 때 약 템플릿이 지워짐');
+      if (boxed().docs[0].data.d.customs[0]?.sym !== '눈송이') fail('바꾼 주의 아이콘이 서류에 안 들어감');
+      // 다른 도구에 갔다 와도 템플릿이 남아 있는지
+      await page.locator('.itl-item', { hasText: '투명 영상' }).click();
+      await page.locator('.itl-item', { hasText: '서류 제작기' }).click();
+      await untilAsync('약 템플릿이 다시 안 열림', async () => (await shelf.locator('.doc-set').count()) === 10);
+      await shelfTab('약');
+      if (!(await shelf.locator('.doc-tpl').allInnerTexts()).some((t) => t.includes('시험약정'))) fail('고친 약 템플릿이 다시 안 열림');
+      await idle();
       await kind('영수증 1');
       await page.locator('.doc .stk-kept .stk-th').click();
       await untilAsync('보관함에서 서류가 안 열림', async () => (await page.locator('.doc > .ptm-chips button.on').innerText()) === '복약안내표');
@@ -1048,7 +1080,7 @@ async function untilAsync(what, fn, ms = 10000) {
         P.arc = window.zzDoc.arc;
         v === null ? localStorage.removeItem('pygaki-propdoc') : localStorage.setItem('pygaki-propdoc', v);
       }, old);
-      console.log('서류 제작기: 번호 앞자리, 문양, PNG 정보, 보관함');
+      console.log('서류 제작기: 번호 앞자리, 문양, PNG 정보, 보관함, 약 템플릿');
     }
 
     // 그림 이름 바꾸기 (2026-12-04): images·movies 안에서만, 같은 폴더·확장자로만
