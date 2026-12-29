@@ -1,7 +1,7 @@
-<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ f706a1bfea -->
+<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 8791d970d6 -->
 # pygaki plugin customization guide
 
-2026-11-25 · pygaki v2.1-beta1 (changes per version are in `READ_ME_FIRST.md` and `CHANGELOG.md`)
+2026-11-25 · pygaki v2.1-beta2 (changes per version are in `READ_ME_FIRST.md` and `CHANGELOG.md`)
 
 ## How to read this document
 
