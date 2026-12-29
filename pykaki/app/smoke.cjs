@@ -1027,8 +1027,13 @@ async function untilAsync(what, fn, ms = 10000) {
       await idle();
       const tinted = (rgb) => page.locator('.doc-stage canvas').evaluate((c, [r, g, b]) => {
         const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        // 흐린 인쇄(fade) 무늬의 옅은 자리에 놓이면 종이색과 섞여 찍히니, 종이색(#fafaf8)과 45% 넘게 섞인 점까지 셈 (자리는 컴퓨터 글꼴에 따라 달라짐)
+        const P = [250, 250, 248], v = [r - P[0], g - P[1], b - P[2]], vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
         let n = 0;
-        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) + Math.abs(d[i + 1] - g) + Math.abs(d[i + 2] - b) < 90) n++;
+        for (let i = 0; i < d.length; i += 4) {
+          const q = [d[i] - P[0], d[i + 1] - P[1], d[i + 2] - P[2]], a = (q[0] * v[0] + q[1] * v[1] + q[2] * v[2]) / vv;
+          if (a > 0.45 && Math.abs(q[0] - a * v[0]) + Math.abs(q[1] - a * v[1]) + Math.abs(q[2] - a * v[2]) < 45) n++;
+        }
         return n;
       }, rgb);
       if ((await tinted([224, 32, 160])) || (await tinted([32, 64, 224]))) fail('뒷면 견본에 시험 색이 이미 있음');
@@ -1065,6 +1070,7 @@ async function untilAsync(what, fn, ms = 10000) {
         });
         fail('올린 로고가 제 색으로 안 찍힘: 점 ' + blue + '개, 3초 뒤 ' + later + '개, 파란 색들 ' + top);
       }
+      console.log('뒷면에 올린 로고: 점', blue + '개');
       if (process.env.ZZ_DOC_SHOT) await page.locator('.itl-pane.doc').screenshot({ path: process.env.ZZ_DOC_SHOT.replace('.png', '_back.png') });
       await kind('카드전표');
       await idle();
