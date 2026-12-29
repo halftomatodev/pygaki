@@ -1028,8 +1028,9 @@ async function untilAsync(what, fn, ms = 10000) {
       if ((await tinted([224, 32, 160])) || (await tinted([32, 64, 224]))) fail('뒷면 견본에 시험 색이 이미 있음');
       await page.locator('.doc button', { hasText: '문구 더하기' }).click();
       const last = page.locator('.doc .doc-item').last();
-      await last.locator('textarea').fill('분홍 시험 문구');
+      await last.locator('textarea').fill('PINK TEST'); // 리눅스 CI에는 한글 글꼴이 없을 수 있어 영문으로, 크게
       await last.locator('input[type=color]').fill('#e020a0');
+      await last.locator('input[type=range]').fill('70');
       const logo = Buffer.from((await page.evaluate(() => {
         const c = document.createElement('canvas');
         c.width = c.height = 80;
@@ -1043,7 +1044,9 @@ async function untilAsync(what, fn, ms = 10000) {
       await page.locator('.doc .doc-img input[type=file]').first().setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: logo });
       await page.locator('.doc .doc-img img').first().waitFor();
       await idle();
-      if ((await tinted([224, 32, 160])) < 100) fail('컬러 문구가 고른 색으로 안 찍힘');
+      const pink = await tinted([224, 32, 160]);
+      if (pink < 100) fail('컬러 문구가 고른 색으로 안 찍힘: 점 ' + pink + '개');
+      console.log('뒷면 컬러 문구: 점', pink + '개');
       if ((await tinted([32, 64, 224])) < 300) fail('올린 로고가 제 색으로 안 찍힘');
       if (process.env.ZZ_DOC_SHOT) await page.locator('.itl-pane.doc').screenshot({ path: process.env.ZZ_DOC_SHOT.replace('.png', '_back.png') });
       await kind('카드전표');
