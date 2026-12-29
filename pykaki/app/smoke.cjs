@@ -998,10 +998,16 @@ async function untilAsync(what, fn, ms = 10000) {
         return v;
       });
       await page.locator('.itl-item', { hasText: '서류 제작기' }).click();
-      const idle = () => untilAsync('서류가 다 그려지지 않음', async () => {
-        await page.waitForTimeout(900); // 고친 뒤 그리기를 시작할 때까지
-        return (await page.locator('.doc-stage').getAttribute('aria-busy')) === 'false' && (await page.locator('.doc-stage canvas').evaluate((c) => c.width)) > 400;
-      }, 30000);
+      // 그리기는 고친 뒤 0.7초까지 늦게 시작하고, 느린 컴퓨터에서는 앞 그리기가 끝난 뒤에야 그 시간을 재니 1초 내리 조용해야 다 그린 것
+      const idle = async () => {
+        let since = Date.now();
+        await untilAsync('서류가 다 그려지지 않음', async () => {
+          const at = Date.now();
+          const still = (await page.locator('.doc-stage').getAttribute('aria-busy')) === 'false' && (await page.locator('.doc-stage canvas').evaluate((c) => c.width)) > 400;
+          if (!still || Date.now() - at > 400) since = Date.now(); // 답이 늦었으면 그사이에 그리던 것
+          return still && Date.now() - since > 1000;
+        }, 60000);
+      };
       const kind = (t) => page.locator('.doc > .ptm-chips button', { hasText: t }).click();
       await idle();
       await kind('카드전표');
@@ -1047,7 +1053,18 @@ async function untilAsync(what, fn, ms = 10000) {
       const pink = await tinted([224, 32, 160]);
       if (pink < 100) fail('컬러 문구가 고른 색으로 안 찍힘: 점 ' + pink + '개');
       console.log('뒷면 컬러 문구: 점', pink + '개');
-      if ((await tinted([32, 64, 224])) < 300) fail('올린 로고가 제 색으로 안 찍힘');
+      const blue = await tinted([32, 64, 224]);
+      if (blue < 300) {
+        // 덜 그린 것인지 색이 다른 것인지 가려서 알림
+        await page.waitForTimeout(3000);
+        const later = await tinted([32, 64, 224]);
+        const top = await page.locator('.doc-stage canvas').evaluate((c) => {
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, m = {};
+          for (let i = 0; i < d.length; i += 4) if (d[i + 2] - d[i] > 40) { const k = [d[i], d[i + 1], d[i + 2]].map((x) => (x >> 4) * 16).join(','); m[k] = (m[k] || 0) + 1; }
+          return JSON.stringify(Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 6));
+        });
+        fail('올린 로고가 제 색으로 안 찍힘: 점 ' + blue + '개, 3초 뒤 ' + later + '개, 파란 색들 ' + top);
+      }
       if (process.env.ZZ_DOC_SHOT) await page.locator('.itl-pane.doc').screenshot({ path: process.env.ZZ_DOC_SHOT.replace('.png', '_back.png') });
       await kind('카드전표');
       await idle();
