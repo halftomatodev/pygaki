@@ -2,6 +2,7 @@
 // 샘플 그림(또는 그 줄 앞의 배경·그림)을 게임과 같은 계산(camera.ts)으로 움직인다. 영상 파일을 찍지 않고 바로 그려서,
 // 게임 폴더에 새 .cam 파일을 넣어도 따로 할 일이 없다.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { bestMatch } from './bestMatch';
 import { createPortal } from 'react-dom';
 import { useStore } from './store';
 import { useLive } from './showpyLive';
@@ -455,6 +456,11 @@ export function CamPicker({ value, target, bg, img, onPick, onClose }: {
   const items = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return own().filter((m) => words.every((w) => (m.name + ' ' + m.label + ' ' + (m.note ?? '')).toLowerCase().includes(w)));
+  }, [q]);
+  // 찾으면 가장 잘 맞는 것을 골라 둔다 (바로 Enter를 눌러도 찾은 것이 들어가게)
+  useLayoutEffect(() => {
+    const best = q.trim() && bestMatch(items, q, (m) => [m.label, m.name]);
+    if (best) setCur(best.name);
   }, [q]);
   useLayoutEffect(() => {
     body.current?.querySelector(`[data-name="${CSS.escape(cur || '-')}"]`)?.scrollIntoView({ block: 'nearest' });

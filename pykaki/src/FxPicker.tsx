@@ -2,6 +2,7 @@
 // 그림 고르기 창(ImagePicker.tsx)과 같은 틀에 [효과] 탭 갤러리의 샘플(TextStill·TextLive)을 2열·3열 격자로 보여 준다.
 // 카드에 마우스를 올리면 움직이고(되풀이), ↻로 처음부터 다시. 한 번 누르면 고르고, 두 번 누르기·Enter·[넣기]로 넣는다
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { bestMatch } from './bestMatch';
 import { createPortal } from 'react-dom';
 import { EFFECTS, RENPY_EFFECTS } from './stage';
 import { shaderEffect, textHold } from './fx/textShaders';
@@ -53,10 +54,15 @@ export function FxPicker({ value, exclude, noneLabel, title, onPick, onClose }: 
     };
     const list = EFFECTS.filter(([k]) => k && k !== exclude).filter(([k, t]) => words.every((w) => (k + ' ' + t + tag(k)).toLowerCase().includes(w)));
     // 지금 든 효과가 목록에 없으면(끈 효과 등) 그대로 보인다
-    if (value && !EFFECTS.some(([k]) => k === value)) list.unshift([value, value]);
+    if (value && !EFFECTS.some(([k]) => k === value) && words.every((w) => value.toLowerCase().includes(w))) list.unshift([value, value]);
     return [[['', noneLabel] as [string, string], ...list.filter(([k]) => !holdOf(k))], list.filter(([k]) => holdOf(k))];
   }, [q, exclude, value, noneLabel, EFFECTS.length, fxSeq]);
   const items = useMemo(() => [...enter, ...hold], [enter, hold]);
+  // 찾으면 가장 잘 맞는 것을 골라 둔다 (바로 Enter를 눌러도 찾은 것이 들어가게)
+  const found = q.trim() ? bestMatch(items.filter(([k]) => k), q, ([k, t]) => [t, k]) : undefined;
+  useLayoutEffect(() => {
+    if (found) setCur(found[0]);
+  }, [q]);
   useLayoutEffect(() => {
     body.current?.querySelector(`[data-name="${CSS.escape(cur || '-')}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [cur, cols]);
@@ -83,6 +89,7 @@ export function FxPicker({ value, exclude, noneLabel, title, onPick, onClose }: 
       replay(n);
     } else if (e.key === 'Enter') {
       e.preventDefault();
+      if (q.trim() && !found) return; // 찾은 것이 없으면 그대로 둔다
       pick(cur);
     }
   };
