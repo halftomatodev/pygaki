@@ -659,7 +659,7 @@ def version(lang="ko"):
         except OSError:
             return "?"
     # pygaki 판 하나 (플러그인 폴더마다 따로 매기지 않음)
-    return "pygaki v%s" % v("showpy/game/ui_kit/engine/ui_kit.rpy", r'VERSION = "([\d.]+)"')
+    return "pygaki v%s" % v("showpy/game/ui_kit/engine/ui_kit.rpy", r'VERSION = "([^"]+)"')
 
 
 def head_src(text):
