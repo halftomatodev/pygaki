@@ -1,6 +1,6 @@
 # pygaki 플러그인 (먼저 읽기)
 
-pygaki v2.1-beta2
+pygaki v2.1-beta3
 
 예전 이름은 "렌파이 UI 플러그인 묶음"이었습니다.
 
@@ -21,6 +21,20 @@ pygaki v2.1-beta2
 - `screen_fx`는 예전의 `watermorph`, `vhs_crt` 두 플러그인을 합친 것입니다.
 - 합친 기능들은 각자 설정 파일의 스위치(`enabled`)로 따로 끌 수 있고, 끄면 렌파이 기본(효과 없음)과 똑같이 보입니다.
 - `screen_fx`는 넣자마자 VHS 덮개가 화면 전체에 켜집니다. 처음에는 깨끗한 화면으로 보고 싶다면 `screen_fx/screen_fx_config.rpy`의 `screen_fx.overlay`를 `False`로(평소엔 깨끗하고 `use()`나 `fx_overlay=True`로 켤 때만 효과), 타이틀 일렁임은 `screen_fx/screen_fx_config.rpy`의 `screen_fx.title_shaders`를 `("none", "none")`으로 바꾸세요(5.5부터. 예전 방식은 `watermorph_config.rpy`).
+
+## v2.1-beta3에서 바뀐 점
+
+**pygaki 앱 (대본 편집기)**
+
+- 서류 제작기에 주문서와 영수증 뒷면을 더했습니다. 뒤 워터마크의 색을 고르고, 로고를 원래 색으로 찍을 수 있습니다.
+- 스티커 제작기에 안전 스티커 셋(전기위험, 소화기, 밸브)을 더했습니다.
+- 카메라 움직임·글자 효과 고르기 창에서 이름을 찾고 바로 Enter를 누르면 찾은 것이 들어갑니다.
+
+**안내서**
+
+- 한국어·일본어·영어 안내서를 지금 판에 맞춰 다시 쓰고, 사용법 영상을 새로 찍었습니다.
+
+**pygaki 플러그인**: 기능은 v2.1-beta2와 같습니다.
 
 ## v2.1-beta2에서 바뀐 점
 

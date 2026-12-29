@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 234fb95240 -->
+<!-- 원본: bundle/guide/parts/overview.md @ 13d6d29bd7 -->
 # At a glance: where docs and files are
 
 What is where in the bundle you downloaded, in a game project you made, and in the repository. Look here when you wonder "can I delete this file?" or "where is my work saved?".
@@ -111,5 +111,6 @@ The repository's documents are in Korean. The Japanese and English versions of t
 | v2.0 | Stable release (includes everything from beta1 to beta9). [Translate] tab and translation table (CSV, switch the language in the running game), language picker at the start of the splash, wide text fields in [GUI edit], [Screen size] in the WebM maker |
 | v2.1-beta1 | Two blink text effects, per-line outline and shadow in the font bubble |
 | v2.1-beta2 | Sticker maker, document maker, liquid pattern shader, camera scroll, script source files left out of game builds, license changed to GPL v3 or later with a game exception |
+| v2.1-beta3 | Order ticket and receipt back in the document maker, three safety stickers, search fix in the picker windows, guide and videos brought up to date |
 
 Details for each version are in `showpy/CHANGELOG.md`.
