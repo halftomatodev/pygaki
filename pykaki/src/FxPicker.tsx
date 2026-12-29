@@ -97,7 +97,7 @@ export function FxPicker({ value, exclude, noneLabel, title, onPick, onClose }: 
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="modal ip-modal fp-modal nodrag" role="dialog" aria-label={title} onKeyDown={onKey}>
+      <div className="modal ip-modal fp-modal nodrag" role="dialog" tabIndex={-1} style={{ outline: 'none' }} aria-label={title} onKeyDown={onKey}>
         <div className="ip-bar">
           <h3>{title}</h3>
           <input ref={search} className="ip-search" value={q} placeholder="찾기 (이름)" onChange={(e) => setQ(e.target.value)} aria-label="효과 찾기" />

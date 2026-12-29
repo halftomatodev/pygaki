@@ -8,13 +8,15 @@ pygaki 플러그인의 코드는 [GPL v3](LICENSE) 이상에 [게임 예외](../
 |---|---|---|
 | `game/screen_fx/fonts/neodgm.ttf` | [Neo둥근모](https://neodgm.dalgona.dev/), Copyright (c) 2017-2021, Eunbin Jeong (Dalgona.) | SIL Open Font License 1.1 (`game/screen_fx/fonts/neodgm_OFL.txt`). MIT가 아니며, 글꼴과 라이선스 파일을 함께 배포해야 합니다 |
 | 묶음 `pygaki/fonts/Galmuri*.ttf`, `GalmuriMono*.ttf` (저장소 `bundle/fonts/`) | [갈무리](https://github.com/quiple/galmuri) v2.40.4, Copyright (c) 2019-2025 Lee Minseo | SIL Open Font License 1.1 (`Galmuri-OFL.txt`). 런처가 모든 Pygaki 새 프로젝트의 `game/fonts/`에 넣고, 레트로 해상도는 갈무리9를 기본 글꼴로 씀. 글꼴과 라이선스 파일을 함께 배포해야 합니다 |
+| `game/ui_kit/editor/fonts/Galmuri9.ttf` | 위와 같은 갈무리 | SIL Open Font License 1.1 (같은 폴더의 `Galmuri-OFL.txt`). pygaki editor(게임 안 편집 화면) 글꼴이고, 개발 모드에서만 써서 게임 배포판에서는 빠집니다 |
 
 ## 가져온 코드
 
 | 파일 | 출처 | 라이선스 |
 |---|---|---|
 | `game/screen_fx/engine/liquid.rpy`의 노이즈 함수 | [webgl-noise](https://github.com/stegu/webgl-noise), Ashima Arts, Stefan Gustavson | MIT (문구가 파일 맨 위에 있고, 지우지 않아야 합니다) |
-| `game/ui_kit/effects/`의 `boiling`, `crack`, `fume`, `inkbleed`, `shaking`, `spray` 속 해시 함수 | Hash without Sine, Copyright (c) 2014 David Hoskins | MIT ([문구](../pykaki/licenses/MIT-hash-without-sine.txt)) |
+| `game/ui_kit/effects/`의 `blackmail`, `boiling`, `crack`, `fume`, `inkbleed`, `refraction`, `shaking`, `spray` 속 해시 함수 | Hash without Sine, Copyright (c) 2014 David Hoskins | MIT (문구가 같은 폴더의 `LICENSE-hash-without-sine.txt`에 있고, 게임과 함께 배포해야 합니다) |
+| `game/screen_fx/engine/`의 `boil`, `collage`, `gameboy`, `glitch`, `hologram`, `macroblock`, `nightvision`, `retro_term`, `screen_fx`, `shards` 속 해시 함수 | 위와 같은 것의 예전 판 | MIT (문구가 `game/screen_fx/LICENSE-hash-without-sine.txt`에 있고, 게임과 함께 배포해야 합니다) |
 
 ## 참고한 셰이더
 

@@ -430,6 +430,7 @@ function Lines({ b, editing, active, setActive }: { b: BoxNode; editing: boolean
     if (e.key === 'Escape') useStore.setState({ inlineEdit: null });
     else if (hit(e, 'newLine')) {
       e.preventDefault();
+      e.stopPropagation(); // 연출 줄(글 칸이 아님)에서는 React Flow가 Ctrl+Enter를 상자 고르기 풀기로 받아 편집이 닫힘
       addAfter(i, l);
     }
     // 빈 글 칸에서 Delete면 그 줄을 지움 (글이 있으면 원래대로 글자 지움). 글 칸이 없는 줄은 App.tsx Keys가 받음
@@ -445,6 +446,7 @@ function Lines({ b, editing, active, setActive }: { b: BoxNode; editing: boolean
   const onSideKey = (e: React.KeyboardEvent) => {
     if (!al || !hit(e, 'newLine')) return;
     e.preventDefault();
+    e.stopPropagation(); // 위 onKey와 같은 까닭
     addAfter(ai, al);
   };
 

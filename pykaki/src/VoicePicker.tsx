@@ -115,7 +115,7 @@ export function VoicePicker({ value, autoName, autoFile, who, onPick, onClose }:
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="modal ip-modal vp-modal nodrag" role="dialog" aria-label="음성 고르기" onKeyDown={onKey}>
+      <div className="modal ip-modal vp-modal nodrag" role="dialog" tabIndex={-1} style={{ outline: 'none' }} aria-label="음성 고르기" onKeyDown={onKey}>
         <div className="ip-bar">
           <h3>더빙 고르기</h3>
           <input ref={search} className="ip-search" value={q} placeholder="찾기 (파일 이름)" onChange={(e) => setQ(e.target.value)} aria-label="음성 찾기" />

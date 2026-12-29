@@ -314,7 +314,7 @@ function TransModal({ value, onPick, noBasic, cam, sfx, img, detail, onClose }: 
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className={'modal ip-modal fp-modal tp-modal nodrag' + (side ? ' tp-wide' : '')} role="dialog" aria-label="효과 고르기" onKeyDown={onKey}>
+      <div className={'modal ip-modal fp-modal tp-modal nodrag' + (side ? ' tp-wide' : '')} role="dialog" tabIndex={-1} style={{ outline: 'none' }} aria-label="효과 고르기" onKeyDown={onKey}>
         <div className="ip-bar">
           <h3>효과</h3>
           {cam && (

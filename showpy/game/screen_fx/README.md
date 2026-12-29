@@ -49,6 +49,7 @@ VHS 셰이더 원본: [VHS and CRT monitor effect](https://godotshaders.com/shad
 게임보이는 [Retro dither](https://godotshaders.com/shader/retro-dither/) (tcmug, CC0)의 4×4 디더링 무늬와 [Gameboy Classic Shader](https://github.com/HarlequinVG/shaders/tree/master/gameboy_shader) (Harlequin, GPL v3)의 LCD 모습(점 격자·점 그림자)을 참고해 새로 썼습니다(코드는 가져오지 않음).
 ASCII 효과는 [ASCII shader](https://godotshaders.com/shader/ascii-shader/) (Daniel Bologna, Acerola의 아이디어, MIT)를 참고해 렌파이용으로 새로 썼습니다. 글꼴은 [Neo둥근모](https://neodgm.dalgona.dev/) (SIL OFL 1.1)입니다.
 액체 무늬의 노이즈 함수는 [webgl-noise](https://github.com/stegu/webgl-noise) (Ashima Arts, Stefan Gustavson, MIT)의 것입니다. 라이선스 문구가 `engine/liquid.rpy` 맨 위에 있으니 지우지 말고 게임과 함께 배포하세요.
+여러 셰이더에 든 무작위 값 함수는 Hash without Sine (David Hoskins, MIT)의 것입니다. 문구가 `LICENSE-hash-without-sine.txt`에 있으니 이 파일도 게임과 함께 배포하세요.
 
 ## 1. 파일 구성
 
