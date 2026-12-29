@@ -140,5 +140,5 @@ export function useSidePop() {
 export function GameOffTip({ what }: { what: string }) {
   const ready = useGameReady();
   if (ready || !isDesktop) return null;
-  return <p className="tip">게임 연결 안 됨<Hint text={`게임과 연결하면 ${what} 줄마다 [위치 옮기기]가 생겨요. 게임을 이 줄로 옮기려면 툴바 [현재 위치에서 실행]`} topic="렌파이에서 여기로" /></p>;
+  return <p className="tip">게임 연결 안 됨<Hint text={`게임과 연결하면 ${what} 줄마다 [위치 옮기기]가 생겨요. 게임을 이 줄로 옮기려면 툴바 [현재 위치에서 실행]`} topic="현재 위치에서 실행" /></p>;
 }

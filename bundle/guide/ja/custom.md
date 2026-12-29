@@ -1,11 +1,11 @@
-<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 8791d970d6 -->
+<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ b8c7bff515 -->
 # pygaki プラグイン カスタムガイド
 
-2026-11-25 · pygaki v2.1-beta2(バージョンごとの変更は `READ_ME_FIRST.md` と `CHANGELOG.md`)
+2026-12-29 · pygaki v2.1-beta2(バージョンごとの変更は `READ_ME_FIRST.md` と `CHANGELOG.md`)
 
 ## この文書の見方
 
-pygaki プラグイン 5.5 を入れた人が、**どのファイルのどの値を直すと何が変わるか** を探すための文書です。設定名の詳しい説明は各フォルダーの `README.md`(韓国語)にあり、この文書は「やりたいこと」から出発します。文章を pygaki で書くなら「pygaki と一緒に使う」から見てください。
+pygaki プラグイン を入れた人が、**どのファイルのどの値を直すと何が変わるか** を探すための文書です。設定名の詳しい説明は各フォルダーの `README.md`(韓国語)にあり、この文書は「やりたいこと」から出発します。文章を pygaki で書くなら「pygaki と一緒に使う」から見てください。
 
 pygaki editor(ゲーム内編集画面、F9)の言語は pygaki アプリの言語に合わせます(アプリとつながったことがなければパソコンの言語)。この文書では、タブやボタンの名前を韓国語の画面の名前と並べて書いているところがあります(例:「セリフタブ」= 대사 탭)。設定ファイルのコメントは韓国語です。
 
@@ -46,7 +46,7 @@ pygaki editor(ゲーム内編集画面、F9)の言語は pygaki アプリの言�
 | 縦の一覧の選択肢の位置 | `ui_kit/choice_menu_config.rpy` | `cmenu.list_pos` | |
 | 選択肢の登場演出 | `ui_kit/choice_menu_config.rpy` | `cmenu.appear`、`appear_time`、`appear_stagger` | |
 | マウスカーソル | `ui_kit/custom_ui_config.rpy` | `custom_ui.cursor`、`cursor_frames`、`cursor_hold`(1/2 フレームごと)、`cursor_mode`、`cursor_hotspot`(3.0) | カーソル/セリフ音タブ(マス 12 個) |
-| クリック待ち表示(ctc) | `ui_kit/custom_ui_config.rpy` | `custom_ui.ctc`、`ctc_frames`、`ctc_hold`(1/2 フレームごと)、`ctc_position`(3.0) | カーソル/セリフ音タブ(マス 12 個) |
+| クリック待ち表示(ctc) | `ui_kit/custom_ui_config.rpy` | `custom_ui.ctc`、`ctc_frames`、`ctc_hold`(1/2 フレームごと)、`ctc_position`(3.0)、`ctc_offset` | カーソル/セリフ音タブ(マス 12 個) |
 | セリフが出るときの音 | `ui_kit/custom_ui_config.rpy` | `custom_ui.typing_sound`、`typing_volume` | カーソル/セリフ音タブ |
 | テキスト速度の初期値 | `ui_kit/custom_ui_config.rpy` | `custom_ui.text_cps` | カーソル/セリフ音タブ |
 | クイックメニューを最初から見せる | `ui_kit/custom_ui_config.rpy` | `custom_ui.quick_menu` | カーソル/セリフ音タブ |
@@ -54,6 +54,9 @@ pygaki editor(ゲーム内編集画面、F9)の言語は pygaki アプリの言�
 | セリフ 1 行の位置・サイズ・色 | スクリプト | セリフの後ろの括弧 `(x=…, y=…, size=…, color=…)` | セリフタブ → Ctrl+S(スクリプトにすぐ) |
 | セリフ 1 行の名前の位置・サイズ・色 | スクリプト | セリフの後ろの括弧 `(name_x=…, name_y=…, name_size=…, name_color=…)` | セリフタブ、Tab で「名前」→ Ctrl+S |
 | セリフの文字の後ろに画像・動画を敷く(画像/動画ボックス) | スクリプト | セリフの後ろの括弧 `(box="media", media="images/say/cloud.png")`(5.4) | セリフタブ [編集: 画像] で移動・サイズ・回転 → Ctrl+S |
+| 基本のセリフウィンドウの背景(黒い帯)を出す・外す | `ui_kit/say_style_config.rpy` | `say_style.clear_textbox`(基本 `True` = 外す) | |
+| 画像を出して `pause` で待つとき、空のセリフウィンドウを隠す | `ui_kit/stage_config.rpy` | `stage.pause_hides_window`(基本 `True` = 隠す) | |
+| 画面や画像をカメラのように動かす | スクリプト | `$ cam_fx.move("zoomin", 3.0, zoom=40)`(下の「カメラ」) | pygaki の 🎥 カメラの行 |
 | 選択肢の文字の後ろに画像・動画(通常、ホバー時、選んだとき) | スクリプト | 選択肢の後ろの括弧 `(idle_media=…, hover_media=…, select_media=…)`(5.4) | 選択肢タブ [編集: 後ろの画像] → Ctrl+S |
 | 文字を画像に結びつける、4 つの角をゆがめる、出るときのエフェクト | スクリプト | `media_link=True`、`media_quad=(…8 個)`、`media_text_quad=(…8 個)`、`media_fx="vibrate"`(5.4) | [文字とリンク]、角の点をドラッグ → Ctrl+S |
 | セリフ 1 行の出る速度・登場エフェクト | スクリプト | セリフの後ろの括弧 `(cps=20, effect="jitter")`(`cps` は 1 秒に出る文字数)、または倍率 `(speed=0.5)` | セリフタブ、速度・エフェクトのボタン → Ctrl+S |
@@ -99,12 +102,15 @@ pygaki は、ボックスと線でシナリオを書くエディターです。p
 | やりたいこと | どこで |
 |---|---|
 | セリフ、選択肢、物語の流れを書く | pygaki [スクリプト編集] |
-| セリフの文字サイズ、フォント、色、速度、登場エフェクト | pygaki セリフ行の文字エフェクトカード。カードの上のプレビューですぐ見えます |
-| ボックス・場面ごとの画面シェーダー、トランジション、セリフ音、カーソル・クリック待ち | pygaki ボックスや label の **◐ シェーダー** |
-| 画像、webm 動画、BGM、効果音を入れる | pygaki ボックスの背景 / 画像・動画 / 効果音・BGM カード(pygaki editorで入れてもシナリオに書き込まれる) |
+| セリフの文字サイズ、フォント、色、速度、セリフ音、登場エフェクト | pygaki ボックスの中のフォントバブル(Alt+↑)か、右の文字エフェクトカード |
+| ボックス・場面ごとの画面シェーダーとトランジション、カーソル・クリック待ち | pygaki ボックスや label の **◐ シェーダー**、右のカーソルとクリック待ちのカード |
+| 画像、webm 動画、BGM、効果音を入れる | pygaki ボックスの中の新しい行で Alt+← → 🖼 画像を表示、🎵 BGM、🔊 効果音(pygaki editor で入れてもシナリオに書き込まれる) |
+| カメラの動き(ズームイン、パン、揺らす) | pygaki ボックスの中の新しい行で Alt+← → 🎥 カメラ |
 | セリフ・選択肢・画像の位置 | 行の **[位置を移動]** → ゲーム画面でドラッグ → [保存]。座標は pygaki に書き込まれます |
-| タイトルメニュー、カーソルなどゲーム全体の見た目 | pygaki [GUI編集](pygaki editorと同じもの) |
-| エフェクト・シェーダーを見る、一覧から隠す | pygaki [エフェクト]、[シェーダー](エフェクトの追加・削除は `ui_kit/effects/` フォルダーで) |
+| タイトルメニュー、カーソルなどゲーム全体の見た目 | pygaki [GUI編集](pygaki editor と同じもの) |
+| エフェクト・シェーダー・カメラを見る、一覧から隠す | pygaki [エフェクト]、[シェーダー](エフェクトの追加・削除は `ui_kit/effects/` フォルダーで) |
+| 透過動画、ステッカー、小道具の書類、アイコンを作る | pygaki [画像編集] |
+| ボイスをつなぐ、翻訳 | pygaki [ボイス]、[翻訳] |
 
 ### 最初に一度だけする準備
 
@@ -132,8 +138,8 @@ pygaki の新しいシナリオの最初の label 名は `prologue` です。ほ
 ① pygaki [スクリプト編集] で文章を書く (手を止めると自動で書き出し、Ctrl+E ですぐ書き出し)
 ② 右上の [▶ Ren'Pyで実行] でゲームを起動 (開発モード)
    → これで、書き出すたびにゲームが変わったスクリプトを自動で読み直します
-③ ボックスカードの [Ren'Pyでここへ移動] でゲームをそのボックスへ
-④ 画像はボックスの画像・動画カードで押して入れ、行の [位置を移動] でゲーム画面でドラッグして位置を合わせてから [保存]
+③ 上の [現在位置から実行] でゲームを今書いている行へ
+④ 画像は新しい行で Alt+← → 🖼 画像を表示 で選び、行の [位置を移動] でゲーム画面でドラッグして位置を合わせてから [保存]
 ⑤ タイトル、カーソル、セリフのボックスの最初の見た目は [GUI編集] でゲーム画面を見ながら直す
 ```
 
@@ -155,7 +161,7 @@ pygaki の新しいシナリオの最初の label 名は `prologue` です。ほ
 - 名前の最初の単語がキャラクターの id と同じなら、そのキャラクターの表情です。pygaki でキャラクター `mina` を登録しておいてください。
 - ファイル名は英字、数字、`_` で付けてください。そうすればどこでも問題が起きません。
 
-pygaki では、ボックスの背景 / 画像・動画 / 効果音・BGM カードで同じファイルを押して入れます。キャラクターのセリフを書いている最中なら、画像・動画カードのいちばん上にそのキャラクターの画像(表情)が出ます。
+pygaki では、画像を表示、BGM、効果音の行の右の欄で同じファイルを選んで入れます。画像は [❤️ 画像を選ぶ] ウィンドウでキャラクターを選び、その表情だけを見られます。
 
 ### 位置を保存する範囲
 
@@ -174,7 +180,7 @@ show ghost at stage.pos(420, 720)
 
 ### Ren'Py のエディターで保存されないもの
 
-pygaki が作ったスクリプトは書き出し直すと上書きされるので、セリフタブでは位置とシェーダー・カーソルの行だけが保存されてシナリオに書き込まれ、選択肢タブと画面エフェクトの「行に入れる」は保存されずに理由が出ます。**文章と文字の形、速度、登場エフェクトは pygaki で直してください。** タイトルメニュー、カーソルのようにゲーム全体で使う値(`*_layout.rpy`)と、画像の行のトランジション、画像の差し替えはそのまま保存されます。
+pygaki が作ったスクリプトは書き出し直すと上書きされるので、pygaki editor で変えたセリフ・選択肢・画像の位置、大きさ、回転、前後だけがシナリオに書き込まれます。書き込めない値は保存されずに理由が出ます。**文章と文字の形、速度、登場エフェクトは pygaki で直してください。** タイトルメニュー、カーソルのようにゲーム全体で使う値(`*_layout.rpy`)はそのまま保存されます。
 
 ### 元に戻す
 
@@ -202,8 +208,8 @@ pygaki の **[バージョン一覧]** で戻してから **Ctrl+E** を押す�
 | アセット | 初期のパス | 形式・条件 | 直す値 |
 | --- | --- | --- | --- |
 | フォント | `game/fonts/` に好きな名前 |.ttf /.otf /.ttc、使う言語の文字が入ったフォント。ファイル名の大文字小文字をコードとまったく同じに(Mac・Android・Web は区別する) | タイトル:`tmenu.default["font"]` · 選択肢:`cmenu.default["font"]` · セリフ:`Character(what_font=…)` · ゲーム全体:`gui.rpy` の `gui.text_font` など |
-| カーソルのフレーム | `gui/cursor/cursor1.png` 〜 `cursor6.png` | PNG、エディターのマスは 12 枚(順に再生)。例:64×64 | `custom_ui.cursor_frames`、`cursor_hold`(1/2 フレームごと、24fps)、`cursor_hotspot`(クリックの基準点) |
-| クリック待ち表示のフレーム | `gui/ctc/ctc1.png` 〜 `ctc6.png` | PNG、エディターのマスは 12 枚 | `custom_ui.ctc_frames`、`ctc_hold`(1/2 フレームごと、24fps) |
+| カーソルのフレーム | `gui/cursor/` の中の画像(新しいプロジェクトにはサンプル 12 枚) | PNG、エディターのマスは 12 枚(順に再生)。例:64×64 | `custom_ui.cursor_frames`、`cursor_hold`(1/2 フレームごと、24fps)、`cursor_hotspot`(クリックの基準点) |
+| クリック待ち表示のフレーム | `gui/ctc/` の中の画像(新しいプロジェクトにはサンプル 12 枚) | PNG、エディターのマスは 12 枚 | `custom_ui.ctc_frames`、`ctc_hold`(1/2 フレームごと、24fps) |
 | セリフ音 | なし(`None`) |.ogg 推奨。短い音なら文字が出ている間くり返す | `custom_ui.typing_sound` · キャラクターごと:`Character(cb_typing_sound=…)` |
 | 選択肢の hover 動画 | なし(`None`) | WebM(VP9)、透明にするなら side_mask 形式(ファイルの横幅 = 表示の横幅 × 2) | `cmenu.default["hover_movie"]`、`hover_movie_size`、`hover_movie_zoom` · 選択肢 1 つだけ:括弧の `hover_movie=…` |
 | タイトルメニューの hover 動画 | なし | WebM(VP9)、side_mask。文字の後ろに敷かれる | 項目の `"hover_movie"`、`"hover_movie_pos"`、`"hover_movie_size"` |
@@ -219,7 +225,7 @@ pygaki の **[バージョン一覧]** で戻してから **Ctrl+E** を押す�
 | スプラッシュの効果音・BGM | なし |.ogg。BGM をタイトルまでつなぐなら `config.main_menu_music` と同じファイル | ページの `"sound"`、`"music"` |
 | TV オフ・オンの音 | なし(`None`) |.ogg。消え始めるとき、点き始めるときに 1 回ずつ。効果音の音量に従う | `screen_fx.tv` の `"off_sound"`、`"on_sound"`、`"volume"` |
 
-透明な動画(side_mask)の作り方:After Effects などで透明背景の ProRes 4444 `.mov` に書き出してから、ffmpeg で変換します。コマンドは `ui_kit/README.md` の「動画の準備」にあります。
+透過動画(side_mask)の作り方:pygaki アプリの **[画像編集] → [透過動画]** に透明 webm、GIF、PNG の連番、グリーンバック動画を入れて [作成] を押します。`movies/mask_名前.webm` に保存され、名前が `mask_` で始まる動画はプラグインが自動で透明に再生します。After Effects と ffmpeg で自分で作るコマンドは `ui_kit/README.md` の「動画の準備」にあります。
 
 ## タイトル前の画面 — `splash/splash_config.rpy`
 
@@ -723,6 +729,7 @@ menu (font="fonts/KBLJump_c.ttf", size=28, appear="slide"):
 | クリック待ち表示をオン | `custom_ui.ctc = True` | |
 | クリック待ち表示の画像・速さ | `custom_ui.ctc_frames = [ … ]`、`custom_ui.ctc_hold = 2` | カーソルと同じく 24fps、`1` / `2` フレームごと(3.0) |
 | クリック待ち表示の位置 | `custom_ui.ctc_position = "nestled"` | `"nestled"` 文字のすぐ後ろ、`"fixed"` say スクリーンで決めた位置 |
+| クリック待ち表示を少し動かす | `custom_ui.ctc_offset = (0, -4)` | (x, y) ピクセル。右・下が +。アプリ [GUI編集] → クリック待ちの [位置調整] と同じ値 |
 | 特定のキャラクターだけ違う表示 | `Character("名前", ctc="別の画像")` | その値が優先 |
 | セリフ音のオン・変更 | `custom_ui.typing_sound = "audio/type.ogg"` | `None` ならオフ |
 | セリフ音の音量・くり返し | `custom_ui.typing_volume = 1.0`、`custom_ui.typing_loop = True` | 環境設定の「効果音の音量」にも従う |
@@ -805,32 +812,30 @@ define n2 = Character(kind=t, what_xpos=400, what_ypos=210)   # 位置のプリ�
 | `width` | `what_xmaximum` | 1 行の最大の幅 |
 | `align` | `what_text_align` | 行のそろえ 0.0 〜 1.0 |
 | `speed` | `what_slow_cps_multiplier` | 出る速さの倍率(プレイヤーのテキスト速度に掛ける。0.5 = 半分) |
-| `effect` | `what_textshader` | 登場エフェクト:`"dissolve"` ふわっと、`"typewriter"` タイプライター、`"slowalpha"` ぼかして待つ、`"flip"` 裏返りながら、`"zoom"` 大きくなりながら、`"jitter"` 震え、`"wave"` 波。pygaki プラグインのエフェクト:`"scatter"` 散らばって集まる、`"drop"` 落ちる、`"shuffle"` ランダムな順番、`"flash"` 色のフラッシュ、`"slam"` 大きく押される、`"typecursor"` カーソルタイプライター、`"echo"` 色の残像、`"glitch"` グリッチ、`"blurin"` ぼやけてからくっきり、`"blockglitch"` ブロックグリッチ、`"liquid"` ゆらぎ、`"vhs"` VHS ノイズ、`"rise"` 浮かび上がる、`"lean"` 傾いて入る、`"stretch"` 伸びて入る、`"slidein"` 滑って止まる、`"shake"` 軽い揺れ、`"glyphbox"` 文字ごとのボックス、`"stamp"` スタンプ、`"squash"` つぶれて弾む、`"extrude"` 立体文字。エフェクトフォルダー(`ui_kit/effects/`):`"maskup"` 下から上がってくる、`"tracking"` 字間が狭まりながら、`"sweep"` 光が通り過ぎる、`"backbox"` 後ろにボックス、`"karaoke"` カラオケ、`"meltglitch"` 溶けるグリッチ、`"droplets"` 水滴、`"spring"` 弾んで落ち着く、`"marquee"` 横に流れる、`"bubble"` 吹き出し、`"scramble"` 文字デコード。消したエフェクトの名前が残ったスクリプトは、止まらず 1 文字ずつ出ます。2 つのエフェクトを重ねるなら `effect="slidein|shake"` |
+| `effect` | `what_textshader` | 登場エフェクト:`"dissolve"` ふわっと、`"typewriter"` タイプライター、`"slowalpha"` ぼかして待つ、`"flip"` 裏返りながら、`"zoom"` 大きくなりながら、`"jitter"` 震え、`"wave"` 波。pygaki プラグインのエフェクト:`"scatter"` 散らばって集まる、`"drop"` 落ちる、`"shuffle"` ランダムな順番、`"flash"` 色のフラッシュ、`"slam"` 大きく押される、`"typecursor"` カーソルタイプライター、`"echo"` 色の残像、`"glitch"` グリッチ、`"blurin"` ぼやけてからくっきり、`"blockglitch"` ブロックグリッチ、`"liquid"` ゆらぎ、`"vhs"` VHS ノイズ、`"rise"` 浮かび上がる、`"lean"` 傾いて入る、`"stretch"` 伸びて入る、`"slidein"` 滑って止まる、`"shake"` 軽い揺れ、`"glyphbox"` 文字ごとのボックス、`"stamp"` スタンプ、`"squash"` つぶれて弾む、`"extrude"` 立体文字。エフェクトフォルダー(`ui_kit/effects/`):`"maskup"` 下から上がってくる、`"tracking"` 字間が狭まりながら、`"sweep"` 光が通り過ぎる、`"backbox"` 後ろにボックス、`"karaoke"` カラオケ、`"meltglitch"` 溶けるグリッチ、`"droplets"` 水滴、`"spring"` 弾んで落ち着く、`"marquee"` 横に流れる、`"scramble"` 文字デコード、`"boiling"` ぐつぐつ、`"shaking"` ガタガタ、`"rolling"` 回転して登場、`"inkbleed"` インクにじみ、`"spray"` スプレー、`"crack"` ひび割れ、`"fume"` 煙の中から、`"refraction"` 屈折、`"blackmail"` 脅迫状、`"floating"` ふわふわ、`"flicker"` 点滅(ずっと)、`"flickerin"` 点滅してから落ち着く、`"chat"` メッセンジャーの吹き出し。消したエフェクトの名前が残ったスクリプトは、止まらず 1 文字ずつ出ます。2 つのエフェクトを重ねるなら `effect="slidein|shake"` |
 | `name_x`、`name_y` | `namebox_xpos`、`namebox_ypos` | 名前のボックスの位置(セリフ窓の左上基準、名前の背景ごと動く) |
 | `name_font`、`name_size`、`name_color` | `who_font`、`who_size`、`who_color` | 名前のフォント、サイズ、色 |
 
-**テキストボックス**:括弧に `box` を書くと、セリフの文字をボックスが囲みます。基本の形は設定ファイルの `say_style.box_styles`。
+**大きさ・回転・残す・前後**:セリフの後ろの括弧に一緒に書きます。pygaki editor でドラッグして決めると自動で書かれます。
 
 ```py
-e "안녕!" (box="bubble")                                    # 白い吹き出し、黒い線、しっぽは下、飛び出して現れる
-e "어디?" (box="bubble", tail="top")                         # しっぽ: "bottom" "top" "left" "right" None、または (x, y)
-e "빨간 말풍선." (box="bubble", bubble_color="#ffeeee", bubble_border=(5, "#aa0000"))
-e "쾅!" (box="pill", box_rotate=-4)                          # 丸い枠、ボックスと文字を 4 度傾ける
-e "속까지." (box="pill", pill_fill="#ffd23b", pill_line=None, color="#000000")
+e "빙글." (text_zoom=1.4, text_angle=-12)                    # 文字を 1.4 倍に、12 度回す
+e "위에서 아래로." (what_vertical=True)                      # 縦書き
+e "계속 남는 글." (x=300, y=120, retain=True)                # ボックスが終わるまで残る
+e "그림 뒤에서." (layer_z=-1)                                # 画像より後ろ
 ```
 
 | 名前 | 意味 |
 | --- | --- |
-| `box` | `"bubble"` 吹き出し、`"pill"` 丸い枠 |
-| `tail` | しっぽの向き、またはしっぽの先 `(x, y)`(文字の左上基準のピクセル) |
-| `box_rotate` | ボックスと文字の傾き(度) |
-| `bubble_color` / `pill_fill` | 中の色(`pill_fill=None` なら中が空) |
-| `bubble_border` / `pill_line` | 線 `(太さ, 色)`、`None` ならなし |
-| `bubble_radius`、`bubble_padding`、`bubble_tail_pos`、`bubble_tail_size`、`bubble_tail_width`、`bubble_pop`、`bubble_text_color` | 角、文字とボックスの間、しっぽの位置・長さ・幅、飛び出し、文字の色(`pill_…` も同じ) |
+| `text_zoom`、`name_zoom` | 文字、名前の大きさの倍率。数 1 つか `(横, 縦)` |
+| `text_angle`、`name_angle` | 文字、名前の回転(度) |
+| `text_quad`、`name_quad` | 文字、名前の四隅を動かして傾ける(数 8 個) |
+| `what_vertical` | `True` なら縦書き。行は右から左へ |
+| `retain` | `True` なら次のセリフが出ても文字が残る。残した行の名前欄まで残すには `say_style.keep_name = True` |
+| `layer_z` | 画像と比べた前後。大きいほど前(画像は `zorder` の値) |
 
-- ボックスは文字全体の大きさに合わせ、文字がすべて出る前からすべての大きさで出ます。行全体が動けば(位置、画面の揺れ)ボックスも一緒に動き、`shake` のように文字ごとに動くエフェクトは文字だけが動きます。
-- しっぽは話している人を自動では探しません。向きか `(x, y)` で決めます。
-- エディターのセリフタブの「ボックス」欄、pygaki の文字エフェクト欄の [ボックス] でも選べます。
+- テキストボックスのないセリフで使えます。テキストボックスを使ったセリフの大きさと回転は、下の `media_…` の値で決めます。
+- 以前のテキストボックス `box="bubble"`(吹き出し)と `box="pill"`(丸い枠)はなくしました。そう書かれたセリフはボックスなしで出ます。吹き出しが必要なら、吹き出しの画像を `box="media"` で敷きます。
 
 **画像/動画ボックス**(5.4、~4.18):`box="media"` を書くと、セリフの文字の後ろに画像や動画を敷きます。文字の中央が基準で、標準のセリフウィンドウと名前欄の背景は透明になり、画像だけが見えます。雲の形の考えごと吹き出し、ドカンと弾ける効果文字、メモ用紙の画像の上の文字などに使います。
 
@@ -849,14 +854,14 @@ e "ブルッ!" (box="media", media="images/say/boom.png", media_link=True, media
 | `media_padding`、`media_alpha` | 文字と画像の端の間、透明度(0.0 ~ 1.0) |
 | `media_mask`、`media_loop` | 透明な動画の方式、繰り返し再生(標準 `True`)。動画の名前が `mask_` で始まれば自動で透明な動画 |
 | `media_pop` | 飛び出しながら出る(`True`、`False`、かかる秒) |
-| `media_link` | 文字を画像に結びつける。`True`(または結んだときの `(サイズ, 回転, 横, 縦)`)なら、その後に変えたサイズ・回転・移動を文字も一緒に受ける。セリフの名前も画像の手前に一緒に描かれ、一緒に動く |
+| `media_link` | 文字を画像に結びつける。`True`(または結んだときの `(サイズ, 回転, 横, 縦)`)なら、その後に変えたサイズ・回転・移動を文字も一緒に受ける。名前は元の場所に別にある |
 | `media_quad`、`media_text_quad` | 画像、文字の 4 つの角を別々に動かしてゆがめる(数 8 個:左上、右上、右下、左下の角を横・縦に動かした量。大きさに対する比率) |
 | `media_fx`、`media_fx_time`、`media_fx_values` | テキストボックスが出るときのエフェクトフォルダーの画像エフェクト(例:`"vibrate"`、`"springin"`)、かかる秒、詳細値 `{"amount": 20}`。結んでいれば文字も一緒に。Ren'Py 標準のトランジション(`dissolve` など)は使えません |
 
 - **選択肢**にも同じボックスを使います。`idle_media`(通常)、`hover_media`(マウスを乗せたとき、なければ通常の画像)、`select_media`(選んで確定したとき `select_time` 秒見せてから進む、標準 0.5)を書き、`media_fit` `media_zoom` `media_offset` `media_angle` `media_link` `media_quad` `media_fx` も同じ意味です。画像を使う選択肢は標準のボタン背景をなくし、文字の大きさ + `media_padding` に縮みます(`media_button=True` ならボタンのまま)。
 - **ゲーム内で直す**:エディター(F9)のセリフタブの [編集: 画像]、選択肢タブの [編集: 後ろの画像] で画像をドラッグして動かし、ホイールか A/D でサイズ、Q/E で回します。[文字とリンク] をオンにすると文字もついてきて、角の点(ピンクは画像、水色は文字)をドラッグすると 4 点変形、[4点を元に] と [画像を元に戻す] で戻します。Ctrl+S でスクリプトのその行に書き、pygaki のスクリプトなら台本エディターが受け取って書き込みます。
-- **透明な動画**:Ren'Py(8.6.1 まで)はアルファ入りの webm をそのままでは再生できません。透明 webm、動く GIF・WebP・PNG、PNG の連番、グリーンバック動画は、pygaki アプリの [🎞 透過動画を作る] で `movies/mask_名前.webm`(左が色、右が透明度)を作って使います。
-- pygaki の台本エディターでは、セリフ行の [テキストボックス] の [画像/動画]、選択肢行の [🖼] で選びます。ゲームのプラグインが古い版なら台本エディターのチェックタブが知らせます。
+- **透明な動画**:Ren'Py(8.6.1 まで)はアルファ入りの webm をそのままでは再生できません。透明 webm、動く GIF・WebP・PNG、PNG の連番、グリーンバック動画は、pygaki アプリの [画像編集] タブの [透過動画] で `movies/mask_名前.webm`(左が色、右が透明度)を作って使います。
+- pygaki の台本エディターでは、セリフ行の [テキストボックス] の [画像/動画]、選択肢を押したときの右の欄の [🖼] で選びます。ゲームのプラグインが古い版なら台本エディターの[チェック] カードが知らせます。
 
 - 新しい短い名前が必要なら、設定ファイルの `say_style.alias` に `"alpha": "what_alpha",` のように足します。
 - ふつうのキャラクターはセリフ窓が画面の下にあるので、名前を窓の上に上げると `name_y` が負の数になります。エディターのパネルには画面基準の位置も一緒に出ます。
@@ -884,7 +889,9 @@ e "ブルッ!" (box="media", media="images/say/boom.png", media_link=True, media
 順にやれば OK です。
 
 1. 直したい画面まで行って F9。その画面に合ったタブが開きます。(T でタブを切り替え)
-2. 項目をマウスでドラッグして動かし、ホイールで回転(Shift+ホイールは文字サイズ。ホイールはパネルの外で回す必要あり、パネルの上ではパネルのスクロール)。キーボード:方向キーで移動、Q/E 回転、Z/C 傾き、A/D 拡大、S/W 文字サイズ、Tab 次の項目。
+2. 項目をマウスでドラッグして動かします(Shift:一方向だけ)。**黄色の辺の点** をドラッグすると大きさ(Ctrl:比率そのまま、Shift:5% ずつ)、上の **ピンクのハンドル** をドラッグすると回転(Shift:15 度ずつ)です。ホイールは、セリフでは文字サイズ、画像では大きさ、選択肢では回転です(Shift+ホイールは文字サイズ)。ホイールはパネルの外で回します。キーボード:方向キーで移動、Q/E 回転、A/D 倍率、S/W 文字サイズ、Tab 次の項目、Ctrl+Z 元に戻す。
+   * 重なっていて押しにくければ、**レイヤーウィンドウ** で名前を押します。▲▼ かドラッグで前後を変え、表示/非表示は直している間だけ隠します。Ctrl+] と Ctrl+[ で上・下のものを選びます。
+   * セリフと画像の **角の点**(文字は水色、後ろの画像はピンク)をドラッグすると、四隅を別々に傾けます。
 3. 2 を押すと「選択時(ホバー時)」の値、1 はふだんの値を直します。H は選択時の形のプレビュー。
 4. タイトルメニュータブでは 3 で「この項目だけ」↔「すべての項目共通」を切り替えます。セリフタブでは Tab で「セリフ」↔「名前」を切り替え、速度・エフェクトのボタンを押すとその行をもう一度見せます(R でもう一度見る)。
 5. フォントと色はパネルのボタンで選びます。フォントの一覧は `game` フォルダーのフォントファイルをすべて見せ、色はスライダー・色コード・よく使う色で選びます。
@@ -934,6 +941,8 @@ show ghost with Dissolve(1.0)                     # ふわっと 1 秒
 | --- | --- |
 | 選ぶ行 | 画面の画像・動画を押す、Tab、`[` `]`、行の一覧、行番号の入力 |
 | 位置 | 画像をドラッグ、方向キー、位置のボタン(基本・左・中央・右・真ん中・画面の外)。**背景(bg)は固定**(3.0):スクリプトに位置が書いてあれば「基本の位置に戻す」だけが出る |
+| 大きさ、回転 | 黄色の点かホイール・A/D で大きさ、ピンクのハンドルか Q/E で回転。スクリプトには `stage.pos(420, 720, zoom=1.2, angle=-8)` |
+| 前後 | レイヤーウィンドウの ▲▼ か行のドラッグ。スクリプトには `zorder` |
 | トランジション | なし、ふわっと、黒くフェード、ピクセル、移動、なめらかに移動、ワイプ、スライド、プッシュ、拡大/縮小、揺らす + 方向 + 時間 |
 | 画像の差し替え、新しい行(3.0) | 「画像/動画を選ぶ」→ `game/images`、`game/movies` のファイルを選び、[この行の画像を替える] または [下に show を入れる] / [下に scene を入れる] |
 | エフェクト(4.0) | 「エフェクト:」でグリッチ、ホログラムのような画面エフェクトをその画像 1 枚だけにかけます。スクリプトには `show ghost at truecenter, screen_fx.image_fx("hologram")`(`screen_fx` があるとき。pygaki のスクリプトは不可) |
@@ -1020,7 +1029,8 @@ define hotkeys.keyboard_help = [
 | `"gradmap"` | グラデーションマップ(5.7):明るさに応じて選んだ色で塗り直す、ポスターのようにも | `gradmap_config.rpy` |
 | `"rings"` | 同心円のずれ(5.7):丸い輪ごとに回してずらす | `rings_config.rpy` |
 | `"camcorder"` | 古いカムコーダー(5.7):低い画質に移した昔のカムコーダー映像の画面のトーン。プリセット `light`、`tape`、`cold` | `camcorder_config.rpy` |
-| `"macroblock"` | ブロック崩れ(5.8):デジタル映像が壊れるときのように四角いマスが 1 色でつぶれ、縞・ずれ・色のずれ。ふだんはときどき、`always` ならずっと。プリセット `subtle`、`broken`、`smear` | `macroblock_config.rpy` |
+| `"macroblock"` | ブロック崩れ(5.8):デジタル動画が壊れたときのように、四角いマスが 1 色につぶれ、しま・ずれ・色の狂いが出る。普段はときどき、`always` ならずっと。プリセット `subtle`、`broken`、`smear` | `macroblock_config.rpy` |
+| `"liquid"` | 液体模様:絵の具を溶いた液体のようにゆらめく同心円の模様。元の画像が模様と一緒にゆがんで透ける。`$ liquid.preset("marble")` 白い大理石、`"deepsea"` など。模様だけにするには `$ liquid.set(image_mix=0.0)` | `liquid_config.rpy` |
 | `"default"` | 基本エフェクトに戻る(= 取り消し) | `screen_fx_config.rpy` の `screen_fx.base` |
 | (オーバーレイ) | VHS。オン / オフだけを選び、見た目は `vhs_crt.settings` | `vhs_crt_config.rpy` |
 
@@ -1428,14 +1438,14 @@ e "삐빅." (fx="gameboy", font="screen_fx/fonts/neodgm.ttf", size=32)   # セ�
 
 ## エフェクトフォルダー — `ui_kit/effects/` (5.1)
 
-このフォルダーに `.glsl` ファイルを入れると、その中のエフェクトがゲームと pygaki アプリに自動ででき、ファイルを抜くとなくなります。エフェクト 1 つにファイル 1 つです。ファイルを入れたり抜いたりしたあとは、ゲームを再起動します。pygaki アプリの [エフェクト] 画面でサンプルを流してみたり、オン・オフしたり、入れたり抜いたりもできます(抜いたファイルは `ui_kit_backup/effects/` に残る)。
+このフォルダーに `.glsl` ファイルを入れると、その中のエフェクトがゲームと pygaki アプリに自動ででき、ファイルを抜くとなくなります。エフェクト 1 つにファイル 1 つです。ファイルを入れたり抜いたりしたあとは、ゲームを再起動します。pygaki アプリの [エフェクト] 画面でサンプルを流してみられ、使わないエフェクトは [非表示] で選ぶ一覧からだけ隠します(ファイルはそのまま)。
 
 | 種類 | 使うところ | スクリプト |
 | --- | --- | --- |
-| 文字の登場エフェクト(`@effect`) | pygaki 文字エフェクトカードの登場エフェクトの一覧 | `e "아래에서 올라온다." (cps=30, effect="maskup")` |
-| 画像トランジション(`@transition`) | pygaki 背景・表示の行の「現れ方」 | `scene bg hall with img_fx.use("irisin")`、時間と値は `img_fx.use("bands", 1.4, count=10)` |
+| 文字の登場エフェクト(`@effect`) | pygaki 文字エフェクトカードの [▦ 選ぶ] | `e "아래에서 올라온다." (cps=30, effect="maskup")` |
+| 画像トランジション(`@transition`) | pygaki 画像を表示・隠すの行の [エフェクト] | `scene bg hall with img_fx.use("irisin")`、時間と値は `img_fx.use("bands", 1.4, count=10)` |
 
-入っているエフェクト:文字 `maskup` 下から上がってくる、`tracking` 字間が狭まりながら、`sweep` 光が通り過ぎる、`backbox` 後ろにボックス、`karaoke` カラオケ、`meltglitch` 溶けるグリッチ、`droplets` 水滴、`spring` 弾んで落ち着く、`marquee` 横に流れる、`scramble` 文字デコード、`bubble` 吹き出し(形は 4 つ、画像への差し替えはエフェクトフォルダーの README)/ 画像 `irisin` 円で開く、`bands` 帯で覆って開く、`pixelsort` ピクセルソート(クラッシュ)、`datamosh` データモッシュ(クラッシュ)、`slide` 横に押す、`mosaic` モザイクで変わる、`blinds` 横のブラインド、`static` TV ノイズ、`calibrate` 調整画面、`tapestretch` テープの伸び、`blink` 点滅、`pushup` 押し上げる、`vibrate` 振動、`springin` はねて入る。アプリの [エフェクト] 画面では一覧から [非表示] にすることだけができ、入れたり抜いたりするには、このフォルダーにファイルを入れるか消します。
+入っているエフェクト:文字 `maskup` 下から上がってくる、`tracking` 字間が狭まりながら、`sweep` 光が通り過ぎる、`backbox` 後ろにボックス、`karaoke` カラオケ、`meltglitch` 溶けるグリッチ、`droplets` 水滴、`spring` 弾んで落ち着く、`marquee` 横に流れる、`scramble` 文字デコード、`boiling` ぐつぐつ、`shaking` ガタガタ、`rolling` 回転して登場、`inkbleed` インクにじみ、`spray` スプレー、`crack` ひび割れ、`fume` 煙の中から、`refraction` 屈折、`blackmail` 脅迫状、`floating` ふわふわ、`flicker` 点滅(ずっと)、`flickerin` 点滅してから落ち着く、`chat` メッセンジャーの吹き出し/ 画像 `popup` ポンと飛び出す、`rollin` 回転して登場、`bob` ふわふわ、`boil` うねり、`bendwave` 波で切り替え、`moshing` データモッシュ(持続)、`sorting` ピクセルソート(持続)、`stretching` テープの伸び(持続)、`irisin` 円で開く、`bands` 帯で覆って開く、`pixelsort` ピクセルソート(クラッシュ)、`datamosh` データモッシュ(クラッシュ)、`slide` 横に押す、`mosaic` モザイクで変わる、`blinds` 横のブラインド、`static` TV ノイズ、`calibrate` 調整画面、`tapestretch` テープの伸び、`blink` 点滅、`pushup` 押し上げる、`vibrate` 振動、`springin` はねて入る。アプリの [エフェクト] 画面では一覧から [非表示] にすることだけができ、入れたり抜いたりするには、このフォルダーにファイルを入れるか消します。
 
 **シェーダーが変わるときに画像トランジションで**:`pixelsort`、`datamosh` は、画面シェーダーを変えるときのトランジションとしても使います。前の画面が壊れたまま少し止まってから新しい画面へぷつっと移り、シェーダーもその瞬間に変わります。pygaki では、ボックスの ◐ シェーダー → トランジションの「始まるとき」「終わるとき」で選び、その下の「方向」を決めます。スクリプトに直接書くときはこう書きます。
 
@@ -1449,6 +1459,30 @@ with screen_fx.pending_with()
 
 ## ボックス・場面ごとのシェーダー、セリフ音、カーソル (pygaki、5.1)
 
+
+## カメラ — `ui_kit/camera/`
+
+画面全体や画像 1 つを、カメラで撮るように動かします。pygaki ではボックスの中の 🎥 カメラの行で入れ、スクリプトに直接書くときは下のように書きます。
+
+```renpy
+$ cam_fx.move("zoomin")                                  # 画面全体をズームイン(ファイルの時間・値)
+$ cam_fx.move("zoomin", 3.0, zoom=40, px=0.3, py=0.4)    # 3 秒かけて左上に向かって 40% 近づく
+$ cam_fx.move("rotate", 2.0, tag="mina", angle=30)       # 画像 1 つだけを回す
+$ cam_fx.move("pan", 2.0, wait=False)                    # 動いている間にすぐ次のセリフ
+$ cam_fx.reset(1.0)                                      # 1 秒かけて元に戻す
+```
+
+| 動き | 意味 |
+| --- | --- |
+| `zoomin`、`zoomout` | 近づく、離れる |
+| `pan`、`tilt` | 横へ、上下へ |
+| `scroll` | 選んだ方向へ決めたピクセルだけ流す(長い画像をなめる) |
+| `rotate`、`dutch` | 回す、傾けて置く |
+| `shake` | 揺らして止まる |
+| `handheld`、`boil`、`float` | 手ぶれ、うねり、ふわふわ。元に戻すまで続く |
+| `reset` | すべて最初に |
+
+終わったときの様子はそのまま残り、次の動きはそこから続きます。値の意味と、新しい動き(`.cam` ファイル)の作り方は、そのフォルダーの `README.md` にあります。
 pygaki でボックスや label の右上の **◐ シェーダー** で決めると、書き出すときにボックスごとの最初の行に、下のような行が書かれます。自分でスクリプトを書くときも同じ行を使います。
 
 ```renpy
@@ -1552,7 +1586,7 @@ $ vhs_crt.off(duration=2.0)                   # ゆっくりオフ
 | セリフの括弧の `fx=` で "unknown keyword" エラー | `screen_fx` フォルダーがないか古いバージョン(2.8 のパックに替える。`fx_overlay` は 2.5 から、`fx_exclude` は 2.6 から) |
 | `show rain` で "image not found" エラー | 動画が `game/movies/` にあるか、拡張子が `.webm` か、同じ名前の画像が `images/` にないか(画像が優先) |
 | 透明な動画が 2 枚の絵が横に並んだまま出る | ファイル名の前に `mask_` があるか(side_mask の動画) |
-| 透明 webm・GIF を入れたのに背景が黒く出る | Ren'Py はアルファ入りの webm を再生できない。pygaki アプリの [透過動画を作る] で `mask_` 動画を作る |
+| 透明 webm・GIF を入れたのに背景が黒く出る | Ren'Py はアルファ入りの webm を再生できない。pygaki アプリの [画像編集] → [透過動画] で `mask_` 動画を作る |
 | Ren'Py 8.6 で新しく作ったゲームが最初のセリフで "Unknown layer None" で止まる | プラグインが古い版。バンドルのランチャーの [プラグインを更新] で新しい版に |
 | Ren'Py 8.6 で自分で書いたシェーダーが文法エラー | 8.6 の新しいゲームはシェーダーの標準の文法が GLSL ES 3.00。古い文法で書いたシェーダーは登録するときに `glsl=100` を付ける(8.5 にはその引数がないので `hasattr(renpy.config, "glsl_version")` のときだけ) |
 | セリフの括弧 `box="media"` で "unknown keyword" エラー / 画像が出ない | pygaki プラグインが古い版。プラグインを更新 |

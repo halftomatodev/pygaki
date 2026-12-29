@@ -156,13 +156,13 @@ def link_url(u, src):
 
 
 def inline(t, src):
-    out, i = [], 0
-    for m in re.finditer(r"`([^`]+)`", t):
-        out.append(inline_plain(t[i:m.start()], src))
-        out.append("<code>%s</code>" % html.escape(m.group(1)))
-        i = m.end()
-    out.append(inline_plain(t[i:], src))
-    return "".join(out)
+    ## `코드`는 자리표로 빼 두었다가 끝에 되돌린다 (굵은 글씨·링크 안에 코드가 들어 있어도 되게)
+    codes = []
+    def keep(m):
+        codes.append("<code>%s</code>" % html.escape(m.group(1)))
+        return "\x00%d\x00" % (len(codes) - 1)
+    t = inline_plain(re.sub(r"`([^`]+)`", keep, t), src)
+    return re.sub(r"\x00(\d+)\x00", lambda m: codes[int(m.group(1))], t)
 
 
 def inline_plain(t, src):

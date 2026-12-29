@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/start.md @ 6dd7386dbf -->
+<!-- 원본: bundle/guide/parts/start.md @ b4cf32cbb7 -->
 # Getting started
 
 ## What pygaki does
@@ -7,7 +7,7 @@ A set of tools that lets you make Ren'Py games without learning Ren'Py code.
 
 * **pygaki** (the [Script] tab of the pygaki app): an editor where you write your script with boxes and lines. Set dialogue, choices, backgrounds, images, sounds and screen shaders, and it exports a Ren'Py script (`game/script_flow.rpy`).
 * **pygaki plugins**: four plugins (`ui_kit`, `screen_fx`, `hotkeys`, `splash`) you put in the `game/` folder of a Ren'Py game. They change the title menu, choices, dialogue style and text effects, full-screen shaders and the splash screen, and include a **pygaki editor (the in-game editor)** that lets you adjust things with the mouse while the game runs.
-* **pygaki app**: split into six tabs at the top. [Script] writes the script, [GUI] connects to the running game and drives the pygaki editor from the app, [Screen] makes choice screens and HUDs, [Effects] and [Shaders] let you browse and hide effects, and [Font] manages the game's fonts.
+* **pygaki app**: split into ten tabs at the top. [Script] writes the script, [GUI] connects to the running game to style the title and menus, [Screen] makes choice screens and HUDs, [Effects] and [Shaders] let you browse and hide effects, [Font] manages the game's fonts, [Folders] browses the game's files, [Image tools] makes transparent videos, stickers and prop documents, [Voice-over] links voices, and [Translation] is for releasing in several languages.
 * **pygaki bundle**: the Ren'Py SDK + the plugin template + launcher buttons + the pygaki app, packed into one folder for Windows.
 
 Language: the language button at the top right of the pygaki app switches the script editor and the app's [Help] to Japanese or English. The pygaki editor follows the pygaki app's language (until the app first connects, the PC's language), and the pygaki buttons added to the launcher follow the launcher's language setting. This guide gives a translation next to button names as they appear on Korean screens.
@@ -16,10 +16,12 @@ Language: the language button at the top right of the pygaki app switches the sc
 | --- | --- |
 | Write dialogue, choices and the story flow | pygaki [Script] |
 | Branch the story on flags (variables) and conditions | the flag card at the top of pygaki's right panel, and the box's next flow "Condition" (flow bubble, Alt+→) |
-| Set dialogue text size, font, color, speed and text effects | the text effect card of a dialogue line, the tag box of the text field |
-| Set screen shaders, transitions, dialogue sounds, cursor and click-to-continue per box or scene | the ◐ Shader of a box or label |
-| Add images, webm videos, music and sound effects | the box's background / image·video / sound·music cards |
-| Position dialogue, choices and images | the line's [Move position] → drag on the game screen → [Save] |
+| Set dialogue text size, font, color, speed, sound and text effects | the font bubble inside a box (Alt+↑), the text effects card on the right |
+| Set screen shaders and transitions per box or scene | the ◐ Shader of a box or label |
+| Add images, webm videos, music, sounds and camera moves | choose a line type with Alt+← on a new line inside a box |
+| Position dialogue, choices and images | [Move position] → drag on the game screen → [Save] |
+| Add voices / translate | pygaki app [Voice-over] / [Translation] |
+| Transparent videos, stickers, props like receipts, game icons | pygaki app [Image tools] |
 | Change the look of the whole game, like the title menu and cursor | pygaki app [GUI] (same as the pygaki editor) |
 | Browse effects and shaders, hide them from lists | pygaki app [Effects], [Shaders] |
 | Fine-tune with values in the settings files | the "Plugin customization guide" chapter of this guide |
@@ -49,7 +51,7 @@ Four plugins that change the screens just by putting their folders in `game/`, w
 ## Defaults after installing
 
 * `ui_kit`: the title uses a sample layout on the left, slightly tilted; choices look like Ren'Py's default (fade in); cursor etc. off; dialogue style on; images and videos on (`bg` at the very back, videos in `movies/` registered).
-* `screen_fx`: no base effect, VHS overlay on, a shimmer shader on the title. New projects made with the pygaki bundle start with the overlay off. To turn it on, change `define screen_fx.overlay = False` in `game/screen_fx/screen_fx_config.rpy` to `True`.
+* `screen_fx`: no base effect, VHS overlay on, title shader off. New projects made with the pygaki bundle start with the overlay off. To turn it on, change `define screen_fx.overlay = False` in `game/screen_fx/screen_fx_config.rpy` to `True`.
 * `hotkeys`: nothing changes.
 * `splash`: on. Three sample pages (author name, warning, controls) are shown.
 

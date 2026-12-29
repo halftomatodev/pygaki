@@ -82,6 +82,13 @@ function hand(page, lang, shotsDir, name) {
       const b = await loc.boundingBox();
       return [left ? b.x + Math.min(10, b.width / 2) : b.x + b.width / 2, b.y + b.height / 2];
     },
+    // 글자가 ko인 단추를 화면 가운데로 부드럽게 굴려서
+    async near(ko) {
+      const loc = page.locator('button', { hasText: h.T(ko) }).last();
+      await loc.evaluate((e) => e.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      await page.waitForTimeout(900);
+      return loc;
+    },
     async click(target, opt = {}) {
       const [x, y] = await h.at(target, opt.left);
       await h.move(x, y, opt.ms);
@@ -124,6 +131,16 @@ function hand(page, lang, shotsDir, name) {
       await page.evaluate((p) => window.__gc.keys(p), parts);
       await page.keyboard.press(combo);
       await page.waitForTimeout(500);
+    },
+    // 펼친 목록에서 이름이 ko인 것이 골라질 때까지 ↓ (목록 차례가 바뀌어도 맞게)
+    async pick(ko) {
+      const want = h.T(ko);
+      const now = () => page.evaluate(() => ([...document.querySelectorAll('.lt-opt.cur, .fm-opt.cur, .fm-item.cur')].pop() || {}).textContent || '');
+      for (let i = 0; i < 24; i++) {
+        if ((await now()).includes(want)) return page.waitForTimeout(400);
+        await h.key('ArrowDown');
+      }
+      throw new Error('목록에 없음: ' + want);
     },
     // 조건에 맞는 첫 요소 (화면에 보이는 것만)
     async mark(fn) {
@@ -209,13 +226,13 @@ const SCENES = {
     await h.key('Control+Enter', 'Ctrl + Enter');
     await h.key('Alt+ArrowLeft', 'Alt + ←');
     await h.wait(400);
-    await h.key('ArrowDown');
+    await h.pick('앨리스');
     await h.snap('pick');
     await h.key('Enter');
     await h.type(W.line2[h.lang]);
     await h.snap('typed');
     await h.wait(600);
-  }, { crop: [180, 330, 640, 420] }],
+  }, { crop: [230, 370, 656, 430] }],
   // 글 꾸미기 (글꼴 버블): 글 고르기 → Alt+↑ → 굵게, 색
   'tag-style': ['글 꾸미기', async (h) => {
     await openBox(h);
@@ -231,37 +248,79 @@ const SCENES = {
     await h.snap('color');
     await h.wait(400);
     await h.key('Escape');
-  }, { crop: [330, 40, 660, 480] }],
+  }, { crop: [330, 90, 660, 460] }],
   // 다음 흐름 (흐름 버블): Alt+→ → 선택지 → 글 쓰기
   'flow-choice': ['다음 흐름 고르기', async (h) => {
     await openBox(h);
     await h.key('Alt+ArrowRight', 'Alt + →');
     await h.wait(400);
-    await h.key('ArrowDown');
+    await h.pick('◆ 선택지');
     await h.snap('pick');
     await h.key('Enter');
     await h.type(W.choice1[h.lang]);
     await h.snap('typed');
     await h.wait(600);
-  }, { crop: [330, 330, 720, 450] }],
-  // 연출 줄: Alt+← → 배경 → 오른쪽 입력칸에 배경 이름
-  'stage-bg': ['연출 줄 (배경)', async (h) => {
+  }, { crop: [290, 330, 720, 450] }],
+  // 연출 줄: Alt+← → 이미지 넣기 → 오른쪽 입력칸에 그림 이름
+  'stage-bg': ['연출 줄 (이미지 넣기)', async (h) => {
     await openBox(h);
     await h.key('End');
     await h.key('Control+Enter', 'Ctrl + Enter');
     await h.key('Alt+ArrowLeft', 'Alt + ←');
     await h.wait(400);
-    await h.key('ArrowDown');
-    await h.key('ArrowDown');
+    await h.pick('🖼 이미지 넣기');
     await h.snap('pick');
     await h.key('Enter');
     await h.wait(500);
     await h.snap('field');
-    await h.click(await h.mark((e) => e.tagName === 'INPUT' && (e.placeholder || '').includes('room') && e.getBoundingClientRect().x < 880), { after: 250 });
-    await h.type('room');
+    await h.click(await h.mark((e) => e.tagName === 'INPUT' && (e.placeholder || '').includes('bg room')), { after: 250 });
+    await h.type('bg room');
+    await h.key('Enter');
     await h.snap('typed');
     await h.wait(600);
-  }, { crop: [180, 330, 720, 450] }],
+  }, { crop: [230, 370, 656, 430] }],
+  // 카메라 줄: Alt+← → 카메라 → 움직임 고르기 창 → 줌인
+  'camera-move': ['카메라', async (h) => {
+    await openBox(h);
+    await h.key('End');
+    await h.key('Control+Enter', 'Ctrl + Enter');
+    await h.key('Alt+ArrowLeft', 'Alt + ←');
+    await h.wait(400);
+    await h.pick('🎥 카메라');
+    await h.key('Enter');
+    await h.wait(700);
+    await h.snap('field');
+    await h.click('.cam-pickbtn', { after: 1200 });
+    await h.type('zoomin');
+    await h.wait(800);
+    await h.move(...(await h.at('.modal-bg [data-name="zoomin"]')));
+    await h.wait(1500);
+    await h.snap('gallery');
+    await h.dbl('.modal-bg [data-name="zoomin"]');
+    await h.wait(2500);
+    await h.snap('done');
+  }],
+  // 스티커 제작기 (앱): 스티커 고르기 → 낡은 정도 → 다른 모양으로 낡게
+  sticker: ['스티커 제작기', async (h) => {
+    await h.click(h.page.locator('.stk-list .stk-th').nth(3), { after: 900 });
+    await h.snap('pick');
+    await h.click(await h.near('몇 년'), { after: 1200 });
+    await h.snap('worn');
+    await h.click(await h.near('🎲 다른 모양으로 낡게'), { after: 1500 });
+    await h.snap('again');
+  }, { tool: '스티커 제작기' }],
+  // 서류 제작기 (앱): 서류 고르기 → 가게 이름 바꾸기
+  'prop-doc': ['서류 제작기', async (h) => {
+    await h.click(h.page.locator('.doc > .ptm-chips button').nth(3), { after: 1500 });
+    await h.snap('kind');
+    await h.click(h.page.locator('.doc-sec input[type=text], .doc-sec input:not([type])').first(), { after: 250 });
+    await h.key('Control+a', 'Ctrl + A');
+    await h.type('B-42');
+    await h.wait(1200);
+    await h.snap('typed');
+    await h.click(await h.near('🎲 얼룩 자리 바꾸기'), { after: 1500 });
+    await h.snap('stain');
+  }, { tool: '서류 제작기' }],
   // 선으로 잇기: 상자 아래 점을 빈 곳에 끌어 놓으면 새 상자가 생기며 이어짐
   'link-drag': ['선으로 잇기', async (h) => {
     await h.dbl([260, 600], { after: 900 });
@@ -270,7 +329,7 @@ const SCENES = {
     const hd = h.page.locator('.react-flow__node[data-id="n07"] .react-flow__handle-bottom').first();
     await h.drag(hd, [430, 700], { ms: 1100, after: 900 });
     await h.snap('linked');
-  }, { crop: [120, 440, 560, 350] }],
+  }, { crop: [100, 250, 860, 540] }],
   // 내보낼 원고 보기: 왼쪽 [스크립트]
   'script-view': ['원고 보기', async (h) => {
     // 영어 화면에서는 위쪽 [대본 편집] 탭도 "Script"라서 왼쪽 칸 것을 고름
@@ -301,13 +360,47 @@ async function launch() {
   throw new Error('브라우저를 못 켰어요 (Chrome이나 Edge를 설치하거나 npx playwright install chromium)');
 }
 
-async function record(browser, name, lang, shotsDir, tmp) {
+// 앱에만 있는 화면([이미지 편집])은 데스크톱 앱을 임시 폴더에 베껴 켠다 (설정 자리도 임시라 쓰는 사람의 앱은 안 건드림).
+// 먼저 app 폴더에서 node copy_web.cjs
+async function openApp(name, lang, tmp) {
+  const { _electron } = require(require.resolve('playwright', { paths: [path.join(ROOT, 'app')] }));
+  const base = fs.mkdtempSync(path.join(tmp, 'app_'));
+  const dir = path.join(base, 'app'), proj = path.join(base, 'my_game');
+  fs.mkdirSync(dir);
+  for (const f of fs.readdirSync(path.join(ROOT, 'app'))) if (/^(web|package\.json|(main|preload).*\.cjs)$/.test(f)) fs.cpSync(path.join(ROOT, 'app', f), path.join(dir, f), { recursive: true });
+  const main = path.join(dir, 'main.cjs');
+  const src = fs.readFileSync(main, 'utf8');
+  const own = src.replace("path.join(app.getPath('appData'), 'PyKaki')", JSON.stringify(path.join(base, 'user')));
+  if (own === src) throw new Error('app/main.cjs의 설정 자리 줄이 바뀌었어요 (openApp도 고칠 것)');
+  fs.writeFileSync(main, own);
+  fs.cpSync(path.join(ROOT, '..', 'showpy', 'game'), path.join(proj, 'game'), { recursive: true });
+  fs.writeFileSync(path.join(proj, 'game', 'gui.rpy'), 'init python:\n    gui.init(1920, 1080)\n');
+  fs.writeFileSync(path.join(proj, 'game', 'options.rpy'), '');
+  const app = await _electron.launch({ executablePath: require(path.join(ROOT, 'app', 'node_modules', 'electron')), args: ['--no-sandbox', '--lang=' + lang, dir, '--project', proj], env: { ...process.env, RENPY_SDK: '' } });
+  const page = await app.firstWindow();
+  await page.setViewportSize({ width: VW, height: VH });
+  await page.waitForSelector('.view-tabs [role=tab]', { timeout: 20000 });
+  await page.evaluate(OVERLAY);
+  const T = (ko) => (lang === 'ko' ? ko : (DICT[ko] && DICT[ko][lang === 'ja' ? 0 : 1]) || ko);
+  await page.waitForTimeout(800);
+  await page.locator('.view-tabs [role=tab]', { hasText: T('이미지 편집') }).click();
+  await page.locator('.itl-item', { hasText: T(SCENES[name][2].tool) }).click();
+  await page.waitForTimeout(2500);
+  return { ctx: app.context(), page, close: () => app.close() };
+}
+
+async function openPage(browser, lang) {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2, reducedMotion: 'no-preference' });
   await ctx.addInitScript((l) => { try { localStorage.setItem('pygaki-lang', l); } catch {} }, lang);
   await ctx.addInitScript(OVERLAY);
   const page = await ctx.newPage();
   await page.goto('file:///' + slash(DIST));
   await page.waitForTimeout(1500);
+  return { ctx, page, close: () => ctx.close() };
+}
+
+async function record(browser, name, lang, shotsDir, tmp) {
+  const { ctx, page, close } = SCENES[name][2] && SCENES[name][2].tool ? await openApp(name, lang, tmp) : await openPage(browser, lang);
   const h = hand(page, lang, shotsDir, name);
   await page.evaluate(([a, b]) => window.__gc.cur(a, b), [VW / 2, VH / 2]);
   const cr = SCENES[name][2] && SCENES[name][2].crop;
@@ -332,7 +425,7 @@ async function record(browser, name, lang, shotsDir, tmp) {
   const total = Date.now();
   await cdp.send('Page.stopScreencast');
   await Promise.all(pending);
-  await ctx.close();
+  await close();
   if (!shots.length) throw new Error(name + ': 찍힌 장면이 없어요');
   const end = shots[shots.length - 1][1] + 800;
   const lines = ['ffconcat version 1.0'];

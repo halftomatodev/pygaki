@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 2d563779b8 -->
+<!-- 원본: bundle/guide/parts/overview.md @ 234fb95240 -->
 # At a glance: where docs and files are
 
 What is where in the bundle you downloaded, in a game project you made, and in the repository. Look here when you wonder "can I delete this file?" or "where is my work saved?".
@@ -14,7 +14,7 @@ What is where in the bundle you downloaded, in a game project you made, and in t
 | Values saved in pygaki editor (the in-game editor) | `*_layout.rpy` in each plugin folder (e.g. `ui_kit/title_menu_layout.rpy`, `screen_fx/screen_fx_layout.rpy`) | Take priority over the same value in the settings file (`*_config.rpy`). Set them aside and put them back when updating |
 | Settings you edited | `*_config.rpy` in each plugin folder | Don't edit the engine files (`engine/`, `editor/`) |
 | Originals before script edits, plugins before updates | `ui_kit_backup/` in the project folder | Kept before the pygaki editor changes parentheses in the script, and before the launcher's [Update plugins] replaces files (`plugins/`). For development, so leave it out of releases |
-| Files the game and app exchange | `game/showpy_inbox.json`, `game/showpy_live.json`, `game/pykaki_preview.json`, `game/pykaki_goto.json`, `game/pykaki_screens.json` | Link files that only appear during development. Don't put them in the game's release (they come back if deleted) |
+| Files the game and app exchange | `game/showpy_inbox.json`, `game/showpy_live.json`, `game/pykaki_preview.json`, `game/pykaki_goto.json`, `game/pykaki_screens.json`, `game/pykaki_menus.json`, `game/pykaki_menus_pending.json` | Link files that only appear during development. Don't put them in the game's release (they come back if deleted) |
 
 When you build the game for release, leave out `*.flow.json`, `ui_kit_backup/` and the link files above. Each plugin's `README.md` is left out automatically when building.
 
@@ -43,7 +43,7 @@ To remove the add-on, delete `launcher/game/pygaki_launcher.rpy` (and its `.rpyc
 | `game/script_flow.rpy` | the script exported by pygaki |
 | `game/images/`, `game/movies/`, `game/audio/` | images, webm videos, sounds. They appear in the app's pickers. Name files with English letters, digits and `_` |
 | `game/gui/cursor/`, `game/gui/ctc/` | cursor and click-to-continue images (samples included) |
-| `game/ui_kit/` | the plugin for title, choices, dialogue, cursor, image placement and the pygaki editor. Text effect and image transition files (`.glsl`) in `effects/` |
+| `game/ui_kit/` | the plugin for title, choices, dialogue, cursor, image placement and the pygaki editor. Text effect and image transition files (`.glsl`) in `effects/`, camera move files (`.cam`) in `camera/` |
 | `game/screen_fx/` | the screen shader plugin. `<name>_config.rpy` for each shader; names to hide from lists go in `shaders_off.txt` |
 | `game/hotkeys/`, `game/splash/` | hotkeys, splash |
 | `game/tl/None/common.rpym` | Korean for Ren'Py's common text (quit confirmation and so on) |

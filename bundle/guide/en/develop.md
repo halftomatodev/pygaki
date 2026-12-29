@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/develop.md @ 0574a85a51 -->
+<!-- 원본: bundle/guide/parts/develop.md @ 83c5da9ee2 -->
 # Changing it yourself
 
 For people who want to adapt pygaki to their game, add features, or share their changes with others. If you only want to change settings values, the "Plugin customization guide" chapter is enough; this chapter is for editing code and effect files directly.
@@ -60,7 +60,9 @@ A file is made of marker lines starting with `@` and indented GLSL code.
 
 In an image transition's `@fragment`, use `l__t` (progress 0→1), `l__uv` (pixel position 0–1), `l__size` (width and height in pixels), `l__old` (color of the old image) and `l__new` (color of the new image); read other positions with `texture2D(tex0, pos)` (old image) and `texture2D(tex1, pos)` (new image). At the end, put the color in `gl_FragColor`. Image transitions used for shader transitions set the moment the screen shader switches with `@set u__cut value` (0–1).
 
-The effects in the folder (text `maskup`, `tracking`, `sweep`, `backbox`, `karaoke`, `meltglitch`, `droplets`, `scramble`; image `irisin`, `bands`, `pixelsort`, `datamosh`, `slide`, `mosaic`, `blinds`, `static`, `calibrate`, `tapestretch`, `blink`, `pushup`, `vibrate`, `springin`) are examples. The full format, and a prompt to use when asking an AI for a new effect, are in `ui_kit/effects/README.md`. The base text effects are in the single file `ui_kit/engine/text_effects.glsl`; pygaki also takes this file as is when building and draws effects the same way Ren'Py does.
+The effects in the folder (text `maskup`, `karaoke`, `crack`, `inkbleed`, the ever-moving `boiling` and `floating`; image `irisin`, `bands`, `popup`, the lasting `moshing` and `sorting`, and more) are examples. The full format, and a prompt to use when asking an AI for a new effect, are in `ui_kit/effects/README.md`. The base text effects are in the single file `ui_kit/engine/text_effects.glsl`; pygaki also takes this file as is when building and draws effects the same way Ren'Py does.
+
+Camera moves need only values, no shader code. Add one `.cam` file to `ui_kit/camera/` and it appears in the game and in the pygaki app's picker. The format is in that folder's `README.md`.
 
 ## Adding a screen shader
 
@@ -99,7 +101,7 @@ python bundle/make_bundle.py --sdk RenPySDKFolder --app pykaki\app\out\win-unpac
 
 `bundle/out/` gets a bundle with Ren'Py and an add-on for people who already have the SDK. The plugins put in the template, and settings that differ only in the template (VHS overlay off at first), are set in `PLUGINS` and `TEMPLATE_SETTINGS` in `make_bundle.py`. If the bundle contains paths from the maker's computer, it stops. Details in `bundle/README.md`.
 
-Keep development files (`showpy_live.json`, `showpy_inbox.json`, `pykaki_preview.json`, `pykaki_goto.json`, `ui_kit_backup/`, `*.flow.json`) out of releases and bundles.
+Keep development files (`showpy_live.json`, `showpy_inbox.json`, `pykaki_preview.json`, `pykaki_goto.json`, `pykaki_screens.json`, `pykaki_menus.json`, `pykaki_menus_pending.json`, `ui_kit_backup/`, `*.flow.json`) out of releases and bundles.
 
 ## Working with AI
 

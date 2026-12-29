@@ -1,10 +1,10 @@
 # pygaki 플러그인 커스텀 가이드
 
-2026-11-25 · pygaki v2.1-beta2 (판마다 바뀐 것은 `READ_ME_FIRST.md`와 `CHANGELOG.md`)
+2026-12-29 · pygaki v2.1-beta2 (판마다 바뀐 것은 `READ_ME_FIRST.md`와 `CHANGELOG.md`)
 
 ## 이 문서 보는 법
 
-pygaki 플러그인 5.5를 받은 사람이 **어떤 파일의 어떤 값을 고치면 무엇이 바뀌는지** 찾아보는 문서입니다. 설정 이름의 전체 설명은 각 폴더의 `README.md`에 있고, 이 문서는 "하고 싶은 일"에서 출발합니다. 글을 pygaki에서 쓰려면 "pygaki와 함께 쓰기"부터 보세요.
+pygaki 플러그인을 받은 사람이 **어떤 파일의 어떤 값을 고치면 무엇이 바뀌는지** 찾아보는 문서입니다. 설정 이름의 전체 설명은 각 폴더의 `README.md`에 있고, 이 문서는 "하고 싶은 일"에서 출발합니다. 글을 pygaki에서 쓰려면 "pygaki와 함께 쓰기"부터 보세요.
 
 | 폴더 | 하는 일 | 고치는 파일 |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ pygaki 플러그인 5.5를 받은 사람이 **어떤 파일의 어떤 값을 고
 | 세로 목록 선택지 위치 | `ui_kit/choice_menu_config.rpy` | `cmenu.list_pos` | |
 | 선택지 등장 연출 | `ui_kit/choice_menu_config.rpy` | `cmenu.appear`, `appear_time`, `appear_stagger` | |
 | 마우스 커서 | `ui_kit/custom_ui_config.rpy` | `custom_ui.cursor`, `cursor_frames`, `cursor_hold`(1/2프레임마다), `cursor_mode`, `cursor_hotspot` (3.0) | 커서/대사 소리 탭 (칸 12개) |
-| 클릭 대기 표시(ctc) | `ui_kit/custom_ui_config.rpy` | `custom_ui.ctc`, `ctc_frames`, `ctc_hold`(1/2프레임마다), `ctc_position` (3.0) | 커서/대사 소리 탭 (칸 12개) |
+| 클릭 대기 표시(ctc) | `ui_kit/custom_ui_config.rpy` | `custom_ui.ctc`, `ctc_frames`, `ctc_hold`(1/2프레임마다), `ctc_position` (3.0), `ctc_offset` | 커서/대사 소리 탭 (칸 12개) |
 | 대사 나올 때 소리 | `ui_kit/custom_ui_config.rpy` | `custom_ui.typing_sound`, `typing_volume` | 커서/대사 소리 탭 |
 | 텍스트 속도 기본값 | `ui_kit/custom_ui_config.rpy` | `custom_ui.text_cps` | 커서/대사 소리 탭 |
 | 퀵메뉴 처음부터 보이기 | `ui_kit/custom_ui_config.rpy` | `custom_ui.quick_menu` | 커서/대사 소리 탭 |
@@ -51,6 +51,9 @@ pygaki 플러그인 5.5를 받은 사람이 **어떤 파일의 어떤 값을 고
 | 대사 한 줄의 위치·크기·색 | 스크립트 | 대사 뒤 괄호 `(x=…, y=…, size=…, color=…)` | 대사 탭 → Ctrl+S (원고에 바로) |
 | 대사 한 줄의 이름 위치·크기·색 | 스크립트 | 대사 뒤 괄호 `(name_x=…, name_y=…, name_size=…, name_color=…)` | 대사 탭, Tab으로 "이름" → Ctrl+S |
 | 대사 글 뒤에 그림·영상 깔기 (그림/영상 상자) | 스크립트 | 대사 뒤 괄호 `(box="media", media="images/say/cloud.png")` (5.4) | 대사 탭 [고칠 것: 그림]에서 옮기기·크기·돌리기 → Ctrl+S |
+| 기본 대사창 배경(검은 띠) 보이기·빼기 | `ui_kit/say_style_config.rpy` | `say_style.clear_textbox` (기본 `True` = 뺌) | |
+| 그림을 띄우고 `pause`로 기다릴 때 빈 대사창 숨기기 | `ui_kit/stage_config.rpy` | `stage.pause_hides_window` (기본 `True` = 숨김) | |
+| 화면이나 그림을 카메라처럼 움직이기 | 스크립트 | `$ cam_fx.move("zoomin", 3.0, zoom=40)` (아래 "카메라") | pygaki의 🎥 카메라 줄 |
 | 선택지 글 뒤에 그림·영상 (평소, 올렸을 때, 고를 때) | 스크립트 | 선택지 뒤 괄호 `(idle_media=…, hover_media=…, select_media=…)` (5.4) | 선택지 탭 [고칠 것: 뒤 그림] → Ctrl+S |
 | 글을 그림에 묶기, 네 모서리 휘기, 나타날 때 효과 | 스크립트 | `media_link=True`, `media_quad=(…8개)`, `media_text_quad=(…8개)`, `media_fx="vibrate"` (5.4) | [글과 묶기], 모서리 점 끌기 → Ctrl+S |
 | 대사 한 줄의 나오는 속도·등장 효과 | 스크립트 | 대사 뒤 괄호 `(cps=20, effect="jitter")` (`cps`는 1초에 나오는 글자 수), 또는 배율 `(speed=0.5)` | 대사 탭, 속도·효과 버튼 → Ctrl+S |
@@ -96,12 +99,15 @@ pygaki는 상자와 선으로 대본을 쓰는 에디터입니다. pygaki 묶음
 | 하고 싶은 것 | 어디서 |
 |---|---|
 | 대사, 선택지, 이야기 흐름 쓰기 | pygaki [대본 편집] |
-| 대사 글자 크기, 글꼴, 색, 속도, 등장 효과 | pygaki 대사 줄의 글자 효과 카드. 카드 위 미리보기에서 바로 보입니다 |
-| 상자·장면마다 화면 셰이더, 전환, 대사 소리, 커서·클릭 대기 | pygaki 상자나 label의 **◐ 셰이더** |
-| 그림, webm 영상, 음악, 효과음 넣기 | pygaki 상자의 배경 / 그림·영상 / 효과음·음악 카드 (게임 안 pygaki editor에서 넣어도 대본에 받아 적힘) |
+| 대사 글자 크기, 글꼴, 색, 속도, 대사 소리, 등장 효과 | pygaki 상자 안 글꼴 버블(Alt+↑)이나 오른쪽 글자 효과 카드 |
+| 상자·장면마다 화면 셰이더와 전환, 커서·클릭 대기 | pygaki 상자나 label의 **◐ 셰이더**, 오른쪽 커서와 클릭 대기 카드 |
+| 그림, webm 영상, 음악, 효과음 넣기 | pygaki 상자 안 새 줄에서 Alt+← → 🖼 이미지 넣기, 🎵 음악, 🔊 효과음 (게임 안 pygaki editor에서 넣어도 대본에 받아 적힘) |
+| 카메라 움직임 (줌인, 팬, 흔들기) | pygaki 상자 안 새 줄에서 Alt+← → 🎥 카메라 |
 | 대사·선택지·그림의 위치 | 줄의 **[위치 옮기기]** → 게임 화면에서 끌기 → [저장]. 좌표는 pygaki에 받아 적힙니다 |
 | 타이틀 메뉴, 커서 등 게임 전체 모양 | pygaki [GUI 편집] (게임 안 pygaki editor와 같은 것) |
-| 효과·셰이더 구경, 목록에서 숨기기 | pygaki [효과], [셰이더] (효과를 넣고 빼는 것은 `ui_kit/effects/` 폴더에서) |
+| 효과·셰이더·카메라 구경, 목록에서 숨기기 | pygaki [효과], [셰이더] (효과를 넣고 빼는 것은 `ui_kit/effects/` 폴더에서) |
+| 투명 영상, 스티커, 소품 서류, 아이콘 만들기 | pygaki [이미지 편집] |
+| 음성 잇기, 번역 | pygaki [더빙], [번역] |
 
 ### 처음 한 번만 하는 준비
 
@@ -129,8 +135,8 @@ pygaki 새 대본의 첫 label 이름은 `prologue`입니다. 다른 이름으�
 ① pygaki [대본 편집]에서 글을 씀 (멈추면 저절로 내보냄, Ctrl+E로 바로 내보내기)
 ② 오른쪽 위 [▶ 렌파이에서 실행]으로 게임을 켬 (개발 모드)
    → 이제 내보낼 때마다 게임이 바뀐 원고를 저절로 다시 불러옵니다
-③ 상자 카드의 [렌파이에서 여기로 이동]으로 게임을 그 상자로
-④ 그림은 상자의 그림·영상 카드에서 눌러 넣고, 줄의 [위치 옮기기]로 게임 화면에서 끌어 자리를 맞춘 뒤 [저장]
+③ 위쪽 [현재 위치에서 실행]으로 게임을 지금 쓰는 줄로
+④ 그림은 새 줄에서 Alt+← → 🖼 이미지 넣기로 고르고, 줄의 [위치 옮기기]로 게임 화면에서 끌어 자리를 맞춘 뒤 [저장]
 ⑤ 타이틀, 커서, 대사 상자 처음 모양은 [GUI 편집]에서 게임 화면을 보며 고침
 ```
 
@@ -152,7 +158,7 @@ pygaki 새 대본의 첫 label 이름은 `prologue`입니다. 다른 이름으�
 - 이름의 첫 낱말이 캐릭터 id와 같으면 그 캐릭터의 표정입니다. pygaki에서 캐릭터 `mina`를 등록해 두세요.
 - 파일 이름은 영어, 숫자, `_`로 지으세요. 그래야 어디서나 탈이 없습니다.
 
-pygaki에서는 상자의 배경 / 그림·영상 / 효과음·음악 카드에서 같은 파일을 눌러서 넣습니다. 캐릭터 대사를 쓰는 중이면 그림·영상 카드 맨 위에 그 캐릭터의 그림(표정)이 나옵니다.
+pygaki에서는 이미지 넣기, 음악, 효과음 줄의 오른쪽 칸에서 같은 파일을 골라 넣습니다. 그림은 [❤️ 그림 고르기] 창에서 캐릭터를 골라 그 캐릭터의 표정만 볼 수 있습니다.
 
 ### 위치 저장 범위
 
@@ -171,7 +177,7 @@ show ghost at stage.pos(420, 720)
 
 ### 렌파이 편집기에서 저장되지 않는 것
 
-pygaki가 만든 원고는 다시 내보내면 덮어써지므로, 대사 탭에서는 위치와 셰이더·커서 줄만 저장되어 대본에 받아 적히고, 선택지 탭과 화면 효과의 "줄에 넣기"는 저장되지 않고 이유가 나옵니다. **글과 글자 모양, 속도, 등장 효과는 pygaki에서 고치세요.** 타이틀 메뉴, 커서처럼 게임 전체에 쓰는 값(`*_layout.rpy`)과 그림 줄의 전환, 그림 바꾸기는 그대로 저장됩니다.
+pygaki가 만든 원고는 다시 내보내면 덮어써지므로, pygaki editor에서 바꾼 대사·선택지·그림의 자리, 크기, 회전, 앞뒤만 대본에 받아 적힙니다. 받아 적지 못하는 값은 저장되지 않고 이유가 나옵니다. **글과 글자 모양, 속도, 등장 효과는 pygaki에서 고치세요.** 타이틀 메뉴, 커서처럼 게임 전체에 쓰는 값(`*_layout.rpy`)은 그대로 저장됩니다.
 
 ### 되돌리기
 
@@ -199,8 +205,8 @@ pygaki의 **[버전 목록]**에서 되돌린 뒤 **Ctrl+E**를 누르면 렌파
 | 에셋 | 기본 경로 | 형식·조건 | 고칠 값 |
 | --- | --- | --- | --- |
 | 글꼴 | `game/fonts/` 아무 이름 |.ttf /.otf /.ttc, 한글이 들어 있는 글꼴. 파일 이름 대소문자를 코드와 똑같이 (맥·안드로이드·웹은 구분함) | 타이틀: `tmenu.default["font"]` · 선택지: `cmenu.default["font"]` · 대사: `Character(what_font=…)` · 게임 전체: `gui.rpy`의 `gui.text_font` 등 |
-| 커서 프레임 | `gui/cursor/cursor1.png` ~ `cursor6.png` | PNG, 편집기 칸은 12장 (순서대로 재생). 예: 64×64 | `custom_ui.cursor_frames`, `cursor_hold`(1/2프레임마다, 24fps), `cursor_hotspot`(클릭 기준점) |
-| 클릭 대기 표시 프레임 | `gui/ctc/ctc1.png` ~ `ctc6.png` | PNG, 편집기 칸은 12장 | `custom_ui.ctc_frames`, `ctc_hold`(1/2프레임마다, 24fps) |
+| 커서 프레임 | `gui/cursor/` 안의 그림 (새 프로젝트에는 샘플 12장) | PNG, 편집기 칸은 12장 (순서대로 재생). 예: 64×64 | `custom_ui.cursor_frames`, `cursor_hold`(1/2프레임마다, 24fps), `cursor_hotspot`(클릭 기준점) |
+| 클릭 대기 표시 프레임 | `gui/ctc/` 안의 그림 (새 프로젝트에는 샘플 12장) | PNG, 편집기 칸은 12장 | `custom_ui.ctc_frames`, `ctc_hold`(1/2프레임마다, 24fps) |
 | 대사 소리 | 없음 (`None`) |.ogg 권장. 짧은 소리면 글자가 나오는 동안 반복됨 | `custom_ui.typing_sound` · 캐릭터마다: `Character(cb_typing_sound=…)` |
 | 선택지 hover 영상 | 없음 (`None`) | WebM(VP9), 투명하게 하려면 side_mask 형식 (파일 가로 = 표시 가로 × 2) | `cmenu.default["hover_movie"]`, `hover_movie_size`, `hover_movie_zoom` · 선택지 하나만: 괄호 `hover_movie=…` |
 | 타이틀 메뉴 hover 영상 | 없음 | WebM(VP9), side_mask. 글자 뒤에 깔림 | 항목의 `"hover_movie"`, `"hover_movie_pos"`, `"hover_movie_size"` |
@@ -216,7 +222,7 @@ pygaki의 **[버전 목록]**에서 되돌린 뒤 **Ctrl+E**를 누르면 렌파
 | 스플래시 효과음·음악 | 없음 |.ogg. 음악을 타이틀까지 이으려면 `config.main_menu_music`과 같은 파일 | 페이지의 `"sound"`, `"music"` |
 | TV 꺼짐·켜짐 소리 | 없음 (`None`) |.ogg. 꺼지기 시작할 때, 켜지기 시작할 때 한 번씩. 효과음 음량을 따름 | `screen_fx.tv`의 `"off_sound"`, `"on_sound"`, `"volume"` |
 
-투명 영상(side_mask) 만드는 법: 애프터 이펙트 등에서 투명 배경 ProRes 4444 `.mov`로 뽑은 뒤 ffmpeg로 바꿉니다. 명령은 `ui_kit/README.md`의 "영상 준비"에 있습니다.
+투명 영상(side_mask) 만드는 법: pygaki 앱 **[이미지 편집] → [투명 영상]**에 투명 webm, GIF, PNG 연속 그림, 초록 화면 영상을 넣고 [만들기]를 누릅니다. `movies/mask_이름.webm`으로 저장되고, 이름이 `mask_`로 시작하는 영상은 플러그인이 저절로 투명하게 틉니다. 애프터 이펙트와 ffmpeg로 직접 만드는 명령은 `ui_kit/README.md`의 "영상 준비"에 있습니다.
 
 ## 타이틀 전 화면 — `splash/splash_config.rpy`
 
@@ -720,6 +726,7 @@ menu (font="fonts/KBLJump_c.ttf", size=28, appear="slide"):
 | 클릭 대기 표시 켜기 | `custom_ui.ctc = True` | |
 | 클릭 대기 표시 그림·속도 | `custom_ui.ctc_frames = [ … ]`, `custom_ui.ctc_hold = 2` | 커서와 같이 24fps, `1` / `2` 프레임마다 (3.0) |
 | 클릭 대기 표시 자리 | `custom_ui.ctc_position = "nestled"` | `"nestled"` 글자 바로 뒤, `"fixed"` say 스크린에서 정한 자리 |
+| 클릭 대기 표시 조금 옮기기 | `custom_ui.ctc_offset = (0, -4)` | (x, y) 픽셀. 오른쪽·아래가 +. 앱 [GUI 편집] → 클릭 대기 [위치 조정]과 같은 값 |
 | 특정 캐릭터만 다른 표시 | `Character("이름", ctc="다른이미지")` | 그 값이 우선 |
 | 대사 소리 켜기·바꾸기 | `custom_ui.typing_sound = "audio/type.ogg"` | `None`이면 끔 |
 | 대사 소리 음량·반복 | `custom_ui.typing_volume = 1.0`, `custom_ui.typing_loop = True` | 환경설정의 "효과음 음량"도 같이 따름 |
@@ -802,32 +809,30 @@ define n2 = Character(kind=t, what_xpos=400, what_ypos=210)   # 위치 프리셋
 | `width` | `what_xmaximum` | 한 줄 최대 너비 |
 | `align` | `what_text_align` | 줄 정렬 0.0 ~ 1.0 |
 | `speed` | `what_slow_cps_multiplier` | 나오는 속도 배율 (플레이어 텍스트 속도에 곱함. 0.5 = 절반) |
-| `effect` | `what_textshader` | 등장 효과: `"dissolve"` 서서히, `"typewriter"` 타자기, `"slowalpha"` 흐리게 대기, `"flip"` 뒤집히며, `"zoom"` 커지며, `"jitter"` 떨림, `"wave"` 물결. pygaki 플러그인 효과: `"scatter"` 흩어졌다 모이기, `"drop"` 떨어지기, `"shuffle"` 무작위 순서, `"flash"` 색 번쩍, `"slam"` 크게 찍히기, `"typecursor"` 커서 타자기, `"echo"` 색 잔상, `"glitch"` 글리치, `"blurin"` 흐렸다 또렷해지기, `"blockglitch"` 블록 글리치, `"liquid"` 일렁임, `"vhs"` VHS 지직거림, `"rise"` 떠오르기, `"lean"` 기울며 들어오기, `"stretch"` 늘어나며 들어오기, `"slidein"` 미끄러져 멈춤, `"shake"` 살짝 흔들림, `"glyphbox"` 글자마다 상자, `"stamp"` 도장, `"squash"` 찌그러졌다 튕김, `"extrude"` 입체 글자. 효과 폴더(`ui_kit/effects/`): `"maskup"` 아래에서 올라오기, `"tracking"` 자간이 좁아지며, `"sweep"` 빛 지나가기, `"backbox"` 뒤에 상자, `"karaoke"` 노래방, `"meltglitch"` 녹는 글리치, `"droplets"` 물방울, `"spring"` 튕기며 자리 잡기, `"marquee"` 옆으로 흐르기, `"bubble"` 말풍선, `"scramble"` 글자 해독. 지운 효과 이름이 남은 원고는 멈추지 않고 한 글자씩 나옵니다. 두 효과 겹치기는 `effect="slidein|shake"` |
+| `effect` | `what_textshader` | 등장 효과: `"dissolve"` 서서히, `"typewriter"` 타자기, `"slowalpha"` 흐리게 대기, `"flip"` 뒤집히며, `"zoom"` 커지며, `"jitter"` 떨림, `"wave"` 물결. pygaki 플러그인 효과: `"scatter"` 흩어졌다 모이기, `"drop"` 떨어지기, `"shuffle"` 무작위 순서, `"flash"` 색 번쩍, `"slam"` 크게 찍히기, `"typecursor"` 커서 타자기, `"echo"` 색 잔상, `"glitch"` 글리치, `"blurin"` 흐렸다 또렷해지기, `"blockglitch"` 블록 글리치, `"liquid"` 일렁임, `"vhs"` VHS 지직거림, `"rise"` 떠오르기, `"lean"` 기울며 들어오기, `"stretch"` 늘어나며 들어오기, `"slidein"` 미끄러져 멈춤, `"shake"` 살짝 흔들림, `"glyphbox"` 글자마다 상자, `"stamp"` 도장, `"squash"` 찌그러졌다 튕김, `"extrude"` 입체 글자. 효과 폴더(`ui_kit/effects/`): `"maskup"` 아래에서 올라오기, `"tracking"` 자간이 좁아지며, `"sweep"` 빛 지나가기, `"backbox"` 뒤에 상자, `"karaoke"` 노래방, `"meltglitch"` 녹는 글리치, `"droplets"` 물방울, `"spring"` 튕기며 자리 잡기, `"marquee"` 옆으로 흐르기, `"scramble"` 글자 해독, `"boiling"` 끓기, `"shaking"` 흔들, `"rolling"` 돌며 나오기, `"inkbleed"` 잉크 번짐, `"spray"` 스프레이, `"crack"` 금 가기, `"fume"` 연기 속에서, `"refraction"` 굴절, `"blackmail"` 협박 편지, `"floating"` 둥둥, `"flicker"` 점멸 (계속), `"flickerin"` 점멸 후 잦아듦, `"chat"` 메신저 말풍선. 지운 효과 이름이 남은 원고는 멈추지 않고 한 글자씩 나옵니다. 두 효과 겹치기는 `effect="slidein|shake"` |
 | `name_x`, `name_y` | `namebox_xpos`, `namebox_ypos` | 이름 상자 위치 (대사 창 왼쪽 위 기준, 이름 배경째 움직임) |
 | `name_font`, `name_size`, `name_color` | `who_font`, `who_size`, `who_color` | 이름 글꼴, 크기, 색 |
 
-**글 상자**: 괄호에 `box`를 적으면 대사 글을 상자가 둘러쌉니다. 기본 모양은 설정 파일의 `say_style.box_styles`.
+**크기·회전·남기기·앞뒤**: 대사 뒤 괄호에 같이 적습니다. pygaki editor에서 끌어서 정하면 저절로 적힙니다.
 
 ```py
-e "안녕!" (box="bubble")                                    # 흰 말풍선, 검은 선, 꼬리 아래, 튀어나오며 나타남
-e "어디?" (box="bubble", tail="top")                         # 꼬리: "bottom" "top" "left" "right" None, 또는 (x, y)
-e "빨간 말풍선." (box="bubble", bubble_color="#ffeeee", bubble_border=(5, "#aa0000"))
-e "쾅!" (box="pill", box_rotate=-4)                          # 둥근 테두리, 상자와 글을 4도 기울임
-e "속까지." (box="pill", pill_fill="#ffd23b", pill_line=None, color="#000000")
+e "빙글." (text_zoom=1.4, text_angle=-12)                    # 글을 1.4배로, 12도 돌림
+e "위에서 아래로." (what_vertical=True)                      # 세로 쓰기
+e "계속 남는 글." (x=300, y=120, retain=True)                # 상자가 끝날 때까지 남음
+e "그림 뒤에서." (layer_z=-1)                                # 그림보다 뒤
 ```
 
 | 이름 | 뜻 |
 | --- | --- |
-| `box` | `"bubble"` 말풍선, `"pill"` 둥근 테두리 |
-| `tail` | 꼬리 방향 또는 꼬리 끝 `(x, y)` (글 왼쪽 위 기준 픽셀) |
-| `box_rotate` | 상자와 글 기울기 (도) |
-| `bubble_color` / `pill_fill` | 속 색 (`pill_fill=None`이면 속이 빔) |
-| `bubble_border` / `pill_line` | 선 `(굵기, 색)`, `None`이면 없음 |
-| `bubble_radius`, `bubble_padding`, `bubble_tail_pos`, `bubble_tail_size`, `bubble_tail_width`, `bubble_pop`, `bubble_text_color` | 모서리, 글과 상자 사이, 꼬리 자리·길이·폭, 튀어나오기, 글 색 (`pill_…`도 같음) |
+| `text_zoom`, `name_zoom` | 글, 이름의 크기 배율. 숫자 하나나 `(가로, 세로)` |
+| `text_angle`, `name_angle` | 글, 이름의 회전 (도) |
+| `text_quad`, `name_quad` | 글, 이름의 네 모서리를 옮겨 기울임 (숫자 8개) |
+| `what_vertical` | `True`면 세로 쓰기. 줄은 오른쪽에서 왼쪽으로 |
+| `retain` | `True`면 다음 대사가 나와도 글이 남음. 남긴 줄의 이름 칸까지 남기려면 `say_style.keep_name = True` |
+| `layer_z` | 그림과 견준 앞뒤. 클수록 앞 (그림은 `zorder` 값) |
 
-- 상자는 글 전체 크기에 맞춰서, 글이 다 나오기 전에도 다 큰 크기로 나옵니다. 줄 전체가 움직이면(위치, 화면 흔들림) 상자도 같이 움직이고, `shake`처럼 글자마다 움직이는 효과는 글자만 움직입니다.
-- 꼬리는 말하는 사람을 저절로 찾지 않습니다. 방향이나 `(x, y)`로 정합니다.
-- 편집기 대사 탭의 "상자" 칸, pygaki 글자 효과 칸의 [상자]에서도 고릅니다.
+- 글 상자가 없는 대사에서 됩니다. 글 상자를 쓴 대사의 크기와 회전은 아래 `media_…` 값으로 정합니다.
+- 예전 글 상자 `box="bubble"`(말풍선)과 `box="pill"`(둥근 테두리)은 없앴습니다. 그렇게 적힌 대사는 상자 없이 나옵니다. 말풍선이 필요하면 말풍선 그림을 `box="media"`로 깝니다.
 
 **그림/영상 상자** (5.4, ~4.18): `box="media"`를 적으면 대사 글 뒤에 그림이나 영상을 깝니다. 글 가운데가 기준이고, 기본 대사창과 이름 칸 배경은 투명해져서 그림만 보입니다. 구름 모양 생각 풍선, 쾅 터지는 효과 글, 쪽지 그림 위의 글 같은 데 씁니다.
 
@@ -846,14 +851,14 @@ e "흔들!" (box="media", media="images/say/boom.png", media_link=True, media_fx
 | `media_padding`, `media_alpha` | 글과 그림 가장자리 사이, 투명도 (0.0 ~ 1.0) |
 | `media_mask`, `media_loop` | 투명 영상 방식, 반복 재생 (기본 `True`). 영상 이름이 `mask_`로 시작하면 저절로 투명 영상 |
 | `media_pop` | 튀어나오며 나타남 (`True`, `False`, 걸리는 초) |
-| `media_link` | 글을 그림에 묶음. `True`(또는 묶을 때의 `(크기, 회전, 가로, 세로)`)면 그 뒤로 바꾼 크기·회전·옮김을 글도 같이 받음. 대사의 이름도 그림 앞에 같이 그려져 함께 움직임 |
+| `media_link` | 글을 그림에 묶음. `True`(또는 묶을 때의 `(크기, 회전, 가로, 세로)`)면 그 뒤로 바꾼 크기·회전·옮김을 글도 같이 받음. 이름은 제자리에 따로 있음 |
 | `media_quad`, `media_text_quad` | 그림, 글의 네 모서리를 따로 옮겨 휨 (숫자 8개: 왼위, 오른위, 오른아래, 왼아래 모서리를 가로·세로로 옮긴 양. 크기에 대한 비율) |
 | `media_fx`, `media_fx_time`, `media_fx_values` | 글 상자가 나타날 때 효과 폴더의 그림 효과 (예: `"vibrate"`, `"springin"`), 걸리는 초, 세부 값 `{"amount": 20}`. 묶었으면 글도 같이. 렌파이 기본 전환(`dissolve` 등)은 못 씀 |
 
 - **선택지**에도 같은 상자를 씁니다. `idle_media`(평소), `hover_media`(마우스를 올렸을 때, 없으면 평소 그림), `select_media`(고르고 확정할 때 `select_time`초 보여 준 뒤 넘어감, 기본 0.5)를 적고, `media_fit` `media_zoom` `media_offset` `media_angle` `media_link` `media_quad` `media_fx`도 같은 뜻입니다. 그림을 쓰는 선택지는 기본 버튼 배경을 없애고 글 크기 + `media_padding`으로 줄어듭니다(`media_button=True`면 버튼 그대로).
 - **게임 안에서 고치기**: 편집기(F9) 대사 탭의 [고칠 것: 그림], 선택지 탭의 [고칠 것: 뒤 그림]에서 그림을 끌어 옮기고, 휠이나 A/D로 크기, Q/E로 돌립니다. [글과 묶기]를 켜면 글도 따라오고, 모서리 점(분홍은 그림, 하늘색은 글)을 끌면 네 점 변형, [네 점 처음으로]와 [그림 처음으로]로 되돌립니다. Ctrl+S로 원고의 그 줄에 쓰고, pygaki 원고면 대본 편집기가 받아 적습니다.
-- **투명 영상**: 렌파이(8.6.1까지)는 알파가 든 webm을 그대로 못 틉니다. 투명 webm, 움직이는 GIF·WebP·PNG, PNG 연속 그림, 초록 화면 영상은 pygaki 앱의 [🎞 투명 영상 만들기]로 `movies/mask_이름.webm`(왼쪽 색, 오른쪽 투명도)을 만들어 씁니다.
-- pygaki 대본 편집기에서는 대사 줄 [글 상자]의 [그림/영상], 선택지 줄의 [🖼]에서 고릅니다. 게임의 플러그인이 예전 판이면 대본 편집기 검사 탭이 알려 줍니다.
+- **투명 영상**: 렌파이(8.6.1까지)는 알파가 든 webm을 그대로 못 틉니다. 투명 webm, 움직이는 GIF·WebP·PNG, PNG 연속 그림, 초록 화면 영상은 pygaki 앱 [이미지 편집] 탭의 [투명 영상]으로 `movies/mask_이름.webm`(왼쪽 색, 오른쪽 투명도)을 만들어 씁니다.
+- pygaki 대본 편집기에서는 대사 줄 [글 상자]의 [그림/영상], 선택지를 눌렀을 때 오른쪽 칸의 [🖼]에서 고릅니다. 게임의 플러그인이 예전 판이면 대본 편집기 [검사] 카드이 알려 줍니다.
 
 - 새 짧은 이름이 필요하면 설정 파일의 `say_style.alias`에 `"alpha": "what_alpha",`처럼 추가합니다.
 - 보통 캐릭터는 대사 창이 화면 아래에 있어서, 이름을 창 위로 올리면 `name_y`가 음수가 됩니다. 편집기 패널에는 화면 기준 위치도 같이 나옵니다.
@@ -881,7 +886,9 @@ e "흔들!" (box="media", media="images/say/boom.png", media_link=True, media_fx
 순서대로 하면 됩니다.
 
 1. 고칠 화면까지 가서 F9. 그 화면에 맞는 탭이 열립니다. (T로 탭 바꾸기)
-2. 항목을 마우스로 끌어 옮기고, 휠로 회전(Shift+휠은 글자 크기. 휠은 패널 밖에서 굴려야 함, 패널 위에서는 패널 스크롤). 키보드: 방향키 이동, Q/E 회전, Z/C 기울기, A/D 확대, S/W 글자 크기, Tab 다음 항목.
+2. 항목을 마우스로 끌어 옮깁니다(Shift: 한 방향으로만). **노란 변 점**을 끌면 크기(Ctrl: 비율 그대로, Shift: 5%씩), 위쪽 **분홍 손잡이**를 끌면 회전(Shift: 15도씩)입니다. 휠은 대사에서는 글자 크기, 그림에서는 크기, 선택지에서는 회전입니다(Shift+휠은 글자 크기). 휠은 패널 밖에서 굴립니다. 키보드: 방향키 이동, Q/E 회전, A/D 배율, S/W 글자 크기, Tab 다음 항목, Ctrl+Z 되돌리기.
+   * 겹쳐 있어서 누르기 어려우면 **레이어 창**에서 이름을 누릅니다. ▲▼나 끌기로 앞뒤를 바꾸고, [보임]/[숨김]은 고치는 동안만 가립니다. Ctrl+]와 Ctrl+[로 위·아래 것을 고릅니다.
+   * 대사와 그림의 **모서리 점**(글은 하늘색, 뒤 그림은 분홍)을 끌면 네 모서리를 따로 기울입니다.
 3. 2번을 누르면 "선택됐을(올렸을) 때" 값, 1번은 평소 값을 고칩니다. H는 선택됐을 때 모양 미리보기.
 4. 타이틀 메뉴 탭에서는 3번으로 "이 항목만" ↔ "모든 항목 공통"을 바꿉니다. 대사 탭에서는 Tab으로 "대사" ↔ "이름"을 바꾸고, 속도·효과 버튼을 누르면 그 줄을 다시 보여줍니다(R로도 다시 보기).
 5. 글꼴과 색은 패널의 버튼으로 고릅니다. 글꼴 목록은 `game` 폴더의 글꼴 파일을 모두 보여주고, 색은 막대·색 코드·자주 쓰는 색으로 고릅니다.
@@ -931,6 +938,8 @@ show ghost with Dissolve(1.0)                     # 서서히 1초
 | --- | --- |
 | 고를 줄 | 화면의 그림·영상 누르기, Tab, `[` `]`, 줄 목록, 줄 번호 입력 |
 | 위치 | 그림 끌기, 방향키, 위치 버튼(기본·왼쪽·가운데·오른쪽·정중앙·화면 밖). **배경(bg)은 고정**(3.0): 원고에 위치가 적혀 있으면 "기본 위치로 되돌리기"만 나옴 |
+| 크기, 회전 | 노란 점이나 휠·A/D로 크기, 분홍 손잡이나 Q/E로 회전. 원고에는 `stage.pos(420, 720, zoom=1.2, angle=-8)` |
+| 앞뒤 | 레이어 창의 ▲▼나 줄 끌기. 원고에는 `zorder` |
 | 전환 | 없음, 서서히, 검게 페이드, 픽셀, 이동, 부드럽게 이동, 닦아내기, 미끄러지기, 밀어내기, 확대/축소, 흔들기 + 방향 + 시간 |
 | 그림 바꾸기, 새 줄 (3.0) | "그림/영상 고르기" → `game/images`, `game/movies`의 파일을 고르고 [이 줄의 그림 바꾸기] 또는 [아래에 show 넣기] / [아래에 scene 넣기] |
 | 효과 (4.0) | "효과:"에서 글리치, 홀로그램 같은 화면 효과를 그 그림 하나에만 겁니다. 원고에는 `show ghost at truecenter, screen_fx.image_fx("hologram")` (`screen_fx`가 있을 때, pygaki 원고는 안 됨) |
@@ -1018,6 +1027,7 @@ define hotkeys.keyboard_help = [
 | `"rings"` | 동심원 어긋남 (5.7): 동그란 고리마다 돌리고 밀어 어긋나게 | `rings_config.rpy` |
 | `"camcorder"` | 옛 캠코더 (5.7): 낮은 화질로 옮긴 옛날 캠코더 영상의 화면 톤. 프리셋 `light`, `tape`, `cold` | `camcorder_config.rpy` |
 | `"macroblock"` | 블록 깨짐 (5.8): 디지털 영상이 깨질 때처럼 네모 칸이 한 색으로 뭉개지고, 줄무늬·밀림·색 틀어짐. 평소에는 가끔, `always`면 계속. 프리셋 `subtle`, `broken`, `smear` | `macroblock_config.rpy` |
+| `"liquid"` | 액체 무늬: 물감을 푼 액체처럼 일렁이는 동심원 무늬. 원본 그림이 무늬와 같이 휘어 비침. `$ liquid.preset("marble")` 흰 대리석, `"deepsea"` 등. 무늬만 보이려면 `$ liquid.set(image_mix=0.0)` | `liquid_config.rpy` |
 | `"default"` | 기본 효과로 돌아가기 (= 선택취소) | `screen_fx_config.rpy`의 `screen_fx.base` |
 | (덮개) | VHS. 켬 / 끔만 고르고 모양은 `vhs_crt.settings` | `vhs_crt_config.rpy` |
 
@@ -1425,14 +1435,14 @@ e "삐빅." (fx="gameboy", font="screen_fx/fonts/neodgm.ttf", size=32)   # 대�
 
 ## 효과 폴더 — `ui_kit/effects/` (5.1)
 
-이 폴더에 `.glsl` 파일을 넣으면 그 안의 효과가 게임과 pygaki 앱에 저절로 생기고, 파일을 빼면 없어집니다. 효과 하나에 파일 하나입니다. 파일을 넣거나 뺀 뒤에는 게임을 껐다 켭니다. pygaki 앱의 [효과] 화면에서 샘플을 돌려 보고, 켜고 끄고, 넣고 뺄 수도 있습니다(뺀 파일은 `ui_kit_backup/effects/`에 남음).
+이 폴더에 `.glsl` 파일을 넣으면 그 안의 효과가 게임과 pygaki 앱에 저절로 생기고, 파일을 빼면 없어집니다. 효과 하나에 파일 하나입니다. 파일을 넣거나 뺀 뒤에는 게임을 껐다 켭니다. pygaki 앱의 [효과] 화면에서 샘플을 돌려 보고, 안 쓰는 효과는 [숨김]으로 고르는 목록에서만 감춥니다(파일은 그대로).
 
 | 종류 | 쓰는 곳 | 원고 |
 | --- | --- | --- |
-| 글자 등장 효과 (`@effect`) | pygaki 글자 효과 카드의 등장 효과 목록 | `e "아래에서 올라온다." (cps=30, effect="maskup")` |
-| 그림 전환 (`@transition`) | pygaki 배경·보이기 줄의 "나타나는 방식" | `scene bg hall with img_fx.use("irisin")`, 시간과 값은 `img_fx.use("bands", 1.4, count=10)` |
+| 글자 등장 효과 (`@effect`) | pygaki 글자 효과 카드의 [▦ 고르기] | `e "아래에서 올라온다." (cps=30, effect="maskup")` |
+| 그림 전환 (`@transition`) | pygaki 이미지 넣기·숨기기 줄의 [효과] | `scene bg hall with img_fx.use("irisin")`, 시간과 값은 `img_fx.use("bands", 1.4, count=10)` |
 
-들어 있는 효과: 글자 `maskup` 아래에서 올라오기, `tracking` 자간이 좁아지며, `sweep` 빛 지나가기, `backbox` 뒤에 상자, `karaoke` 노래방, `meltglitch` 녹는 글리치, `droplets` 물방울, `spring` 튕기며 자리 잡기, `marquee` 옆으로 흐르기, `scramble` 글자 해독, `bubble` 말풍선(모양 넷, 그림으로 바꿔 끼우기는 효과 폴더 README) / 그림 `irisin` 원으로 열리기, `bands` 띠로 덮였다 열리기, `pixelsort` 픽셀소트 (크래시), `datamosh` 데이터모싱 (크래시), `slide` 옆으로 밀기, `mosaic` 모자이크로 바뀌기, `blinds` 가로 블라인드, `static` TV 지직, `calibrate` 조정 화면, `tapestretch` 테이프 늘어짐, `blink` 점멸, `pushup` 밀어 올리기, `vibrate` 진동, `springin` 튕기며 들어오기. 앱의 [효과] 화면에서는 목록에서 [숨김]만 할 수 있고, 넣거나 빼려면 이 폴더에 파일을 넣거나 지웁니다.
+들어 있는 효과: 글자 `maskup` 아래에서 올라오기, `tracking` 자간이 좁아지며, `sweep` 빛 지나가기, `backbox` 뒤에 상자, `karaoke` 노래방, `meltglitch` 녹는 글리치, `droplets` 물방울, `spring` 튕기며 자리 잡기, `marquee` 옆으로 흐르기, `scramble` 글자 해독, `boiling` 끓기, `shaking` 흔들, `rolling` 돌며 나오기, `inkbleed` 잉크 번짐, `spray` 스프레이, `crack` 금 가기, `fume` 연기 속에서, `refraction` 굴절, `blackmail` 협박 편지, `floating` 둥둥, `flicker` 점멸 (계속), `flickerin` 점멸 후 잦아듦, `chat` 메신저 말풍선 / 그림 `popup` 툭 튀어나오기, `rollin` 돌며 나오기, `bob` 둥둥, `boil` 울렁거림, `bendwave` 물결로 넘기기, `moshing` 데이터모싱 (지속), `sorting` 픽셀소트 (지속), `stretching` 테이프 늘어짐 (지속), `irisin` 원으로 열리기, `bands` 띠로 덮였다 열리기, `pixelsort` 픽셀소트 (크래시), `datamosh` 데이터모싱 (크래시), `slide` 옆으로 밀기, `mosaic` 모자이크로 바뀌기, `blinds` 가로 블라인드, `static` TV 지직, `calibrate` 조정 화면, `tapestretch` 테이프 늘어짐, `blink` 점멸, `pushup` 밀어 올리기, `vibrate` 진동, `springin` 튕기며 들어오기. 앱의 [효과] 화면에서는 목록에서 [숨김]만 할 수 있고, 넣거나 빼려면 이 폴더에 파일을 넣거나 지웁니다.
 
 **셰이더가 바뀔 때 그림 전환으로**: `pixelsort`, `datamosh`는 화면 셰이더를 바꿀 때의 전환으로도 씁니다. 앞 화면이 깨진 채 잠깐 멈췄다가 새 화면으로 끊어 넘어가고, 셰이더도 그 순간에 바뀝니다. pygaki에서는 상자의 ◐ 셰이더 → 전환 "시작할 때", "끝날 때"에서 고르고 그 아래 "방향"을 정합니다. 원고로 직접 쓸 때는 이렇게 적습니다.
 
@@ -1446,6 +1456,30 @@ with screen_fx.pending_with()
 
 ## 상자·장면마다 셰이더, 대사 소리, 커서 (pygaki, 5.1)
 
+
+## 카메라 — `ui_kit/camera/`
+
+화면 전체나 그림 하나를 카메라로 찍듯이 움직입니다. pygaki에서는 상자 안 🎥 카메라 줄로 넣고, 원고에 직접 쓸 때는 아래처럼 적습니다.
+
+```renpy
+$ cam_fx.move("zoomin")                                  # 화면 전체 줌인 (파일의 시간·값)
+$ cam_fx.move("zoomin", 3.0, zoom=40, px=0.3, py=0.4)    # 3초 동안 왼쪽 위를 향해 40% 가까이
+$ cam_fx.move("rotate", 2.0, tag="mina", angle=30)       # 그림 하나만 돌리기
+$ cam_fx.move("pan", 2.0, wait=False)                    # 움직이는 동안 바로 다음 대사
+$ cam_fx.reset(1.0)                                      # 1초 동안 원래대로
+```
+
+| 움직임 | 뜻 |
+| --- | --- |
+| `zoomin`, `zoomout` | 다가가기, 물러나기 |
+| `pan`, `tilt` | 옆으로, 위아래로 |
+| `scroll` | 고른 방향으로 정한 픽셀만큼 흘리기 (긴 그림 훑기) |
+| `rotate`, `dutch` | 돌리기, 기울여 두기 |
+| `shake` | 흔들고 멈추기 |
+| `handheld`, `boil`, `float` | 손떨림, 울렁거림, 둥둥. 원래대로 할 때까지 계속 |
+| `reset` | 모두 처음으로 |
+
+끝난 모습은 그대로 남고 다음 움직임은 거기서 이어집니다. 값의 뜻과 새 움직임(`.cam` 파일)을 만드는 법은 그 폴더의 `README.md`에 있습니다.
 pygaki에서 상자나 label 오른쪽 위의 **◐ 셰이더**로 정하면, 내보낼 때 상자마다 첫 줄에 아래 같은 줄이 적힙니다. 직접 원고를 쓸 때도 같은 줄을 씁니다.
 
 ```renpy
@@ -1549,7 +1583,7 @@ $ vhs_crt.off(duration=2.0)                   # 서서히 끄기
 | 대사 괄호 `fx=`에서 "unknown keyword" 오류 | `screen_fx` 폴더가 없거나 예전 버전 (2.8 묶음으로 바꾸기. `fx_overlay`는 2.5부터, `fx_exclude`는 2.6부터) |
 | `show rain`에서 "image not found" 오류 | 영상이 `game/movies/`에 있는지, 확장자가 `.webm`인지, 같은 이름의 그림이 `images/`에 있지 않은지 (그림이 우선) |
 | 투명 영상이 두 그림이 옆으로 붙은 채 나옴 | 파일 이름 앞에 `mask_`가 있는지 (side_mask 영상) |
-| 투명 webm·GIF를 넣었는데 바탕이 검게 나옴 | 렌파이는 알파가 든 webm을 못 틈. pygaki 앱 [투명 영상 만들기]로 `mask_` 영상을 만들기 |
+| 투명 webm·GIF를 넣었는데 바탕이 검게 나옴 | 렌파이는 알파가 든 webm을 못 틈. pygaki 앱 [이미지 편집] → [투명 영상]으로 `mask_` 영상을 만들기 |
 | 렌파이 8.6으로 새로 만든 게임이 첫 대사에서 "Unknown layer None"으로 멈춤 | 플러그인이 예전 판. 묶음 런처 [플러그인 올리기]로 새 판으로 |
 | 렌파이 8.6에서 내가 쓴 셰이더가 문법 오류 | 8.6 새 게임은 셰이더 기본 문법이 GLSL ES 3.00. 예전 문법으로 쓴 셰이더는 등록할 때 `glsl=100`을 붙이기(8.5에는 그 인자가 없으니 `hasattr(renpy.config, "glsl_version")`일 때만) |
 | 대사 괄호 `box="media"`에서 "unknown keyword" 오류 / 그림이 안 나옴 | pygaki 플러그인이 예전 판. 플러그인 올리기 |

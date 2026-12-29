@@ -1,4 +1,4 @@
-<!-- 원본: bundle/guide/parts/overview.md @ 2d563779b8 -->
+<!-- 원본: bundle/guide/parts/overview.md @ 234fb95240 -->
 # ひと目で:文書とファイルの場所
 
 ダウンロードしたパック、作ったゲームのプロジェクト、リポジトリのどこに何があるかをまとめました。「このファイルは消していいか」「自分の作業はどこに保存されるか」が気になったときに見ます。
@@ -14,7 +14,7 @@
 | pygaki editor(ゲーム内編集画面)で保存した値 | 各プラグインフォルダーの `*_layout.rpy`(例:`ui_kit/title_menu_layout.rpy`、`screen_fx/screen_fx_layout.rpy`) | 設定ファイル(`*_config.rpy`)の同じ値より優先されます。新しい版にするときは別に取っておいて戻します |
 | 自分で直した設定 | 各プラグインフォルダーの `*_config.rpy` | エンジンのファイル(`engine/`、`editor/`)は直しません |
 | スクリプトを直す前の元、更新前のプラグイン | プロジェクトフォルダーの `ui_kit_backup/` | pygaki editorがスクリプトの括弧を変える前に、ランチャーの [プラグインを更新]が入れ替える前に(`plugins/`)残します。開発用なので配布版から除きます |
-| ゲームとアプリがやり取りするファイル | `game/showpy_inbox.json`、`game/showpy_live.json`、`game/pykaki_preview.json`、`game/pykaki_goto.json`、`game/pykaki_screens.json` | 開発中だけできる連携ファイルです。ゲームの配布版には入れません(消してもまたできます) |
+| ゲームとアプリがやり取りするファイル | `game/showpy_inbox.json`、`game/showpy_live.json`、`game/pykaki_preview.json`、`game/pykaki_goto.json`、`game/pykaki_screens.json`、`game/pykaki_menus.json`、`game/pykaki_menus_pending.json` | 開発中だけできる連携ファイルです。ゲームの配布版には入れません(消してもまたできます) |
 
 ゲームを配布用にビルドするときは、`*.flow.json`、`ui_kit_backup/`、上の連携ファイルを除いてください。各プラグインの `README.md` はビルド時に自動で除かれます。
 
@@ -43,7 +43,7 @@
 | `game/script_flow.rpy` | pygaki が書き出したスクリプト |
 | `game/images/`、`game/movies/`、`game/audio/` | 画像、webm 動画、サウンド。アプリの選択画面に出ます。ファイル名は英字、数字、`_` で |
 | `game/gui/cursor/`、`game/gui/ctc/` | カーソルとクリック待ち表示の画像(サンプル入り) |
-| `game/ui_kit/` | タイトル・選択肢・セリフ・カーソル・画像配置・pygaki editorのプラグイン。`effects/` に文字エフェクトと画像トランジションのファイル(`.glsl`) |
+| `game/ui_kit/` | タイトル・選択肢・セリフ・カーソル・画像配置・pygaki editorのプラグイン。`effects/` に文字エフェクトと画像トランジションのファイル(`.glsl`)、`camera/` にカメラの動きのファイル(`.cam`) |
 | `game/screen_fx/` | 画面シェーダーのプラグイン。シェーダーごとの `<名前>_config.rpy`、一覧から隠す名前は `shaders_off.txt` |
 | `game/hotkeys/`、`game/splash/` | ショートカットキー、スプラッシュ |
 | `game/tl/None/common.rpym` | Ren'Py の共通の文言(終了確認画面など)の韓国語 |

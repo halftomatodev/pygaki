@@ -59,7 +59,9 @@ pygaki를 내 게임에 맞게 고치거나, 기능을 더하거나, 고친 것�
 
 그림 전환의 `@fragment`에서는 `l__t`(진행 0→1), `l__uv`(점의 자리 0~1), `l__size`(가로 세로 픽셀), `l__old`(앞 그림 색), `l__new`(새 그림 색)를 쓰고, 다른 자리는 `texture2D(tex0, 자리)`(앞 그림), `texture2D(tex1, 자리)`(새 그림)로 읽습니다. 끝에 `gl_FragColor`에 색을 넣습니다. 셰이더 전환에 쓰는 그림 전환은 `@set u__cut 값`(0~1)으로 화면 셰이더가 바뀌는 때를 정합니다.
 
-폴더에 들어 있는 효과(글자 `maskup`, `tracking`, `sweep`, `backbox`, `karaoke`, `meltglitch`, `droplets`, `scramble`, 그림 `irisin`, `bands`, `pixelsort`, `datamosh`, `slide`, `mosaic`, `blinds`, `static`, `calibrate`, `tapestretch`, `blink`, `pushup`, `vibrate`, `springin`)가 본보기입니다. 자세한 형식과 AI에게 새 효과를 부탁할 때 쓸 요청문은 `ui_kit/effects/README.md`에 있습니다. 글자 효과의 기본 효과는 `ui_kit/engine/text_effects.glsl` 한 파일에 있고, pygaki도 빌드할 때 이 파일을 그대로 가져가서 렌파이와 같은 모양으로 그립니다.
+폴더에 들어 있는 효과(글자 `maskup`, `karaoke`, `crack`, `inkbleed`, 계속 움직이는 `boiling`, `floating`, 그림 `irisin`, `bands`, `popup`, 계속 걸리는 `moshing`, `sorting` 등)가 본보기입니다. 자세한 형식과 AI에게 새 효과를 부탁할 때 쓸 요청문은 `ui_kit/effects/README.md`에 있습니다. 글자 효과의 기본 효과는 `ui_kit/engine/text_effects.glsl` 한 파일에 있고, pygaki도 빌드할 때 이 파일을 그대로 가져가서 렌파이와 같은 모양으로 그립니다.
+
+카메라 움직임은 셰이더 코드 없이 값만 적습니다. `ui_kit/camera/`에 `.cam` 파일을 하나 더하면 게임과 pygaki 앱의 고르기 창에 나옵니다. 형식은 그 폴더의 `README.md`에 있습니다.
 
 ## 화면 셰이더 하나 더하기
 
@@ -98,7 +100,7 @@ python bundle/make_bundle.py --sdk 렌파이SDK폴더 --app pykaki\app\out\win-u
 
 `bundle/out/`에 렌파이까지 든 묶음과, SDK가 이미 있는 사람용 덧붙임이 생깁니다. 템플릿에 넣는 플러그인과 템플릿에서만 다르게 두는 설정(처음에는 VHS 덮개 끔)은 `make_bundle.py`의 `PLUGINS`, `TEMPLATE_SETTINGS`에서 고칩니다. 묶음을 만들 때 만든 사람 컴퓨터의 경로가 들어 있으면 멈춥니다. 자세한 것은 `bundle/README.md`.
 
-배포판과 묶음에는 개발용 파일(`showpy_live.json`, `showpy_inbox.json`, `pykaki_preview.json`, `pykaki_goto.json`, `ui_kit_backup/`, `*.flow.json`)이 들어가지 않게 합니다.
+배포판과 묶음에는 개발용 파일(`showpy_live.json`, `showpy_inbox.json`, `pykaki_preview.json`, `pykaki_goto.json`, `pykaki_screens.json`, `pykaki_menus.json`, `pykaki_menus_pending.json`, `ui_kit_backup/`, `*.flow.json`)이 들어가지 않게 합니다.
 
 ## AI와 같이 고칠 때
 

@@ -13,7 +13,7 @@
 | pygaki editor(게임 안 편집 화면)에서 저장한 값 | 각 플러그인 폴더의 `*_layout.rpy` (예: `ui_kit/title_menu_layout.rpy`, `screen_fx/screen_fx_layout.rpy`) | 설정 파일(`*_config.rpy`)의 같은 값보다 먼저 쓰입니다. 새 판으로 바꿀 때 따로 두었다가 다시 넣습니다 |
 | 내가 고친 설정 | 각 플러그인 폴더의 `*_config.rpy` | 엔진 파일(`engine/`, `editor/`)은 고치지 않습니다 |
 | 원고를 고치기 전 원본, 올리기 전 플러그인 | 프로젝트 폴더의 `ui_kit_backup/` | pygaki editor가 원고 괄호를 바꾸기 전에, 런처 [플러그인 올리기]가 바꾸기 전에(`plugins/`) 남깁니다. 개발용이라 배포판에서 뺍니다 |
-| 게임과 앱이 주고받는 파일 | `game/showpy_inbox.json`, `game/showpy_live.json`, `game/pykaki_preview.json`, `game/pykaki_goto.json`, `game/pykaki_screens.json` | 개발 중에만 생기는 연결 파일입니다. 게임 배포판에는 넣지 않습니다(지워도 다시 생깁니다) |
+| 게임과 앱이 주고받는 파일 | `game/showpy_inbox.json`, `game/showpy_live.json`, `game/pykaki_preview.json`, `game/pykaki_goto.json`, `game/pykaki_screens.json`, `game/pykaki_menus.json`, `game/pykaki_menus_pending.json` | 개발 중에만 생기는 연결 파일입니다. 게임 배포판에는 넣지 않습니다(지워도 다시 생깁니다) |
 
 게임을 배포용으로 빌드할 때는 `*.flow.json`, `ui_kit_backup/`, 위의 연결 파일을 빼 주세요. 각 플러그인의 `README.md`는 빌드할 때 저절로 빠집니다.
 
@@ -42,7 +42,7 @@
 | `game/script_flow.rpy` | pygaki가 내보낸 원고 |
 | `game/images/`, `game/movies/`, `game/audio/` | 그림, webm 영상, 소리. 앱의 고르기 창에 나옵니다. 파일 이름은 영어, 숫자, `_`로 |
 | `game/gui/cursor/`, `game/gui/ctc/` | 커서와 클릭 대기 표시 그림 (샘플이 들어 있음) |
-| `game/ui_kit/` | 타이틀·선택지·대사·커서·그림 배치·pygaki editor 플러그인. `effects/`에 글자 효과와 그림 전환 파일(`.glsl`) |
+| `game/ui_kit/` | 타이틀·선택지·대사·커서·그림 배치·pygaki editor 플러그인. `effects/`에 글자 효과와 그림 전환 파일(`.glsl`), `camera/`에 카메라 움직임 파일(`.cam`) |
 | `game/screen_fx/` | 화면 셰이더 플러그인. 셰이더마다 `<이름>_config.rpy`, 목록에서 감출 이름은 `shaders_off.txt` |
 | `game/hotkeys/`, `game/splash/` | 단축키, 스플래시 |
 | `game/tl/None/common.rpym` | 렌파이 공통 문구(종료 확인 창 등)의 한국어 |

@@ -1,22 +1,22 @@
-<!-- 원본: pykaki/docs/GUIDE.md @ 8f0d2f3243 -->
+<!-- 원본: pykaki/docs/GUIDE.md @ 26cbbd3d55 -->
 # pygaki user guide
 
 A tool for writing Ren'Py scripts with boxes and lines and exporting them as Ren'Py script files (`.rpy`).
 
-**Where to open it**: in the Ren'Py launcher of the pygaki bundle, select a project and press **[Edit with pygaki]**. The web version (website, installable web app) was removed on 2026-11-12.
+**Where to open it**: in the Ren'Py launcher of the pygaki bundle, select a project and press **[Edit with pygaki]**.
 
-The in-app [Help] (F1) is the Korean version of this document. Button names here are the names shown when the language button is set to English.
+Button names here are the names shown when the language button is set to English.
 
 ---
 
 ## 1. A tour of the screen
 
-- **Top row, left**: the big tabs **[Script | GUI | Screen | Effects | Shaders | Font]**. In the app, next to them is the **game connection button** (light blue "● Connected to game" when attached to the game, yellow "◐ Game reloading" while the game rereads a changed script (it reattaches by itself when done), gray otherwise. Click it to go to GUI).
-- **Pink group** (tab row, right of the game connection button): the project title (click to edit), **[Run in Ren'Py]** and **[Follow script]**. It floats on the same row as the blue tab group, as a separate group. A button that is on has a light pink background. [Run in Ren'Py] is dimmed and can't be clicked while the game is running ("Running"). [Follow script] switches on/off each time you click it.
-- **Second row menu** (from the left): undo and redo arrows, **[Focus]** (light purple button), settings, **Help**, then file New/Open/Save, project folder (Reload, Folders, Icons, Other project), versions, Export. Together with the tabs they float in the center as translucent groups, and a button gets a white background when the mouse is over it.
+- **Top row, left**: the big tabs **[Script | GUI | Screen | Effects | Shaders | Font | Folders | Image tools | Voice-over | Translation]**, and next to them the **game connection button** (light blue "● Connected to game" when attached to the game, yellow "◐ Game reloading" while the game rereads a changed script (it reattaches by itself when done), gray otherwise. Click it to go to GUI).
+- **Pink group** (tab row, right of the game connection button): the project title (click to edit), **[Run in Ren'Py]**, **[Run from here]** and **[Follow script]**. A button that is on has a light pink background. [Run in Ren'Py] is dimmed and can't be clicked while the game is running ("Running"). [Run from here] shows the game starting at the line you are writing (or the selected box). [Follow script] switches on/off each time you click it.
+- **Second row menu** (from the left): undo and redo arrows, **[Focus]** (light purple button), settings, **Help**, Find, then file New/Open/Save/Save as, project folder (Reload, Other project), Save version/Versions, and .rpy export. Together with the tabs they float in the center as translucent groups, and a button gets a white background when the mouse is over it.
 - **Left**: **Scenes and characters** (scenes (labels) with their boxes, and characters, in one tree), box and layout buttons, **Check** (errors and warnings that come up on export; click to go to that box), Ren'Py project info (project, script file, save state, number of images and sounds found), **Script** (the script to be exported; [Expand] to see it, [Copy], [Export.rpy]), Settings. Each group is a rounded card.
-- **Right**: the same kind of cards as the left, without tabs. Click a box and you get the box, text effects, dialogue and next flow cards; click ◐ Shader and you get the shader and transition cards.
-- **Panel size**: hover the border between the left or right panel and the canvas and the cursor becomes ↔. Drag to change that panel's width; double-click the border to reset only that panel. Panel borders in [GUI], [Effects] and [Shaders] drag the same way. **[Start size]** in the left "Settings" resets the panels of every screen at once, and **[Lock]** keeps them from changing when dragged. Sizes and the lock are remembered in this browser (app).
+- **Right**: the same kind of cards as the left, without tabs. The flags and conditions cards are always at the top; click a box and you get the box, HUD, text effects, voice, and cursor and click-to-continue cards; click ◐ Shader and you get the shader and transition cards. Dialogue, staging and next flow are written **inside the box**, not in the right panel (chapter 3).
+- **Panel size**: hover the border between the left or right panel and the canvas and the cursor becomes ↔. Drag to change that panel's width; double-click the border to reset only that panel. Panel borders in [GUI], [Effects] and [Shaders] drag the same way. **[Start size]** in the left "Settings" resets the panels of every screen at once, and **[Lock]** keeps them from changing when dragged. Sizes and the lock are remembered in this app.
 - **Center canvas**: boxes and lines. Zoom with the mouse wheel and drag an empty spot to pan. The **＋ − ⛶** buttons next to "Canvas controls" at the top left also zoom in and out and fit all boxes in view, with the minimap below them. The small **‹ ›** button right next to [Fold all] at the top of each panel folds and unfolds the left and right panels separately. A folded panel leaves only an unfold button at the canvas edge (they stay folded next time).
 
 The first time you open it, a sample script ("A rainy day") is loaded. Press [New] to start with an empty script.
@@ -24,7 +24,7 @@ The first time you open it, a sample script ("A rainy day") is loaded. Press [Ne
 ### Help and ⓘ
 - The screen keeps long explanations out of the way. Hover the small **ⓘ** next to a panel name for a one- or two-line note; click it to open that part of this help.
 - Open this help any time with **[Help]** in the second row menu or **F1**. It has a table of contents on the left and a search field at the top. Close it with Esc or [Close].
-- The help is the same text as `pykaki/docs/GUIDE.md` in the repository (included as is when the app is built; Korean).
+- The help is the same text as the pygaki guide and follows the screen language.
 - Hovering a button also shows a short note on what it does.
 
 ### Canvas controls at a glance
@@ -32,13 +32,13 @@ The first time you open it, a sample script ("A rainy day") is loaded. Press [Ne
 
 The same list is under **Canvas controls ⓘ** at the top left of the canvas.
 - **Double-click** a box to write right inside it. Double-click a dialogue line, title or choice to go to that field. Finish with Esc or a click on an empty spot.
-- Click a box once to change the rest of its settings, like label and next flow, on the right.
+- Click a box once to change settings like label, text effects, voice and cursor on the right.
 - **Double-click** an empty spot on the canvas to make a new box.
 - Drag the dot (●) under a box onto another box to connect them. Drop it on an empty spot to make a new connected box.
 - **Double-click** a line to switch jump ↔ call.
-- **Shift+drag** to select several boxes, **Delete** to delete them.
+- **Shift+drag** to select several boxes, **Shift+Delete** to delete them. Inside a box, plain **Delete** removes one empty line (they are separate so you don't delete a box by mistake).
 - Boxes in the same label (scene) share a color. Labels are managed in the "Scenes and characters" tree on the left.
-- Click **◐ Shader** at the top right of a box or label to set screen shaders on the right. Dialogue sounds and speed are set per dialogue line, cursor and click-to-continue per box, in the cards of the box editor.
+- Click **◐ Shader** at the top right of a box or label to set screen shaders on the right. Dialogue sound and speed are set per line in the font bubble inside the box; cursor and click-to-continue in the card on the right.
 - Click a card's title to fold it down to its name.
 
 ## 2. Basic concepts
@@ -46,7 +46,7 @@ The same list is under **Canvas controls ⓘ** at the top left of the canvas.
 | Term | Meaning |
 |---|---|
 | **Box** | a group of dialogue. You can write several lines in it. |
-| **Line** | one of: narration, character dialogue, staging (background, show, hide, music, sound effect, pause, shake), flag change (⚑), flag input (✎), direct command (⚙), memo (#) |
+| **Line** | one of: narration, character dialogue, show or hide image, music, sound, pause, shake, camera, change flag (⚑), flag input (✎), raw command (⚙), note (#), return (↩) |
 | **Connection line** | where to go after a box |
 | **label (scene)** | a unit that groups several boxes. It becomes one Ren'Py `label`. Boxes in the same label have the same background color. |
 
@@ -75,11 +75,16 @@ Narration doesn't need to be registered.
 - **Double-click** a box and the view glides and zooms in on it, with the cursor on the line you double-clicked. The box looks the same as when viewing; just edit the text in place.
 - A small set of buttons sits **outside to the left** of the line with the cursor.
   - **←** handle: drag to reorder lines
-  - **Line type (dialogue bubble)**: press **Alt+←**, or tap the handle (←) on the left of the line without dragging, and three columns, Dialogue (narration, characters), Staging and Other (flags, commands, memos), flow out gooily and spread open (when editing a box they stack vertically outside its left side, staggered along a round arc around the box). Inside a box only the columns and text float, with no background. Move with **↑↓** (going past the end of a column moves to the next column) and confirm with **Enter**. **Tab** (Shift+Tab backwards) or **←→** jumps straight between columns. Press **Esc** or **Alt+←** again to go back to your text without choosing. You can also click. The line type in the [Dialogue] card on the right works the same way
-  - **＋** new line below, **✕** delete line
+  - **Line type (dialogue bubble)**: press **Alt+←**, or tap the handle (←) at the left of the line without dragging it, and five groups flow out. Move with **↑↓** (going past the end of a group moves to the next one) and confirm with **Enter**. Jump between groups with **Tab** (Shift+Tab to go back) or **←→**. **Esc** or **Alt+←** again returns to your text without choosing. You can also click
+    - **Dialogue**: narration, ↳ Extend previous line (on click, the text continues after the previous line), and your characters
+    - **Audio & Visual**: 🖼 Show image, 🙈 Hide image, 🎵 Music, 🔊 Sound
+    - **Staging**: ⏸ Pause, 💥 Shake, 🎥 Camera
+    - **Flags**: ⚑ Change flag, ✎ Flag input
+    - **Other**: ⚙ Raw command, # Note, ↩ return (ends this scene in the middle of a box)
+  - **✕** delete the line. Add a new line with **Ctrl+Enter**. An empty line or a staging line can also be deleted with **Delete** (if there is text, only characters are deleted).
 - On a choice or condition line, the set **⠿ ◆ Choice (◇ Condition) ＋ ✕** appears outside to the left too. Drag ⠿ to reorder (the lines stay attached), ＋ adds one right below, ✕ deletes it. Deleting the last one with ✕ removes the choices (conditions) entirely and returns to **→ Next box** (connected to the box it was connected to; undo with Ctrl+Z). When hovering, ⠿ shows to the left of lines while viewing too.
-- Click a staging line (🖼 background, 🎵 music, etc.) and its input fields appear **outside to the right**.
-- **Outside to the right** of the box, **Next flow** (the flow bubble) sits folded into one small green drop **→**. Click the drop or press **Alt+→** to unfold it and the items flow out, so you can pick without opening the right panel (even in focus mode): **Next box**, **End (return)**, **Choices** (goes to the first choice field), **Condition** (goes to the first condition field), **Answer input** (goes to the question field), **Continue in next box** (goes to the connected box, or makes and connects a new one; for choices and conditions, the first branch not yet connected). Hover a card or select it with the arrow keys to see a description, a moving sample and the exported script beside it. Which box it connects to is set by dragging lines on the canvas. Click a line twice to switch to call.
+- Click a line such as an image, music or camera line and its fields appear **outside the box on the right**. Picking files, listening and choosing effects all happen there.
+- **Outside the box on the right**, the **next flow** (flow bubble) is folded into one small green drop **→**. Click it or press **Alt+→** and the items flow out: **To next box**, **End (return)**, **Choices** (goes to the first choice field), **Condition** (goes to the first condition field), **Answer input** (goes to the question field), **Call a screen**, **Continue after call**, and **Keep writing in the next box** (goes to the connected box, or makes and connects a new one; with choices or conditions, the first branch that isn't connected yet). Hover a card or select it with the arrow keys to see a note, a moving sample and the exported script. Which box it leads to is set by dragging a line on the canvas.
   - **Alt+→**: unfold the next flow and enter it from the keyboard. Choose with the **arrow keys**, confirm with **Enter**. Press **Esc** or **Alt+→** again to fold it back into the drop and return to your text. Clicking a text field leaves it unfolded; press **Alt+→** then to go back into the flow bubble. Hover the title (Next flow) to see the shortcuts.
   - **＋ Continue in a new box**: makes and connects a new box where nothing is connected yet, moves to it and lets you write right away.
   - **Ctrl+Shift+Enter**: continue in the next box. Goes to the connected box, or makes a new one and moves there. Keep pressing it to write box after box.
@@ -92,54 +97,86 @@ Narration doesn't need to be registered.
 
 <!-- clip flow-choice | Press Alt+→ to open the next flow, pick "Choice" with ↓ and Enter, then type the first choice. -->
 
-### Text styling and pacing (tag box)
+### Text styling and pacing (font bubble)
 <!-- clip tag-style | Select the line (Home, Shift+End), open the font bubble with Alt+↑, then press **B** (bold) and a color. The selected text is wrapped in tags. -->
 
-- When the cursor is in a dialogue or narration text field, the **tag box** (text style) appears. When writing inside a box it sits **outside the top right** of the box, folded into one small purple drop **↑** (the font bubble); click the drop or press **Alt+↑** to unfold it (Alt+↑ or Esc again folds it). The dialogue bubble, font bubble and flow bubble can all be open together, and all fold when you finish editing the box. When writing in the right panel it always appears unfolded above the text effect field.
-- Unfolded, it shows all the rows: Text, Font, Opacity, Spacing and Outline, Effect, Progress, Speed, Insert, (Ruby text) and Text box (there is no fold button). The background is one almost transparent piece of glass, and the rows inside it are staggered so that, together with the line type picker and the next flow, they wrap around the box. Each row has a bold grey name on the left.
-- Hover the progress, speed, opacity, letter spacing or insert buttons for a moment and a **tooltip** shows the tag it inserts, a description, and a sample sentence playing one character at a time with that tag (click-to-continue shows ▼ and moves on by itself). While you drag a slider, the sample plays with that value.
+- When the cursor is in a dialogue or narration field, the **font bubble** (text style) is folded into one small purple drop **↑** **outside the box at the top right**. Click it or press **Alt+↑** to unfold it (Alt+↑ again or Esc folds it). The dialogue, font and flow bubbles can all be open at once (**Alt+↓** does all three), and all fold when you finish editing the box.
+- Unfolded, it shows all rows: text, font, opacity, letter spacing and char width, outline, shadow, effect, progress, speed, special (ruby, vertical writing), voice-over, dialogue blip and text box. Each row has a bold gray name on its left.
+- Hover a progress, speed, opacity or letter spacing button for a moment and a **tooltip** shows the tag, a note, and sample text appearing letter by letter with that tag (click waits show ▼ and move on by themselves). While you drag a slider, the sample plays with that value.
 - Select text and press a button to wrap just that part in a Ren'Py text tag. With nothing selected, it inserts a pair of tags and puts the cursor between them.
   - **B I U S**: bold `{b}`, italic `{i}`, underline `{u}`, strikethrough `{s}`. Shortcuts **Ctrl+B / Ctrl+I / Ctrl+U**. If you're already inside that tag, press again to remove it (select only the middle to remove it from just that part).
   - **Size**: **가−** and **가+** make it 10 smaller or larger (`{size=-10}`, `{size=+10}`, changes each press). Type `30` (that size), `+10`, `-10` or `*1.5` (1.5×) in the middle field and press Enter.
   - **Color**: opens a palette. 32 basic colors, this project's colors (the dialogue window's default text color, character name colors), 8 recently used colors, a `#rrggbb` field and [Custom]. Move with ←↑→↓ and choose with Enter. If you're already inside a color tag, only the color value changes; remove it with [Remove color].
   - **Progress**: [Click-to-continue] `{w}`, [Brief] `{w=0.5}` (the number is selected when inserted, so you can type the seconds right away), [Wait with line break] `{p}`, [Auto] `{nw}` (goes at the end of the text), [Up to here at once] `{fast}`, [Clear and continue] `{clear}`, [Flag value ▾] (below)
-    - **Clear and continue**: when the text up to here is shown, it waits for a click, makes the earlier text **invisible while keeping its space**, and the same person goes on speaking. With the line breaks and spaces as written, the next text appears in its original place (second line, third line …). E.g. with `Line 1{clear}`(line break)`Line 2{clear}`(line break)`Line 3`, line 1 appears; a click hides line 1 and shows line 2 in the second line's place; another click shows only line 3 in the third line's place. In the exported script it is split there into several dialogue lines by the same speaker. Tags spanning the split, like bold, color and speed, are reapplied to each part, and line settings like text effects and dialogue sounds are applied the same to each part. [Go here in Ren'Py] goes to the first part, and changing the dialogue position in pygaki editor (the in-game editor) and bringing it back to pygaki works only on the first part.
+    - **Clear and continue**: waits for a click here, then makes the earlier text **invisible while keeping its place**, and the same speaker goes on. Line breaks and spaces stay as written, so the next text appears in its own place (second line, third line …). E.g. `line 1{clear}`(break)`line 2{clear}`(break)`line 3`: line 1 appears; on click it disappears and line 2 appears in the second row; on the next click only line 3 appears in the third row. The export splits it there into several lines by the same speaker. Tags that span the split (bold, color, speed) are reopened in each part, and line settings like text effects and dialogue sound are repeated on each part. Moving the dialogue in pygaki editor (the in-game editing screen) and receiving it in pygaki works only on the first part.
+    - **📌 Until box ends**: when on, this line stays on screen until the box ends, even after the next line appears. Give each line its own position and you can bring up several texts on one screen, one after another. Lines with it on show 📌 (in the script, `retain=True`).
     - **Flag value**: pick a flag in [Flag value ▾] and something like `[love]` goes in; in the game the value at that moment shows (e.g. `Affection is now [love]`, `[pname], hi`). On the canvas it is a green chip, and the preview shows the start value. It works in choice text too. A `[name]` that is not in the flag card is reported by [Check]. To write a literal `[`, use `[[`.
-  - **Speed**: drag the slider or type in the number field and press Enter. Only the selected text appears at **that many characters per second** `{cps=20}` (the same unit as the text speed of the dialogue field). [Normal] removes the tag. A ratio tag inserted earlier, `{cps=*2}`, shows as "2× normal" beside it and changes to characters per second when you move the slider
-  - The rows below (Opacity, Spacing, Outline color, Font, Effect, Insert, Ruby) are always shown too.
+  - **Speed**: move the slider with nothing selected and the **whole line** appears at that many characters per second; select text first and it applies to the **selected text only** (`{cps=20}`). [Normal] removes it. With the whole line at 0 the text appears at once and the entrance effect plays on all letters together (its pace is the effect's duration).
+  - The rows below are always visible too.
     - **Opacity**: drag the slider or type a number to make the selected text faint `{alpha=0.5}`. At 1 the tag is removed.
     - **Letter spacing**: drag the slider or type a number (pixels) to widen the space between characters (negative narrows it) `{k=2}`. At 0 the tag is removed.
-    - **Outline color**: the same palette as text color `{outlinecolor=#rrggbb}`. Shown only when the game's text style has outlines (`outlines`).
+    - **Char width**: makes the selected letters 0.5 to 2 times as wide `{hscale=0.8}`. At 1 the tag is removed. Works only in dialogue in games with the pygaki plugin.
+    - **Outline, shadow**: set the outline thickness with the slider and its color next to it, and it applies to the **whole line**. [Game default] goes back to the game's text style. For the shadow, turn it on and set color, opacity, and horizontal and vertical distance. The **selected text** field changes only the outline color of the selected text `{outlinecolor=#rrggbb}` (visible only if there is an outline). You can't change these on a line whose text effect uses the outline layer, such as color trail or karaoke.
     - **Font**: with the game folder connected, pick a font file from `game` and `game/fonts` to change only the selected text `{font=file}`.
     - **Effects**: put a text effect on just the selected text `{shader=shake}text{/shader}`. The list shows the text effects that are turned on; open it again and choose [Remove effect tag] to remove it. The rest of the line appears with the line's text effect, or one character at a time if the line has none (on export `effect="typewriter"` is added to that line automatically; without it Ren'Py stops at that line). Effects that use outline layers, like color trails, can only apply to the whole line, so they aren't in the list. After choosing an effect, a **[Details]** button appears beside it; click it to open that effect's sliders. Move a slider and release it, and it is written into the tag like `{shader=wave:u__amplitude=8}`; press ↺ to reset just that value (with the cursor inside that tag). Can't be used in choice text (the [Check] card on the left tells you).
-    - **Insert**: [Horizontal spacing] `{space=30}`, [Vertical spacing] `{vspace=30}` (the number is selected so you can retype it right away), [{ character] `{{`, [Ruby], inline images `{image=name}` (from a list when the game folder is connected).
+    - **Special**: [Ruby] and [Vertical writing]. With **Vertical writing** on, this line runs top to bottom in the game, with rows going right to left (the dialogue window stretches to the screen height and loses its background; inside the box it still looks horizontal). `{ }` typed in text shows as plain braces in the game too. Tags like `{space=30}` or an inline image `{image=name}` still work if you type them by hand.
     - **Ruby**: put small text above the selected text `{rb}text{/rb}{rt}reading{/rt}`. With nothing selected, it goes above the previous character. Put the cursor inside ruby text and a **[Ruby text]** row appears to set its size and color right there `{rt}{size=14}{color=#ffcc00}reading{/color}{/size}{/rt}` ([Default] removes both). The pygaki plugin places it right above the main text of each dialogue line, and adds the same effect to ruby so dialogue with text effects doesn't stop. If the game sets `yoffset` of `style ruby_text` itself, that value is used.
 - Tag text stays visible in the text field. See the result in the text effect field's preview and in the game (the preview draws effects on selected text with the same shaders as the game; ruby is shown as small text rather than placed above, inline images aren't shown, spacing is approximate). In boxes you're not editing, tags look faint and the text inside gets bold, italic, underline, color and opacity (size stays the same so the box shape doesn't change).
-- Size, color, font and characters/second in the text effect field apply to **the whole line**; the tag box applies to **only the selected part**.
+- Size, color, font and entrance effect in the text effects card apply to the **whole line**; the text, font and effect rows of the font bubble apply to the **selected part only**.
 - If your selection would cross another tag (e.g. spanning the inside and outside of `{b}`), it doesn't insert and tells you.
-- If text tags are turned off in the left settings, the tag box shows only [Turn on].
+- If text tags are turned off in the left settings, the font bubble shows only [Turn on].
 
-### Staging (background, characters, music, sound effects, pause, shake)
-<!-- clip stage-bg | On a new line press Alt+←, pick "Background", then type the background name (`room`) in the field outside on the right. -->
+### Staging (images, music, sound, pause, shake, camera)
+<!-- clip stage-bg | On a new line press Alt+←, choose "🖼 Show image", then type the image name (`bg room`) in the field on the right. -->
 
-You don't need to know Ren'Py commands: choose **Staging** as the line type and fill in the fields. Below the fields, the Ren'Py command that will actually be exported is shown in green.
+You don't need to know Ren'Py commands. On a new line (Ctrl+Enter) press **Alt+←**, choose a line type, and fill in the fields that appear to the right of the box. The Ren'Py command that will be exported is shown in green below them.
 
 | Line type | Fields | Exported command |
 |---|---|---|
-| 🖼 **Background** | background name, how it appears | `scene bg room with fade` (clears all images on screen and lays down the background; an empty name gives a black screen) |
-| 🧍 **Show** | choose character/background/other, name (expression for characters), position, how it appears, front/behind | `show a smile at left with dissolve` · `show a smile zorder 10` · `show ghost behind a` |
-| 🙈 **Hide** | choose character/background/other, name | `hide a with dissolve` |
-| 🎵 **Music** | play/queue/stop/seek, file name, start second, fade-in seconds, loop | `play music "audio/rain.ogg" fadein 2.0 noloop` · `queue music "audio/b.ogg"` · `stop music fadeout 1.0` |
-| 🔊 **Sound effect** | play/stop, one at a time/overlapping, file name | `play sound "audio/door.ogg"` · `play audio "audio/door.ogg"` · `stop sound fadeout 1.0` |
-| ⏸ **Pause** | seconds (empty: until click) | `pause 1.5` · `pause` |
+| 🖼 **Show image** | image, effect, keep on, next | `scene bg room with fade` · `show a smile with dissolve` |
+| 🙈 **Hide image** | image to hide, effect | `hide a with dissolve` |
+| 🎵 **Music** | play/play next/stop/seek, file, start second, fade-in seconds, repeat, next | `play music "audio/rain.ogg" fadein 2.0 noloop` · `queue music "audio/b.ogg"` · `stop music fadeout 1.0` |
+| 🔊 **Sound** | play/stop, one at a time/overlapping, file, next | `play sound "audio/door.ogg"` · `play audio "audio/door.ogg"` · `stop sound fadeout 1.0` |
+| ⏸ **Pause** | seconds (empty waits for a click) | `pause 1.5` · `pause` |
 | 💥 **Shake** | shake vertically / shake horizontally / white flash | `with vpunch` · `with hpunch` · `with Fade(0.1, 0.0, 0.5, color="#fff")` |
+| 🎥 **Camera** | move, target (whole screen/one image), seconds, values, next | `$ cam_fx.move(…)` (pygaki plugin) |
 
-**How it appears** opens a picker when you click its button. At the top is a sample (the hovered effect changing from the old image to the new one), below are the basics (instant, dissolve, fade to black) and the list of image effects from the [Effects] screen. Only effects in the game's effects folder are listed, and effects hidden in the [Effects] screen are left out.
+**Choosing an image** (Show image line)
 
-- **Front/behind** (show): which image is in front when they overlap. **Order default** puts the image shown later in front. **Front (number)** puts larger numbers further in front (other images are 0), and **Behind image** puts it behind the image with the tag you write (e.g. `mina`). Positions are set in the pygaki editor.
-- **Music**: **Play** cuts the current track and starts right away; **Queue** plays after the current track ends. **Fade-in** is the seconds the sound takes to rise (empty: immediately), **Loop** is game default (music loops), on or off. **Start** is the second of the track to start from (empty: from the beginning; loops restart there too; `"<from 12.0>audio/rain.ogg"`). The fade-out of **Stop** is 1 second if empty; 0 stops immediately. **Seek** moves the playing track to that second without restarting it (Ren'Py 8.6 and later; does nothing in 8.5 games).
-- **Sound effect**: **One at a time** (sound) cuts the previous sound effect with the new one; **Overlapping** (audio) lets several sounds play together. Stop stops the chosen channel. You can also add these with [Stop sound]/[Stop music] in the sound and music cards.
-- **Pause and shake** are added right after the current line with [+ Pause] and [+ Shake] in the dialogue card, or chosen in the speaker field.
+1. Press **[❤️ Choose image]** and a window shows the images and videos in the game folder. Type a name in the search field, pick a character to see only their expressions, or press **[Background]** to see only backgrounds. You can switch between a list and large pictures.
+2. Double-click an image or press Enter to put it in the line. For a file outside the game folder use **[📂 Pick file]** (it asks before copying it to `game/images`, or `game/movies` for videos).
+3. An image whose name starts with `bg` is a background. With **[Clear other images]** on, everything on screen is cleared and the background is laid down (`scene`); with it off, only the background changes and other images stay.
+
+- **Renaming an image**: ✎ or F2 in the window. The file is renamed and the script lines that used the name are updated too. If you pick a file whose name doesn't suit Ren'Py (capital letters, non-English letters and so on), the name field opens first.
+- **Effect**: the button opens a window where cards move when you hover them. Set the duration and values right there in the **[Details]** card on the right.
+  - **[Image effects]**, entrance: instant, dissolve, fade to black, and the image effects in the game's effects folder. Effects hidden in the [Effects] tab don't appear.
+  - **[Keep on]**: keeps a screen shader (glitch, hologram, liquid pattern and so on) on **this one image only**.
+  - **[🎥 Camera effect]**: the image appears with a zoom, pan, rotation or other move and settles in place. It can be combined with an image effect.
+- **Next**: when to go on after this line: **Instant**, **Until click**, **After seconds**, and for videos, music and sounds also **When it finishes**.
+- **Position, size and front/back order** are set on the game screen (see "Move position" below). A line whose order you changed shows "Order N ✕"; press ✕ to go back to the default (the image shown last is in front).
+- **Music**: **play** cuts the current track and starts right away; **play next** starts when the current track ends. **Fade-in** is the seconds the volume takes to rise (empty is immediate); **repeat** is the game default (music repeats), on or off. **Start** is the second to play from (empty is the beginning; on repeat it starts from that second again). For **stop**, an empty fade-out is 1 second and 0 stops at once. **Seek** moves the current track to that second without cutting it (from Ren'Py 8.6; does nothing in 8.5 games).
+- **Sound**: **one at a time** (sound) cuts the previous sound; **overlapping** (audio) lets several play together. Stop stops the kind you chose. Listen with ▶ in the sound list and click a name to use it.
+
+### Camera
+<!-- clip camera-move | On a new line, press Alt+← → "🎥 Camera" → [▾] next to the move name → find zoomin in the window and double-click it. -->
+A 🎥 **Camera** line moves the whole screen or one image as if filmed by a camera. It works in games with the pygaki plugin.
+
+1. On a new line press Alt+←, then Staging → **🎥 Camera**.
+2. Press **[▾]** next to the move's name to open the picker. Each card plays the move on the background that comes before this line.
+3. Under the **target**, choose the whole screen or one image, then set the seconds and sliders. The preview below moves right away. For one image, click the preview to set the pivot.
+4. **Next** starts as **When the move ends**. Choose **Instant** and the next dialogue appears while the camera is still moving.
+
+| Move | What it does |
+|---|---|
+| Zoom in / Zoom out | move closer / back away |
+| Pan (sideways) / Tilt (up and down) | move the view sideways / up and down |
+| Scroll (vertical/horizontal) | slides the image in one direction by a set number of pixels. Good for sweeping over a long background |
+| Rotate / Dutch angle | turn / leave at a slant |
+| Shake | shakes for the set seconds, then stops |
+| Handheld / Boil / Float | keep going after the move ends. Stop them with Reset |
+| Reset | puts all moving, scaling and shaking back to the start |
+
+The final look stays until the next camera line. **[Hide empty edges]** enlarges the picture slightly so no empty edge shows. You can also browse the moves under **[Camera]** in the [Effects] tab.
 
 - Put **image files** in the game's `game/images/` folder with matching names.
   - Backgrounds: `bg name.png` (e.g. `bg room.png`)
@@ -149,13 +186,14 @@ You don't need to know Ren'Py commands: choose **Staging** as the line type and 
 - **Attributes** (expressions) on character dialogue use the same images. `a smile "line"` switches to `a smile.png`.
 
 ### Voice
-Link a voice file to each character line. Click a box and press **[Turn on voice]** in the **[Voice]** card on the right (turns it on for the whole script).
+Link a voice file to each line of dialogue or narration. Click a box and press **[Turn on voice]** in the **[Voice]** card on the right (it turns on for the whole script).
 
-- When on, each character line gets a **number** within its label (`🎙012` at the right of the line in the dialogue card). Once given, a number stays the same even if you insert or move lines, and a new line gets the number after the largest in that label.
-- **File name rule**: `characterid_labelname_number` (e.g. character `mina`, label `ward`, number 12 → `mina_ward_012.ogg`). Put files with this name in the `game/audio/voice` folder and they link automatically (case doesn't matter). In the card, set each line to **By name / No voice / Choose file** and listen with ▶.
-- Unfold **Lines without voice** at the bottom of the card to list lines in the whole script that have no file (a recording list). Click one to go to that line.
-- **[Renumber]**: renumbers each label from 1 in order. Files you already made by name may stop matching.
-- In the script, `voice "audio/voice/mina_ward_012.ogg"` goes right before the line. Dialogue split with `{clear}` plays the sound on the first part. Narration doesn't link voices.
+- Once on, every line gets a **number** within its label. A number never changes, even if you add or move lines; a new line gets the next number after the largest in that label.
+- **File name rule**: `characterid_label_number` (e.g. character `mina`, label `ward`, number 12 → `mina_ward_012.ogg`; narration is `narrator_ward_013.ogg`). Put a file with this name in `game/audio/voice` and it is linked automatically (upper or lower case doesn't matter).
+- **Picking a file yourself**: while writing a line inside a box, press Alt+↑ and click 🎙 on the **[Voice-over]** row to open the voice picker. Choose a file on the left, listen while watching the waveform on the right, and press Enter to use it. **[By name]** drops the chosen file and goes back to the name rule.
+- To see and play all the voices in the script, use the **[Voice-over]** tab at the top (chapter 7-4).
+- **[Renumber]** (Voice-over tab): numbers the lines of each label from 1 again. Files linked by name are renamed to the new numbers too (it shows the list first).
+- In the script, `voice "audio/voice/mina_ward_012.ogg"` goes right before the line. Dialogue split with `{clear}` plays the sound on its first part.
 
 ### Shaders (on boxes and labels)
 Shaders that cover the whole game screen (ASCII, VHS, Game Boy …) are set per box or label. Only works in projects with the pygaki plugins (the "pygaki plugin link" in the left [Settings]).
@@ -173,61 +211,60 @@ Shaders that cover the whole game screen (ASCII, VHS, Game Boy …) are set per 
 - In the **[Shaders]** screen at the top, browse each shader's sample and sliders (not saved) and turn shaders on or off. [Transitions] plays an approximation of TV off/on, and plays pixel sort and datamosh on sample images.
 - **[⚠ Apply to all boxes]** at the bottom of the shader card puts the current shader on every label (settings made on individual boxes are cleared). **[⚠ Delete all]** removes shaders from the whole script. Both ask first and can be undone with ↶.
 
-### Dialogue sound and speed (per dialogue line)
-The **Dialogue sound and speed** card below the **Text effects** card in the box editor applies to the one dialogue or narration line you're writing.
-- For each value choose **[Inherit]** / **[This line]**. Inherit means text speed comes from the game settings (or the chosen text effect's default speed), and the dialogue sound from the sound set on the character → the game defaults ([GUI] → game defaults → cursor, click-to-continue, dialogue sound).
-- **Text speed**: characters shown per second (0 shows all at once). Works without the plugins.
-- **Dialogue sound**: a sound from the audio folder, or off. Listen with ▶. Exported only when the pygaki plugin link is on.
-- **[All lines in this box]**: puts this line's speed and sound on the other dialogue and narration lines in the same box too (values set to [Inherit] on this line are cleared on those lines as well). Undo with ↶.
+### Dialogue sound and speed (per line)
+This is the sound made as letters appear (such as typing) and how fast the text appears. While writing a line inside a box, press **Alt+↑** to open the font bubble and set them.
+- **[Speed]**: move the slider with nothing selected and the whole line appears at that many characters per second. 0 is all at once, and **[Normal]** follows the game setting. Works without the plugin.
+- **[Dialogue blip]**: **[All dialogue]** follows the sound all lines share (the character's sound → the game default); **[This line only]** picks a sound from the audio folder, or off, for this line. Listen with ▶. It is exported only with the pygaki plugin link on.
+- You can apply this line's speed and sound to the other lines in the same box at once (undo with ↶).
 
-### Cursor and click-to-continue (per box)
-The **Cursor and click-to-continue (CTC)** card in the box editor applies only to that box. Boxes without a setting don't inherit the previous box's; they go back to the game defaults. Works in projects with the pygaki plugins.
-- For each value choose **[Game default]** / **[This box]**.
-- **Click-to-continue, cursor**: each folder inside game/gui/ctc and game/gui/cursor is one image set (images in the folder play in name order). Only those turned on in the game defaults change, and the cursor changes only when it's a software cursor.
-- **[⚠ Apply to all boxes]** at the bottom of the card puts this box's values on all boxes, and **[⚠ Delete all]** removes them from the whole script. Both ask first and can be undone with ↶.
+### Cursor and click-to-continue
+Choose them in the **Cursor and click-to-continue (CTC)** card of the box editor. Works in projects with the pygaki plugin. Both start as None.
+- For each, choose **[All boxes]** / **[This box only]**, then click an image set in the pictures below. **None** at the far left turns it off.
+- A value chosen under **[All boxes]** applies to the whole script, starting from the logo screen when the game opens. Choosing None here goes back to the default (none).
+- **[This box only]** changes just that box. None turns it off in this box even if there is an [All boxes] value. The next box doesn't inherit from the previous one; it goes back to the [All boxes] value.
+- **Image sets**: each folder in game/gui/ctc and game/gui/cursor is one set (its images play in name order). The set in a new project is the **sample** (a twinkling star, a rainbow arrow). The cursor changes only when it is a software cursor.
+- **[⚠ Delete all]** at the bottom of the card clears the per-box values from the whole script (back to the [All boxes] value). It asks first, and ↶ undoes it.
 - Dialogue sound and speed set on boxes or labels in older versions are moved to that box's dialogue lines when the script is opened, and cursor and click-to-continue set on a label are moved to that label's boxes.
 
-### Background, image and sound cards
-Click a box and below the dialogue card are the **Background (image, video)**, **Image, video** and **Sound, music** cards. With a Ren'Py project connected, click images and sounds to add them right away (listen to sounds with ▶). **[📂 Pick file]** at the top of a card opens an Explorer window in game/images (game/audio for sounds). If you choose a file outside the game folder, it asks whether to copy it to game/images (movies for webm videos, audio for sounds), then copies and adds it (adding _2 if the name exists). Background card file names must start with bg (e.g. "bg room.png"). Without a connection, type the name. It goes **right before the line you're writing** (at the end of the box if there's none). Change its place by dragging the line in the dialogue card. The top of each card lists those lines already in this box; click one to go to it.
+### Adding image and sound files
+The app copies the files your game uses into the game folder.
+- **Images and videos**: **[📂 Pick file]** in the [❤️ Choose image] window of a Show image line. Images go to `game/images`, webm videos to `game/movies`.
+- **Sounds**: **[📂 Pick file]** on a music or sound line. They go to `game/audio`.
+- If the name is taken, `_2` is added. Give images used as backgrounds a name starting with `bg` (e.g. `bg room.png`).
 
-**Dialogue lines only hold text.** Character images (expressions) aren't attached to dialogue lines; choose them in the **[Image, video] card**. While writing a character's line, the top of this card shows that character's images (e.g. `a smile.png`, `a angry.png`); click one to put a show line (`show a smile`) right before that line. Without images, type the expression name. Expressions put on dialogue lines in older versions show as "expression smile ✕" next to the line and are exported as is (click to remove).
+**Dialogue lines hold only text.** To change an expression, put a Show image line before the dialogue and choose that character's image (e.g. `a smile.png`). Expressions added to dialogue lines in older versions appear next to the line as "expression smile ✕" and are still exported (click to remove).
 
-**In-use cards**: cards related to the line you're writing lose the color behind them (shown in gray) and get a dotted white outline and a purple "In use" mark next to the title. Writing dialogue: the dialogue and text effect cards; a background line: the background card; show and hide lines: the image card; sound lines: the sound card. Cards without the mark have nothing to do with the current line.
-
-### Go here in Ren'Py, Move position (app)
-When the game was started with [▶ Run in Ren'Py] and is connected to the app:
-- **[Go here in Ren'Py]** in the box card: the game jumps to the first line of this box.
-- Hover a line in the dialogue card and a small set of buttons pops out outside the card's left edge. **[Go here]**: the game jumps to that line. Dialogue and narration lines also have **[Move position]**. Press it and the game jumps to that line and opens the dialogue tab of the pygaki editor. Drag it in the game window and press [Save] under that line to write the position into the script (the number in parentheses is how many changes will be saved). Close the editor with [Finish].
-- Background and show lines (those lines in the dialogue card, and the line lists at the top of the background and image cards) have **[Move position]** too. The game jumps to that line and opens the image/video tab of the pygaki editor with that line selected. Drag the image in the game window or change the transition, then [Save] to write it into the script (pygaki plugin selects the line for you). Hide lines have no position, so they have no button.
-- If the next flow is choices, set the choice position the same way with **[Move position]**. The game goes to the box's last line, so advance once and the choices appear.
-- Without a game connection, the box card buttons are gray and the per-line buttons are hidden.
+### Run from here, Move position (app)
+- **[Run from here]** at the top moves the game to the line you are writing (or the first line of the selected box). If the game isn't running, it starts it first.
+- **[Move position]**: while connected to the game, dialogue (below the text effects card on the right), Show image lines and choices have this button.
+  1. Press it and the game goes to that line and opens pygaki editor.
+  2. Drag the dialogue or image in the game window. Drag a yellow dot to resize, or the pink handle at the top to rotate.
+  3. Press **[Save]**, which appears below the button, and the change is written into your script (the number in parentheses is how many changes will be saved). **[Finish]** closes it.
+- For choices the game goes to the last line of the box, so advance once to see them. When the game isn't connected, [Move position] is hidden.
 
 ### Folding cards
 Cards in the left, right and GUI panels fold to a single line with their name (sky blue, only as wide as the name) when you **click the title row**. Click again and the rows pop out one by one as it opens. Left panel cards all start folded each time; right panel cards remember which you folded. **[Fold all]** with the folded-paper icon at the top of a panel ([Expand all] when all are folded) folds or unfolds all its cards at once. The **‹ ›** right next to it folds the panel itself. The left panel's scrollbar is on the left.
 - Old "✨ Screen effect" lines still work, but if you use box shaders at all, each box re-sets shaders on its first line, so it's best to use only one of the two.
 
-### Line layout in the right panel
-Click a box once and the same lines appear in the right panel. Each line has the line type, a handle (⠿) and delete (✕) in the **left column**, and the text in the **right column**.
-
 ### Reordering lines
-**Drag the ⠿ handle** and drop it above or below another line to reorder. Works in the right panel and inside boxes on the canvas (inside a box, hover a line to see ⠿ on its left; you don't need to be editing text).
+**Drag** the handle at the left of a line and drop it above or below another line to change the order. Even when you aren't editing text, hovering a line in a box shows ⠿ on its left.
 
 The side panels float over the canvas. Gaps between cards and space left by folded cards are see-through, showing the script behind, and clicking there moves the canvas too. Scroll inside a panel with the wheel over the cards.
 
 ### Direct commands and memos
 - **⚙ Direct command**: write a Ren'Py command that the staging above can't do, as is. E.g. `show eileen at truecenter`, `$ renpy.pause(1.0, hard=True)`
 - **# Memo**: a note for the writer. It goes into the script as a comment (`#`) and isn't visible in the game.
-- **⚑ Flag change**: changes a flag at this point (e.g. turn on `met_alice`, `love` +1). Add it with [+ Change flag] in the dialogue card or choose it in the speaker field. See "Flags" below.
-- **✎ Flag input**: the player types text in the game and it goes into a text or number flag (the hero's name, a password and so on). Add it with [+ Flag input] in the dialogue card or under "Other" in the line type, and set the **flag to fill**, the **prompt** (e.g. "What's your name?") and a one-line hint. [+ New name flag] creates `pname` (start value "Hero"). For a text flag, finishing with nothing typed gives the start value. A number flag accepts only digits and is kept between its min and max (anything else leaves the value as is). Set the maximum length in that flag's input box look ([Look ▾]). The script is `$ pname = renpy.input("What's your name?", default=pname, length=12).strip() or "Hero"`.
+- **⚑ Change flag**: changes a flag at this point (e.g. turn on `met_alice`, `love` +1). Choose it from the Flags group of the line types (Alt+←). See "Flags" below.
+- **✎ Flag input**: the player types text in the game and it goes into a text or number flag (the hero's name, a password and so on). Add it from the "Flags" group of the line types (Alt+←), and set the **flag to fill**, the **prompt** (e.g. "What's your name?") and a one-line hint. [+ New name flag] creates `pname` (start value "Hero"). For a text flag, finishing with nothing typed gives the start value. A number flag accepts only digits and is kept between its min and max (anything else leaves the value as is). Set the maximum length in that flag's input box look ([Look ▾]). The script is `$ pname = renpy.input("What's your name?", default=pname, length=12).strip() or "Hero"`.
 
 ## 4. Connecting the flow
 
-**Click a box once** and set its "next flow" in the **Edit** tab on the right.
+Double-click a box and, while writing, press **Alt+→** to choose the next flow. Click it afterwards and its details appear to the right of the box (the question line, ⚑ flags and 🖼 back image of a choice, answer settings, the screen to call).
 
 | Kind | Meaning |
 |---|---|
 | **→ Next box** | Continues to the next box. |
-| **◆ Choice** | Each choice goes to a different box. When writing inside a box, delete one with **✕** in the set outside to the left, or with **BackSpace** on an empty choice. Write a **question line** (speaker and text, e.g. "Shall I lend you my umbrella?") in the top row of [Next flow] on the right and it stays in the dialogue window while the choices are shown (a dialogue line right under `menu:`). Leave it empty for choices without a question. |
+| **◆ Choice** | Each choice goes to a different box. When writing inside a box, delete one with **✕** in the set outside to the left, or with **BackSpace** on an empty choice. Write a **question line** (speaker and text, e.g. "Shall I lend you my umbrella?") in the top row and it stays in the dialogue window while the choices are shown (a dialogue line right under `menu:`). Leave it empty for choices without a question. |
 | **◇ Condition** | Goes to different boxes depending on conditions. On the **If** row, choose a flag with [Pick flag]; for on/off flags choose **is on / is off**, for number flags a number and **at least / at most / greater than / less than / equals / not equal**, for text flags text and **equals / not equal**. Add clauses with [+ Add clause] and they are joined with **and** (all must match) or **or** (any one matches). Press `{ }` to write a Ren'Py condition directly (e.g. `love >= 5 and (met_alice or rich)`; expressions the pickers can't show appear as a text field). Add **Else if** rows with [+ Condition]; if none of the conditions above match, it goes to the **Else** box. |
 | **▣ Call screen** | Shows a screen made in the [Screen] tab and goes to a different box for each **return value** of the button pressed. Branches are made automatically from the screen's button values (buttons with the same value share a branch); if no value matches, it goes to **Else**. See "Making screens" below. |
 | **✎ Answer input** | A free-answer question. It shows a prompt and goes to the branch the player's answer matches. See "Answer input" below. |
@@ -235,7 +272,7 @@ The side panels float over the canvas. Gaps between cards and space left by fold
 | **■ End (return)** | Ends here. In a scene called with call, it goes back to where it was called. |
 
 ### Answer input (free answer)
-Use it where the player must type the answer, like the culprit's name or a password. Pick **✎ Answer input** in the next-flow window or in [Next flow] on the right.
+Use it where the player must type the answer, like the culprit's name or a password. Pick **✎ Answer input** in the next flow (Alt+→).
 
 - Write the **prompt** (e.g. "Who is the culprit?") and the **answers**, and connect a box to each answer with a line. Answers are checked from the top; if none matches it goes to **Wrong**. Connect Wrong back to this box and it keeps asking until the answer is right (to count wrong tries, put a ⚑ change in the Wrong box).
 - Turn on **[Ask again if wrong]** to ask again right there without connecting a line back. With **Tries** set to 3 it goes to the Wrong box after three wrong answers; 0 keeps asking until the answer is right (the Wrong branch goes away). **Hints** are lines shown after each wrong answer: the first hint after the first miss, the second after the second, and the last hint repeats when they run out. Missing the last try goes to Wrong without a hint. You can pick the character who says the hints (narration by default). The Wrong line on the canvas shows the tries, like "Wrong (3)".
@@ -250,9 +287,9 @@ Use it where the player must type the answer, like the culprit's name or a passw
 
 - **Drag the dot (●)** under a box (for choices and conditions, on the right of each row) and drop it on another box to connect them.
 - **Drop it on an empty spot** to make a new connected box. The fastest way to keep writing.
-- Click a line and press **Delete** to disconnect.
+- Click a line and press **Shift+Delete** to disconnect.
 - **Double-click** a "next" line to change it to call; double-click a call line to change it back to "next".
-- You can also pick the target from the list in the right panel.
+- Drag the end of a connected line onto another box to change where it goes.
 
 ### Flags (values the story remembers)
 Values the story remembers and uses later to branch, like "did we meet Alice" or "affection". The same as Ren'Py variables.
@@ -262,7 +299,7 @@ Values the story remembers and uses later to branch, like "did we meet Alice" or
 - On export, starting values like `default love = 0` go at the top of the script, `$ love += 1` where it changes, and `"Text" if love >= 5:` on choices. If a condition uses a name not in the flag card, [Check] tells you (a variable made in another file of the game is fine to use as is).
 - **Kept after endings**: turn it on next to the memo and the value stays even after an ending and a new game (ending collections, playthrough counts, endings seen). In the script editor you use the plain name; only the exported script uses `persistent.name`. Writing just that name in a ⚙ direct command line stops Ren'Py, so [Check] tells you (write `persistent.name`).
 - **Look**: each flag shows its value as a control. Numbers use a **level indicator** (continuous bar, segmented bar, cell style such as stars or hearts), on/off uses a **switch** or a **checkbox**, text uses **radio buttons** (default) or a **pull-down**, and text or numbers can use an **input box** the player types in. Pick it with [Look ▾] on the right; for numbers set the min and max, for text set the options (text found in the script shows up as + chips). Older scripts' sliders open as continuous bars, and combo boxes as pull-downs.
-- **Customize**: give each part (fill, background, border, thumb, ring, check mark and so on) a color or an image or video. Pick images in Explorer with 📂 (files outside the game folder are copied); videos (webm) loop without sound. Ren'Py can't animate GIFs, so convert an animated GIF to a transparent video with 🎞. **Corners** can be rounded (default), square or pill (rounded by half the height); the cell style has no corners. The look taken into an in-game HUD is drawn the same way.
+- **Customize**: give each part (fill, background, border, thumb, ring, check mark and so on) a color or an image or video. Pick images in Explorer with 📂 (files outside the game folder are copied); videos (webm) loop without sound. Ren'Py can't animate GIFs, so convert an animated GIF to a transparent video with [Transparent video] in the [Image tools] tab. **Corners** can be rounded (default), square or pill (rounded by half the height); the cell style has no corners. The look taken into an in-game HUD is drawn the same way.
   - **Level indicator**: set **warning and danger** thresholds and a direction (lower is danger / higher is danger) and the fill switches to that stage's fill (leave a stage fill empty to only shift the hue of the normal fill image). A bar takes a frame (stretched as 9-slice when it is an image), inner padding, fill fitting (clip / stretch / tile), an end cap and gloss. The cell style sets the number of cells and the gap, and draws values between cells as half cells.
   - **Switch** takes a separate thumb image for "on" (in Ren'Py the thumb changes at once instead of sliding).
   - **Input box**: set the maximum length and **characters that use this as their name**. Characters picked with [+ Character] get the display name `[pname]`, so they show the name the player typed. Remove one with ✕ and it gets its original name back. Players type into it in a ✎ flag input line in the script, or in an input box on a HUD in the [Screen] tab.
@@ -482,22 +519,24 @@ In the "Boxes and layout" panel on the left.
 
 The play screen inside pygaki was removed. You view the script by running it as a Ren'Py game.
 
-- **[▶ Run in Ren'Py]**: exports the current script and starts the game in Ren'Py right away. If the game is already running, it doesn't start it again; it only exports the script (the game reloads by itself). To start another one on every press, turn off "Ignore if the game is already running" in [Settings]. Works in the app inside the Ren'Py SDK bundle. If Ren'Py can't be found it tells you; start it with the launcher's [Launch Project].
+- **[Run in Ren'Py]**: exports the current script and starts the game in Ren'Py. If the game is already running, it only exports the script (the game reloads by itself). To start another game with each press, turn off "Ignore if the game is already running" in [Settings]. If Ren'Py can't be found it tells you, so start it with [Launch Project] in the launcher.
 - **Beside the game window**: turn on "Move this window beside the game window when connected" in [Settings], and every time the game connects this window moves to the free space beside the game window (right, or left if there's no room). The game window stays as it is. If the side is too narrow, it overlaps at the screen edge (Windows only).
-- **[Go here in Ren'Py]**: moves the game to that box or line (chapter 3 "Go here in Ren'Py, Move position").
-- **Text effect field**: below the box card in the right panel, following the dialogue line you're writing. Choose size, color, font, characters/second and text effects per line. Left empty, they follow the game settings. Hidden together with the panels in focus mode.
-  - **Effect 1 and 2**: text effects come in two rows, "1" and "2". Choose an effect in each row and remove it with ✕. Choose both and the two effects run together (e.g. slide and stop + slight shake).
+- **[Run from here]**: watch the game from the line you are writing or the selected box (chapter 3 "Run from here, Move position").
+- **Text effects card**: in the right panel, following the dialogue line you're writing. Choose size, color, font, characters/second and entrance effect per line. Left empty, they follow the game settings. These are the same values as in the font bubble inside the box (Alt+↑). Hidden together with the panels in focus mode.
+  - **Effect 1 and 2**: effects come in two rows, "1" and "2". **[▦ Pick]** opens a window of moving cards split into [Entrance] and [Lasting]. Those marked "Loop" keep moving after the text is out; "Stays" means the look remains. Remove one with ✕. Choose both and the two effects run together (e.g. slide and stop + slight shake).
   - **Details**: press [Details] beside an effect to adjust its values (duration, distance, strength, color, etc.) with sliders. Shown in the preview right away; ↺ resets to the default. If values were changed, the button shows how many.
-  - **Text box**: change [No box] to [Speech bubble] or [Rounded frame] and a box surrounds the dialogue text. For the speech bubble you can choose the tail direction (down, up, left, right, none), and for both a tilt (degrees). Speech bubbles use dark text unless you set a text color. The preview is an approximation; see the exact shape in Ren'Py. Exported only for games with the pygaki plugins.
-  - **Image/video box**: pick [Image/video] to lay an image or video (webm etc.) behind the dialogue text. It is centered on the text, and the default dialogue window and name box backgrounds go away so the image takes the window's place. Type a path relative to the game folder (e.g. `images/say/cloud.png`) or pick one with [📂] (a file outside game is copied into `images` or `movies` after asking). [Fit to text] stretches it to the text; [Keep image size] lays it at its own size. **Position, size and rotation are set in the game**: in the pygaki editor (F9) dialogue tab, press [Images] next to Edit:, drag the image to move it, use the wheel (or A/D) to resize and Q/E to rotate, then save with Ctrl+S and the script editor copies the values in (shown as [Image offset · x · ° ✕] next to the field; ✕ resets). The preview shows the image too. Besides the edit tab on the right, the [Text box] row at the bottom of the tag box that appears next to the text while you edit inside a box offers the same choices. For a video, a [Transparent video] checkbox appears. It lays a video that holds color on the left and transparency on the right (turned on automatically when the name starts with `mask_`) as transparent. Convert a transparent webm or green-screen video with [🎞] next to the field (7-3). The [Opacity] field (0-1) fades the image. A choice's [🖼] also shows a [Transparent video] checkbox when it holds a video (shared by its three videos).
+  - **Text box**: lays an image or video behind the dialogue. Change [No box] to **[Image/video]** and pick a file with **[📂]** (a file outside game is copied into `images` or `movies` after asking). The default dialogue window background goes away and the image takes its place.
+    - [Fit to text] stretches it to the text; [Keep image size] lays it at its own size. [Opacity] fades it.
+    - **Position, size and rotation are set in the game**: press [Move position], then under [Edit: Image] in pygaki editor drag the image, enlarge it with the wheel, and save. ✕ next to the field resets it.
+    - For a video a [Transparent video] checkbox appears (on automatically if the name starts with `mask_`). Convert a transparent webm or green-screen video first with [Transparent video] in the [Image tools] tab (chapter 7-3).
     - **🔗 Link text**: from then on the text also takes the image's size, rotation and move (relative to the image when you linked). The canvas row gets a chain mark. You can also press [Link with text] under [Edit: Image] in the pygaki editor's dialogue tab.
     - **Corner warp**: under [Edit: Image] in the pygaki editor, drag the four corners of the image (pink dots) and the text (sky-blue dots) separately to tilt them with perspective. [Reset four corners] undoes it, and Ctrl+S saves it into the script. The field shows "Corner warp" with ✕, and the preview tilts it too.
     - **On appear**: applies an image effect from the effects folder (e.g. vibrate `vibrate`, spring in `springin`) when the text box appears. Change the time and values with [Details]. Linked text moves along.
     - If the game's pygaki plugin is an older version, linking, corner warp and on-appear are not exported and [Check] tells you.
-  - **Images/video behind choices**: press [🖼] on a choice row under [Next flow] to set an image or video for [Normal], [On hover] (mouse over or keyboard focus) and [On select] (shown briefly after the click, then the game moves on; seconds in the next box, default 0.5). Like dialogue, position, size and rotation are set in the pygaki editor choice tab under [Edit: Image behind], shared by all three images (linking and corner warp work as for dialogue). Choices with an image lose the default button background and shrink to the text. Exported only with the pygaki plugin link on; if the game's plugins are too old, the Check tab tells you to [Update plugins].
-  - **Effects folder**: put effect files (`.glsl`) in the game's `game/ui_kit/effects` folder and they appear at the end of the text effect list and at the end of the "how it appears" list of background/show lines. Take a file out and it disappears from the lists (the samples too). Adding, removing and hiding can be done by clicking in the **[Effects] screen** (chapter 7-1). By hand, to only hide one from lists without deleting it, write effect names one per line in `effects_off.txt` in that folder. Lines that already use a hidden effect keep working. Samples included: rise from below, letter spacing closing in, light sweep (text), iris open, bands cover and open (images). See the image ones in the [Effects] screen samples and in the game. How to make a new effect is in that folder's `README.md`.
+  - **Images/video behind choices**: click a choice and press [🖼] in the fields to the right of the box to set an image or video for [Normal], [On hover] (mouse over or keyboard focus) and [On select] (shown briefly after the click, then the game moves on; seconds in the next box, default 0.5). Like dialogue, position, size and rotation are set in the pygaki editor choice tab under [Edit: Image behind], shared by all three images (linking and corner warp work as for dialogue). Choices with an image lose the default button background and shrink to the text. Exported only with the pygaki plugin link on; if the game's plugins are too old, the Check tab tells you to [Update plugins].
+  - **Effects folder**: the effect files (`.glsl`) in the game's `game/ui_kit/effects` folder appear in the picker. Hide effects you don't use, from the lists only, with [Hidden] in the **[Effects] tab** (chapter 7-1). How to make a new effect is in that folder's `README.md`.
   - **Preview**: the top field shows this line's text with its effects. You don't need to start Ren'Py. Text effects are drawn with the same shader code as Ren'Py. Changing a value plays it again; click the field or ↺ to see it again. Text is fitted to fill the field, so the size field's value doesn't show here.
-  - **Text effects**: Ren'Py's built-in effects (dissolve, flip, grow, jitter, wave) and pygaki plugin effects (scatter and gather, fall, random order, color flash, big stamp in, cursor typewriter, color trail, glitch, blur to sharp, block glitch, shimmer, VHS static, float up, tilt in, stretch in, slide and stop, slight shake, box per character, stamp, squash and bounce, 3D text). pygaki plugin effects are exported only for games with the pygaki plugins. If an old script still has effects removed from the list (typewriter, blurred wait, melt, datamosh, flip out, LED board, split up and down, spin, light bleed, draw from top, outline fill, pop zoom, pop out), they show by name in the field and appear one character at a time in the game.
+  - **Entrance effects**: Ren'Py's built-in effects (dissolve, flip, grow, jitter, wave) and pygaki plugin effects. Besides basics such as scatter and gather, cursor typewriter, glitch and stamp, the effects folder adds boiling, shaking, rolling, ink bleed, spray, crack, from the smoke, refraction, ransom note, floating, flicker, messenger bubble and more. The cards in the window move, so just look and choose. Plugin effects are exported only for games with the pygaki plugin. If an old script still has an effect removed from the list, its name stays in the field and the text appears letter by letter in the game.
   - **Default characters/second**: effects that only show when characters appear one at a time (all except jitter, wave, shimmer and VHS static) appear at 30 when the field is empty, and are exported that way. Write another value to use it.
   - **Ren'Py sample**: choose an effect and a short video of it recorded in Ren'Py appears. The sentence is an example.
   - Typing one character at a time: no effect, only characters/second (e.g. 30)
@@ -506,7 +545,7 @@ The play screen inside pygaki was removed. You view the script by running it as 
 
 ## 7-1. Managing effects ([Effects] screen)
 
-Press **[Effects]** at the left of the toolbar to see text effects (how dialogue text appears) and image effects (how backgrounds and characters appear) in one place. Press **[Script]** to go back.
+Press **[Effects]** in the top tabs to see text effects (how dialogue letters appear), image effects (how backgrounds and characters appear) and camera moves in one place. Press **[Script]** to go back.
 
 - **[Shaders] section**: press Shaders in [Text effects | Image effects | Shaders] at the top to list the shaders that cover the whole screen (the ones chosen in the ◐ Shader of boxes and labels). **[Hide]** removes one only from the picker (boxes already using it keep working); **[Unhide]** brings it back. On the right you see a **sample** (a sample image with the shader applied using the same shader code as the game; [Choose] lets you use your own image), **detail sliders** and where it's used. Values set with the sliders are only for viewing and aren't saved. [View] takes you to that box's shader panel. The ASCII shader needs the game to generate character images, so the app can't show its sample.
 - **Gallery / list**: **[▦ Gallery]** at the top left (the default) shows a grid of cards with a preview image for each effect, so you can scroll and compare many effects at once. Text effects show the moment when text is half shown, image effects mid-change, shaders over the sample image. Hover a card to animate just that card; click it to adjust details in the right panel. **[▶ Animate]** keeps up to 6 cards on screen animating (newly visible cards take over as you scroll). It makes the computer work a bit more; [❚❚ Stop] returns to still images. Card images are made one at a time; while they're being made, **"Making images 12/35"** and a progress bar show beside it and disappear when done. **[☰ List]** shows just the names, one per line. The [Shaders] screen works the same.
@@ -515,7 +554,8 @@ Press **[Effects]** at the left of the toolbar to see text effects (how dialogue
 - **Hidden to bottom**: while **[Hidden to bottom]** at the top is on (on at first), hidden effects gather at the bottom of the list and gallery. Pressing Hide moves that card down right away. Turn it off to see them mixed in their original order. The number on the button is how many are hidden. The [Shaders] section has the same button.
 - **Effect files**: only effects in the game's `game/ui_kit/effects` folder are shown. Updating the pygaki plugins brings new effects along. The app doesn't add or remove effect files. Even in a game where effect files were deleted by hand, lines using those effects don't stop; they run with the default look (text one character at a time, images dissolve, no shader).
 - **Sample on the right**: the chosen text effect plays on sample text. You can change the sample text; click the field or [Replay] to see it again. Moving the **Details** sliders replays it right away. Values set here aren't saved (values are set per dialogue line in [Script]).
-- **Image effect sample**: the chosen image effect plays as a change from the "old image" to the "new image" (drawn with the same shader code as the game). [Choose] lets you try your own image file as the new image (not saved). The sliders include the duration. The **How to write it in the script** row shows the current values like `with img_fx.use("bands", 1.4, count=10)`; [Copy] it to use in a direct command line. In background, show and hide lines, choose an image effect in "how it appears", then press **[Details]** beside it to set the duration and values with sliders (applies only to that line).
+- **Image effect sample**: the chosen image effect plays, changing from "previous image" to "new image" (drawn with the same shader code as the game). With [Choose] you can try your own image file as the new image (not saved). The sliders include duration. To use it in the script, choose it under **[Effect]** on a Show image line and set [Details] (applies to that line only). For a raw command line, [Copy] the **how to write it** line.
+- **[Camera]**: camera moves play on a sample image. Try the duration and details with the sliders, then add a move to the script with a 🎥 Camera line (chapter 3 "Camera").
 - **Used in**: lists the lines using that effect; [View] takes you to that box in [Script].
 - Without a connected Ren'Py folder (a game with the pygaki plugins), you can only browse. Hiding works after connecting.
 
@@ -523,7 +563,7 @@ Press **[Effects]** at the left of the toolbar to see text effects (how dialogue
 
 Press **[Fonts]** in the toolbar to see the fonts in your game, add new ones, and set the default fonts for the whole game.
 
-- **Add fonts**: Use **[+ Add font]** to pick a font file (.ttf,.otf,.ttc), or drop files onto this screen. They're copied into `game/fonts`. Added fonts also appear in a dialogue line's font field, the tag box's `{font=}`, and the font picker in the pygaki editor.
+- **Add fonts**: Use **[+ Add font]** to pick a font file (.ttf,.otf,.ttc), or drop files onto this screen. They're copied into `game/fonts`. Added fonts also appear in a dialogue line's font field, the font bubble's `{font=}`, and the font picker in the pygaki editor.
 - **Default fonts**: The top left shows which font dialogue, names, menus & buttons, and choices use now (values like `gui.text_font` in `game/gui.rpy`). Pick a font and press a place under **[Use as default]** on the right; only that line changes. The first change keeps the old `gui.rpy` in `ui_kit_backup/gui/` in the project folder. Press Shift+R in a running game to reload. To change just one line, use the line's font field or a `{font=}` tag.
 - **Sample**: Draws your sample text (editable) plus Korean, Japanese and English lines in the chosen font. Characters missing from the font show as **□**, just like in the game.
 - **Characters included**: Shows how many Latin/digit, Hangul, kana and kanji characters the font has, and **which characters used in your script are missing from this font**. Ren'Py draws missing characters as boxes, so use another font or change those characters.
@@ -533,38 +573,145 @@ Press **[Fonts]** in the toolbar to see the fonts in your game, add new ones, an
 - **Shrink font**: **[Keep only used characters]** keeps only the characters used in the script and game code (plus Latin letters and digits) to make the font file smaller. A Hangul font goes from several MB to a few hundred KB. Leave **Also keep the 2,350 common Hangul syllables** on to stay safe when the player types a name. The original stays in `ui_kit_backup/fonts/` (it isn't included in the release build) and **[Restore original]** brings it back. New characters written after shrinking show as boxes in the game, so use this **right before release** (shrinking again rebuilds from the original). Only TrueType (.ttf) fonts can be shrunk.
 - **Used in, and removing**: Lists the default-font places, script lines ([Show] takes you to the box) and game code files that use the font. Only fonts in `game/fonts` that aren't used anywhere can be removed with **[Remove font]**; the file is kept in `ui_kit_backup/fonts/`.
 
-## 7-3. Making transparent videos (app)
+## 7-3. Image tools ([Image tools] tab, app)
 
-Ren'Py (up to 8.6.1) can't play a webm with transparent areas as is (they come out black). A transparent video for Ren'Py holds **color on the left and transparency on the right (white = visible)** side by side. The pygaki app converts to this form for you. You don't need ffmpeg or any other program.
+Make and touch up images and videos for your game inside the app. No other program is needed. Choose a tool on the left; the preview in the center changes as you change values.
 
-- **Where to open it**: **[🎞]** next to an image/video field (dialogue text box, image behind a choice), or **[🎞 Make transparent video]** on the [Images, video] card.
-- **What you can use**: a transparent webm, an animated GIF/WebP/PNG, a **PNG sequence** (pick several at once; they're ordered by the number in the name) or a **green-screen video** (mp4, webm). You can also drag files onto the window.
-- **What to make transparent**: [Source transparency] uses the transparency in the file. [Remove color] removes a background of one color, like a green screen. If the source has no transparent areas and its edges are one color, it switches to [Remove color] and picks that color for you. Raise **Strength** to remove colors closer to the background, and **Edge** to make the border fade softly. [Remove background color left on the edges] reduces the green tint around hair and so on. If a costume has the background color, that part goes too, so lower the strength.
-- **Preview**: the result shows on a checkerboard. Pick a frame with the bar below. The small picture under it is the form that is actually saved (color on the left, transparency on the right).
-- **Trimming**: if there are unused parts at the start or end, pick a spot with the bar and press [⇤ From here], then pick another spot and press [To here ⇥]. The band under the bar is the part that will be made; [Remove trim] goes back to the whole video. The length shown changes to match.
-- **Sound**: if the source video has sound, [Include sound] appears (on at first). Left on, the sound of the trimmed part goes in too and plays in the game while the video is shown. Turn it off to make picture only.
-- **Size, frames per second**: shrinking a large video to height 1080, 720 and so on makes the game lighter. Not sure which size? Press **[Compare size samples…]**. It makes the first 2 seconds at each size, shows them side by side, and estimates the file size for the whole video. Clicking a sample picks that size, and below it the center is shown stretched to the source size so you can see how much it blurs. Frames per second is filled in from the source for a video; set it for a PNG sequence. Lower values make a smaller file.
-- **Saving**: press [Create] to save `game/movies/mask_name.webm` (it asks if the name exists). When it's done the combined transparent result plays, and [Put in this field] (when opened from an image/video field) or [Add show line] (when opened from the [Images, video] card) uses it right away.
-- **In the game**: the pygaki plugin treats videos whose names start with `mask_` as transparent. Videos in the `movies` folder can be shown by name (`show name`, without the leading `mask_`), and text boxes and images behind choices become transparent automatically (plugin; for older versions the script editor writes `media_mask=True`). Without the plugin, use `Movie(play="movies/mask_name.webm", side_mask=True)`.
-- **Once, then loop**: put `name_loop.webm` in the same folder (e.g. `door.webm` and `door_loop.webm`) and `door.webm` plays once, then `door_loop.webm` loops (like a door opening, then the open door swaying). This works for stage videos, videos behind text boxes and choices, and title/quick menu background videos. The image picker marks them "Once → loop". Ren'Py 8.6 and later; in 8.5 games only the original video loops.
+| Tool | What it does |
+|---|---|
+| **Transparent video** | turns a transparent webm, GIF or green-screen video into one Ren'Py can play |
+| **WebM maker** | joins several images into a moving video |
+| **Pixel maker** | makes photos and pictures look like an old handheld console |
+| **Pattern maker** | turns 1–4 images into an endless moving pattern |
+| **Sticker maker** | 43 kinds of worn stickers: price tags, seals, stamps |
+| **Document maker** | props such as receipts, card slips, order tickets and medication guides |
+| **Video trim** | keeps only the part of a video you need |
+| **Icons** | icons for the game window and the executable |
 
-## 7-4. Icons (app)
+### Transparent video
+Ren'Py can't play a webm with transparent areas as is (they come out black). This tool converts it to a video holding **color on the left and transparency on the right**.
 
-Set the two icons used when distributing the game. Press **[Icons] next to [Folders ▾]** in the second row at the top to open the window.
+1. Drop a file in: a transparent webm, an animated GIF, WebP or PNG, a PNG sequence (several files), or a green-screen video.
+2. Set **what becomes transparent**: [Source transparency] if the source is already transparent, [Remove color] for a green screen. Raise the **strength** if background remains, lower it if clothes disappear too. **Edge** softens the outline.
+3. To cut the start or end, move the slider and press **[⇤ From here]** or **[To here ⇥]**.
+4. Press **[Create]** and it is saved as `game/movies/mask_name.webm`.
 
-- **Window icon**: shown in the game window's title bar and the taskbar. Saved to `game/gui/window_icon.png` (the PNG that `config.window_icon` in `options.rpy` points to). If `options.rpy` has no such line or points to a file that isn't a PNG, it's changed to `gui/window_icon.png`. It changes after restarting the game.
-- **Windows exe icon**: the icon of the game exe shown in Explorer. Saved to `icon.ico` in the project folder (right above game), and the Ren'Py launcher's [Build Distributions] puts it into the exe. pygaki makes one file holding the sizes 16, 24, 32, 48, 64, 128 and 256. If you already have an `.ico`, you can pick it as is (it must contain the 256 size).
-- **Requirements**: both take a **square PNG, JPEG or WebP image of 256×256 or larger**. If it's smaller, you're told how many pixels are missing and it isn't saved. If it isn't square, [Pad to a square with transparency] centers it and fills the rest. For images with no transparent areas, like JPEG, you're told the icon background will look square. A window icon larger than 1024 is shrunk to 1024 and saved as PNG.
-- **Choosing**: [Use one image for both] puts the same image in both slots. You can also pick separately with [Choose image] in each slot, handy when you want only the exe icon, which can appear very small (16×16), to be a simpler drawing. You can drag a file onto a slot too. Each slot previews one large image and the small sizes it actually appears at (64 and 32; 48, 32 and 16).
-- **Saving**: [Save] keeps the old files in `ui_kit_backup/icons/` in the project folder and overwrites them (the same when `options.rpy` is changed).
-- Mac (`icon.icns`), Android, iOS and web icons aren't supported yet.
+- The pygaki plugin recognizes videos whose names start with `mask_` as transparent. In the script, just choose the video on a Show image line.
+- **Sound**: if the source has sound, include it with [Include sound].
+- **Size**: reducing a big video to a height of 1080 or 720 makes the game lighter. **[Compare size samples…]** shows how blurry each size looks and how big the file gets.
+- **Once + loop**: put `name_loop.webm` in the same folder (e.g. `door.webm` and `door_loop.webm`) and the first video plays once, then the second repeats. The image picker marks it "once → loop" (from Ren'Py 8.6).
+
+### WebM maker
+1. Drop in several images at once. Change how long each one stays and their order.
+2. Set the **screen size** with [Fit to images] or [Set size], and drag each image to place and scale it. **[Apply to all frames]** uses that placement for every image.
+3. Under **Playback** choose [Loop] or [Play n times, then stop].
+4. Press **[Save…]**.
+
+### Pixel maker
+1. Add an image or video and choose Game Boy or Game Boy Color.
+2. Try different resolutions, palettes and dithering. Draw colors with **[Random colors]** and keep ones you like with **[Save current colors]**.
+3. **[Save PNG…]** or **[Save WebM…]**. With [Transparent background] on, the result is a transparent video.
+
+### Pattern maker
+1. Add 1–4 images.
+2. Choose the layout, mixing, transform and motion. The pattern joins without seams.
+3. Save a moving background with **[Save WebM…]**, a still pattern with **[Pattern PNG…]**, or one repeatable tile with **[Tile PNG…]**.
+
+### Sticker maker
+<!-- clip sticker | Choose a sticker and press [A few years] under wear. [🎲 Shuffle wear] moves the worn spots. -->
+1. Choose one of the 43 kinds and change its text and colors.
+2. Add scratches, tears and dirt with the **Wear** sliders. **[🎲 Shuffle wear]** changes where the wear appears.
+3. **[Save PNG…]** saves to `game/images/stickers`, ready to use in the script. To edit it again later, press **[Keep in project]**.
+
+### Document maker
+<!-- clip prop-doc | Choose [Order ticket] and change the order number; the picture updates right away. [🎲 Move the stains] below moves the stains. -->
+Makes two kinds of receipt, a card slip, an order ticket, a receipt back and a medication guide.
+
+1. Choose a document and fill in fields such as shop name, items and prices. Totals are worked out for you.
+2. Add bleed, fading, creases and stains under **Print condition**. **[🎲 Move the stains]** changes only where the stains are.
+3. **[Save PNG…]** saves to `game/images/docs`.
+
+- Phone, business and card numbers always start with 0, so they never match a real number.
+- Swap all the medicines in a medication guide at once with **Medicine sets and templates**. Keep your own list with [Save this document's medicines as a set].
+- To start over, press **[Reset contents]**. Use these only as game props.
+
+### Video trim
+1. Add a video and, while it plays, press **[In [I]]** and **[Out [O]]**. P plays only that part.
+2. Turn on **Crop** to use part of the frame, or **Resize** to make it smaller.
+3. **[Fast]** finishes quickly but the start may be slightly off; **[Precise]** cuts exactly where you chose. Press **[Save…]**.
+
+### Icons
+**One square PNG of 256×256 or larger** is all you need.
+
+1. Choose an image with **[Choose image…]**. If it isn't square, press [Pad to a square with transparency].
+2. Check the small sizes that will actually be seen, then save.
+
+- **Taskbar icon**: shown in the game window's title bar and the taskbar (`game/gui/window_icon.png`). It changes when you restart the game.
+- **Executable icon**: the icon of the game's exe in Explorer (`icon.ico` in the project folder). [Build Distributions] in the Ren'Py launcher puts it into the exe.
+- The previous files are kept in `ui_kit_backup/icons/` in the project folder.
+
+## 7-4. Voice-over ([Voice-over] tab, app)
+
+See, hear and link all the voices of the script in one table. The first time, press **[Turn on voice]**.
+
+1. Choose a label or character on the left. The number beside each name is how many lines have a voice.
+2. Turn on **[Missing only]** to see only the lines you haven't recorded yet.
+3. Select a line and choose a sound file with **[📂 Add file]**. It is copied to `audio/voice` under the rule name.
+4. **[▶ Play all]** plays from the selected line onward. Select lines with ↑↓ and play or stop with Space. Double-click to go to that line in the script.
+
+- **[Rename to rule]**: renames a file you picked yourself to follow the rule.
+- **Unused files**: files in the voice folder not linked to any line. Link one with **[Link an unused file…]** or send it away with **[🗑 Move to trash]**.
+- **[Set to no voice]**: decides that the line has no voice. It also leaves [Missing only].
+- The file name rule is in chapter 3 "Voice".
+
+## 7-5. Translation ([Translation] tab, app)
+
+For releasing your game in several languages. The script stays as it is, and you write only the translation for each language.
+
+1. Turn on multilingual support in **[⚙ Multilingual settings]**.
+2. Add a language with **[+ Add language…]** and choose its font (a must if the language uses characters the original font lacks).
+3. Press **[Create translation files]**. After editing the script, **[Add new text]** keeps finished translations and adds only the new text.
+4. In the table, write the translation next to the original. **Tab** or **Ctrl+Enter** goes to the next row, **Esc** cancels. The bar at the top shows your progress.
+5. Check it with **[▶ Show this language in the game]**.
+
+- **Giving it to a translator**: send a CSV table with **[⤓ Export table]** and bring the filled table back with **[⤒ Import table]**.
+- **Language choice screen**: turn on the language choice at the start of the splash in [⚙ Multilingual settings] and the game asks for a language the first time it starts. Change its look with [Style in GUI].
+- **[Remove language]** takes a language off the list.
+
+## 7-6. Folders ([Folders] tab, app)
+
+Browse the folders your game uses inside the app. Choose a folder on the left (images, video, music and sound, voice, fonts, UI images, cursors, click-to-continue, text effects, screen shaders, Ren'Py saves, app settings) to see its files. Images and videos have previews, and ▶ plays sounds. **[Open in Explorer]** opens the folder, and **[Show in Explorer]** shows the selected file in Windows Explorer.
+
+## 7-7. Dragging things on the game screen (pygaki editor)
+
+Set the positions of dialogue, images, choices, HUDs and the title menu while looking at the game screen. Press **[Move position]** in the app, or **F9** in the game window, to open pygaki editor.
+
+1. Click what you want to change on the game screen. If something covers it, click its name in the **layer window**.
+2. Drag to move it, and use the dots and handle to change size and angle.
+3. Save with **Ctrl+S** and close with **Esc**. Saved values are written into your script automatically.
+
+| To do this | Do this |
+|---|---|
+| Move | drag |
+| Resize | drag a yellow dot (Ctrl: keep proportions, Shift: 5% steps) · A / D · mouse wheel for images |
+| Rotate | drag the pink handle at the top (Shift: 15° steps) · Q / E |
+| Text size | S / W · mouse wheel for dialogue |
+| Tilt the four corners separately | drag the sky-blue dots |
+| Change front/back order | ▲▼ in the layer window, or drag a row |
+| Select the object above / below | Ctrl+] / Ctrl+[ |
+| Undo | Ctrl+Z |
+| Game screen border | F8 |
+| Change the editor's layout | F9 (Compact → Full → Hidden) |
+
+- Show/hide in the layer window only hides things while you edit. They still appear in the game.
+- The game doesn't advance while you edit. Close with Esc to go on.
 
 ## 8. Checking and exporting
 <!-- clip script-view | Click the [Script] card on the left to see the Ren'Py script that will be exported. -->
 
-- **Check** tab: shows things that would be problems in Ren'Py, like unconnected lines, empty dialogue and bad names. Click an item to go to that box.
-- **Image name check**: with a Ren'Py project connected, it checks whether the images of background and show lines exist in the game. Image names are "tag attributes" (e.g. `mina smile`), so it warns when none of that tag's images, among file names in the `images` folder (`movies` for videos) and `image` definitions in the game's code, has all the attributes written on the line (and shows that tag's image names). It only warns and doesn't block export. Tags made with `layeredimage` aren't checked for attributes.
-- **Script** tab: preview and copy the `.rpy` to be exported.
+- **Check** card (left): shows things that would be problems in Ren'Py, like unconnected lines, empty dialogue and bad names. Click an item to go to that box.
+- **Image name check**: tells you when the image on a Show image line isn't in the game folder. Image names are "tag attributes" (e.g. `mina smile`). It only warns and doesn't block exporting.
+- **Script** card (left): preview and copy the `.rpy` that will be exported.
 - **[Export.rpy]**: choose the game folder's **`game/` folder** as the location. `script_flow.rpy` is the recommended file name, so it doesn't clash with the existing `script.rpy`.
 - After exporting once, **Ctrl+E** (or [Again to same place]) overwrites it right away.
 - Press **Shift+R** with Ren'Py running to reload the changed script.
@@ -575,46 +722,37 @@ Set the two icons used when distributing the game. Press **[Icons] next to [Fold
 
 ### Special characters in dialogue
 - `[` is converted automatically so it shows as is (`[[`).
-- Ren'Py text tags like `{b}bold{/b}` can be used as is (or inserted with the tag box). To turn this off, change it in **Settings** on the left.
+- Ren'Py text tags like `{b}bold{/b}` can be used as is (or inserted with the font bubble). To turn this off, change it in **Settings** on the left.
 - Mismatched tag pairs show up in the [Check] card on the left. `{/b}` without an opening tag stops Ren'Py, so it's an error; unclosed tags and tags Ren'Py doesn't know are warnings.
 - A bare `%` stops Ren'Py. New scripts convert it to `%%` automatically. If an old script shows a `%` error in the [Check] card on the left, turn on **Settings → % as literal text**.
 
 ## 9. Saving and backups (important)
 
-| Method | Description |
+| Method | What it does |
 |---|---|
-| **Auto save** | Saved inside the browser on every change. Even if you close the tab, reopen it and continue. |
-| **[Save version]** | Keeps that moment with a memo. Restore from **[Version list]**. Automatic backups are made before Open, New and Restore. |
-| **Automatic snapshots** | Kept in [Version list] every 5 minutes when something changed. Only the latest 30 are kept. |
-| **[Save] (Ctrl+S)** | Saves to a `.flow.json` file. **This is the real backup.** |
+| **Auto save** | Every change is saved to `ProjectName.flow.json` in the project folder. You don't need to press Save. |
+| **[Save version]** | Keeps that moment with a memo. Restore from **[Versions]**. Automatic backups are made before Open, New and Restore. |
+| **Automatic snapshots** | Kept in [Versions] every 5 minutes when something changed. Only the latest 30 are kept. |
+| **[Save as]** (Ctrl+Shift+S) | Keeps another copy of the script file under a different name. |
 
-- Auto saves and versions live **only inside that browser**. Clearing browser data or moving to another browser or computer loses them.
-- So at important points, always save a file with **Ctrl+S** and keep that file in a **synced folder like Dropbox**.
-- In Chrome/Edge, after saving once, Ctrl+S overwrites the same file right away.
-- To continue on another computer or browser, load the `.flow.json` with **[Open]**.
-- An **orange ●** on the file save row in "Ren'Py project info" on the left means "there are changes not saved to a file". The time of the last auto save is shown below it.
+- The `.flow.json` file is **the source of your script**. The `.rpy` is made from it.
+- Keep **the whole project folder** in a synced folder like Dropbox, or copy it often. The script, images and sounds are all in it.
+- [Versions] lives only in the app on this computer. It doesn't follow you to another computer.
+- To continue on another computer, move the project folder and open it with the app there.
+- See the save state and time under "Ren'Py project" on the left.
 
 ## 9-1. Using it with the pygaki plugins
 
-The [pygaki plugins](https://github.com/halftomatodev/pygaki/tree/main/showpy) are Ren'Py plugins for adjusting the screens with the mouse while the game runs. **Text and text styling can be set here; images, videos, sounds, positions and screen effects in Ren'Py.**
+The [pygaki plugin](https://github.com/halftomatodev/pygaki/tree/main/showpy) is a Ren'Py plugin for adjusting the screen with the mouse while the game runs. **Write text and staging here; set positions and the look of game screens in pygaki editor inside the game.**
 
-Press **[Connect Ren'Py project]** in "Ren'Py project info" on the left and choose the project folder, and you're done. After connecting, [Change folder] [Reload] [Disconnect] appear in the top row.
+Projects made with pygaki include the plugin, and opening one in the app connects it automatically.
 
-- It finds and connects the `game` folder, and turns on the link if the pygaki plugins are there.
-- It makes `game/script_flow.rpy` right away. Run it in Ren'Py and it starts from the first box. You can leave `script.rpy` as it is.
-- From then on, export with **Ctrl+E**.
-- Add images or sounds in the Ren'Py editor and come back to this window, and the added lines appear in the script.
-- **The script file is also saved in that project folder**: `ProjectName.flow.json`. It is written when you press Ctrl+S or Ctrl+E. If the folder already has a script file, it asks whether to open that script or use the current one.
-- When you reopen the browser, you need to allow permission once more.
-- If you choose the `game` folder directly, the script file isn't saved to the folder. To keep writing in the app, choose the project folder above game.
+- The **position, size and rotation** of dialogue and images are set by dragging in pygaki editor (F9) (chapter 7-7). Saving writes them into the script, and they stay when you export again.
+- Image and sound lines added in pygaki editor also appear in the script.
+- Exporting creates `game/script_flow.rpy`. You can leave `script.rpy` as it is.
+- **It doesn't overwrite another script's export**: on the first export, if the folder's `script_flow.rpy` has many boxes that aren't in the current script, auto export stops and tells you at the bottom. To overwrite with this script, press Ctrl+E and choose [OK]. The script before overwriting is kept as `script_flow.rpy.bak`.
 - Using `e` as a character id clashes with `define e` in `script.rpy`. Use another id.
-
-What changes when the link is on:
-- The **position** of dialogue and names and per-line **screen effects** are set in the dialogue tab of the Ren'Py editor (F9). Save, come back to this window, and the values show in the text effect field; they stay when you export again.
-- Staging line fields suggest file names from the folder.
-- The image position field disappears. Positions are set by dragging in the Ren'Py editor.
-- **It doesn't overwrite another script's export**: on the first export after opening the window, if the folder's `script_flow.rpy` has many boxes that aren't in the current script, auto export stops and tells you at the bottom. To overwrite with this script, press Ctrl+E and choose [OK]. The script before overwriting is kept as `script_flow.rpy.bak`.
-- For games without the pygaki plugins, it exports with this link off. Text styling, speed and text effects still apply.
+- You can write and export for games without the plugin too. Only plugin effects, the camera and Move position don't work.
 
 For detailed steps and troubleshooting, see the [pygaki plugin customization guide](https://github.com/halftomatodev/pygaki/blob/main/showpy/docs/CUSTOM_GUIDE.md) (this guide's "Plugin customization guide" chapter).
 
@@ -626,7 +764,7 @@ In the Ren'Py launcher of the pygaki bundle, select a project and press **[Edit 
 - The script is **saved automatically on every change** to `ProjectName.flow.json` at the top of the project folder. This file is the source of the script.
 - Exporting with Ctrl+E writes straight to `game/script_flow.rpy`.
 - Image and sound lines added in the pygaki editor are written into the script as soon as they're saved.
-- In the top row, [Folders] lists the folders each feature uses (images, video, music and sound, voice, fonts, UI images, cursors, click-to-continue, text effects, screen shaders, Ren'Py saves, app settings). Pick one to open it in Explorer; a missing folder inside game is created first. Type in the search box to filter, or use the arrow keys and Enter. [Other project] opens another project in a new window. [Reload] rereads the folder's images and sounds and the lines added by the pygaki editor.
+- In the second row at the top, [Other project] opens another project in a new window. [Reload] rereads the folder's images and sounds and the lines pygaki editor added. Browse the game folders in the **[Folders]** tab (chapter 7-6).
 - Choosing another `.flow.json` with [Open] shows both scripts (number of boxes, lines, save time); [OK] brings its content into this project's script. [New] empties this project's script (the current script is backed up in the version list).
 - If the project folder has several `.flow.json` files, you choose which one to open the first time. After that it opens the chosen file; choose again with [Choose another script file] in "Ren'Py project info" on the left.
 
@@ -635,26 +773,31 @@ The web version was removed. If you have a `.flow.json` saved with Ctrl+S on the
 
 ### The [GUI] screen (side by side with the game)
 
-Press **GUI** in **[Script | GUI | Effects | Shaders]** at the left of the toolbar to switch to decorating the game screens. If you start the game with [Launch Project] in the Ren'Py launcher (developer mode), it connects by itself and the game connection button at the top turns light blue. "GUI ⓘ" at the very top has a short guide, and the ⓘ on each left panel card explains that section. Use it with the game window and the app window side by side.
+Press **[GUI]** in the top tabs to style game screens such as the logo screen, title and menus. Put the game window and the app side by side. Start the game with **[Run in Ren'Py]** and it connects by itself; the game connection button turns light blue. The title menu and cursor can be edited even when the game isn't running.
 
-- **Center**: shows which screen the game is on, which script line it's running and the lines around it. For a script written in pygaki, press [Script box: …] to go to that box. Click a script line and the game goes to it (rolling back if already passed, otherwise restarting the game and skipping to that line). [Hide marks: on/off] hides marks like `# @l:` only on screen (line numbers and the script file are unchanged). If the game's pygaki plugins are new, marks are attached at line ends like `"line"  # @l:l1` instead of on separate lines above, making the script much shorter. Games with older plugins get the old style.
-- **Left**: the list of things to adjust, in group cards: splash (logo, warning, controls guide and your own pages, one each; clicking moves the pygaki editor to that page too; edit shortcuts sits right below the controls guide) / title menu (title menu, title shader, shader defaults) / in-game menu (ESC menu, in-game menu shader, quick menu) / confirm dialogs, UI text / **game defaults** (dialogue box, choices, image and video placement, cursor, click-to-continue, dialogue sound). Things changed per box are done in [Script] (dialogue and choice positions with [Move position], images and sounds in the box's background, image and sound cards, dialogue sound and speed in the dialogue line's card, cursor and click-to-continue in the box's card). The right panel is cards too (saving and the pygaki editor / the editing section).
-- **Right**: the editing section.
-  - **Title menu, in-game menu**: choose an image or webm video from the game folder in **Background** at the top. Without one, the title is a black screen and the ESC menu is transparent (the game screen shows behind). Choose **Title, subtitle** at the bottom of the list to write their text (empty: hidden). Select an item or text and change position, rotation, tilt, scale, text size, color, font and **text effects** (the same list as dialogue text effects). Drag the pink square above the selected text in the game screen to rotate it (Shift: 15° steps). (pygaki plugin 4.20) Dragging an item in the game screen updates the numbers too. [Normal/Selected] and [This item only/All items] are chosen here too. If the game isn't on that screen, [Go to title] and [Open ESC menu] appear.
-  - **Cursor, click-to-continue (CTC), dialogue sound**: change text speed, dialogue sound and volume ([Listen] plays in the game), click-to-continue indicator and cursor on/off, 12 image slots, every frame/every 2 frames, cursor mode and click hotspot, and the quick menu here. Click a slot to show the game folder's images below; click an image to put it in that slot and move to the next. See text speed and the image animation in the preview at the bottom. Turning the cursor or click-to-continue indicator on or off shows after saving, once the game reloads. Put cursor images in `game/gui/cursor/` and click-to-continue images in `game/gui/ctc/` (in order from 1, 64×64 recommended; new pygaki projects include samples). Image slots have a checkered background so white images are visible. **Cursor and shaders**: choose whether the cursor receives shaders (both slots / slot 2 only / no shaders), then pick a line and [Apply from here] like in the shader section. (pygaki plugin; cursor and shaders 4.22 or later)
-  - **Title shader, in-game menu shader**: choose slots 1 and 2 for shaders that apply only to that screen from this game's shaders (default, ASCII, VHS, shimmer …). The two slots stack. "Cancel all shaders" sets both to default. Choose the in-game menu shader with the ESC menu open (during play, [Open ESC menu] appears).
-  - **Shader defaults**: opening the section shows slots 1 and 2 right away. A choice shows on the game screen immediately, and the chosen effect's detail properties (text exclusion, presets, sliders) appear right below that row ([Fold details] at the end of the row). Here you adjust the **look** of shaders while watching the game screen and [Save]. **Which scenes get them is set in [Script]** with the ◐ Shader at the top right of boxes and labels (chapter 3 "Shaders"). For the shader at game start, use [Expand initial state] at the bottom. The panel's line list and [Apply from here] are the same as in the pygaki editor; for scripts written in pygaki, box shaders are easier (if you mix the two, the shader on the box's first line applies first). The tree diagram isn't opened in the app (G in the editor in the game window).
-  - **Dialogue, choices, image placement, quit message and button text**: the same buttons, sliders and input fields as the pygaki editor panel appear here. Font, color and image pickers open at the top of the section. When you press a picker button in the pygaki editor in the game window, the app comes to this section and shows the picker (the game screen can't be clicked until you pick or close it; Esc in the game window also closes it). Dragging in the game screen and shortcuts (like R to replay) are done in the game window. On the title, choosing the dialogue or image section shows [Start game]; during play, choosing the title shader shows [Go to title]. (pygaki plugin. With older versions it's marked "in game" and opens in the in-game panel)
-  - **Splash**: choose a page and change background color, background and logo images, title and body text, position, when to advance and duration. [View this page] shows that page in the game window (click to close). Saving writes it to `splash/splash_layout.rpy`. Title and body sentences are edited in `splash/splash_config.rpy`. (pygaki plugin 4.18) Add or remove pages with [Show] [Don't show] under "On game start" at the top, and the row below tells you whether it shows when the game starts now and, if not, why. [Show again] clears "don't show next time" and the viewed record. 
-  - **Edit shortcuts** (below the splash controls guide): each line has a function name and a key button. Ren'Py's default functions (advance dialogue, skip, screenshot …) and the preset actions (quick save, open preferences …) are there from the start. Press the key button, then press the new key in the game window (Esc cancels; pressing and releasing Ctrl alone gives Ctrl). [+] adds one more key. Clicking a function name shows [키 단추로] (pick with key buttons, for the app), [키 빼기] (remove keys), [처음 키로] (back to the first keys) and a description cell. If another function already uses the key, a warning and guidance appear, and it only changes when you press [그쪽에서 빼고 바꾸기] (remove it there and change). Press **[안내 화면으로 내보내기] (export to the guide screen)** and the splash controls guide table follows these settings; pick which functions to show by clicking them in the list in the controls guide section. Changed keys also go into the ESC controls screen list automatically. Changes apply to the game right away, and saving writes `hotkeys/hotkeys_layout.rpy`. (pygaki plugin)
-- **[Save]** (or Ctrl+S) is the same as saving in the pygaki editor. Values are saved to `*_layout.rpy` in the game folder or to the script.
-- The editor in the game window is called **pygaki editor**. Each press of **F9** changes it in order **Compact → Full → Hidden** (if it's closed, it opens as Compact); close it with **Esc** in the game window. Compact shows only the selected item's position and controls, and tabs that only pick values (cursor, UI text, shaders, shortcuts) leave the tab row. Full is the whole panel; Hidden leaves one line in the corner of the game window and you edit values in the app. The current and next form show next to the panel title and on the [Game window pygaki editor] button at the top. The app's F9 (anywhere in the app) and that button cycle the same way, and the app remembers it for the next time it connects. Change shortcuts in Settings → Shortcuts.
-  - **Text fields**: long text fields (splash text, UI text, etc.) appear three lines tall across the panel. Change each with [Wide]/[Narrow] beside it; the app remembers. Enter finishes, Esc cancels, line break is `\n`.
-  - **Quick menu**: decorate the quick menu at the bottom of the screen during play. The in-game pygaki editor's quick menu tab shows here as it is. Drag items in the game window to move them; here you use [Delete Hide] and [G Back to row], and pick an image or video to go behind this item, all items or the bar. Use it during play while the quick menu is shown ([Start game] if you're on the title). Saving writes `ui_kit/quick_menu_layout.rpy`. (pygaki plugin v2.0-beta1)
-  - **Confirm dialogs, UI text**: change the quit confirmation ("Are you sure you want to quit?"), [Yes] [No], and the text of quick menu and menu buttons. See the dialog right away with [View this dialog]; button text changes after saving, once the game reloads. (pygaki plugin)
-  - **Image and video placement**: open Explorer with [Open images folder] or the open-folder button in the image picker to add files.
-- **The game doesn't advance while editing**: choosing a section opens the pygaki editor, and meanwhile clicks and keys on the game screen go to the editor (for dragging). "Editing | Esc to close" above the game screen means you're in that state. To continue the game, press Esc in the game window or [Close editor] in the app. Going to the [Script] screen closes it automatically. The cursor/dialogue sound section doesn't open the editor.
-- Connects only to games with pygaki plugin (ui_kit) 3.14 or later.
+1. Click what you want to change in the list on the left. The game goes to that screen (if not, [Go to title] or [Open ESC menu] appears).
+2. Change values in the right panel. You can also drag on the game screen.
+3. Press **[Save]** (Ctrl+S).
+
+| Group | What you can change |
+|---|---|
+| **Splash** | one entry per page (logo, warning, controls), and Edit shortcuts |
+| **Title menu** | title menu, title shader, shader defaults |
+| **In-game menu** | ESC menu, quick menu (on/off) |
+| **Confirm dialog, UI text** | quit message, button text |
+| **Other** | cursor, click-to-continue |
+
+- **Title menu, ESC menu**: choose an image or webm video with 📂 under **Background** at the top, and fill by width, fill by height or keep the original size. Click an item or text to change its position, rotation, size, color, font and text effect. [Normal/Selected] and [This item only/All items] are here too.
+- **Title shader**: a shader for the title screen only. It is off at first.
+- **Shader defaults**: adjust the look of shaders while watching the game screen. **Which scenes get them is set in [Script]**, with ◐ Shader at the top right of a box or label (chapter 3 "Shader").
+- **Quick menu**: turns the row of save and skip buttons at the bottom of the game screen on or off. Change the buttons' position and look in the quick menu tab of pygaki editor (F9) in the game.
+- **Splash**: change each page's background, logo image, title and body text, position and timing. [View this page] shows it in the game window right away. [Show]/[Don't show] adds or removes a page. The controls table can be edited all at once as text, one `key | description` per line.
+- **Edit shortcuts**: click a key button, then press the new key in the game window. If another function uses that key, it tells you first. You can also have the table on the controls page follow these settings.
+- **Text fields**: clicking one opens a wide field. **Enter** makes a new line, **Ctrl+Enter** finishes and **Esc** cancels. The font bubble adds bold, color and size.
+- **Cursor, click-to-continue**: preview the real speed and size with [▶ Play]. Put images in `game/gui/cursor/` and `game/gui/ctc/` starting from number 1 (64×64 recommended). Move the click-to-continue mark with [Nudge position]. To apply them to the whole script or per box, use the cursor and click-to-continue card in [Script].
+- **Positions of dialogue, choices and images** are changed not here but with [Move position] in [Script] (chapter 3).
+
+**The game doesn't advance while editing**: choosing an item opens pygaki editor inside the game, and clicks and keys on the game screen are used for editing. To go on with the game, press Esc in the game window or [Close editor] in the app. Each press of **F9** changes pygaki editor's layout: **Compact → Full → Hidden**.
 
 ## 10. Focus mode and preferences
 
@@ -673,7 +816,7 @@ Languages elsewhere:
 - **The pygaki buttons in the Ren'Py launcher** ([Edit with pygaki], [pygaki guide], [Update plugins]) and their messages follow the launcher's language setting (Preferences → Language): Korean for Korean, Japanese for Japanese, English otherwise. [pygaki guide] opens the guide in that language too
 
 ### Preferences
-Change them in **[Settings]** at the right of the toolbar. These settings are saved only in that browser and don't go into the script file.
+Change them in **[Settings]** at the right of the toolbar. These settings are saved only in the app on this computer and don't go into the script file.
 
 - **Screen theme**: just **Apple style** (a translucent toolbar on a pastel background). The old dark theme, custom colors and text color option were removed.
 - **Card transparency** (0–85%, default 80%): changes all the cards in the left, right and GUI panels together. Higher shows more of the canvas behind and a stronger edge glow (less blur and shadow).
@@ -685,7 +828,7 @@ Change them in **[Settings]** at the right of the toolbar. These settings are sa
   - Below **Shortcuts** there is also a table of the pygaki editor (F9) keys (view only). The help on the game-window panel starts folded; F1 shows it.
   - On the game-window panel, text effects, shaders, image effects, and image transitions show only the current value and [Choose in the pygaki app]. Pressing it opens that section in this app's [GUI Edit], scrolls to the row you pressed (text effect, image effect, image transition) and lights it up for a moment (or starts the app if it is closed).
 - **Focus mode dimming**: off, light, normal, strong
-- **Shortcuts**: click the key field of the action to change and press the new key. Esc cancels. Esc (finish editing), Delete (delete) and F1 (help) can't be changed.
+- **Shortcuts**: click the key field of the action to change and press the new key. Esc cancels. Esc (finish editing) and F1 (help) can't be changed.
   - To avoid clashing with typing, Ctrl or Alt must be held too. F2–F12 can be used alone (F1 is help).
   - Choosing a key used by another action clears that action's shortcut.
   - **[Reset to default]** returns to the original keys.
@@ -701,13 +844,14 @@ Change them in **[Settings]** at the right of the toolbar. These settings are sa
 | Ctrl+Enter | (while editing) new line with the same speaker |
 | Ctrl+Shift+Enter | (while editing) continue in the next box (new box if none) |
 | Alt+← | (while editing) open/close the dialogue bubble (line type picker) (↑↓ to move, past a column's end to the next column, Tab to jump columns, Enter to confirm, Esc to close) |
-| Alt+↑ | (in the dialogue field inside a box) unfold/fold the font bubble (text style, tag box) |
+| Alt+↑ | (in the dialogue field inside a box) unfold/fold the font bubble (text style) |
 | Alt+→ | (while editing) unfold/fold the flow bubble (next flow), pick with the keyboard (arrows to choose, Enter to confirm, Esc to fold) |
 | Alt+↓ | (inside a box) unfold/fold all three bubbles (dialogue, font, flow) at once |
 | F8 | (app, while connected to the game) turn the game screen border on/off |
 | Ctrl+B / Ctrl+I / Ctrl+U | (in a dialogue text field) bold / italic / underline tag on selected text |
 | Esc | finish editing the box |
-| Delete | delete selected boxes/lines |
+| Shift+Delete | delete the selected boxes/lines |
+| Delete | (inside a box) delete one empty or staging line (if there is text, only characters) |
 | Shift+drag | select several boxes |
 | Ctrl+S / Ctrl+Shift+S | save / save as |
 | Ctrl+E | export `.rpy` again to the same place |
@@ -718,11 +862,12 @@ Change them in **[Settings]** at the right of the toolbar. These settings are sa
 | Ctrl+F | find and replace (if open, to the search field) |
 | F1 | help |
 
-Everything except Esc, Delete and double-click can be changed in [Settings].
+Everything except Esc, F1 and double-click can be changed in [Settings].
 
 ## 12. FAQ
 
-- **I can't edit in a box** → try reloading with Ctrl+F5. An old version may be cached.
-- **Ren'Py shows an error** → first check the ⛔ items in the **Check** tab. Non-English characters or spaces in label names or character ids cause errors.
+- **I can't edit in a box** → close the app and open it again. Your script is saved on every change.
+- **Ren'Py shows an error** → first check the ⛔ items in the **Check** card on the left. Non-English characters or spaces in label names or character ids cause errors.
+- **Delete doesn't remove a box** → boxes and lines are deleted with **Shift+Delete**. Delete removes one line inside a box.
 - **Can I share it with others?** → to exchange scripts, send the `.flow.json` file. The recipient brings it in with the app's [Open].
 - **I can't see explanations** → hover the ⓘ next to a section name, or open [Help] (F1) and type a word in the search field.

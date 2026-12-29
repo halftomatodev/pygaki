@@ -1,11 +1,11 @@
-<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ 8791d970d6 -->
+<!-- 원본: showpy/docs/CUSTOM_GUIDE.md @ b8c7bff515 -->
 # pygaki plugin customization guide
 
-2026-11-25 · pygaki v2.1-beta2 (changes per version are in `READ_ME_FIRST.md` and `CHANGELOG.md`)
+2026-12-29 · pygaki v2.1-beta2 (changes per version are in `READ_ME_FIRST.md` and `CHANGELOG.md`)
 
 ## How to read this document
 
-This document is for people who installed the pygaki plugins 5.5 to look up **which value in which file changes what**. Full descriptions of setting names are in each folder's `README.md` (Korean); this document starts from "what you want to do". If you write your text in pygaki, start with "Using it with pygaki".
+This document is for people who installed the pygaki plugins to look up **which value in which file changes what**. Full descriptions of setting names are in each folder's `README.md` (Korean); this document starts from "what you want to do". If you write your text in pygaki, start with "Using it with pygaki".
 
 pygaki editor (the in-game editor, F9) follows the pygaki app's language (or your PC's language if it has never connected to the app). This document sometimes gives the Korean screen names next to tab and button names (e.g. "dialogue tab" = 대사 탭). Comments in the settings files are in Korean.
 
@@ -46,7 +46,7 @@ Find what you want to change and edit the value in the file on the right. Items 
 | Position of vertical list choices | `ui_kit/choice_menu_config.rpy` | `cmenu.list_pos` | |
 | How choices appear | `ui_kit/choice_menu_config.rpy` | `cmenu.appear`, `appear_time`, `appear_stagger` | |
 | Mouse cursor | `ui_kit/custom_ui_config.rpy` | `custom_ui.cursor`, `cursor_frames`, `cursor_hold` (every 1/2 frames), `cursor_mode`, `cursor_hotspot` (3.0) | cursor/dialogue sound tab (12 slots) |
-| Click-to-continue indicator (ctc) | `ui_kit/custom_ui_config.rpy` | `custom_ui.ctc`, `ctc_frames`, `ctc_hold` (every 1/2 frames), `ctc_position` (3.0) | cursor/dialogue sound tab (12 slots) |
+| Click-to-continue indicator (ctc) | `ui_kit/custom_ui_config.rpy` | `custom_ui.ctc`, `ctc_frames`, `ctc_hold` (every 1/2 frames), `ctc_position` (3.0), `ctc_offset` | cursor/dialogue sound tab (12 slots) |
 | Sound while dialogue appears | `ui_kit/custom_ui_config.rpy` | `custom_ui.typing_sound`, `typing_volume` | cursor/dialogue sound tab |
 | Default text speed | `ui_kit/custom_ui_config.rpy` | `custom_ui.text_cps` | cursor/dialogue sound tab |
 | Show the quick menu from the start | `ui_kit/custom_ui_config.rpy` | `custom_ui.quick_menu` | cursor/dialogue sound tab |
@@ -54,6 +54,9 @@ Find what you want to change and edit the value in the file on the right. Items 
 | Position, size and color of one dialogue line | the script | parentheses after the line `(x=…, y=…, size=…, color=…)` | dialogue tab → Ctrl+S (straight into the script) |
 | Name position, size and color of one dialogue line | the script | parentheses after the line `(name_x=…, name_y=…, name_size=…, name_color=…)` | dialogue tab, Tab to "name" → Ctrl+S |
 | A picture or video behind the dialogue text (picture/video box) | the script | parentheses after the line `(box="media", media="images/say/cloud.png")` (5.4) | dialogue tab [Edit: Image] to move, scale and rotate → Ctrl+S |
+| Show or remove the default dialogue window background (black band) | `ui_kit/say_style_config.rpy` | `say_style.clear_textbox` (default `True` = removed) | |
+| Hide the empty dialogue window while an image waits with `pause` | `ui_kit/stage_config.rpy` | `stage.pause_hides_window` (default `True` = hidden) | |
+| Move the screen or an image like a camera | the script | `$ cam_fx.move("zoomin", 3.0, zoom=40)` ("Camera" below) | the 🎥 Camera line in pygaki |
 | A picture or video behind a choice (normal, hover, picked) | the script | parentheses after the choice `(idle_media=…, hover_media=…, select_media=…)` (5.4) | choice tab [Edit: Image behind] → Ctrl+S |
 | Tie the text to the picture, warp the four corners, an effect on appearing | the script | `media_link=True`, `media_quad=(…8 numbers)`, `media_text_quad=(…8 numbers)`, `media_fx="vibrate"` (5.4) | [Link text], drag the corner points → Ctrl+S |
 | Speed and text effect of one dialogue line | the script | parentheses after the line `(cps=20, effect="jitter")` (`cps` is characters per second), or a ratio `(speed=0.5)` | dialogue tab, speed and effect buttons → Ctrl+S |
@@ -99,12 +102,15 @@ pygaki is an editor for writing scripts with boxes and lines. It ships as the de
 | I want to | Where |
 |---|---|
 | Write dialogue, choices and the story flow | pygaki [Script] |
-| Set dialogue text size, font, color, speed and text effects | the text effect card of a dialogue line in pygaki. The preview above the card shows it right away |
-| Set screen shaders, transitions, dialogue sounds, cursor and click-to-continue per box or scene | the **◐ Shader** of a box or label in pygaki |
-| Add images, webm videos, music and sound effects | the box's background / image·video / sound·music cards in pygaki (also written into the script when added in the pygaki editor) |
+| Set dialogue text size, font, color, speed, dialogue sound and text effects | the font bubble inside a pygaki box (Alt+↑) or the text effects card on the right |
+| Set screen shaders and transitions, cursor and click-to-continue per box or scene | the **◐ Shader** of a box or label in pygaki, and the cursor and click-to-continue card on the right |
+| Add images, webm videos, music and sound effects | on a new line inside a pygaki box, Alt+← → 🖼 Show image, 🎵 Music, 🔊 Sound (also written into the script when added in pygaki editor) |
+| Camera moves (zoom in, pan, shake) | on a new line inside a pygaki box, Alt+← → 🎥 Camera |
 | Position dialogue, choices and images | the line's **[Move position]** → drag on the game screen → [Save]. Coordinates are written into pygaki |
-| Change the look of the whole game, like the title menu and cursor | pygaki [GUI] (the same as the pygaki editor) |
-| Browse effects and shaders, hide them from lists | pygaki [Effects], [Shaders] (add and remove effects in the `ui_kit/effects/` folder) |
+| Change the look of the whole game, like the title menu and cursor | pygaki [GUI] (the same as pygaki editor) |
+| Browse effects, shaders and camera moves, hide them from lists | pygaki [Effects], [Shaders] (add and remove effects in the `ui_kit/effects/` folder) |
+| Make transparent videos, stickers, prop documents and icons | pygaki [Image tools] |
+| Link voices, translate | pygaki [Voice-over], [Translation] |
 
 ### One-time setup
 
@@ -132,8 +138,8 @@ Good to know:
 ① Write in pygaki [Script] (exports by itself when you pause; Ctrl+E exports right away)
 ② Start the game with [▶ Run in Ren'Py] at the top right (developer mode)
    → from now on, the game reloads the changed script by itself on every export
-③ Move the game to a box with [Go here in Ren'Py] in the box card
-④ Add images by clicking them in the box's image/video card, line them up with the line's [Move position] by dragging on the game screen, then [Save]
+③ Move the game to the line you are writing with [Run from here] at the top
+④ Choose images on a new line with Alt+← → 🖼 Show image, line them up with the line's [Move position] by dragging on the game screen, then [Save]
 ⑤ Adjust the title, cursor and default dialogue box look in [GUI] while watching the game screen
 ```
 
@@ -155,7 +161,7 @@ The [Choose image/video/sound] window shows files in `game/images`, `game/movies
 - If the first word of the name matches a character id, it's that character's expression. Register the character `mina` in pygaki.
 - Name files with English letters, digits and `_`. That way nothing breaks anywhere.
 
-In pygaki, click the same files in the box's background / image·video / sound·music cards. While writing a character's line, the top of the image·video card shows that character's images (expressions).
+In pygaki, choose the same files in the fields to the right of a Show image, Music or Sound line. In the [❤️ Choose image] window you can pick a character to see only that character's expressions.
 
 ### Scope of saved positions
 
@@ -174,7 +180,7 @@ show ghost at stage.pos(420, 720)
 
 ### What the Ren'Py editor doesn't save
 
-Scripts made by pygaki are overwritten on the next export, so in the dialogue tab only positions and shader/cursor lines are saved and written into the script; the choice tab and screen effects' "insert into line" aren't saved and tell you why. **Edit text, text styling, speed and text effects in pygaki.** Values used across the game, like the title menu and cursor (`*_layout.rpy`), image line transitions and image swaps are saved as usual.
+Scripts made by pygaki are overwritten on the next export, so only the position, size, rotation and front/back order of dialogue, choices and images changed in pygaki editor are written into the script. Values that can't be written aren't saved and it tells you why. **Edit text, text styling, speed and text effects in pygaki.** Values used across the game, like the title menu and cursor (`*_layout.rpy`), are saved as usual.
 
 ### Undoing
 
@@ -202,8 +208,8 @@ Put a file anywhere under the `game` folder and write its path in the values bel
 | Asset | Default path | Format and conditions | Value to change |
 | --- | --- | --- | --- |
 | Font | any name in `game/fonts/` |.ttf /.otf /.ttc, a font that has the characters of your language. Match the file name's case exactly to the code (Mac, Android and web are case-sensitive) | title: `tmenu.default["font"]` · choices: `cmenu.default["font"]` · dialogue: `Character(what_font=…)` · whole game: `gui.text_font` in `gui.rpy`, etc. |
-| Cursor frames | `gui/cursor/cursor1.png` – `cursor6.png` | PNG, the editor has 12 slots (played in order). E.g. 64×64 | `custom_ui.cursor_frames`, `cursor_hold` (every 1/2 frames, 24fps), `cursor_hotspot` (click hotspot) |
-| Click-to-continue frames | `gui/ctc/ctc1.png` – `ctc6.png` | PNG, the editor has 12 slots | `custom_ui.ctc_frames`, `ctc_hold` (every 1/2 frames, 24fps) |
+| Cursor frames | images in `gui/cursor/` (a new project has 12 samples) | PNG, the editor has 12 slots (played in order). E.g. 64×64 | `custom_ui.cursor_frames`, `cursor_hold` (every 1/2 frames, 24fps), `cursor_hotspot` (click hotspot) |
+| Click-to-continue frames | images in `gui/ctc/` (a new project has 12 samples) | PNG, the editor has 12 slots | `custom_ui.ctc_frames`, `ctc_hold` (every 1/2 frames, 24fps) |
 | Dialogue sound | none (`None`) |.ogg recommended. A short sound repeats while text appears | `custom_ui.typing_sound` · per character: `Character(cb_typing_sound=…)` |
 | Choice hover video | none (`None`) | WebM (VP9); for transparency, side_mask format (file width = display width × 2) | `cmenu.default["hover_movie"]`, `hover_movie_size`, `hover_movie_zoom` · one choice only: parentheses `hover_movie=…` |
 | Title menu hover video | none | WebM (VP9), side_mask. Laid behind the text | an item's `"hover_movie"`, `"hover_movie_pos"`, `"hover_movie_size"` |
@@ -219,7 +225,7 @@ Put a file anywhere under the `game` folder and write its path in the values bel
 | Splash sound effect or music | none |.ogg. To carry music on to the title, use the same file as `config.main_menu_music` | the page's `"sound"`, `"music"` |
 | TV off/on sounds | none (`None`) |.ogg. Once when it starts turning off and once when it starts turning on. Follows the sound effect volume | `"off_sound"`, `"on_sound"`, `"volume"` in `screen_fx.tv` |
 
-Making transparent videos (side_mask): export a ProRes 4444 `.mov` with a transparent background from After Effects or similar, then convert it with ffmpeg. The command is in "Preparing videos" in `ui_kit/README.md`.
+Making transparent videos (side_mask): in the pygaki app, put a transparent webm, GIF, PNG sequence or green-screen video into **[Image tools] → [Transparent video]** and press [Create]. It is saved as `movies/mask_name.webm`, and the plugin plays videos whose names start with `mask_` as transparent. The commands for making one yourself with After Effects and ffmpeg are in "Preparing videos" in `ui_kit/README.md`.
 
 ## Screens before the title — `splash/splash_config.rpy`
 
@@ -723,6 +729,7 @@ In the default release settings everything is off, so it's the same as Ren'Py's 
 | Turn on the click-to-continue indicator | `custom_ui.ctc = True` | |
 | Click-to-continue images and speed | `custom_ui.ctc_frames = [ … ]`, `custom_ui.ctc_hold = 2` | 24fps like the cursor, every `1` / `2` frames (3.0) |
 | Click-to-continue position | `custom_ui.ctc_position = "nestled"` | `"nestled"` right after the text, `"fixed"` at the position set in the say screen |
+| Nudge the click-to-continue mark | `custom_ui.ctc_offset = (0, -4)` | (x, y) in pixels; right and down are +. Same value as [Nudge position] for click-to-continue in the app's [GUI] |
 | A different indicator for one character | `Character("name", ctc="other_image")` | that value takes priority |
 | Turn on or change the dialogue sound | `custom_ui.typing_sound = "audio/type.ogg"` | `None` is off |
 | Dialogue sound volume and looping | `custom_ui.typing_volume = 1.0`, `custom_ui.typing_loop = True` | also follows "sound volume" in preferences |
@@ -805,32 +812,30 @@ define n2 = Character(kind=t, what_xpos=400, what_ypos=210)   # a position prese
 | `width` | `what_xmaximum` | maximum line width |
 | `align` | `what_text_align` | line alignment 0.0 – 1.0 |
 | `speed` | `what_slow_cps_multiplier` | speed multiplier (multiplied by the player's text speed; 0.5 = half) |
-| `effect` | `what_textshader` | text effect: `"dissolve"` dissolve, `"typewriter"` typewriter, `"slowalpha"` blurred wait, `"flip"` flip, `"zoom"` grow, `"jitter"` jitter, `"wave"` wave. pygaki plugin effects: `"scatter"` scatter and gather, `"drop"` fall, `"shuffle"` random order, `"flash"` color flash, `"slam"` big stamp in, `"typecursor"` cursor typewriter, `"echo"` color trail, `"glitch"` glitch, `"blurin"` blur to sharp, `"blockglitch"` block glitch, `"liquid"` shimmer, `"vhs"` VHS static, `"rise"` float up, `"lean"` tilt in, `"stretch"` stretch in, `"slidein"` slide and stop, `"shake"` slight shake, `"glyphbox"` box per character, `"stamp"` stamp, `"squash"` squash and bounce, `"extrude"` 3D text. Effects folder (`ui_kit/effects/`): `"maskup"` rise from below, `"tracking"` letter spacing closing in, `"sweep"` light sweep, `"backbox"` box behind, `"karaoke"` karaoke, `"meltglitch"` melting glitch, `"droplets"` droplets, `"spring"` spring into place, `"marquee"` scroll sideways, `"bubble"` speech bubble, `"scramble"` decode. Scripts that still use a deleted effect name don't stop; text appears one character at a time. Stack two effects with `effect="slidein|shake"` |
+| `effect` | `what_textshader` | text effect: `"dissolve"` dissolve, `"typewriter"` typewriter, `"slowalpha"` blurred wait, `"flip"` flip, `"zoom"` grow, `"jitter"` jitter, `"wave"` wave. pygaki plugin effects: `"scatter"` scatter and gather, `"drop"` fall, `"shuffle"` random order, `"flash"` color flash, `"slam"` big stamp in, `"typecursor"` cursor typewriter, `"echo"` color trail, `"glitch"` glitch, `"blurin"` blur to sharp, `"blockglitch"` block glitch, `"liquid"` shimmer, `"vhs"` VHS static, `"rise"` float up, `"lean"` tilt in, `"stretch"` stretch in, `"slidein"` slide and stop, `"shake"` slight shake, `"glyphbox"` box per character, `"stamp"` stamp, `"squash"` squash and bounce, `"extrude"` 3D text. Effects folder (`ui_kit/effects/`): `"maskup"` rise from below, `"tracking"` letter spacing closing in, `"sweep"` light sweep, `"backbox"` box behind, `"karaoke"` karaoke, `"meltglitch"` melting glitch, `"droplets"` droplets, `"spring"` spring into place, `"marquee"` scroll sideways, `"scramble"` decode, `"boiling"` boiling, `"shaking"` shaking, `"rolling"` rolling, `"inkbleed"` ink bleed, `"spray"` spray, `"crack"` crack, `"fume"` from the smoke, `"refraction"` refraction, `"blackmail"` ransom note, `"floating"` floating, `"flicker"` flicker (loop), `"flickerin"` flicker then settle, `"chat"` messenger bubble. Scripts that still use a deleted effect name don't stop; text appears one character at a time. Stack two effects with `effect="slidein|shake"` |
 | `name_x`, `name_y` | `namebox_xpos`, `namebox_ypos` | name box position (from the dialogue window's top left; moves together with the name background) |
 | `name_font`, `name_size`, `name_color` | `who_font`, `who_size`, `who_color` | name font, size, color |
 
-**Text boxes**: write `box` in the parentheses and a box surrounds the dialogue text. Default shapes are in `say_style.box_styles` in the settings file.
+**Size, rotation, keeping and order**: write these in the parentheses after the line. Dragging in pygaki editor writes them for you.
 
 ```py
-e "안녕!" (box="bubble")                                    # white speech bubble, black line, tail down, pops in
-e "어디?" (box="bubble", tail="top")                         # tail: "bottom" "top" "left" "right" None, or (x, y)
-e "빨간 말풍선." (box="bubble", bubble_color="#ffeeee", bubble_border=(5, "#aa0000"))
-e "쾅!" (box="pill", box_rotate=-4)                          # rounded frame, box and text tilted 4°
-e "속까지." (box="pill", pill_fill="#ffd23b", pill_line=None, color="#000000")
+e "빙글." (text_zoom=1.4, text_angle=-12)                    # text at 1.4x, rotated 12 degrees
+e "위에서 아래로." (what_vertical=True)                      # vertical writing
+e "계속 남는 글." (x=300, y=120, retain=True)                # stays until the box ends
+e "그림 뒤에서." (layer_z=-1)                                # behind the images
 ```
 
 | Name | Meaning |
 | --- | --- |
-| `box` | `"bubble"` speech bubble, `"pill"` rounded frame |
-| `tail` | tail direction, or the tail tip `(x, y)` (pixels from the text's top left) |
-| `box_rotate` | tilt of box and text (degrees) |
-| `bubble_color` / `pill_fill` | fill color (`pill_fill=None` leaves it empty) |
-| `bubble_border` / `pill_line` | line `(thickness, color)`, `None` for none |
-| `bubble_radius`, `bubble_padding`, `bubble_tail_pos`, `bubble_tail_size`, `bubble_tail_width`, `bubble_pop`, `bubble_text_color` | corners, space between text and box, tail position, length and width, pop-in, text color (same for `pill_…`) |
+| `text_zoom`, `name_zoom` | scale of the text or name: one number or `(horizontal, vertical)` |
+| `text_angle`, `name_angle` | rotation of the text or name (degrees) |
+| `text_quad`, `name_quad` | tilts the text or name by moving its four corners (8 numbers) |
+| `what_vertical` | `True` for vertical writing, with rows going right to left |
+| `retain` | `True` keeps the text after the next line appears. To keep the name of a kept line too, set `say_style.keep_name = True` |
+| `layer_z` | order compared with images; larger is in front (images use their `zorder`) |
 
-- The box fits the size of the whole text and appears at full size even before all the text has appeared. When the whole line moves (position, screen shake), the box moves too; per-character effects like `shake` move only the characters.
-- The tail doesn't find the speaker by itself. Set a direction or `(x, y)`.
-- You can also choose it in the "box" field of the editor's dialogue tab and in [Box] of pygaki's text effect field.
+- These work on lines without a text box. For lines with a text box, set size and rotation with the `media_…` values below.
+- The old text boxes `box="bubble"` (speech bubble) and `box="pill"` (rounded frame) were removed. Lines written that way appear without a box. If you need a speech bubble, lay a bubble image with `box="media"`.
 
 **Picture/video box** (5.4, –4.18): write `box="media"` to lay a picture or video behind the dialogue text. It is centered on the text, and the default dialogue window and name box backgrounds become transparent so only the picture shows. Use it for a cloud-shaped thought bubble, a bursting sound-effect word, text on a note paper picture and so on.
 
@@ -849,14 +854,14 @@ e "Shake!" (box="media", media="images/say/boom.png", media_link=True, media_fx=
 | `media_padding`, `media_alpha` | space between the text and the picture's edge, opacity (0.0–1.0) |
 | `media_mask`, `media_loop` | transparent video mode, loop playback (default `True`). A video whose name starts with `mask_` is a transparent video automatically |
 | `media_pop` | pop in (`True`, `False`, or seconds) |
-| `media_link` | tie the text to the picture. With `True` (or the `(scale, rotation, x, y)` at the time of tying) the text also takes later changes in scale, rotation and offset. The speaker name of the line is drawn in front of the picture too and moves with it |
+| `media_link` | tie the text to the picture. With `True` (or the `(scale, rotation, x, y)` at the time of tying) the text also takes later changes in scale, rotation and offset. The speaker name stays separately in its own place |
 | `media_quad`, `media_text_quad` | move the four corners of the picture or the text separately to warp it (8 numbers: how far the top-left, top-right, bottom-right and bottom-left corners move across and down, as a ratio of the size) |
 | `media_fx`, `media_fx_time`, `media_fx_values` | a picture effect from the effects folder when the text box appears (e.g. `"vibrate"`, `"springin"`), its seconds, detail values `{"amount": 20}`. If tied, the text too. Ren'Py's built-in transitions (`dissolve` etc.) can't be used |
 
 - **Choices** use the same box. Write `idle_media` (normal), `hover_media` (on mouse hover; the normal picture if missing) and `select_media` (shown for `select_time` seconds when picked, then it moves on; default 0.5). `media_fit` `media_zoom` `media_offset` `media_angle` `media_link` `media_quad` `media_fx` mean the same. A choice with a picture drops the default button background and shrinks to the text size + `media_padding` (`media_button=True` keeps the button).
 - **Editing in the game**: in the editor (F9), use [Edit: Image] on the dialogue tab or [Edit: Image behind] on the choice tab. Drag the picture to move it, the wheel or A/D to scale, Q/E to rotate. Turn on [Link text] and the text follows; drag the corner points (pink for the picture, sky blue for the text) for a four-corner warp, and undo with [Reset corners] and [Reset image]. Ctrl+S writes it on that script line, and for pygaki scripts the script editor takes it in.
-- **Transparent videos**: Ren'Py (up to 8.6.1) can't play a webm with alpha as is. Turn transparent webm, animated GIF/WebP/PNG, PNG sequences and green-screen videos into `movies/mask_name.webm` (color on the left, alpha on the right) with [🎞 Make transparent video] in the pygaki app.
-- In the pygaki script editor, pick them in [Picture/video] under [Text box] on a dialogue line, and with [🖼] on a choice line. If the game's plugin is older, the script editor's check tab tells you.
+- **Transparent videos**: Ren'Py (up to 8.6.1) can't play a webm with alpha as is. Turn transparent webm, animated GIF/WebP/PNG, PNG sequences and green-screen videos into `movies/mask_name.webm` (color on the left, alpha on the right) with [Transparent video] in the pygaki app's [Image tools] tab.
+- In the pygaki script editor, pick them in [Picture/video] under [Text box] on a dialogue line, and with [🖼] in the fields to the right when you click a choice. If the game's plugin is older, the script editor's [Check] card tells you.
 
 - If you need a new short name, add it to `say_style.alias` in the settings file, like `"alpha": "what_alpha",`.
 - Ordinary characters have the dialogue window at the bottom of the screen, so moving the name above the window makes `name_y` negative. The editor panel also shows the screen-based position.
@@ -884,7 +889,9 @@ The editor's text language (한국어, 日本語, English) follows the pygaki ap
 Just go in order.
 
 1. Go to the screen you want to change and press F9. The tab for that screen opens. (T switches tabs)
-2. Drag items with the mouse and rotate with the wheel (Shift+wheel for text size; roll the wheel outside the panel, since over the panel it scrolls the panel). Keyboard: arrow keys move, Q/E rotate, Z/C tilt, A/D scale, S/W text size, Tab next item.
+2. Drag an item with the mouse to move it (Shift: one direction only). Drag a **yellow edge dot** to resize (Ctrl: keep proportions, Shift: 5% steps) or the **pink handle** at the top to rotate (Shift: 15° steps). The wheel changes text size on dialogue, size on images, and rotation on choices (Shift+wheel is text size). Roll it outside the panel. Keyboard: arrow keys move, Q/E rotate, A/D scale, S/W text size, Tab next item, Ctrl+Z undo.
+   * If something is covered and hard to click, click its name in the **layer window**. Change the order with ▲▼ or by dragging; show/hide only hides it while you edit. Ctrl+] and Ctrl+[ select the one above or below.
+   * Drag the **corner points** of dialogue and pictures (sky blue for text, pink for the picture behind it) to tilt the four corners separately.
 3. Press 2 to edit the "selected (hover)" values, 1 for normal values. H previews the selected look.
 4. In the title menu tab, 3 switches "this item only" ↔ "all items". In the dialogue tab, Tab switches "dialogue" ↔ "name", and pressing the speed or effect buttons replays the line (R replays too).
 5. Choose fonts and colors with the panel's buttons. The font list shows every font file in the `game` folder; colors are chosen with sliders, color codes or frequent colors.
@@ -934,6 +941,8 @@ show ghost with Dissolve(1.0)                     # dissolve over 1 s
 | --- | --- |
 | The line to choose | click an image or video on screen, Tab, `[` `]`, the line list, or type a line number |
 | Position | drag the image, arrow keys, position buttons (default, left, center, right, true center, off screen). **Backgrounds (bg) are fixed** (3.0): if the script has a position, only "back to default position" appears |
+| Size, rotation | yellow dots, the wheel or A/D for size; the pink handle or Q/E for rotation. In the script: `stage.pos(420, 720, zoom=1.2, angle=-8)` |
+| Front/back order | ▲▼ in the layer window or drag a row. In the script: `zorder` |
 | Transition | none, dissolve, fade to black, pixellate, move, ease, wipe, slide, push, zoom, shake + direction + time |
 | Swap image, new lines (3.0) | "choose image/video" → choose a file from `game/images` or `game/movies`, then [swap this line's image] or [add show below] / [add scene below] |
 | Effects (4.0) | "Effect:" puts a screen effect like glitch or hologram on that one image only. In the script: `show ghost at truecenter, screen_fx.image_fx("hologram")` (when `screen_fx` is present; not for pygaki scripts) |
@@ -1020,7 +1029,8 @@ Normally it's **no base effect + VHS overlay on** (= VHS over the whole screen).
 | `"gradmap"` | gradient map (5.7): repaints with colors chosen by brightness; poster-like too | `gradmap_config.rpy` |
 | `"rings"` | ring shift (5.7): rotates and shifts each circular ring out of line | `rings_config.rpy` |
 | `"camcorder"` | old camcorder (5.7): the screen tone of old camcorder footage transferred at low quality. Presets `light`, `tape`, `cold` | `camcorder_config.rpy` |
-| `"macroblock"` | block corruption (5.8): square cells smear into single colors like broken digital video, with stripes, shifts and color drift. Occasionally by default, continuously with `always`. Presets `subtle`, `broken`, `smear` | `macroblock_config.rpy` |
+| `"macroblock"` | Block breakup (5.8): like a corrupted digital video, squares collapse into one color with stripes, shifts and color errors. Occasional by default, constant with `always`. Presets `subtle`, `broken`, `smear` | `macroblock_config.rpy` |
+| `"liquid"` | Liquid pattern: rippling concentric patterns like paint stirred into liquid, with the original image bending along with them. `$ liquid.preset("marble")` white marble, `"deepsea"` and more. For the pattern alone, `$ liquid.set(image_mix=0.0)` | `liquid_config.rpy` |
 | `"default"` | back to the base effect (= cancel) | `screen_fx.base` in `screen_fx_config.rpy` |
 | (overlay) | VHS. Only on / off is chosen; its look is `vhs_crt.settings` | `vhs_crt_config.rpy` |
 
@@ -1428,14 +1438,14 @@ Save the monochrome sample code from 12-1 of `screen_fx/README.md` as a new file
 
 ## Effects folder — `ui_kit/effects/` (5.1)
 
-Put a `.glsl` file in this folder and its effect appears automatically in the game and the pygaki app; take the file out and it's gone. One file per effect. Restart the game after adding or removing files. In the pygaki app's [Effects] screen you can play samples, turn them on and off, and add or remove them (removed files are kept in `ui_kit_backup/effects/`).
+Put a `.glsl` file in this folder and its effect appears automatically in the game and the pygaki app; take the file out and it's gone. One file per effect. Restart the game after adding or removing files. In the pygaki app's [Effects] tab you can play samples and hide effects you don't use from the lists only, with [Hidden] (the files stay).
 
 | Kind | Where it's used | Script |
 | --- | --- | --- |
-| Text effects (`@effect`) | the text effect list in pygaki's text effect card | `e "아래에서 올라온다." (cps=30, effect="maskup")` |
-| Image transitions (`@transition`) | "how it appears" of pygaki background and show lines | `scene bg hall with img_fx.use("irisin")`, duration and values `img_fx.use("bands", 1.4, count=10)` |
+| Text effects (`@effect`) | [▦ Pick] in pygaki's text effects card | `e "아래에서 올라온다." (cps=30, effect="maskup")` |
+| Image transitions (`@transition`) | [Effect] on pygaki's Show image and Hide image lines | `scene bg hall with img_fx.use("irisin")`, duration and values `img_fx.use("bands", 1.4, count=10)` |
 
-Included effects: text `maskup` rise from below, `tracking` letter spacing closing in, `sweep` light sweep, `backbox` box behind, `karaoke` karaoke, `meltglitch` melting glitch, `droplets` droplets, `spring` spring into place, `marquee` scroll sideways, `scramble` decode, `bubble` speech bubble (four shapes; swapping in images is in the effects folder README) / images `irisin` iris open, `bands` bands cover and open, `pixelsort` pixel sort (crash), `datamosh` datamosh (crash), `slide` slide sideways, `mosaic` change through mosaic, `blinds` horizontal blinds, `static` TV static, `calibrate` test pattern, `tapestretch` tape stretch, `blink` blink, `pushup` push up, `vibrate` vibrate, `springin` spring in. The app's [Effects] screen can only [Hide] them in lists; to add or remove one, put the file in this folder or delete it.
+Included effects: text `maskup` rise from below, `tracking` letter spacing closing in, `sweep` light sweep, `backbox` box behind, `karaoke` karaoke, `meltglitch` melting glitch, `droplets` droplets, `spring` spring into place, `marquee` scroll sideways, `scramble` decode, `boiling` boiling, `shaking` shaking, `rolling` rolling, `inkbleed` ink bleed, `spray` spray, `crack` crack, `fume` from the smoke, `refraction` refraction, `blackmail` ransom note, `floating` floating, `flicker` flicker (loop), `flickerin` flicker then settle, `chat` messenger bubble / images `popup` pop up, `rollin` rolling, `bob` floating, `boil` boil, `bendwave` bend wave, `moshing` datamosh (sustained), `sorting` pixel sort (sustained), `stretching` tape stretch (sustained), `irisin` iris open, `bands` bands cover and open, `pixelsort` pixel sort (crash), `datamosh` datamosh (crash), `slide` slide sideways, `mosaic` change through mosaic, `blinds` horizontal blinds, `static` TV static, `calibrate` test pattern, `tapestretch` tape stretch, `blink` blink, `pushup` push up, `vibrate` vibrate, `springin` spring in. The app's [Effects] screen can only [Hide] them in lists; to add or remove one, put the file in this folder or delete it.
 
 **As image transitions when shaders change**: `pixelsort` and `datamosh` are also used as transitions when changing screen shaders. The old screen freezes broken for a moment and cuts to the new screen, and the shader changes at that moment. In pygaki, choose them in the box's ◐ Shader → transition "on start" and "on end", and set "direction" below. Writing the script directly, it looks like this.
 
@@ -1449,6 +1459,30 @@ Pixel sort directions are `tv={"dir": 0}` horizontal, `1` vertical, `2` rotate, 
 
 ## Shaders, dialogue sounds and cursors per box or scene (pygaki, 5.1)
 
+
+## Camera — `ui_kit/camera/`
+
+Moves the whole screen or one image as if filmed by a camera. In pygaki, add it with a 🎥 Camera line inside a box; in a script you write yourself, use lines like these.
+
+```renpy
+$ cam_fx.move("zoomin")                                  # zoom in on the whole screen (time and values from the file)
+$ cam_fx.move("zoomin", 3.0, zoom=40, px=0.3, py=0.4)    # 40% closer toward the upper left over 3 seconds
+$ cam_fx.move("rotate", 2.0, tag="mina", angle=30)       # rotate one image only
+$ cam_fx.move("pan", 2.0, wait=False)                    # go straight on to the next line while moving
+$ cam_fx.reset(1.0)                                      # back to the start over 1 second
+```
+
+| Move | Meaning |
+| --- | --- |
+| `zoomin`, `zoomout` | move closer, back away |
+| `pan`, `tilt` | sideways, up and down |
+| `scroll` | slide a set number of pixels in one direction (sweep over a long image) |
+| `rotate`, `dutch` | turn, leave at a slant |
+| `shake` | shake, then stop |
+| `handheld`, `boil`, `float` | handheld, boil, floating; they go on until reset |
+| `reset` | everything back to the start |
+
+The final look stays, and the next move continues from there. What each value means and how to make a new move (a `.cam` file) are in that folder's `README.md`.
 When you set them with the **◐ Shader** at the top right of a box or label in pygaki, export writes lines like these at the first line of each box. Use the same lines when writing scripts yourself.
 
 ```renpy
@@ -1552,7 +1586,7 @@ When the same value is in several places, the one further right wins.
 | "unknown keyword" error on `fx=` in dialogue parentheses | the `screen_fx` folder is missing or old (replace with the 2.8 bundle; `fx_overlay` since 2.5, `fx_exclude` since 2.6) |
 | "image not found" error on `show rain` | whether the video is in `game/movies/`, whether the extension is `.webm`, whether an image with the same name exists in `images/` (images win) |
 | A transparent video shows as two pictures side by side | whether the file name starts with `mask_` (side_mask video) |
-| I added a transparent webm or GIF but the background is black | Ren'Py can't play a webm with alpha. Make a `mask_` video with [Make transparent video] in the pygaki app |
+| I added a transparent webm or GIF but the background is black | Ren'Py can't play a webm with alpha. Make a `mask_` video with [Image tools] → [Transparent video] in the pygaki app |
 | A game newly made with Ren'Py 8.6 stops at the first line with "Unknown layer None" | the plugin is old. Use [Update plugins] in the bundle launcher to get the new version |
 | A shader I wrote gives a syntax error in Ren'Py 8.6 | new 8.6 games use GLSL ES 3.00 for shaders by default. Register shaders written in the old syntax with `glsl=100` (8.5 has no such argument, so only when `hasattr(renpy.config, "glsl_version")`) |
 | "unknown keyword" error for `box="media"` in dialogue parentheses / no picture | the pygaki plugin is old. Update the plugins |
