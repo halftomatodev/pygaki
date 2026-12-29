@@ -1011,6 +1011,43 @@ async function untilAsync(what, fn, ms = 10000) {
       const seen = await page.evaluate(() => window.zzDoc.text);
       const twice = (t) => [...t].map((c) => c + c).join(''); // 굵은 글씨는 두 번 겹쳐 찍음
       for (const w of ['사업자번호:000-00-12345', 'TEL:000-123-4567', '가맹점번호:000456789', twice('0000-00**-****-3456'), '승인번호:' + twice('00005432')]) if (!seen.includes(w)) fail('서류 번호 앞자리가 0이 아님: ' + w);
+      // 주문서와 영수증 뒷면 (2026-12-29): 전화 앞자리 0, 컬러 문구를 더하면 그 색으로 찍힘, 올린 로고도 제 색으로
+      await kind('주문서');
+      await page.evaluate(() => (window.zzDoc.text = ''));
+      await put('전화', '02-765-4321');
+      await idle();
+      if (!(await page.evaluate(() => window.zzDoc.text)).includes('TEL:000-765-4321')) fail('주문서 전화 앞자리가 0이 아님');
+      await kind('영수증 뒷면');
+      await idle();
+      const tinted = (rgb) => page.locator('.doc-stage canvas').evaluate((c, [r, g, b]) => {
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) + Math.abs(d[i + 1] - g) + Math.abs(d[i + 2] - b) < 90) n++;
+        return n;
+      }, rgb);
+      if ((await tinted([224, 32, 160])) || (await tinted([32, 64, 224]))) fail('뒷면 견본에 시험 색이 이미 있음');
+      await page.locator('.doc button', { hasText: '문구 더하기' }).click();
+      const last = page.locator('.doc .doc-item').last();
+      await last.locator('textarea').fill('분홍 시험 문구');
+      await last.locator('input[type=color]').fill('#e020a0');
+      const logo = Buffer.from((await page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 80;
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, 80, 80);
+        g.fillStyle = '#2040e0';
+        g.fillRect(15, 15, 50, 50);
+        return c.toDataURL();
+      })).split(',')[1], 'base64');
+      await page.locator('.doc .doc-img input[type=file]').first().setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: logo });
+      await page.locator('.doc .doc-img img').first().waitFor();
+      await idle();
+      if ((await tinted([224, 32, 160])) < 100) fail('컬러 문구가 고른 색으로 안 찍힘');
+      if ((await tinted([32, 64, 224])) < 300) fail('올린 로고가 제 색으로 안 찍힘');
+      if (process.env.ZZ_DOC_SHOT) await page.locator('.itl-pane.doc').screenshot({ path: process.env.ZZ_DOC_SHOT.replace('.png', '_back.png') });
+      await kind('카드전표');
+      await idle();
       await page.locator('.doc-fold', { hasText: '구석 문양' }).click();
       await page.locator('.doc .ptm-chips button', { hasText: '직접 그리기' }).click();
       await idle();

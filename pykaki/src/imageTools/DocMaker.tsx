@@ -1,4 +1,4 @@
-// [이미지 편집] ⑧ 서류 제작기 (데스크톱 앱만). 영수증, 카드전표, 복약안내표 꼴의 게임 소품 → 투명 PNG.
+// [이미지 편집] ⑧ 서류 제작기 (데스크톱 앱만). 영수증(앞면, 뒷면), 카드전표, 주문서, 복약안내표 꼴의 게임 소품 → 투명 PNG.
 // 그리기는 propDoc.ts(끄면 안 되는 장치 설명도 거기), 처음 내용은 docDefaults.ts, 칸 목록은 docForm.ts.
 // 약 템플릿과 세트는 DrugShelf.tsx (모음 자료 drugStore.ts, 처음부터 있는 약 drugList.ts).
 // 저장: 처음 자리 game/images/docs/doc_<종류>.png. 보관함은 프로젝트 맨 위 .pygaki_docs.json (배포판에서 빠짐).
@@ -298,7 +298,7 @@ export function DocMaker() {
       <div className="mask-head">
         <h3>서류 제작기</h3>
       </div>
-      <p className="mask-lead">게임에 나올 영수증, 카드전표, 복약안내표를 채워서 투명 PNG로 저장해요. 실제 증빙으로 쓰이지 않도록 번호 앞자리는 늘 0으로 찍혀요.</p>
+      <p className="mask-lead">게임에 나올 영수증, 카드전표, 주문서, 복약안내표를 채워서 투명 PNG로 저장해요. 실제 증빙으로 쓰이지 않도록 번호 앞자리는 늘 0으로 찍혀요.</p>
 
       <div className="ptm-chips" role="radiogroup" aria-label="서류 종류">
         {KINDS.map(([k, l]) => (
@@ -366,9 +366,9 @@ export function DocMaker() {
                 onClick={() => {
                   const m = Object.fromEntries(MARK_KEYS.map((k) => [k, d[k]]));
                   edit('', (o) => ({ ...o, docs: Object.fromEntries(Object.entries(o.docs).map(([k, v]) => [k, { ...v, d: { ...v.d, ...m } }])) as unknown as Docs }));
-                  setMsg('네 서류의 문양을 모두 이것으로 바꿨어요');
+                  setMsg('모든 서류의 문양을 이것으로 바꿨어요');
                 }}
-              >네 서류 모두 이 문양으로</button>
+              >모든 서류를 이 문양으로</button>
             </div>
           </Sec>
           <Sec title="저장">

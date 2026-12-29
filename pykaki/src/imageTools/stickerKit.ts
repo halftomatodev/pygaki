@@ -14,6 +14,7 @@ export interface Sticker {
   h: number;
   colors: Record<string, string>; // bg 바탕, k 글자, r 강조, s 보조
   shape?: () => Path2D; // 네모가 아닐 때의 겉모양 (좌표 단위). 없으면 네모
+  tapes?: [number, number][]; // 테이프 자리 (좌표 단위). 없으면 네 모서리
   fields: [key: string, label: string, sample: string][]; // 전화번호 칸은 p, p2, p3
   fake?: Record<string, string>; // [가짜 번호]가 채울 꼴 (# = 아무 숫자). 없으면 견본 번호 꼴대로
   draw: (v: Record<string, string>, c: Record<string, string>) => void;
@@ -168,10 +169,11 @@ export function render(p: Sticker, s: Spec, px: number, out: HTMLCanvasElement =
   if (s.tape) {
     g.scale(k, k);
     const q = rng(x.seed + 9);
-    for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      if (shape && j < 0) continue; // 위 모서리가 빈 모양은 아래만 붙임
+    const spots = p.tapes?.map(([a, b]) => [a < p.w / 2 ? -1 : 1, b < p.h / 2 ? -1 : 1, a - p.w / 2, b - p.h / 2]);
+    for (const [i, j, tx, ty] of spots ?? [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      if (!spots && shape && j < 0) continue; // 위 모서리가 빈 모양은 아래만 붙임
       g.save();
-      g.translate(i * (w / 2 - 14), j * (h / 2 - 14));
+      g.translate(tx ?? i * (w / 2 - 14), ty ?? j * (h / 2 - 14));
       g.rotate(i * j * -0.785 + (q() - 0.5) * 0.5);
       const L = 78 + q() * 24, H = 30;
       g.beginPath();

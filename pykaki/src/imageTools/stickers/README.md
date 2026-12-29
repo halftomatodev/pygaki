@@ -32,5 +32,5 @@ export default sticker({
 ```
 
 글꼴 열쇠: `H` 두꺼운 고딕, `D` 각진 간판체, `J` 둥근 손글씨, `G` 반듯한 고딕, `N` 좁고 굵은 숫자, `A` 좁은 숫자, `P` 둥근 영문.
-네모가 아닌 스티커는 `shape: () => new Path2D('M…Z')`로 겉모양을 적습니다(견본 `35_newsbox.ts`). 가짜 QR은 `QR`, 금지 표시는 `Ban`을 씁니다.
+네모가 아닌 스티커는 `shape: () => new Path2D('M…Z')`로 겉모양을 적습니다(견본 `35_newsbox.ts`). 모서리가 비어 테이프가 허공에 붙으면 `tapes`에 붙일 자리를 적습니다(견본 `43_valve.ts`). 가짜 QR은 `QR`, 금지 표시는 `Ban`을 씁니다.
 그리기 함수는 `../stickerKit.ts`에 있습니다. 그리기 안에 `await`를 쓰지 않습니다.

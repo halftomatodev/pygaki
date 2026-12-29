@@ -6,7 +6,7 @@
 //  - 번호 앞자리는 늘 0 (biz, card, appr, shop, tel)
 //  - 구석 문양은 늘 하나 (그림이 비면 달)
 //  - PNG 파일 정보에 "Fictional game prop" (toPNG)
-//  - 바코드는 읽히지 않는 막대, 처음 내용은 지어낸 상호·약 이름만
+//  - 바코드와 QR은 읽히지 않는 무늬, 처음 내용은 지어낸 상호·약 이름만
 // "가상", "소품" 같은 글자는 그림에 찍지 않는다. 확인은 app/smoke.cjs "서류 제작기"
 //
 // 그리는 순서: build[서류]가 글자 자리와 크기를 계산 → 잉크 층(d.dot이면 1배로 그려 흑백으로 끊음) → 번짐·얼룩·흐림
@@ -57,6 +57,9 @@ const CW=12,CH=24;
 const cw=c=>{const p=c.codePointAt(0);return p>=0x1100&&!(p>=0xff61&&p<=0xffdc)||'※◈◆■●○★☆→←'.includes(c)?2:1};
 const sw=s=>{let n=0;for(const c of String(s))n+=cw(c);return n};
 function wrapCells(s,max){const out=[];for(const ln of String(s).split('\n')){let cur='',n=0;for(const c of ln){const k=cw(c);if(n+k>max){out.push(cur);cur='';n=0}cur+=c;n+=k}out.push(cur)}return out}
+// 감열지에 찍는 로고: 바탕이 투명한 그림은 모양 그대로 검게, 바탕이 있는 그림은 어두운 만큼 점으로
+function thermal(img,w,h){const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);const D=g.getImageData(0,0,c.width,c.height),b=D.data;let n=0;for(let i=3;i<b.length;i+=4)if(b[i]<40)n++;if(n>c.width*c.height*.03)return img;
+  const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0,i=0;y<c.height;y++)for(let x=0;x<c.width;x++,i+=4){const v=1-(b[i]*.3+b[i+1]*.59+b[i+2]*.11)/255;b[i+3]=v*1.25>(B[(y>>1)%4*4+(x>>1)%4]+1.5)/17?255:0;b[i]=b[i+1]=b[i+2]=0}g.putImageData(D,0,0);return c}
 class Tape{
   constructor(d){this.d=d;this.cols=+d.cols||44;this.M=30;this.W=this.cols*CW+this.M*2;this.lh=+d.lh||28;this.y=34;this.ops=[];this.fam=FONTS[d.font]||FONTS.gulim}
   put(s,x,y,o={}){this.ops.push(c=>{const sx=o.w||1,sy=o.h||1;c.font=`${o.bold?'bold ':''}${CH}px ${this.fam}`;c.fillStyle=o.color||'#000';c.textBaseline='alphabetic';let cx=x;
@@ -70,8 +73,12 @@ class Tape{
   gap(n=12){this.y+=n;return this}
   barcode(v,h=64){const r=rng([...String(v)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),w=this.cols*CW*.74,x0=this.M+(this.cols*CW-w)/2,y=this.y;
     this.ops.push(c=>{c.fillStyle='#000';let x=x0;while(x<x0+w){const b=2*(1+(r()*3|0));c.fillRect(x,y,b,h);x+=b+2*(1+(r()*2.4|0))}});this.y+=h+4;return this.text(v,{align:'c'})}
+  qr(v,m=5){const n=25,r=rng([...'qr'+v].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),x0=this.M+Math.round((this.cols*CW-n*m)/2),y0=this.y,dots=[];
+    const eye=(a,b)=>{for(const[s,t]of[[0,0],[n-7,0],[0,n-7]])if(a>=s-1&&a<=s+7&&b>=t-1&&b<=t+7){const k=Math.max(Math.abs(a-s-3),Math.abs(b-t-3));return k===3||k<2?1:0}return-1};
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=eye(x,y),on=r()<.48;if(k<0?on:k)dots.push([x,y])}
+    this.ops.push(c=>{c.fillStyle='#000';for(const[x,y]of dots)c.fillRect(x0+x*m,y0+y*m,m,m)});this.y+=n*m+8;return this}
   brand(name,style,size,img){const maxW=this.cols*CW,y=this.y;
-    if(img){const k=Math.min(maxW*.8/img.width,size*1.5/img.height),w=img.width*k,h=img.height*k;this.ops.push(c=>c.drawImage(img,this.M+(maxW-w)/2,y,w,h));this.y+=h+14;return this}
+    if(img){const k=Math.min(maxW*.8/img.width,size*1.5/img.height),w=img.width*k,h=img.height*k;const p=thermal(img,w,h);this.ops.push(c=>c.drawImage(p,Math.round(this.M+(maxW-w)/2),Math.round(y),w,h));this.y+=h+14;return this}
     if(!name)return this;const boxed=style==='invert'||style==='box';
     this.ops.push(c=>{let s=size;const f=()=>c.font=`${style==='italic'?'italic ':''}900 ${s}px ${BRANDFONT}`;f();let w=c.measureText(name).width;const lim=maxW*(boxed?.86:.96);if(w>lim){s*=lim/w;f();w=c.measureText(name).width}
       const cx=this.M+maxW/2,cy=y+size*.62;c.textAlign='center';c.textBaseline='middle';
@@ -116,6 +123,15 @@ receipt2(d,im){const t=new Tape(d),u=d.unit||'',C=t.cols;t.brand(d.brand,d.brand
   t.rule('-');const s=sum(d.items),n=Math.round(s/1.1);t.lr('부가세 과세 물품가액',won(n)+u);t.lr('부      가      세',won(s-n)+u);if(d.taxnote)t.text('  '+d.taxnote);
   t.lr('합      계',won(s)+u,{h:2,bh:2,heavy:1});t.rule('-');t.lr(d.pay,won(s)+u);if(d.cardName){t.lr('카드번호 : '+card(d.cardNo),d.cardName);t.lr('승인번호 : '+appr(d.appr),'일시불')}t.rule('-');
   lines(d.foot).forEach(l=>t.text(l,{align:'c'}));if(d.barcode){t.gap(8);t.barcode(d.barcode)}return t.done()},
+order(d,im){const t=new Tape(d),u=d.unit||'',C=t.cols;t.gap(10);if(im.logo)t.brand('','',+d.logoSize||64,im.logo);
+  if(d.call){t.brand(d.call,'invert',+d.callSize||110);t.gap(8)}
+  if(d.title)t.text(`[ ${d.title} ]`,{align:'c',w:1.5,h:2});t.gap(14);
+  t.text('매장 : '+d.store);t.text('TEL : '+tel(d.tel));t.text('기기번호 : '+d.pos);t.text('영수번호 : '+d.no);t.gap(10);
+  if(d.eat)lines(d.eat).forEach(l=>t.text(l&&`[ ${l} ]`));t.gap(6);t.rule('-');t.put('품목명',t.M,t.y);t.cells([['수량',C-12],['금액',C]]);t.rule('-');
+  for(const i of d.items){const B={h:1.6,heavy:1},w=wrapCells(i.name,C-18),y=t.y;t.put(String(i.qty),t.M+(C-14)*CW,y,B);const p=won(num(i.price)*num(i.qty)-num(i.disc))+u;t.put(p,t.M+(C-sw(p))*CW,y,B);w.forEach(l=>{t.put(l,t.M,t.y,B);t.y+=44});
+    if(i.opt)lines(i.opt).forEach(l=>t.text(l))}
+  t.rule('-');t.gap(4);t.text('주문일자 : '+d.date);t.rule('-');if(d.foot)lines(d.foot).forEach(l=>t.text(l,{align:'c'}));if(d.qr){t.gap(16);t.qr(d.call+d.date)}return t.done()},
+back(d,im){return backSide(d,im)},
 med(d){return({table:medA,card:medB,app:medC}[d.layout]||medA)(d)}
 };
 
@@ -201,8 +217,8 @@ const SYM={
 const CAUTIONS={'졸음 주의':['졸음'],'위장장애 주의':['위장'],'충분한 물 섭취':['물'],'카페인 주의':['카페인'],'햇빛 노출 자제':['햇빛',1],'음주 금지':['술',1],'운전 주의':['운전'],'점안액':['눈'],'식후 복용':['식사'],'취침 전 복용':['달'],'냉장 보관':['눈송이'],'유제품 주의':['우유'],'흔들어서 사용':['흔들기'],'어린이 주의':['어린이'],'씹지 말 것':['알약',1],'외용제':['손'],'시간 지켜 복용':['시계']};
 const caution=(id,d)=>{const m=(d.customs||[]).find(x=>x.id===id);if(m)return{name:m.name,kind:m.kind,sym:m.sym,ban:m.ban,txt:m.txt,img:m.img};const b=CAUTIONS[id];return{name:id,kind:'sym',sym:b?b[0]:'주의',ban:!!(b&&b[1])}};
 const inked={};
-function inkImg(src){ // 흰 배경을 투명하게
-  if(inked[src])return inked[src];const im=ready[src];if(!im)return null;const k=Math.min(1,256/Math.max(im.width,im.height)),c=mk(im.width*k,im.height*k),g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const D=g.getImageData(0,0,c.width,c.height),b=D.data;for(let i=0;i<b.length;i+=4)b[i+3]*=clamp((255-Math.min(b[i],b[i+1],b[i+2]))/50);g.putImageData(D,0,0);return inked[src]=c}
+function inkImg(src,max=256){ // 흰 배경을 투명하게
+  const key=max+src;if(inked[key])return inked[key];const im=ready[src];if(!im)return null;const k=Math.min(1,max/Math.max(im.width,im.height)),c=mk(im.width*k,im.height*k),g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const D=g.getImageData(0,0,c.width,c.height),b=D.data;for(let i=0;i<b.length;i+=4)b[i+3]*=clamp((255-Math.min(b[i],b[i+1],b[i+2]))/50);g.putImageData(D,0,0);return inked[key]=c}
 function drawIcon(c,q,x,y,s=46,o={}){if(q.kind==='none')return;const col=o.color||'#222';c.save();c.translate(x+s/2,y+s/2);c.scale(s/46,s/46);c.strokeStyle=c.fillStyle=col;c.lineWidth=o.lw||2.3;c.lineCap=c.lineJoin='round';c.textBaseline='middle';
   if(o.frame!==false){c.beginPath();c.roundRect(-22,-22,44,44,6);c.stroke()}
   const L=(...p)=>{c.beginPath();p.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.stroke()},O=(a,b,r,fl)=>{c.beginPath();c.arc(a,b,r,0,7);fl?c.fill():c.stroke()};
@@ -256,9 +272,29 @@ function medC(d){const f=flow(d),W=1000,C=place(d,26,14),O=orderOf(d);let y=30;i
     y=Math.max(...O.map(k=>D[k](C[k])))+16;f.R(24,y,W-48,1.4,'#999')}
   y+=20;if(d.foot)y=f.P(d.foot,34,y,18,W-68)+10;return finish(f,W,y+52)}
 
+/* ---------- 영수증 뒷면: 미리 인쇄된 두루마리. 한 벌(한 바퀴)을 짜고 되풀이해 찍은 뒤 아무 데서나 끊음 ---------- */
+function backSide(d,im){const f=flow(d),W=+d.width||588,M=24,w=W-M*2,C=d.tone||'#55555b',ln=C;let y=30;
+  {const z=+d.logoSize||44,nm=String(d.logoName||''),nz=z*.72,cut=im.logo&&inkImg(d.logo,700),iw=cut?z*cut.width/cut.height:0,gap=cut&&nm?z*.25:0,tw=nm?f.tw(nm,nz,1):0,k=Math.min(1,w/Math.max(1,iw+gap+tw)),x=(W-(iw+gap+tw)*k)/2;
+    if(cut)f.ops.push((y=>c=>{c.imageSmoothingQuality='high';c.drawImage(cut,x,y,iw*k,z*k)})(y));if(nm)f.T(nm,x+(iw+gap)*k,y+(z-nz)*k/2,nz*k,{b:1,c:d.logoColor});if(cut||nm)y+=z*k+18}
+  for(const p of d.phrases){const z=num(p.size)||24;for(const l of f.wrap(p.text,z,w,1)){f.T(l,W/2,y,z,{b:1,a:'center',c:p.color});y+=z*1.3}y+=10}
+  y+=26;const head=(s,z,u)=>{if(!s)return;f.T(s,W/2,y,z,{b:1,a:'center',c:C});if(u){const q=f.tw(s,z,1);f.R((W-q)/2-4,y+z*1.2,q+8,1.6,C)}y+=z*1.2+16};
+  head(d.title,31,1);
+  for(const l of lines(d.clauses)){const m=l.match(/^(제\s*\d+\s*조)\s*(.*)$/),z=15,x=m?M+f.tw(m[1],z,1)+7:M;if(m)f.T(m[1],M,y,z,{b:1,c:C});y=f.P(m?m[2]:l,x,y,z,W-M-x,{c:C,k:1.32})+3}
+  y+=18;head(d.tableTitle,18);y-=6;
+  const X=[M,M+w*.19,M+w*.77,M+w],row=(a,z,b)=>{a.forEach((s,i)=>f.T(f.wrap(s,z,X[i+1]-X[i]-8,b,1)[0]||'',i===1&&!b?X[i]+5:(X[i]+X[i+1])/2,y+4,z,{b,c:C,a:i===1&&!b?'left':'center'}));y+=z+7};
+  const y0=y;row(['카 드 사','주        소','할부수수료율'],14,1);f.R(M,y,w,1,ln);y+=2;for(const r of d.cards)row([r.name,r.addr,r.rate],14);y+=3;f.S(M,y0,w,y-y0,ln,1.2);for(const x of X.slice(1,3))f.R(x,y0,1,y-y0,ln);
+  y+=8;if(d.note)y=f.P(d.note,M,y,14,w,{c:C,k:1.4});y+=28;
+  head(d.reqTitle,22);
+  if(d.reqTitle){const H=27,z=14,top=y,q=w/4,cell=(s,x,W2,yy)=>f.T(s,x+W2/2,yy+(H-z)/2,z,{c:C,a:'center'}),hl=yy=>f.R(M,yy,w,1,ln),vl=(x,a,b)=>f.R(x,a,1,b-a,ln);
+    ['상품구매일','구매장소','구매품목','금액'].forEach((s,i)=>cell(s,M+q*i,q,y));hl(y+H);hl(y+H*2);for(const i of[1,2,3])vl(M+q*i,y,y+H*2);y+=H*2;
+    cell('철회·항변 요청사유',M,q*1.35,y-1);f.T('(구체적으로 기재)',M+q*1.35/2,y+H-3,12,{c:C,a:'center'});vl(M+q*1.35,y,y+H*1.6);y+=H*1.6;hl(y);
+    ['회원번호','회원성명','전화번호','철회·항변요청일'].forEach((s,i)=>cell(s,M+q*i,q,y));hl(y+H);f.T('(인)',M+q*2-8,y+H+8,12,{c:C,a:'right'});for(const i of[1,2,3])vl(M+q*i,y,y+H*2);y+=H*2;f.S(M,top,w,y-top,ln,1.4);y+=8}
+  if(d.reqNote)y=f.P(d.reqNote,M,y,14,w,{c:C,k:1.4});y+=26;
+  const P=y,L=+d.len||1300,s=(+d.start||0)/100*P;return{W,H:L,mono:false,hole:true,ink:c=>{for(let o=-s;o<L;o+=P){c.save();c.translate(0,o);f.ops.forEach(q=>q(c));c.restore()}}}}
+
 /* ---------- 워터마크 · 종이 ---------- */
 function watermark(L,wm,img,s){const c=mk(L.W*s,L.H*s);if(!wm.on||(!wm.text&&!img))return null;const g=c.getContext('2d');g.scale(s,s);const z=+wm.size,A=wm.angle*Math.PI/180;g.font=`900 ${z}px ${BRANDFONT}`;const iw=img?z*1.25*img.width/img.height:0,tw=wm.text?g.measureText(wm.text).width:0,w=iw+(iw&&tw?z*.25:0)+tw;
-  g.textBaseline='middle';g.lineWidth=Math.max(2,z*.035);const draw=()=>{if(img)g.drawImage(img,-w/2,-z*.62,iw,z*1.25);if(wm.text){const x=-w/2+w-tw;wm.style==='outline'?g.strokeText(wm.text,x,0):g.fillText(wm.text,x,0)}};
+  g.fillStyle=g.strokeStyle=wm.color||'#000';g.textBaseline='middle';g.lineWidth=Math.max(2,z*.035);const draw=()=>{if(img)g.drawImage(img,-w/2,-z*.62,iw,z*1.25);if(wm.text){const x=-w/2+w-tw;wm.style==='outline'?g.strokeText(wm.text,x,0):g.fillText(wm.text,x,0)}};
   const st=z+ +wm.gap;for(let y=+wm.offset,r=0;y<L.H+st;y+=st,r++){if(wm.tile==='row')for(let k=-3;k<=3;k++){g.save();g.translate(L.W/2+k*(w+z*.8)+(r%2?(w+z*.8)/2:0),y);g.rotate(A);draw();g.restore()}else{g.save();g.translate(L.W/2,y);g.rotate(A);draw();g.restore()}}return c}
 function paper(W,H,s,fx){const c=mk(W*s,H*s),g=c.getContext('2d'),r=rng(fx.seed*7919+13);g.scale(s,s);g.fillStyle=fx.paper;g.fillRect(0,0,W,H);const k=fx.crease/100,dt=fx.dirt/100;
   if(k>0){const n=Math.round(2+k*9);for(let i=0;i<n;i++){const a=r()<.35?(r()-.5)*.12:r()*Math.PI,x=r()*W,y=r()*H,D=Math.hypot(W,H),wd=40+r()*140,al=k*(.05+r()*.13);g.save();g.translate(x,y);g.rotate(a);let q=g.createLinearGradient(0,0,0,wd);q.addColorStop(0,`rgba(30,30,40,${al*1.5})`);q.addColorStop(1,'rgba(30,30,40,0)');g.fillStyle=q;g.fillRect(-D,0,2*D,wd);q=g.createLinearGradient(0,0,0,-wd*.4);q.addColorStop(0,`rgba(255,255,255,${al*3})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(-D,-wd*.4,2*D,wd*.4);g.restore()}}
@@ -276,7 +312,7 @@ async function render(doc,d,fx,wm){
   for(const q of d.customs||[])await loadImg(q.img);for(const p of d.drugs||[]){await loadImg(p.photo);await loadImg(p.photo2)}const L=build[doc](d,{logo});L.H+=Math.max(0,(+d.emblemSize||140)-100)/100*2*(L.mono?11:14);const s=+fx.scale||2,w=Math.round(L.W*s),h=Math.round(L.H*s),N=w*h;
   let ink=mk(w,h),g=ink.getContext('2d',{willReadFrequently:true});
   if(L.dot){const t=mk(L.W,L.H),q=t.getContext('2d',{willReadFrequently:true});L.ink(q);const im=q.getImageData(0,0,t.width,t.height),b=im.data;for(let i=3;i<b.length;i+=4)b[i]=b[i]>96?255:0;q.putImageData(im,0,0);g.imageSmoothingEnabled=s!==1;g.drawImage(t,0,0,w,h)}else{g.scale(s,s);L.ink(g)}
-  {const q=(L.mono?11:14)*Math.max(.8,(+d.emblemSize||140)/100),m=(L.mono?30:36)+q,p=d.markPos||'l';g.setTransform(s,0,0,s,0,0);g.globalAlpha=1;drawEmblem(g,d,p==='c'?L.W/2:p==='r'?L.W-m:m,L.H-15-q,q);g.setTransform(1,0,0,1,0,0)}
+  {const q=(L.mono?11:14)*Math.max(.8,(+d.emblemSize||140)/100),m=(L.mono?30:36)+q,p=d.markPos||'l';g.setTransform(s,0,0,s,0,0);g.globalAlpha=1;if(L.hole){g.globalCompositeOperation='destination-out';g.beginPath();g.arc(p==='c'?L.W/2:p==='r'?L.W-m:m,L.H-15-q,q+7,0,7);g.fill();g.globalCompositeOperation='source-over'}drawEmblem(g,d,p==='c'?L.W/2:p==='r'?L.W-m:m,L.H-15-q,q);g.setTransform(1,0,0,1,0,0)}
   const I=g.getImageData(0,0,w,h).data,al=new Float32Array(N);for(let i=0;i<N;i++)al[i]=I[i*4+3]/255;
   const bl=fx.bleed/100,sm=fx.smudge/100,fd=fx.fade/100,hd=fx.streak/100,gr=fx.grain/100,ic=[1,3,5].map(k=>parseInt(fx.ink.slice(k,k+2),16));
   let rgb=null;const rb=bl>0?Math.max(1,Math.round((.5+bl*1.3)*s)):0;
@@ -287,12 +323,12 @@ async function render(doc,d,fx,wm){
   if(sm>0){const S=box(a,w,h,Math.round(5*s),Math.round(1.6*s),2);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const m=sstep(.66-.3*sm,.78-.24*sm,mi(x,y))*Math.min(1,.35+sm);if(m>0)a[i]=a[i]*(1-m*.72)+S[i]*m*.85}}
   if(fx.blur>0){const v=fx.blur/100*3.2*s,r=Math.floor(v);if(r)a=box(a,w,h,r,r,1);const fr=v-r;if(fr>.05){const b=box(a,w,h,r+1,r+1,1);for(let i=0;i<N;i++)a[i]+=(b[i]-a[i])*fr}}
   const pc=paper(L.W,L.H,s,fx),pg=pc.getContext('2d',{willReadFrequently:true}),im=pg.getImageData(0,0,w,h),o=im.data;
-  const wc=watermark(L,wm,wimg,s),WM=wc&&wc.getContext('2d').getImageData(0,0,w,h).data,wo=wm.opacity/100;
+  const wt=[1,3,5].map(k=>parseInt((wm.color||'#000000').slice(k,k+2),16)),wc=watermark(L,wm,wimg&&wm.imgColor?inkImg(wm.img,700):wimg,s),WM=wc&&wc.getContext('2d').getImageData(0,0,w,h).data,wo=wm.opacity/100;
   let PH=null;if(L.photo){const p=mk(w,h),q=p.getContext('2d');q.scale(s,s);L.photo(q);PH=q.getImageData(0,0,w,h).data}
   const col=new Float32Array(w),r=rng(fx.seed+3);{let v=0;for(let x=0;x<w;x++){if(x%Math.max(1,Math.round(s))===0)v=r()<.05*hd?r():r()*.18;col[x]=1-hd*v}}
   const bn=noise(4,h,30*s,fx.seed+71,2);let z=fx.seed*2654435761|1;const pm=d.photoMode||'color';
   for(let y=0,i=0;y<h;y++){const band=1-hd*.55*sstep(.55,.85,bn(1,y));for(let x=0;x<w;x++,i++){z^=z<<13;z^=z>>>17;z^=z<<5;const n=(z>>>0)/4294967296,j=i*4;let R=o[j],G=o[j+1],B=o[j+2];const pn=(n-.5)*gr*34;
-    if(WM){const m=WM[j+3]/255*wo*(.72+.45*e(x,y));R*=1-m;G*=1-m;B*=1-m}
+    if(WM){const m=WM[j+3]/255*wo*(.72+.45*e(x,y));const q=wm.imgColor;R+=((q?WM[j]:wt[0])-R)*m;G+=((q?WM[j+1]:wt[1])-G)*m;B+=((q?WM[j+2]:wt[2])-B)*m}
     if(PH&&PH[j+3]){const m=PH[j+3]/255;let r1=PH[j],g1=PH[j+1],b1=PH[j+2];if(pm!=='color'){const Y=r1*.3+g1*.59+b1*.11,u=pm==='mono'?1:.45;r1+=(Y-r1)*u;g1+=(Y-g1)*u;b1+=(Y-b1)*u}const hf=(n-.5)*30*(fd+gr*.6),lf=fd*50*lo(x,y);R=R*(1-m)+clamp(r1+hf+lf,0,255)*m*R/255;G=G*(1-m)+clamp(g1+hf+lf,0,255)*m*G/255;B=B*(1-m)+clamp(b1+hf+lf,0,255)*m*B/255}
     let v=a[i];if(v>.003){let D=1-fd*(.22+.75*sstep(.3,.72,lo(x,y)));D*=1-fd*.5*sstep(.5,.85,e(x+3,y+7));D*=1-gr*.35*n;v=clamp(v*D*col[x]*band);let r2=ic[0],g2=ic[1],b2=ic[2];
       if(rgb&&base[i]>.02){const q=255/base[i];const cr=rgb[0][i]*q,cg=rgb[1][i]*q,cb=rgb[2][i]*q;if(Math.max(cr,cg,cb)>52){r2=cr;g2=cg;b2=cb}}
@@ -305,7 +341,7 @@ async function render(doc,d,fx,wm){
 async function toPNG(canvas){const b=new Uint8Array(await(await new Promise(k=>canvas.toBlob(k,'image/png'))).arrayBuffer()),body=new TextEncoder().encode('tEXtDescription\0Fictional game prop. Not a real receipt or medical document.'),n=body.length-4,o=new Uint8Array(12+n),v=new DataView(o.buffer);let c=-1;for(const x of body){c^=x;for(let i=0;i<8;i++)c=c>>>1^(c&1?0xEDB88320:0)}v.setUint32(0,n);o.set(body,4);v.setUint32(8+n,~c>>>0);return new Blob([b.slice(0,33),o,b.slice(33)],{type:'image/png'})}
 return{render,toPNG,EMBLEMS,emblem,loadImg,drawIcon,caution,CAUTIONS,SYM,COLS,orderOf,pill,look,shapePath,COLORS,SHAPES,OTHER,hex,FONTS}})();
 
-export type DocKind = 'receipt1' | 'slip' | 'receipt2' | 'med';
+export type DocKind = 'receipt1' | 'slip' | 'receipt2' | 'order' | 'back' | 'med';
 type Ctx = CanvasRenderingContext2D;
 interface Engine {
   render(doc: DocKind, d: any, fx: any, wm: any): Promise<HTMLCanvasElement>;

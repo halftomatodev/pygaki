@@ -6,7 +6,7 @@
 // ⑤ 패턴 메이커: 그림 1~4장 → 이어지는 무늬 PNG, 움직이는 무늬 webm (imageTools/PatternMaker.tsx)
 // ⑥ 영상 자르기: 구간 자르기, 크롭, 크기 조절 → webm (imageTools/TrimPane.tsx)
 // ⑦ 스티커 제작기: 길거리 전단 꼴 스티커 → 투명 PNG (imageTools/StickerMaker.tsx, 종류는 imageTools/stickers/)
-// ⑧ 서류 제작기: 영수증, 카드전표, 복약안내표 꼴 소품 → 투명 PNG (imageTools/DocMaker.tsx, 그리기 propDoc.ts)
+// ⑧ 서류 제작기: 영수증, 카드전표, 주문서, 복약안내표 꼴 소품 → 투명 PNG (imageTools/DocMaker.tsx, 그리기 propDoc.ts)
 // 고른 탭은 이 컴퓨터에 기억한다. 다른 탭으로 가면 그 도구의 작업은 사라진다(굽던 것은 멈춤)
 import { useState } from 'react';
 import { MaskPane } from './imageTools/MaskPane';
@@ -25,7 +25,7 @@ const TOOLS: { id: Tool; icon: string; label: string; use: string }[] = [
   { id: 'pixel', icon: '👾', label: 'pixel 제작기', use: '사진을 작은 픽셀 그림으로 (게임보이 카메라 꼴)' },
   { id: 'pattern', icon: '🧩', label: '패턴 메이커', use: '그림 1~4장으로 끝없이 이어지는 무늬 PNG, 움직이는 무늬 webm' },
   { id: 'sticker', icon: '🏷', label: '스티커 제작기', use: '길거리 전단 꼴 스티커를 글자·색·낡은 정도를 바꿔 투명 PNG로' },
-  { id: 'doc', icon: '🧾', label: '서류 제작기', use: '게임에 나올 영수증, 카드전표, 복약안내표를 채워서 투명 PNG로' },
+  { id: 'doc', icon: '🧾', label: '서류 제작기', use: '게임에 나올 영수증, 카드전표, 주문서, 복약안내표를 채워서 투명 PNG로' },
   { id: 'trim', icon: '✂', label: '영상 자르기', use: '영상 앞뒤 자르기, 화면 일부만 남기기(크롭), 크기 바꾸기' },
   { id: 'icons', icon: '🪟', label: '아이콘', use: '작업표시줄 아이콘과 실행 파일 아이콘' },
 ];

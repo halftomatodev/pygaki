@@ -1,6 +1,6 @@
 // 서류 제작기의 칸과 버튼 (DocMaker.tsx와 약 템플릿 DrugShelf.tsx가 같이 씀)
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { drug, item, type Rec } from './docDefaults';
+import { cardRow, drug, item, phrase, type Rec } from './docDefaults';
 import type { FieldDef } from './docForm';
 import { DrugShelf } from './DrugShelf';
 import { ShelfCtx, allDrugs, cautionOf, isBase, newId, putCaution, sameDrug, saveDrug, withCautions } from './drugStore';
@@ -122,7 +122,11 @@ export function Field({ f, o, put }: { f: FieldDef; o: Rec; put: Put }) {
         </div>
       );
     case 'items':
-      return <Items o={o} put={put} code={f.code} />;
+      return <Items o={o} put={put} code={f.code} opt={f.opt} />;
+    case 'phrases':
+      return <Phrases o={o} put={put} />;
+    case 'cards':
+      return <Cards o={o} put={put} />;
     case 'drugs':
       return <Drugs o={o} put={put} />;
     case 'shelf':
@@ -167,7 +171,60 @@ export function Moves({ i, n, onMove, onDel }: { i: number; n: number; onMove: (
   );
 }
 
-function Items({ o, put, code }: { o: Rec; put: Put; code?: boolean }) {
+/** 뒷면에 찍는 컬러 문구들 */
+function Phrases({ o, put }: { o: Rec; put: Put }) {
+  const a: Rec[] = o.phrases;
+  return (
+    <>
+      {a.map((p, i) => {
+        const one: Put = (v, group) => put({ phrases: a.map((x, j) => (j === i ? { ...x, ...v } : x)) }, group && `phrase${i}${group}`);
+        return (
+          <div key={i} className="doc-item">
+            <div className="doc-hd">
+              <b>{`문구 ${i + 1}`}</b>
+              <Moves i={i} n={a.length} onMove={(n) => put({ phrases: move(a, i, n) })} onDel={() => put({ phrases: a.filter((_, j) => j !== i) })} />
+            </div>
+            <Field f={{ k: 'text', l: '글', t: 'area' }} o={p} put={one} />
+            <Field f={{ k: 'color', l: '색', t: 'color' }} o={p} put={one} />
+            <Field f={{ k: 'size', l: '크기', t: 'range', min: 14, max: 80 }} o={p} put={one} />
+          </div>
+        );
+      })}
+      <div className="wm-btns"><button onClick={() => put({ phrases: [...a, phrase()] })}>＋ 문구 더하기</button></div>
+    </>
+  );
+}
+
+/** 뒷면 [표1]의 카드사들 */
+function Cards({ o, put }: { o: Rec; put: Put }) {
+  const a: Rec[] = o.cards;
+  const cell = (i: number, k: string, l: string) => (
+    <label>
+      <span>{l}</span>
+      <input type="text" value={a[i][k]} onChange={(e) => put({ cards: a.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)) }, `card${i}${k}`)} />
+    </label>
+  );
+  return (
+    <>
+      {a.map((_, i) => (
+        <div key={i} className="doc-item">
+          <div className="doc-hd">
+            <b>{`카드사 ${i + 1}`}</b>
+            <Moves i={i} n={a.length} onMove={(n) => put({ cards: move(a, i, n) })} onDel={() => put({ cards: a.filter((_, j) => j !== i) })} />
+          </div>
+          <div className="doc-cells">
+            {cell(i, 'name', '이름')}
+            {cell(i, 'rate', '할부수수료율')}
+          </div>
+          <div className="doc-cells">{cell(i, 'addr', '주소')}</div>
+        </div>
+      ))}
+      <div className="wm-btns"><button onClick={() => put({ cards: [...a, cardRow()] })}>＋ 카드사 더하기</button></div>
+    </>
+  );
+}
+
+function Items({ o, put, code, opt }: { o: Rec; put: Put; code?: boolean; opt?: boolean }) {
   const a: Rec[] = o.items;
   const cell = (i: number, k: string, l: string) => (
     <label key={k}>
@@ -192,10 +249,11 @@ function Items({ o, put, code }: { o: Rec; put: Put; code?: boolean }) {
             {cell(i, 'qty', '수량')}
             {cell(i, 'disc', '할인')}
           </div>
+          {opt && <Field f={{ k: 'opt', l: '고른 것', t: 'area' }} o={a[i]} put={(v) => put({ items: a.map((x, j) => (j === i ? { ...x, ...v } : x)) }, `item${i}opt`)} />}
         </div>
       ))}
       <div className="wm-btns"><button onClick={() => put({ items: [...a, item()] })}>＋ 품목 더하기</button></div>
-      <span className="mask-dim">합계와 부가세는 저절로 계산돼요.</span>
+      {!opt && <span className="mask-dim">합계와 부가세는 저절로 계산돼요.</span>}
     </>
   );
 }
