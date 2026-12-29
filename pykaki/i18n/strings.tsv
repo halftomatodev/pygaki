@@ -4467,7 +4467,7 @@ PNG 저장…	PNG を保存…	Save PNG…
 보관함에 저장하지 못했어요:	保管箱に保存できませんでした:	Could not save to the project:
 보관함에 담았어요: ${fileName}	保管箱に入れました: {0}	Kept in project: {0}
 보관함에서 빼기 (저장한 PNG는 그대로)	保管箱から出す (保存した PNG はそのまま)	Remove from saved items (your PNG stays)
-PNG 크기 ${outW} × ${outH}	PNG の大きさ ${outW} × ${outH}	PNG size ${outW} × ${outH}
+PNG 크기 ${outW} × ${outH}	PNG の大きさ {0} × {1}	PNG size {0} × {1}
 벽은 보기만 하는 것이고 PNG에는 안 들어가요	壁は見るだけのもので、PNG には入りません	The wall is only for preview and is not in the PNG
 실제로 쓰이지 않는 번호(010-0…)로 채워요	実際に使われていない番号(010-0…)で埋めます	Fills in numbers that are not in use (010-0…)
 낡은 정도는 그대로 두고 얼룩과 찢긴 자리만 바꿔요	古び具合はそのままで、しみと破れの場所だけ変えます	Keeps the amount of wear and only moves the stains and tears
@@ -4482,6 +4482,7 @@ PNG를 만들지 못했어요. 가로 크기를 줄여 보세요.	PNG を作れ�
 꽃	花	Flower
 눈	目	Eye
 달	月	Moon
+열쇠	鍵	Key
 물	水	Water
 손	手	Hand
 술	酒	Alcohol
@@ -4807,9 +4808,9 @@ QR 무늬 (찍어도 안 읽혀요)	QR 風の模様（読み取れません）	Q
 표 아래 문구	表の下の文言	Text under the table
 요청서	請求書	Request form
 로고를 원래 색으로	ロゴを元の色で	Keep logo colors
-문구 ${i + 1}	文言 ${i + 1}	Text ${i + 1}
+문구 ${i + 1}	文言 {0}	Line {0}
 ＋ 문구 더하기	＋ 文言を追加	＋ Add text
-카드사 ${i + 1}	カード会社 ${i + 1}	Card company ${i + 1}
+카드사 ${i + 1}	カード会社 {0}	Card company {0}
 할부수수료율	分割手数料率	Installment rate
 ＋ 카드사 더하기	＋ カード会社を追加	＋ Add card company
 고른 것	選んだもの	Options

@@ -57,6 +57,7 @@ const CW=12,CH=24;
 const cw=c=>{const p=c.codePointAt(0);return p>=0x1100&&!(p>=0xff61&&p<=0xffdc)||'※◈◆■●○★☆→←'.includes(c)?2:1};
 const sw=s=>{let n=0;for(const c of String(s))n+=cw(c);return n};
 function wrapCells(s,max){const out=[];for(const ln of String(s).split('\n')){let cur='',n=0;for(const c of ln){const k=cw(c);if(n+k>max){out.push(cur);cur='';n=0}cur+=c;n+=k}out.push(cur)}return out}
+const solid=img=>{const c=mk(64,64),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,64,64);const b=g.getImageData(0,0,64,64).data;let n=0;for(let i=3;i<b.length;i+=4)if(b[i]<40)n++;return n<=64*64*.03}; // 투명한 데가 없는 그림인지
 // 감열지에 찍는 로고: 바탕이 투명한 그림은 모양 그대로 검게, 바탕이 있는 그림은 어두운 만큼 점으로
 function thermal(img,w,h){const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);const D=g.getImageData(0,0,c.width,c.height),b=D.data;let n=0;for(let i=3;i<b.length;i+=4)if(b[i]<40)n++;if(n>c.width*c.height*.03)return img;
   const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0,i=0;y<c.height;y++)for(let x=0;x<c.width;x++,i+=4){const v=1-(b[i]*.3+b[i+1]*.59+b[i+2]*.11)/255;b[i+3]=v*1.25>(B[(y>>1)%4*4+(x>>1)%4]+1.5)/17?255:0;b[i]=b[i+1]=b[i+2]=0}g.putImageData(D,0,0);return c}
@@ -280,9 +281,9 @@ function backSide(d,im){const f=flow(d),W=+d.width||588,M=24,w=W-M*2,C=d.tone||'
   y+=26;const head=(s,z,u)=>{if(!s)return;f.T(s,W/2,y,z,{b:1,a:'center',c:C});if(u){const q=f.tw(s,z,1);f.R((W-q)/2-4,y+z*1.2,q+8,1.6,C)}y+=z*1.2+16};
   head(d.title,31,1);
   for(const l of lines(d.clauses)){const m=l.match(/^(제\s*\d+\s*조)\s*(.*)$/),z=15,x=m?M+f.tw(m[1],z,1)+7:M;if(m)f.T(m[1],M,y,z,{b:1,c:C});y=f.P(m?m[2]:l,x,y,z,W-M-x,{c:C,k:1.32})+3}
-  y+=18;head(d.tableTitle,18);y-=6;
-  const X=[M,M+w*.19,M+w*.77,M+w],row=(a,z,b)=>{a.forEach((s,i)=>f.T(f.wrap(s,z,X[i+1]-X[i]-8,b,1)[0]||'',i===1&&!b?X[i]+5:(X[i]+X[i+1])/2,y+4,z,{b,c:C,a:i===1&&!b?'left':'center'}));y+=z+7};
-  const y0=y;row(['카 드 사','주        소','할부수수료율'],14,1);f.R(M,y,w,1,ln);y+=2;for(const r of d.cards)row([r.name,r.addr,r.rate],14);y+=3;f.S(M,y0,w,y-y0,ln,1.2);for(const x of X.slice(1,3))f.R(x,y0,1,y-y0,ln);
+  if(d.tableTitle||d.cards.length){y+=18;head(d.tableTitle,18);y-=6;
+  const X=[M,M+w*.19,M+w*.77,M+w],row=(a,z0,b)=>{a.forEach((s,i)=>{const m=X[i+1]-X[i]-8;let z=z0;while(z>z0*.7&&f.tw(s,z,b)>m)z-=.5;f.T(f.wrap(s,z,m,b,1)[0]||'',i===1&&!b?X[i]+5:(X[i]+X[i+1])/2,y+4+(z0-z)/2,z,{b,c:C,a:i===1&&!b?'left':'center'})});y+=z0+7};
+  const y0=y;row(['카 드 사','주        소','할부수수료율'],14,1);f.R(M,y,w,1,ln);y+=2;for(const r of d.cards)row([r.name,r.addr,r.rate],14);y+=3;f.S(M,y0,w,y-y0,ln,1.2);for(const x of X.slice(1,3))f.R(x,y0,1,y-y0,ln)}
   y+=8;if(d.note)y=f.P(d.note,M,y,14,w,{c:C,k:1.4});y+=28;
   head(d.reqTitle,22);
   if(d.reqTitle){const H=27,z=14,top=y,q=w/4,cell=(s,x,W2,yy)=>f.T(s,x+W2/2,yy+(H-z)/2,z,{c:C,a:'center'}),hl=yy=>f.R(M,yy,w,1,ln),vl=(x,a,b)=>f.R(x,a,1,b-a,ln);
@@ -293,7 +294,8 @@ function backSide(d,im){const f=flow(d),W=+d.width||588,M=24,w=W-M*2,C=d.tone||'
   const P=y,L=+d.len||1300,s=(+d.start||0)/100*P;return{W,H:L,mono:false,hole:true,ink:c=>{for(let o=-s;o<L;o+=P){c.save();c.translate(0,o);f.ops.forEach(q=>q(c));c.restore()}}}}
 
 /* ---------- 워터마크 · 종이 ---------- */
-function watermark(L,wm,img,s){const c=mk(L.W*s,L.H*s);if(!wm.on||(!wm.text&&!img))return null;const g=c.getContext('2d');g.scale(s,s);const z=+wm.size,A=wm.angle*Math.PI/180;g.font=`900 ${z}px ${BRANDFONT}`;const iw=img?z*1.25*img.width/img.height:0,tw=wm.text?g.measureText(wm.text).width:0,w=iw+(iw&&tw?z*.25:0)+tw;
+function watermark(L,wm,img,s){const c=mk(L.W*s,L.H*s);if(!wm.on||(!wm.text&&!img))return null;const g=c.getContext('2d');g.scale(s,s);let z=+wm.size;const A=wm.angle*Math.PI/180;g.font=`900 ${z}px ${BRANDFONT}`;let iw=img?z*1.25*img.width/img.height:0,tw=wm.text?g.measureText(wm.text).width:0,w=iw+(iw&&tw?z*.25:0)+tw;
+  if(wm.tile!=='row'){const k=L.W*.94/(w*Math.abs(Math.cos(A))+z*Math.abs(Math.sin(A)));if(k<1){z*=k;iw*=k;tw*=k;w*=k;g.font=`900 ${z}px ${BRANDFONT}`}} // 한 줄에 하나면 종이 폭 안으로
   g.fillStyle=g.strokeStyle=wm.color||'#000';g.textBaseline='middle';g.lineWidth=Math.max(2,z*.035);const draw=()=>{if(img)g.drawImage(img,-w/2,-z*.62,iw,z*1.25);if(wm.text){const x=-w/2+w-tw;wm.style==='outline'?g.strokeText(wm.text,x,0):g.fillText(wm.text,x,0)}};
   const st=z+ +wm.gap;for(let y=+wm.offset,r=0;y<L.H+st;y+=st,r++){if(wm.tile==='row')for(let k=-3;k<=3;k++){g.save();g.translate(L.W/2+k*(w+z*.8)+(r%2?(w+z*.8)/2:0),y);g.rotate(A);draw();g.restore()}else{g.save();g.translate(L.W/2,y);g.rotate(A);draw();g.restore()}}return c}
 function paper(W,H,s,fx){const c=mk(W*s,H*s),g=c.getContext('2d'),r=rng(fx.seed*7919+13);g.scale(s,s);g.fillStyle=fx.paper;g.fillRect(0,0,W,H);const k=fx.crease/100,dt=fx.dirt/100;
@@ -323,7 +325,7 @@ async function render(doc,d,fx,wm){
   if(sm>0){const S=box(a,w,h,Math.round(5*s),Math.round(1.6*s),2);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const m=sstep(.66-.3*sm,.78-.24*sm,mi(x,y))*Math.min(1,.35+sm);if(m>0)a[i]=a[i]*(1-m*.72)+S[i]*m*.85}}
   if(fx.blur>0){const v=fx.blur/100*3.2*s,r=Math.floor(v);if(r)a=box(a,w,h,r,r,1);const fr=v-r;if(fr>.05){const b=box(a,w,h,r+1,r+1,1);for(let i=0;i<N;i++)a[i]+=(b[i]-a[i])*fr}}
   const pc=paper(L.W,L.H,s,fx),pg=pc.getContext('2d',{willReadFrequently:true}),im=pg.getImageData(0,0,w,h),o=im.data;
-  const wt=[1,3,5].map(k=>parseInt((wm.color||'#000000').slice(k,k+2),16)),wc=watermark(L,wm,wimg&&wm.imgColor?inkImg(wm.img,700):wimg,s),WM=wc&&wc.getContext('2d').getImageData(0,0,w,h).data,wo=wm.opacity/100;
+  const wt=[1,3,5].map(k=>parseInt((wm.color||'#000000').slice(k,k+2),16)),wc=watermark(L,wm,wimg&&(wm.imgColor||solid(wimg))?inkImg(wm.img,700):wimg,s),WM=wc&&wc.getContext('2d').getImageData(0,0,w,h).data,wo=wm.opacity/100;
   let PH=null;if(L.photo){const p=mk(w,h),q=p.getContext('2d');q.scale(s,s);L.photo(q);PH=q.getImageData(0,0,w,h).data}
   const col=new Float32Array(w),r=rng(fx.seed+3);{let v=0;for(let x=0;x<w;x++){if(x%Math.max(1,Math.round(s))===0)v=r()<.05*hd?r():r()*.18;col[x]=1-hd*v}}
   const bn=noise(4,h,30*s,fx.seed+71,2);let z=fx.seed*2654435761|1;const pm=d.photoMode||'color';

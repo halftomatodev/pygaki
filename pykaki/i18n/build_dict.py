@@ -48,7 +48,7 @@ for path in sorted(glob.glob(os.path.join(S, 'strings*.tsv'))):
                 continue
             for t in (ja, en):
                 got = set(int(x) for x in re.findall(r'\{(\d+)\}', t))
-                if not got <= set(range(k)):
+                if '${' in t or not got <= set(range(k)): # ${…}를 그대로 옮기면 화면에 글자로 나옴
                     print('자리 번호 틀림', ko[:40], t[:40]); bad += 1
             rx = '^' + '([\\s\\S]*?)'.join(re.escape(p).replace('\\ ', ' ') for p in parts) + '$'
             pats.append([rx, ja, en])
